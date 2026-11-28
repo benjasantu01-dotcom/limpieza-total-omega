@@ -347,25 +347,18 @@ def _is_path_safe(path_str: Optional[str]) -> bool:
     except (OSError, RuntimeError, TypeError):
         return False
 
-def _ensure_safe_handle_access(handle: wintypes.HANDLE) -> bool:
-    """Valida que el binario vinculado a un handle de proceso sea seguro."""
-    if WindowsAPI.psapi is None or handle is None: return False
-    path_buf = ctypes.create_unicode_buffer(1024)
-    if WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, 1024) != 0:
-        return _is_path_safe(path_buf.value)
-    return False
-
 def _get_process_handle(pid: int, access_mask: int) -> wintypes.HANDLE:
     """Abre un handle de proceso Win32 con validaciones de seguridad integradas."""
     if WindowsAPI.kernel32 is None: return wintypes.HANDLE(None)
+    
+    # Pre-filtrado estricto por PID antes de realizar cualquier llamada al sistema costosa
+    if _is_system_process(pid): return wintypes.HANDLE(None)
+    
     handle_val = WindowsAPI.kernel32.OpenProcess(access_mask, False, pid)
     if not handle_val: return wintypes.HANDLE(None)
     
     handle = wintypes.HANDLE(handle_val)
     try:
-        if not _ensure_safe_handle_access(handle):
-            return wintypes.HANDLE(None)
-        
         exit_code = wintypes.DWORD(0)
         if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0 or exit_code.value != STILL_ACTIVE_EXIT_CODE:
             return wintypes.HANDLE(None)

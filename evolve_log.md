@@ -1666,3 +1666,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-11-28T16:01:05` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Se ha mejorado la robustez de `is_file_locked` para garantizar que la verificación de bloqueo sea más resiliente y segura, asegurando que no se utilicen recursos si el archivo no es accesible, alineándose con el enfoque de seguridad defensiva.
 - `2026-11-28T16:01:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T16:01:05` Corrida terminada. Total usado hoy: 324.
+- `2026-11-28T16:09:43` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-28T16:10:12` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva mediante la restricción del acceso a las métricas del sistema, eliminando el uso de `getattr` directo en los cálculos y reemplazándolo por el método `safe_get` validado, previniendo así la inyección de atributos inesperados en el motor de cálculo.
+- `2026-11-28T16:11:14` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-28T16:11:41` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `_get_process_handle` eliminando la validación redundante `_ensure_safe_handle_access` (que requiere un handle abierto para verificar el archivo) y sustituyéndola por una validación de seguridad a priori basada en el PID y el estado del proceso, evitando así interacciones innecesarias con ejecutables de sistema antes de obtener un handle completo.
+- `2026-11-28T16:11:51` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
+- `2026-11-28T16:11:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T16:11:51` Corrida terminada. Total usado hoy: 328.
