@@ -106,7 +106,7 @@ class StartupEntry:
         self._norm_key: str = os.path.normcase(self.command)
 
     def _is_path_well_formed(self, path_str: str) -> bool:
-        """Verifica restricciones básicas de longitud y caracteres prohibidos."""
+        """Valida que la cadena no exceda límites de longitud ni contenga caracteres nulos o maliciosos."""
         if not path_str or len(path_str) > MAX_PATH_LEN:
             return False
         if any(ord(c) < MIN_ASCII_VAL for c in path_str) or "\0" in path_str:
@@ -132,7 +132,7 @@ class StartupEntry:
         return self._is_path_safe(cmd_stripped)
 
     def _is_reserved_device_name(self, path_raw: str) -> bool:
-        """Identifica rutas que apuntan a dispositivos de sistema reservados."""
+        """Verifica si la ruta corresponde a un dispositivo lógico de Windows."""
         if not isinstance(path_raw, str) or "\0" in path_raw:
             return True
         try:
@@ -145,7 +145,7 @@ class StartupEntry:
             return True
 
     def _is_path_suspicious(self, path_raw: str) -> bool:
-        """Detecta patrones de ruta potencialmente peligrosos o maliciosos."""
+        """Verifica si la ruta contiene patrones de navegación prohibida o caracteres de control."""
         if path_raw in _SUSPICIOUS_CACHE: return _SUSPICIOUS_CACHE[path_raw]
         
         if not isinstance(path_raw, str) or "\0" in path_raw:
@@ -159,14 +159,14 @@ class StartupEntry:
         return result
 
     def _is_file_accessible(self, path: Path) -> bool:
-        """Comprueba si el archivo existe y es legible según el sistema operativo."""
+        """Confirma la existencia física del archivo y permisos de lectura."""
         try:
             return path.is_file() and not path.is_symlink() and os.access(path, os.R_OK)
         except (OSError, PermissionError, ValueError, RuntimeError):
             return False
 
     def _is_valid_executable(self, path: Path) -> bool:
-        """Valida si la ruta apunta a un ejecutable permitido."""
+        """Valida si la ruta apunta a un ejecutable permitido, evitando rutas protegidas."""
         p_str: str = str(path)
         if p_str in _EXECUTABLE_VALIDATION_CACHE:
             return _EXECUTABLE_VALIDATION_CACHE[p_str]
@@ -200,13 +200,13 @@ class StartupEntry:
             return False
 
     def _sanitize_command(self, raw_command: str) -> str:
-        """Limpia caracteres de control del comando bruto."""
+        """Elimina caracteres de control y espacios en blanco iniciales/finales."""
         if not isinstance(raw_command, str):
             return ""
         return "".join(c for c in raw_command.strip() if ord(c) >= MIN_ASCII_VAL)
 
     def _extract_quoted_path(self, raw_cmd: str) -> str:
-        """Extrae y valida rutas encerradas entre comillas."""
+        """Extrae la ruta contenida entre comillas y valida su integridad."""
         if not isinstance(raw_cmd, str) or len(raw_cmd) < 3 or not raw_cmd.startswith('"'):
             return ""
         
@@ -242,7 +242,7 @@ class StartupEntry:
             return ""
 
     def _validate_file_access(self, p: Path) -> bool:
-        """Verifica acceso y seguridad de archivo mediante caches de estado."""
+        """Valida permisos de acceso combinando la caché global de estados."""
         p_str: str = str(p)
         if p_str in _VALIDATION_CACHE:
             return _VALIDATION_CACHE[p_str]
@@ -266,11 +266,11 @@ class StartupEntry:
             return False
 
     def _check_structural_integrity(self, p: Path) -> bool:
-        """Wrapper para validación de estructura de rutas."""
+        """Valida que la estructura del objeto Path no sea riesgosa."""
         return _is_safe_path_structure(p)
 
     def _resolve_and_cache_path(self, path_raw: str) -> str:
-        """Resuelve rutas absolutas y actualiza los caches globales."""
+        """Resuelve rutas absolutas, valida existencia y registra en caché."""
         if path_raw in _RESOLVED_PATH_CACHE: return _RESOLVED_PATH_CACHE[path_raw]
         if not self._is_path_well_formed(path_raw) or self._is_path_suspicious(path_raw):
             return ""
@@ -300,7 +300,7 @@ class StartupEntry:
             return ""
 
     def _resolve_path_from_command(self, cmd_line: str) -> str:
-        """Analiza la línea de comando para identificar la ruta al ejecutable."""
+        """Parsea la línea de comando cruda para identificar y validar la ruta del ejecutable."""
         if not isinstance(cmd_line, str) or not cmd_line:
             return ""
         
@@ -325,7 +325,7 @@ class StartupEntry:
         return result
     
     def _initialize_executable(self) -> None:
-        """Inicializa la resolución del ejecutable, centralizando el estado."""
+        """Inicializa la resolución del ejecutable y marca la instancia como procesada."""
         try:
             if isinstance(self.command, str):
                 cmd: str = self._sanitize_command(self.command)
@@ -339,7 +339,7 @@ class StartupEntry:
         
     @property
     def executable(self) -> str:
-        """Devuelve la ruta absoluta del ejecutable tras la inicialización."""
+        """Obtiene la ruta absoluta del ejecutable, inicializando si es necesario."""
         if not self._initialized:
             self._initialize_executable()
         return self._exec_cache

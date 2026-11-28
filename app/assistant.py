@@ -435,7 +435,7 @@ def _evaluate_active_problems(metrics_items: Tuple[Tuple[str, float], ...]) -> P
     """Evalúa el estado de salud basado en métricas utilizando los criterios configurados."""
     results = []
     for key, val in metrics_items:
-        for criterion in _CRITERIOS_MAP_IMMUTABLE.get(key, ()):
+        for criterion in _CRITERIOS_MAP_IMMUTABLE[key]:
             if (msg := criterion.format_if_triggered(val)) is not None:
                 results.append(msg)
     return tuple(results)
@@ -474,7 +474,6 @@ class SystemContext:
     def _compute_active_problems(self) -> ProblemList:
         """
         Calcula qué criterios de salud están activados basándose en el estado actual.
-        Acceso directo O(1) vía _CRITERIOS_MAP_IMMUTABLE para optimización.
         """
         snap = self.metrics_snapshot
         items = tuple((k, snap[k]) for k in _KEYS_WITH_CRITERIA if k in snap)

@@ -1505,3 +1505,11 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-11-28T14:29:55` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _Validators._check_path_safety, _Validators._is_safe_path, _Validators._parse_as_type, _Validators._validate_enum_str
 - `2026-11-28T14:29:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T14:29:55` Corrida terminada. Total usado hoy: 288.
+- `2026-11-28T14:37:58` Arrancando corrida. Quedan hoy ~12 peticiones objetivo.
+- `2026-11-28T14:38:30` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna agregando docstrings descriptivos a los métodos de la clase `StartupEntry` y normalizando los parámetros en los métodos de validación, facilitando la comprensión del flujo de seguridad y evitando ambigüedades en la lógica de resolución de rutas.
+- `2026-11-28T14:39:10` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Optimicé el cálculo de `active_problems` eliminando la recreación innecesaria de tuplas y la búsqueda repetitiva mediante el uso de un `frozenset` precalculado para los filtros, además de mejorar la eficiencia del acceso al mapa de criterios evitando la creación de listas intermedias.
+- `2026-11-28T14:39:41` ➖ Sin cambios en branding.py (enfoque: rendimiento). Motivo: Optimizé la generación de coordenadas del escudo en `_offset_coordinates` eliminando el uso de `enumerate` y el operador módulo dentro de un loop, reemplazándolo por una comprensión de tuplas que procesa los pares `(x, y)` de forma directa y eficiente.
+- `2026-11-28T14:39:41` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-28T14:40:05` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-28T14:40:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T14:40:05` Corrida terminada. Total usado hoy: 292.
