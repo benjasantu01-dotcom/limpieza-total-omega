@@ -247,8 +247,6 @@ def _get_local_windows_drives() -> List[str]:
         drive: str = f"{letter}:\\"
         try:
             if os.path.exists(drive):
-                p = Path(drive)
-                # Solo verificar existencia y permiso basico
                 if os.access(drive, os.R_OK):
                     drives.append(drive)
         except (OSError, PermissionError):
@@ -338,7 +336,6 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     try:
         if not mount: return None
         p = Path(mount).resolve()
-        # Verificamos si es directorio y accesible antes de pedir disk_usage
         if not p.is_dir() or _is_unc_path(p) or not os.access(p, os.R_OK):
             return None
         usage = shutil.disk_usage(p)
@@ -461,13 +458,17 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
     
+    # walk_files ya gestiona sus propios errores internos de acceso y permisos
     for path, size in walk_files(directory, skip_protected):
-        stats.register_file(size, _get_extension(path))
-        if limit > 0:
-            if len(top_heap) < limit:
-                heapq.heappush(top_heap, (size, path))
-            elif size > top_heap[0][0]:
-                heapq.heapreplace(top_heap, (size, path))
+        try:
+            stats.register_file(size, _get_extension(path))
+            if limit > 0:
+                if len(top_heap) < limit:
+                    heapq.heappush(top_heap, (size, path))
+                elif size > top_heap[0][0]:
+                    heapq.heapreplace(top_heap, (size, path))
+        except Exception:
+            continue
                 
     return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap)
 

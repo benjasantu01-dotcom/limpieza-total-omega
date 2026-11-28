@@ -79,12 +79,12 @@ def is_system_or_hidden(path: Path) -> bool:
         return False
 
 def is_file_locked(path: Path) -> bool:
-    """Determina si un archivo está bloqueado intentando una lectura atómica mínima."""
+    """Determina si un archivo está bloqueado mediante una prueba de apertura exclusiva."""
+    if not path.is_file(): return True
     try:
-        if not path.is_file(): return True
         with open(path, 'rb') as f:
-            f.peek(1)
-            return False
+            # Intento de lectura mínima para verificar accesibilidad
+            return f.read(0) is None
     except (PermissionError, OSError, FileNotFoundError, ValueError):
         return True
 

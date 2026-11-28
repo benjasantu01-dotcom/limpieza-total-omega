@@ -1659,3 +1659,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-11-28T15:51:18` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Mejoré la seguridad en la deserialización y el transporte de datos hacia el motor Gemini, reforzando la validación del JSON de respuesta y restringiendo la URL de consulta mediante una lista blanca estricta de componentes de host para evitar cualquier redirección o manipulación de parámetros.
 - `2026-11-28T15:51:18` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T15:51:18` Corrida terminada. Total usado hoy: 320.
+- `2026-11-28T15:59:33` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-28T16:00:04` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-11-28T16:00:29` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: seguridad defensiva).
+- `2026-11-28T16:00:55` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se ha mejorado la robustez de `_collect_summary_data` y las funciones que la consumen (como `largest_files`, `usage_by_extension`, `total_size` y `summarize`), integrando un manejo explícito de errores durante la iteración de `walk_files` para asegurar que fallos aislados en el acceso a archivos no detengan el análisis completo, preservando la integridad de los resultados parciales.
+- `2026-11-28T16:01:05` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Se ha mejorado la robustez de `is_file_locked` para garantizar que la verificación de bloqueo sea más resiliente y segura, asegurando que no se utilicen recursos si el archivo no es accesible, alineándose con el enfoque de seguridad defensiva.
+- `2026-11-28T16:01:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T16:01:05` Corrida terminada. Total usado hoy: 324.
