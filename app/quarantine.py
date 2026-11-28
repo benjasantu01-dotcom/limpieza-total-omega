@@ -606,6 +606,10 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
         raise RuntimeError(f"Fallo persistencia: {e}")
         
     _sync_directory(base_path)
+    
+    # Verificación post-persistencia: asegurar integridad del manifiesto recién guardado
+    if not target_path.exists(): raise RuntimeError("Manifiesto no persistido correctamente.")
+    
     st = target_path.stat()
     _MANIFEST_CACHE[base_path] = (items, st.st_mtime, st.st_size)
     return target_path

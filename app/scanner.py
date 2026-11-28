@@ -274,17 +274,19 @@ class Scanner:
         try:
             if self._has_invalid_name(entry.name): return
             
+            # Centralizamos la validación de la ruta absoluta antes de decidir
+            norm_path = _get_canonical_path(entry.path)
+            if not norm_path or not self._is_safe_entry(entry, norm_path):
+                return
+            
             # Comprobación de tipo con manejo de errores de SO
             is_dir = entry.is_dir(follow_symlinks=False)
             
             if is_dir:
-                norm_path = _get_canonical_path(entry.path)
-                if self._is_safe_entry(entry, norm_path):
-                    self._handle_directory(entry, stack, depth, visited, norm_path)
+                self._handle_directory(entry, stack, depth, visited, norm_path)
             
             elif entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name):
-                if not entry.is_symlink():
-                    self._run_file_heuristics(Path(entry.path), entry)
+                self._run_file_heuristics(Path(entry.path), entry)
         except (PermissionError, OSError, ValueError, TypeError) as e:
             logger.debug(f"Acceso denegado o error de sistema en {entry.path}: {e}")
             return

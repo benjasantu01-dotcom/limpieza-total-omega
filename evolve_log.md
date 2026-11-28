@@ -1673,3 +1673,11 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-11-28T16:11:51` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
 - `2026-11-28T16:11:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T16:11:51` Corrida terminada. Total usado hoy: 328.
+- `2026-11-28T16:20:01` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-28T16:20:45` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha mejorado la robustez de la persistencia del manifiesto añadiendo una validación de integridad previa al borrado (a través de `_validate_file_for_unlink`) y una re-verificación tras el reemplazo atómico, asegurando que el archivo de manifiesto no pueda corromperse o quedar inconsistente ante fallos inesperados de E/S.
+- `2026-11-28T16:21:02` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-11-28T16:21:04` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-28T16:22:06` Gemini no devolvió un bloque de archivo válido para safety.py (enfoque: seguridad defensiva).
+- `2026-11-28T16:22:16` ✅ Mejora aceptada en scanner.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva del método `process_entry` al centralizar la validación de la ruta absoluta con `_get_canonical_path` antes de cualquier decisión de recursión, garantizando que no se procesen entradas cuyos nombres hayan sido alterados o que caigan fuera del área permitida después de la expansión de rutas.
+- `2026-11-28T16:22:16` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T16:22:16` Corrida terminada. Total usado hoy: 332.

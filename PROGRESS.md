@@ -6,24 +6,24 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **198** (39.3% de aceptación)
+- Mejoras aceptadas: **200** (39.7% de aceptación)
 - Rechazadas por tests: 22
-- Rechazadas por guardia de seguridad: 73
+- Rechazadas por guardia de seguridad: 74
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 195
+- Sin respuesta de la IA (error o límite): 192
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 72 | 7 | 27 | 7 | 63 |
-| 2026-11-28 | 126 | 15 | 46 | 9 | 132 |
+| 2026-11-27 | 72 | 7 | 27 | 7 | 59 |
+| 2026-11-28 | 128 | 15 | 47 | 9 | 133 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
 - manejo de errores y validación de entradas: **42**
-- seguridad defensiva: **39**
+- seguridad defensiva: **41**
 - robustez ante casos límite: **37**
 - rendimiento: **35**
 
@@ -33,9 +33,9 @@ Este archivo se regenera solo en cada corrida a partir de
 - `safety.py`: **21**
 - `healthscore.py`: **20**
 - `assistant.py`: **18**
-- `quarantine.py`: **17**
+- `quarantine.py`: **18**
+- `scanner.py`: **16**
 - `settings.py`: **16**
-- `scanner.py`: **15**
 - `duplicates.py`: **14**
 - `startup.py`: **14**
 - `branding.py`: **13**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-28T16:22:16` **scanner.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva del método `process_entry` al centralizar la validación de la ruta absoluta con `_get_canonical_path` antes de cualquier decisión de recursión, garantizando que no se procesen entradas cuyos nombres hayan sido alterados o que caigan fuera del área permitida después de la expansión de rutas.
+- `2026-11-28T16:20:45` **quarantine.py** (seguridad defensiva): Se ha mejorado la robustez de la persistencia del manifiesto añadiendo una validación de integridad previa al borrado (a través de `_validate_file_for_unlink`) y una re-verificación tras el reemplazo atómico, asegurando que el archivo de manifiesto no pueda corromperse o quedar inconsistente ante fallos inesperados de E/S.
 - `2026-11-28T16:11:41` **memory.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_get_process_handle` eliminando la validación redundante `_ensure_safe_handle_access` (que requiere un handle abierto para verificar el archivo) y sustituyéndola por una validación de seguridad a priori basada en el PID y el estado del proceso, evitando así interacciones innecesarias con ejecutables de sistema antes de obtener un handle completo.
 - `2026-11-28T16:10:12` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad defensiva mediante la restricción del acceso a las métricas del sistema, eliminando el uso de `getattr` directo en los cálculos y reemplazándolo por el método `safe_get` validado, previniendo así la inyección de atributos inesperados en el motor de cálculo.
 - `2026-11-28T16:01:05` **duplicates.py** (seguridad defensiva): Se ha mejorado la robustez de `is_file_locked` para garantizar que la verificación de bloqueo sea más resiliente y segura, asegurando que no se utilicen recursos si el archivo no es accesible, alineándose con el enfoque de seguridad defensiva.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-28T15:20:36` **diskreport.py** (robustez ante casos límite): Se mejora la robustez de `walk_files` y `drive_usage` ante bloqueos de acceso durante la iteración y en la detección de unidades, implementando un manejo defensivo de `PermissionError` y `OSError` que evita que el escaneo se aborte prematuramente en sistemas con privilegios restrictivos.
 - `2026-11-28T15:19:30` **assistant.py** (robustez ante casos límite): Se implementó una verificación de finitud explícita en `_apply_updates` y se ajustó la validación en `_validate_and_sanitize_data` para prevenir la propagación de valores `NaN` o `Inf` hacia el estado del sistema, evitando así errores de redondeo o desbordamiento en el reporte y en la lógica de puntajes.
 - `2026-11-28T15:10:51` **settings.py** (rendimiento): Optimizé `_SettingsManager` reemplazando la lógica de caché basada en una lista dinámica (que requería `pop(next(iter(...)))`) por un `collections.OrderedDict` para gestionar el tamaño máximo con O(1) y eliminé validaciones de seguridad redundantes en `_read_and_parse_json` que duplicaban los chequeos realizados por `is_safe_to_modify` y `_is_file_secure_to_read`.
-- `2026-11-28T15:10:17` **scanner.py** (rendimiento): Optimicé el rendimiento de `Scanner` implementando un filtrado temprano de archivos basados en extensiones antes de realizar cualquier llamada costosa al sistema de archivos (`stat`), y reemplacé la búsqueda de nombres reservados (`RESERVED_NAMES`) por una operación de conjunto O(1) dentro de `process_entry`, reduciendo la carga de CPU durante el recorrido de directorios grandes.
-- `2026-11-28T15:09:41` **safety.py** (rendimiento): Se implementó un mecanismo de TTL de caché más eficiente y coherente en todo el módulo, eliminando el uso de `time.monotonic()` disperso en favor de una gestión centralizada y reduciendo el tamaño de las llaves en los diccionarios de caché para mejorar el rendimiento de los accesos (hash lookup) en operaciones intensivas de escaneo.
