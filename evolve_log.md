@@ -1578,3 +1578,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-28T15:11:06` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: rendimiento).
 - `2026-11-28T15:11:06` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T15:11:06` Corrida terminada. Total usado hoy: 304.
+- `2026-11-28T15:18:47` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-28T15:19:30` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se implementó una verificación de finitud explícita en `_apply_updates` y se ajustó la validación en `_validate_and_sanitize_data` para prevenir la propagación de valores `NaN` o `Inf` hacia el estado del sistema, evitando así errores de redondeo o desbordamiento en el reporte y en la lógica de puntajes.
+- `2026-11-28T15:19:58` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: robustez ante casos límite).
+- `2026-11-28T15:20:24` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-11-28T15:20:36` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se mejora la robustez de `walk_files` y `drive_usage` ante bloqueos de acceso durante la iteración y en la detección de unidades, implementando un manejo defensivo de `PermissionError` y `OSError` que evita que el escaneo se aborte prematuramente en sistemas con privilegios restrictivos.
+- `2026-11-28T15:20:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T15:20:36` Corrida terminada. Total usado hoy: 308.

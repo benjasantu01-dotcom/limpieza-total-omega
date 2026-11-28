@@ -615,9 +615,9 @@ class SystemContext:
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
             
-        # 1. Integridad: validar escalares y finitud de los valores
+        # 1. Integridad: validar escalares, finitud y no ser NaN/Inf
         for k, v in updates.items():
-            if k != "grade" and not _check_metric_integrity(v):
+            if not _check_metric_integrity(v):
                 raise ValueError(f"Integridad fallida en: {k}")
 
         # 2. Mutación segura con estado previo para rollback

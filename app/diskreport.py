@@ -248,7 +248,8 @@ def _get_local_windows_drives() -> List[str]:
         try:
             if os.path.exists(drive):
                 p = Path(drive)
-                if not is_protected_path(p) and is_safe_to_modify(p):
+                # Solo verificar existencia y permiso basico
+                if os.access(drive, os.R_OK):
                     drives.append(drive)
         except (OSError, PermissionError):
             continue
@@ -337,7 +338,8 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     try:
         if not mount: return None
         p = Path(mount).resolve()
-        if not p.exists() or is_protected_path(p) or not is_safe_to_modify(p) or not p.is_dir() or _is_unc_path(p) or not os.access(p, os.R_OK):
+        # Verificamos si es directorio y accesible antes de pedir disk_usage
+        if not p.is_dir() or _is_unc_path(p) or not os.access(p, os.R_OK):
             return None
         usage = shutil.disk_usage(p)
         return DriveUsage(str(p), usage.total, usage.used, usage.free)
@@ -365,13 +367,12 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     if not root_path: return
     
     visited_inodes: set[Inode] = set()
-    # Stack almacena la ruta y su profundidad relativa para validación rápida
     stack: List[Path] = [root_path]
     
     try:
         st = root_path.stat()
         visited_inodes.add((st.st_dev, st.st_ino))
-    except OSError: return
+    except (OSError, PermissionError): return
     
     while stack:
         current_dir = stack.pop()
@@ -436,7 +437,6 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     
     for path, size in walk_files(root, skip_protected):
         try:
-            # Uso de relative_to es eficiente dado que ya validamos que 'path' está bajo 'root' en walk_files
             relative = path.relative_to(root)
             if relative.parts:
                 target = root / relative.parts[0]

@@ -6,35 +6,35 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
-- Rechazadas por tests: 22
-- Rechazadas por guardia de seguridad: 72
+- Mejoras aceptadas: **191** (37.9% de aceptación)
+- Rechazadas por tests: 21
+- Rechazadas por guardia de seguridad: 71
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 204
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 76 | 9 | 29 | 7 | 79 |
-| 2026-11-28 | 114 | 13 | 43 | 9 | 125 |
+| 2026-11-27 | 75 | 8 | 28 | 7 | 78 |
+| 2026-11-28 | 116 | 13 | 43 | 9 | 127 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
 - manejo de errores y validación de entradas: **42**
-- seguridad defensiva: **38**
+- seguridad defensiva: **37**
 - rendimiento: **35**
-- robustez ante casos límite: **30**
+- robustez ante casos límite: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **22**
-- `diskreport.py`: **20**
+- `diskreport.py`: **21**
 - `healthscore.py`: **18**
-- `quarantine.py`: **17**
+- `assistant.py`: **17**
 - `settings.py`: **16**
-- `assistant.py`: **16**
+- `quarantine.py`: **16**
 - `scanner.py`: **15**
 - `startup.py`: **14**
 - `duplicates.py`: **13**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-28T15:20:36` **diskreport.py** (robustez ante casos límite): Se mejora la robustez de `walk_files` y `drive_usage` ante bloqueos de acceso durante la iteración y en la detección de unidades, implementando un manejo defensivo de `PermissionError` y `OSError` que evita que el escaneo se aborte prematuramente en sistemas con privilegios restrictivos.
+- `2026-11-28T15:19:30` **assistant.py** (robustez ante casos límite): Se implementó una verificación de finitud explícita en `_apply_updates` y se ajustó la validación en `_validate_and_sanitize_data` para prevenir la propagación de valores `NaN` o `Inf` hacia el estado del sistema, evitando así errores de redondeo o desbordamiento en el reporte y en la lógica de puntajes.
 - `2026-11-28T15:10:51` **settings.py** (rendimiento): Optimizé `_SettingsManager` reemplazando la lógica de caché basada en una lista dinámica (que requería `pop(next(iter(...)))`) por un `collections.OrderedDict` para gestionar el tamaño máximo con O(1) y eliminé validaciones de seguridad redundantes en `_read_and_parse_json` que duplicaban los chequeos realizados por `is_safe_to_modify` y `_is_file_secure_to_read`.
 - `2026-11-28T15:10:17` **scanner.py** (rendimiento): Optimicé el rendimiento de `Scanner` implementando un filtrado temprano de archivos basados en extensiones antes de realizar cualquier llamada costosa al sistema de archivos (`stat`), y reemplacé la búsqueda de nombres reservados (`RESERVED_NAMES`) por una operación de conjunto O(1) dentro de `process_entry`, reduciendo la carga de CPU durante el recorrido de directorios grandes.
 - `2026-11-28T15:09:41` **safety.py** (rendimiento): Se implementó un mecanismo de TTL de caché más eficiente y coherente en todo el módulo, eliminando el uso de `time.monotonic()` disperso en favor de una gestión centralizada y reduciendo el tamaño de las llaves en los diccionarios de caché para mejorar el rendimiento de los accesos (hash lookup) en operaciones intensivas de escaneo.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-28T14:18:58` **organizer.py** (legibilidad y documentación): He mejorado la documentación técnica del módulo `organizer.py` mediante la adición de docstrings detallados en las funciones de validación crítica y el refinamiento de la nomenclatura de variables internas (como `st_ino`/`st_dev`), clarificando el propósito de cada chequeo de seguridad y asegurando que las intenciones del código sean evidentes para futuros colaboradores, tal como exige el enfoque de legibilidad.
 - `2026-11-28T14:18:31` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de Type Hints en las funciones de la API de Windows y la clarificación de los docstrings en las estructuras de datos, facilitando la comprensión de los tipos de datos manejados en las interacciones con `ctypes`.
 - `2026-11-28T14:09:44` **healthscore.py** (legibilidad y documentación): Mejora la documentación técnica mediante docstrings más precisos en la clase `SystemMetrics` y sus métodos de validación, además de estandarizar la nomenclatura interna de las reglas de evaluación para facilitar el mantenimiento del pipeline.
-- `2026-11-28T14:09:30` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad del módulo mediante la adición de docstrings estructuradas en las funciones internas, la especificación de tipos de retorno en las funciones auxiliares de hashing y la clarificación de la intención en los pasos de procesamiento de duplicados.
-- `2026-11-28T14:09:06` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna y el tipado de `walk_files` para clarificar la lógica de prevención de recursión infinita y el manejo de rutas, además de añadir un docstring explicativo en el iterador principal para mejorar la mantenibilidad del código base.
