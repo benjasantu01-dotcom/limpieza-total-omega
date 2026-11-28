@@ -6,8 +6,8 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
-- Rechazadas por tests: 21
+- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Rechazadas por tests: 22
 - Rechazadas por guardia de seguridad: 73
 - Sin cambios (nada sustancial que mejorar): 16
 - Sin respuesta de la IA (error o límite): 203
@@ -16,28 +16,28 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 81 | 9 | 31 | 7 | 80 |
-| 2026-11-28 | 110 | 12 | 42 | 9 | 123 |
+| 2026-11-27 | 79 | 9 | 30 | 7 | 79 |
+| 2026-11-28 | 111 | 13 | 43 | 9 | 124 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
-- seguridad defensiva: **42**
 - manejo de errores y validación de entradas: **42**
-- robustez ante casos límite: **31**
-- rendimiento: **31**
+- seguridad defensiva: **41**
+- rendimiento: **32**
+- robustez ante casos límite: **30**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **21**
 - `safety.py`: **21**
 - `healthscore.py`: **19**
-- `assistant.py`: **17**
-- `quarantine.py`: **16**
-- `startup.py`: **15**
+- `quarantine.py`: **17**
+- `assistant.py`: **16**
 - `settings.py`: **15**
 - `duplicates.py`: **14**
 - `scanner.py`: **14**
+- `startup.py`: **14**
 - `branding.py`: **13**
 - `organizer.py`: **12**
 - `browser.py`: **8**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-28T15:00:03` **quarantine.py** (rendimiento): Se optimizó el rendimiento del cálculo de hashes y la validación de archivos al implementar `_get_cache_key` y caches persistentes, reduciendo llamadas redundantes a `stat()` y operaciones de I/O en `_get_sha256` y `_is_file_in_use_by_system`.
 - `2026-11-28T14:49:12` **duplicates.py** (rendimiento): Optimicé el rendimiento de `group_by_size` eliminando la creación de objetos `Path` innecesarios y redundantes mediante el uso de `os.path.getsize` y `os.scandir` directamente, evitando así la sobrecarga de instanciar `Path` y realizar chequeos de sistema en cada iteración del bucle principal.
 - `2026-11-28T14:48:47` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `_collect_summary_data` evitando llamadas redundantes a `path.resolve()` y `path.exists()` dentro del bucle crítico, reemplazándolas por comparaciones de rutas relativas calculadas una sola vez.
 - `2026-11-28T14:39:10` **assistant.py** (rendimiento): Optimicé el cálculo de `active_problems` eliminando la recreación innecesaria de tuplas y la búsqueda repetitiva mediante el uso de un `frozenset` precalculado para los filtros, además de mejorar la eficiencia del acceso al mapa de criterios evitando la creación de listas intermedias.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-28T14:08:00` **browser.py** (legibilidad y documentación): Documenté con docstrings claros y tipado los métodos internos de `DirectoryScanner` para esclarecer la lógica de seguridad y recursión, facilitando el mantenimiento y auditoría del módulo.
 - `2026-11-28T13:59:19` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación mediante docstrings detallados en funciones de bajo nivel que carecían de contexto explicativo, clarificando la intención y el uso esperado de las transformaciones geométricas y de color.
 - `2026-11-28T13:57:56` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` y `save` mediante la validación explícita de `json.loads` y el manejo de excepciones de I/O, asegurando que cualquier entrada maliciosa o corrupta sea descartada antes de procesarla, cumpliendo con las reglas de seguridad al no usar `ensure_safe_to_modify` como condicional de control.
-- `2026-11-28T13:49:19` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas de archivo (`check_empty_file`, `check_recent_executable_in_downloads`) validando explícitamente que los argumentos opcionales `entry` y `stats` no sean `None` antes de su uso, evitando posibles excepciones `AttributeError` en tiempo de ejecución.

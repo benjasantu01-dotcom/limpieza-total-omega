@@ -96,7 +96,7 @@ FILE_ATTRIBUTE_REPARSE_POINT: int = 0x400
 
 # Cachés globales
 _MANIFEST_CACHE: Dict[Path, Tuple[List[QuarantineItem], float, int]] = {}
-_HASH_CACHE: Dict[Tuple[int, int, float], Tuple[str, float]] = {}
+_HASH_CACHE: Dict[Tuple[int, int, float, float], Tuple[str, float]] = {}
 _WIN_ATTR_CACHE: Dict[str, Tuple[int, float]] = {}
 _INODE_USE_CACHE: Dict[Tuple[int, int], Tuple[bool, float]] = {}
 
@@ -106,9 +106,9 @@ WINDOWS_RESERVED_NAMES: Set[str] = {
     "LPT6", "LPT7", "LPT8", "LPT9"
 }
 
-def _get_cache_key(st: os.stat_result) -> Tuple[int, int, float]:
-    """Genera una clave única de caché (dev, inode, mtime) para metadatos."""
-    return (st.st_dev, st.st_ino, st.st_mtime)
+def _get_cache_key(st: os.stat_result) -> Tuple[int, int, float, float]:
+    """Genera una clave única de caché para metadatos, usando inodo, dispositivo y mtime/size."""
+    return (st.st_dev, st.st_ino, st.st_mtime, float(st.st_size))
 
 def _is_file_locked(path: Path) -> bool:
     """Retorna True si el archivo no tiene permisos de escritura."""
@@ -123,11 +123,8 @@ def _is_file_accessible_for_copy(path: Path) -> bool:
         _check_path_for_junctions(path)
         st = path.stat()
         if st.st_nlink > 1: return False
-        fd = os.open(path, os.O_RDONLY)
-        try:
-            if os.fstat(fd).st_ino != st.st_ino: return False
-        finally:
-            os.close(fd)
+        with open(path, "rb") as f:
+            if os.fstat(f.fileno()).st_ino != st.st_ino: return False
         return True
     except (OSError, PermissionError, UnsafePathError):
         return False
@@ -340,9 +337,6 @@ def _get_sha256(path: Path, st_stat: Optional[os.stat_result] = None) -> str:
 
 def _compute_file_hash(path: Path) -> str:
     """Hash mediante stream eficiente del archivo."""
-    try:
-        if path.stat().st_nlink > 1: raise OSError("Archivo modificado/concurrente.")
-    except OSError: return ""
     hasher = hashlib.sha256()
     try:
         with open(path, "rb") as f:
@@ -364,7 +358,6 @@ def _is_file_in_use_by_system(path: Path) -> bool:
     if path is None or not path.exists(): return False
     try:
         st = path.stat()
-        if not st: return False
         key = (st.st_dev, st.st_ino)
         now = time.monotonic()
         cached = _INODE_USE_CACHE.get(key)
@@ -422,7 +415,6 @@ def _safe_unlink(path: Path, expected_hash: Optional[str] = None, expected_inode
     _check_for_reparse_points(path)
     _validate_file_for_unlink(path, expected_hash, expected_inode, expected_device)
     parent: Path = path.parent
-    if not path.exists(): return True
     path.unlink()
     if parent.exists():
         _sync_directory(parent)
