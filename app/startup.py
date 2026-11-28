@@ -274,6 +274,8 @@ class StartupEntry:
         if path_raw in _RESOLVED_PATH_CACHE: return _RESOLVED_PATH_CACHE[path_raw]
         if not self._is_path_well_formed(path_raw) or self._is_path_suspicious(path_raw):
             return ""
+        if self._is_reserved_device_name(path_raw):
+            return ""
             
         try:
             norm: str = os.path.normpath(path_raw)
@@ -457,6 +459,9 @@ def _is_valid_registry_path(path_str: str) -> bool:
         
     try:
         clean_str: str = path_str.strip(' "')
+        if any(c in clean_str for c in SUSPICIOUS_CHARS):
+            _REGISTRY_PATH_CACHE[path_str] = False
+            return False
         if clean_str.startswith(("\\\\.\\", "\\\\?\\")):
             _REGISTRY_PATH_CACHE[path_str] = False
             return False

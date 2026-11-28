@@ -207,6 +207,10 @@ class _SettingsManager:
                 if not parent_dir.exists() or not parent_dir.is_dir(): return False
                 if not self._has_free_space(parent_dir): return False
                 
+                # Pre-verificación de integridad antes de reemplazar: que no sea un hard link múltiple
+                if resolved_path.exists():
+                    if resolved_path.stat().st_nlink > 1: return False
+
                 temp_path = parent_dir / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 
