@@ -140,7 +140,7 @@ class MEMORYSTATUSEX(ctypes.Structure):
     ]
 
 class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
-    """Estructura PSAPI para consultar contadores de memoria de un proceso específico."""
+    """Estructura PSAPI de Windows para consultar contadores de memoria de un proceso."""
     _fields_: List[Tuple[str, Any]] = [
         ("cb", wintypes.DWORD),
         ("PageFaultCount", wintypes.DWORD),
@@ -310,7 +310,7 @@ def parse_windows_process_csv(raw_csv_text: str, limit: int = 10) -> List[Proces
     return heapq.nlargest(limit, results)
 
 def _read_windows_snapshot() -> MemorySnapshot:
-    """Obtiene el estado de memoria del sistema mediante la API nativa de Windows (GlobalMemoryStatusEx)."""
+    """Obtiene el estado de memoria del sistema mediante la API nativa de Windows."""
     if WindowsAPI.kernel32 is None or not hasattr(WindowsAPI.kernel32, "GlobalMemoryStatusEx"): 
         return _EMPTY_SNAPSHOT
     mem_status = _create_mem_status_ex()
