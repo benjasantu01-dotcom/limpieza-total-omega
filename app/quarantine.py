@@ -785,6 +785,7 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
         h, i, d, mtime = _write_temp_to_final(source, destination)
         ensure_safe_to_modify(destination, allow_sensitive=True)
         _verify_post_isolation_integrity(destination, h, i, d)
+        _sync_directory(destination.parent)
         return h, i, d, mtime
     except (OSError, UnsafePathError, RuntimeError) as e:
         raise RuntimeError(f"Falla atómica: {e}")

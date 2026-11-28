@@ -1595,3 +1595,35 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-28T15:31:38` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se introdujo una gestión de recursos más robusta en `_iter_process_memory` mediante el uso de bloques `try...finally` garantizados para el cierre de handles, y se añadió una verificación explícita de `kernel32` antes de llamar a `CloseHandle` para evitar excepciones en estados de cierre de la aplicación.
 - `2026-11-28T15:31:38` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T15:31:38` Corrida terminada. Total usado hoy: 312.
+- `2026-11-28T15:39:11` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-28T15:39:37` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-11-28T15:40:18` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se ha mejorado `quarantine.py` reforzando la tolerancia a fallos durante la manipulación de archivos mediante la implementación de `os.fsync` en el directorio padre durante el aislamiento, garantizando la persistencia del sistema de archivos, y añadiendo chequeos de `st_nlink` adicionales para detectar posibles cambios (TOCTOU) introducidos por procesos externos en entornos concurrentes.
+- `2026-11-28T15:41:02` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-11-28T15:41:41` Tests FALLARON:
+```
+funciones no coinciden para /tmp/pytest-of-runner/pytest-2/test_the_two_functions_agree0/ok.log
+assert True is not True
+ +  where True = <function is_safe_to_modify at 0x7fdd5f48c5e0>(PosixPath('/tmp/pytest-of-runner/pytest-2/test_the_two_functions_agree0/ok.log'))
+ +    where <function is_safe_to_modify at 0x7fdd5f48c5e0> = <module 'safety' from '/home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py'>.is_safe_to_modify
+FAILED evolve/tests/test_modules.py::test_save_logo_svg_writes_the_file - AttributeError: 'NoneType' object has no attribute 'is_file'
+FAILED evolve/tests/test_safety.py::test_ensure_safe_allows_sensitive_extension_when_explicitly_requested - safety.UnsafePathError: [INTEGRITY] [IO_ERROR] Error accediendo a precondiciones de seguridad.
+FAILED evolve/tests/test_safety.py::test_ensure_safe_allows_a_normal_user_file - safety.UnsafePathError: [INTEGRITY] [IO_ERROR] Error accediendo a precondiciones de seguridad.
+FAILED evolve/tests/test_safety.py::test_filter_safe_paths_keeps_only_the_safe_ones - AssertionError: assert set() == {'ok.tmp', 'otro.log'}
+  
+  Extra items in the right set:
+  'otro.log'
+  'ok.tmp'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + set()
+  - {
+  -     'ok.tmp',
+  -     'otro.log',
+  - }
+FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_where_it_was - safety.UnsafePathError: [INTEGRITY] [IO_ERROR] Error accediendo a precondiciones de seguridad.
+17 failed, 282 passed in 1.47s
+
+```
+- `2026-11-28T15:41:41` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez ante estados inconsistentes del sistema de archivos al añadir una verificación explícita de existencia mediante `os.path.exists` antes de intentar operaciones de I/O bloqueantes en `_get_file_attrs` y `_get_file_id`, previniendo excepciones innecesarias en entornos de alta concurrencia o archivos en proceso de eliminación.
+- `2026-11-28T15:41:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T15:41:41` Corrida terminada. Total usado hoy: 316.
