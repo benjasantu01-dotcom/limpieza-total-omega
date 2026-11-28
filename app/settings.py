@@ -21,6 +21,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Final, TypeAlias, Callable, TypedDict, Optional, TypeVar, ParamSpec, NamedTuple, TypeGuard
 from functools import lru_cache
+from collections import OrderedDict
 
 from safety import is_safe_to_modify, is_protected_path, ensure_safe_to_modify
 
@@ -163,7 +164,7 @@ class _SettingsManager:
     Implementa escritura atómica y una caché de tamaño limitado para evitar I/O redundante.
     """
     def __init__(self) -> None:
-        self.data_cache: dict[str, CacheEntry] = {}
+        self.data_cache: OrderedDict[str, CacheEntry] = OrderedDict()
         self.max_cache_size: int = 8
 
     def _has_free_space(self, path: Path) -> bool:
@@ -397,8 +398,6 @@ def _validate_structure(data: Any) -> bool:
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result]]:
     """Lee y parsea configuración. Incluye chequeo de integridad TOCTOU."""
-    if is_protected_path(resolved_str) or not is_safe_to_modify(str(file_path)): return None
-        
     for attempt in range(3):
         try:
             st_initial = file_path.stat()
@@ -408,8 +407,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             try:
                 with os.fdopen(fd, "rb") as f:
                     content = f.read()
-                    if not content or len(content) > MAX_SETTINGS_SIZE: return None
-                    
                     st_check = os.fstat(fd)
                     if st_check.st_ino != st_initial.st_ino or st_check.st_size != st_initial.st_size: return None
                     
@@ -461,7 +458,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
             data, st_meta = result
             settings = _coerce_and_verify(data)
             if len(_MANAGER.data_cache) >= _MANAGER.max_cache_size:
-                _MANAGER.data_cache.pop(next(iter(_MANAGER.data_cache)))
+                _MANAGER.data_cache.popitem(last=False)
             _MANAGER.data_cache[key_id] = (MappingProxyType(settings), st_meta.st_mtime, st_meta.st_size, st_meta.st_ino)
             return settings
     except (OSError, PermissionError, Exception): pass

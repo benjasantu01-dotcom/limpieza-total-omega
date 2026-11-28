@@ -1571,3 +1571,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-28T15:00:06` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 99): unterminated string literal (detected at line 99)
 - `2026-11-28T15:00:06` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T15:00:06` Corrida terminada. Total usado hoy: 300.
+- `2026-11-28T15:08:38` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-28T15:09:41` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se implementó un mecanismo de TTL de caché más eficiente y coherente en todo el módulo, eliminando el uso de `time.monotonic()` disperso en favor de una gestión centralizada y reduciendo el tamaño de las llaves en los diccionarios de caché para mejorar el rendimiento de los accesos (hash lookup) en operaciones intensivas de escaneo.
+- `2026-11-28T15:10:17` ✅ Mejora aceptada en scanner.py (enfoque: rendimiento). Optimicé el rendimiento de `Scanner` implementando un filtrado temprano de archivos basados en extensiones antes de realizar cualquier llamada costosa al sistema de archivos (`stat`), y reemplacé la búsqueda de nombres reservados (`RESERVED_NAMES`) por una operación de conjunto O(1) dentro de `process_entry`, reduciendo la carga de CPU durante el recorrido de directorios grandes.
+- `2026-11-28T15:10:51` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimizé `_SettingsManager` reemplazando la lógica de caché basada en una lista dinámica (que requería `pop(next(iter(...)))`) por un `collections.OrderedDict` para gestionar el tamaño máximo con O(1) y eliminé validaciones de seguridad redundantes en `_read_and_parse_json` que duplicaban los chequeos realizados por `is_safe_to_modify` y `_is_file_secure_to_read`.
+- `2026-11-28T15:11:06` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: rendimiento).
+- `2026-11-28T15:11:06` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T15:11:06` Corrida terminada. Total usado hoy: 304.

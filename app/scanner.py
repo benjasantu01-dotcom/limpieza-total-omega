@@ -241,7 +241,9 @@ class Scanner:
 
     def _has_invalid_name(self, name: str) -> bool:
         """Determina si el nombre de archivo viola convenciones del sistema de archivos Windows."""
-        return bool(not name or any(c in name for c in INVALID_CHARS) or name.split('.')[0].upper() in RESERVED_NAMES or RTL_CHAR_RE.search(name))
+        if not name or any(c in name for c in INVALID_CHARS) or RTL_CHAR_RE.search(name):
+            return True
+        return name.split('.')[0].upper() in RESERVED_NAMES
 
     def _is_reparse_point(self, entry: os.DirEntry) -> bool:
         """Determina mediante el atributo Reparse Point si la entrada es un Junction o Symlink."""
@@ -270,18 +272,20 @@ class Scanner:
         Analiza un nodo del sistema de archivos. Si es directorio, lo encola; si es archivo, lo evalúa.
         """
         try:
+            # 1. Filtro rápido de nombre antes de cualquier llamada a SO
             if self._has_invalid_name(entry.name): return
             
-            # Verificar si es directorio o archivo mediante metadatos locales de DirEntry
+            # 2. Distinción rápida entre tipos
             if entry.is_dir(follow_symlinks=False):
                 norm_path = _get_canonical_path(entry.path)
                 if self._is_safe_entry(entry, norm_path):
                     self._handle_directory(entry, stack, depth, visited, norm_path)
-            elif entry.is_file(follow_symlinks=False):
-                if self._is_relevant_extension(entry.name) and not entry.is_symlink():
+            
+            # 3. Filtrado por extensión antes de realizar stat (costoso)
+            elif entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name):
+                if not entry.is_symlink():
                     self._run_file_heuristics(Path(entry.path), entry)
         except (PermissionError, OSError, ValueError, TypeError):
-            # Fallo en el acceso a la entrada específica: se descarta de forma segura
             return
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
