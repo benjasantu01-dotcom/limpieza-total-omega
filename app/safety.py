@@ -994,7 +994,7 @@ def _validate_volume_integrity(path: Path) -> None:
     except UnsafePathError:
         raise
     except (OSError, PermissionError, AttributeError, TypeError):
-        raise UnsafePathError("Error validando integridad de volumen.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT)
+        raise UnsafePathError("Error validando integridad de volumen.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationErrorCode.ENVIRONMENT)
 
 @lru_cache(maxsize=512)
 def _normalize_resolved(path_str: str) -> Path:
@@ -1425,28 +1425,22 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
     return Path(path)
 
 def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
-    """
-    Auditoría rápida de alto nivel sobre la ruta. 
-    Se utiliza una estructura de guardias explícita para mejorar la claridad.
-    """
+    """Auditoría de alto nivel basada en reglas declarativas."""
+    rules = [
+        (_is_volume_busy_or_invalid(str(p)), "Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR),
+        (len(p.parts) <= 1, "Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS),
+        (p.name.lower() in _KERNEL_PROTECTED_FILES, "Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
+        (is_protected_path(str(p)), "Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
+        (not allow_sensitive and is_sensitive_file(p), "Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS)
+    ]
+    
+    for condition, msg, code in rules:
+        if condition:
+            return PathValidationResult(False, UnsafePathError(msg, code, SafetyValidationCategory.ENVIRONMENT))
+            
     if "~" in p.name and any(protected.upper() in str(p).upper() for protected in PROTECTED_DIR_NAMES):
         return PathValidationResult(False, UnsafePathError("Uso de alias 8.3 en zona crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
-                
-    if _is_volume_busy_or_invalid(str(p)):
-        return PathValidationResult(False, UnsafePathError("Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT))
-    
-    if len(p.parts) <= 1:
-        return PathValidationResult(False, UnsafePathError("Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.ENVIRONMENT))
-    
-    if p.name.lower() in _KERNEL_PROTECTED_FILES:
-        return PathValidationResult(False, UnsafePathError("Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
-    
-    if is_protected_path(str(p)):
-        return PathValidationResult(False, UnsafePathError("Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
-    
-    if not allow_sensitive and is_sensitive_file(p):
-        return PathValidationResult(False, UnsafePathError("Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS, SafetyValidationCategory.ENVIRONMENT))
-        
+
     if os.name == 'nt':
         drive_type = _get_drive_type(str(p.anchor))
         if drive_type in (DRIVE_REMOVABLE, DRIVE_REMOTE):
@@ -1464,7 +1458,7 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
     path_str = str(path).strip()
     
     if path_str.startswith(("//", "\\\\")) and not _is_unc_path(path_str):
-        return PathValidationResult(False, UnsafePathError("Ruta mal formada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
+        return PathValidationResult(False, UnsafePathError("Ruta mal formada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE) )
     if _has_invalid_chars(path_str):
         return PathValidationResult(False, UnsafePathError("Caracteres prohibidos o secuencia de ofuscación detectada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
     if _is_cache_valid(_STRUCTURAL_CACHE, path_str):
