@@ -405,7 +405,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
         if pid <= 0 or _is_system_process(pid): continue
         
         handle = _get_process_handle(pid, WinAccessMasks.QUERY_FULL)
-        if not handle or handle is None: continue
+        if not handle: continue
         
         try:
             ws = _get_process_memory_counters(handle, pmc)
@@ -414,7 +414,8 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
                 proc_name = name_buf.value if res > 0 else f"PID-{pid}"
                 yield ProcessMemory(proc_name, pid, BytesValue(ws))
         finally:
-            WindowsAPI.kernel32.CloseHandle(handle)
+            if WindowsAPI.kernel32:
+                WindowsAPI.kernel32.CloseHandle(handle)
 
 def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
     """Captura los N procesos con mayor uso de RAM del sistema."""
@@ -471,7 +472,7 @@ def trim_working_set(pid: int | str) -> Tuple[bool, str]:
         return False, "Proceso protegido por el sistema."
     
     handle = _get_process_handle(target_pid, WinAccessMasks.TRIM_REQUIRED)
-    if not handle or handle is None:
+    if not handle:
         return False, "Acceso denegado, proceso no encontrado o ruta restringida."
     
     try:
@@ -481,4 +482,5 @@ def trim_working_set(pid: int | str) -> Tuple[bool, str]:
     except Exception:
         return False, "Error interno al ejecutar la operación."
     finally:
-        WindowsAPI.kernel32.CloseHandle(handle)
+        if WindowsAPI.kernel32:
+            WindowsAPI.kernel32.CloseHandle(handle)

@@ -274,9 +274,6 @@ _NORMALIZATION_BASE: Final[int] = sum(p.weight for p in PIPELINE_DEFINITIONS if 
 class SystemMetrics:
     """
     Contenedor inmutable de telemetría del sistema.
-    
-    Implementa validación en cascada mediante __post_init__ y __setattr__ para garantizar 
-    que los valores de entrada no excedan los límites definidos en _METRIC_LIMITS.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -291,11 +288,8 @@ class SystemMetrics:
     def __post_init__(self) -> None: 
         """Valida recursivamente todas las métricas tras la inicialización del objeto."""
         for f in _ALL_METRICS:
-            try:
-                raw_val = getattr(self, f, 0.0)
-                self._set_validated_field(f, raw_val)
-            except AttributeError:
-                continue
+            raw_val = getattr(self, f, 0.0)
+            self._set_validated_field(f, raw_val)
         self.validate()
 
     def _set_validated_field(self, name: str, value: Any) -> None:
@@ -326,7 +320,7 @@ class SystemMetrics:
 
     def validate(self) -> None:
         """Verifica la integridad de los datos almacenados; marca el estado _is_valid."""
-        valid = all(_is_finite_numeric(getattr(self, f, 0.0)) for f in _ALL_METRICS)
+        valid = all(hasattr(self, f) and _is_finite_numeric(getattr(self, f)) for f in _ALL_METRICS)
         super().__setattr__("_is_valid", valid)
 
     @property
@@ -377,8 +371,10 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     if metrics.quarantined_count > 0:
         if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 
             recommendations.append(msg)
-        
-    final_score = int(_clamp((total_points * 100.0) / _NORMALIZATION_BASE, 0.0, 100.0))
+    
+    # Previene división por cero en entornos de testing donde PIPELINE_DEFINITIONS sea modificado
+    divisor = _NORMALIZATION_BASE if _NORMALIZATION_BASE > 0 else 1
+    final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
             
     return HealthResult(
         score=final_score, grade=grade_for_score(final_score), 

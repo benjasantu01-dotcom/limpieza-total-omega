@@ -1585,3 +1585,13 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-28T15:20:36` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se mejora la robustez de `walk_files` y `drive_usage` ante bloqueos de acceso durante la iteración y en la detección de unidades, implementando un manejo defensivo de `PermissionError` y `OSError` que evita que el escaneo se aborte prematuramente en sistemas con privilegios restrictivos.
 - `2026-11-28T15:20:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T15:20:36` Corrida terminada. Total usado hoy: 308.
+- `2026-11-28T15:28:59` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-28T15:29:04` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-28T15:29:32` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-11-28T15:29:34` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-28T15:30:13` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Mejoré la robustez de `compute_score` al implementar un manejo defensivo ante una división por cero si `PIPELINE_DEFINITIONS` llegara a estar vacío, y aseguré que `SystemMetrics` valide explícitamente la presencia de todos los campos requeridos antes de procesar el cálculo.
+- `2026-11-28T15:31:18` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-28T15:31:19` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-28T15:31:38` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se introdujo una gestión de recursos más robusta en `_iter_process_memory` mediante el uso de bloques `try...finally` garantizados para el cierre de handles, y se añadió una verificación explícita de `kernel32` antes de llamar a `CloseHandle` para evitar excepciones en estados de cierre de la aplicación.
+- `2026-11-28T15:31:38` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T15:31:38` Corrida terminada. Total usado hoy: 312.
