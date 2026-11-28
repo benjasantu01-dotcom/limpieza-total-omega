@@ -397,25 +397,25 @@ def _validate_structure(data: Any) -> bool:
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result]]:
-    """Lee y parsea configuración. Incluye chequeo de integridad TOCTOU."""
+    """Lee y parsea configuración. Incluye chequeo de integridad TOCTOU y cierre seguro de fd."""
     for attempt in range(3):
+        fd: int = -1
         try:
             st_initial = file_path.stat()
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
             fd = os.open(file_path, os.O_RDONLY)
-            try:
-                with os.fdopen(fd, "rb") as f:
-                    content = f.read()
-                    st_check = os.fstat(fd)
-                    if st_check.st_ino != st_initial.st_ino or st_check.st_size != st_initial.st_size: return None
-                    
-                    data = json.loads(content.decode("utf-8"))
-                    if not _validate_structure(data): return None
-                return data, st_check
-            except (json.JSONDecodeError, UnicodeDecodeError, MemoryError, IOError):
-                return None
-        except (OSError, PermissionError):
+            st_check = os.fstat(fd)
+            if st_check.st_ino != st_initial.st_ino or st_check.st_size != st_initial.st_size: return None
+            
+            with os.fdopen(fd, "rb") as f:
+                fd = -1 # El contexto cierra el fd
+                content = f.read()
+                data = json.loads(content.decode("utf-8"))
+                if not _validate_structure(data): return None
+            return data, st_check
+        except (json.JSONDecodeError, UnicodeDecodeError, MemoryError, IOError, OSError, PermissionError):
+            if fd != -1: os.close(fd)
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
                 continue

@@ -327,7 +327,6 @@ SYSTEM_PROMPT: Final[str] = (
     "- Máximo 6 líneas."
 )
 
-_ENDPOINT_BASE: Final[str] = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 _TIMEOUT_SECONDS: Final[int] = 30
 _API_HOST_ROOT: Final[str] = "generativelanguage.googleapis.com"
 
@@ -871,25 +870,17 @@ def _build_payload(question: str, context_text: str) -> Optional[bytes]:
 
 def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
     """Valida la estructura del JSON de respuesta de Gemini evitando inyecciones o errores."""
+    if not isinstance(data, dict): return None
     try:
-        if not isinstance(data, dict): return None
-        
         candidates = data.get("candidates")
-        if not isinstance(candidates, list) or len(candidates) != 1: return None
+        if not isinstance(candidates, list) or not candidates: return None
         
         first = candidates[0]
-        if not isinstance(first, dict) or first.get("finishReason") != "STOP": return None
+        content = first.get("content", {})
+        parts = content.get("parts", [])
+        if not parts or not isinstance(parts[0], dict): return None
         
-        content = first.get("content")
-        if not isinstance(content, dict): return None
-        
-        parts = content.get("parts")
-        if not isinstance(parts, list) or len(parts) != 1: return None
-        
-        part_data = parts[0]
-        if not isinstance(part_data, dict): return None
-        
-        text = part_data.get("text")
+        text = parts[0].get("text")
         if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH or _contains_forbidden_patterns(text): return None
         
         return text if _ensure_safe_text(text) else None
@@ -903,12 +894,11 @@ def _call_gemini(question: str, context_text: str, api_key: str, model: str) -> 
     payload = _build_payload(question, context_text)
     if not payload: return None
     
-    # Construcción segura de URL: separar host de parametros
-    base_url = f"https://{_API_HOST_ROOT}/v1beta/models/{model}:generateContent"
-    parsed_url = f"{base_url}?key={urllib.parse.quote(api_key)}"
+    # Construcción segura de URL: Host fijo estricto
+    url = f"https://{_API_HOST_ROOT}/v1beta/models/{model}:generateContent?key={urllib.parse.quote(api_key)}"
     
     req = urllib.request.Request(
-        parsed_url, 
+        url, 
         data=payload, 
         headers={"Content-Type": "application/json", "Accept": "application/json"}, 
         method="POST"
@@ -916,12 +906,9 @@ def _call_gemini(question: str, context_text: str, api_key: str, model: str) -> 
     
     try:
         with urllib.request.urlopen(req, timeout=_TIMEOUT_SECONDS) as res:
-            if res.status != 200: 
-                logging.error(f"Gemini API error: Status {res.status}")
-                return None
-            data = json.load(res)
-            return _extract_text_from_gemini_json(data)
-    except (urllib.error.HTTPError, urllib.error.URLError, json.JSONDecodeError, Exception) as e:
+            if res.status != 200: return None
+            return _extract_text_from_gemini_json(json.load(res))
+    except Exception as e:
         logging.error(f"Error durante llamada a Gemini: {e}")
         return None
 

@@ -272,27 +272,26 @@ class Scanner:
         Analiza un nodo del sistema de archivos. Si es directorio, lo encola; si es archivo, lo evalúa.
         """
         try:
-            # 1. Filtro rápido de nombre antes de cualquier llamada a SO
             if self._has_invalid_name(entry.name): return
             
-            # 2. Distinción rápida entre tipos
-            if entry.is_dir(follow_symlinks=False):
+            # Comprobación de tipo con manejo de errores de SO
+            is_dir = entry.is_dir(follow_symlinks=False)
+            
+            if is_dir:
                 norm_path = _get_canonical_path(entry.path)
                 if self._is_safe_entry(entry, norm_path):
                     self._handle_directory(entry, stack, depth, visited, norm_path)
             
-            # 3. Filtrado por extensión antes de realizar stat (costoso)
             elif entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name):
                 if not entry.is_symlink():
                     self._run_file_heuristics(Path(entry.path), entry)
-        except (PermissionError, OSError, ValueError, TypeError):
+        except (PermissionError, OSError, ValueError, TypeError) as e:
+            logger.debug(f"Acceso denegado o error de sistema en {entry.path}: {e}")
             return
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
         """Ejecuta toda la suite de heurísticas sobre el archivo detectado, aplicando caché de estados."""
         path_str = entry.path
-        
-        # Recuperar o cachear metadatos para evitar syscalls redundantes
         stats = self.attr_cache.get(path_str) or _safe_stat(entry)
         if not _is_valid_stat(stats): 
             return
@@ -346,7 +345,8 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
                 with os.scandir(current_dir) as it:
                     for entry in it:
                         scanner.process_entry(entry, stack, depth, visited)
-            except (PermissionError, OSError, ValueError, TypeError, FileNotFoundError):
+            except (PermissionError, OSError, ValueError, TypeError, FileNotFoundError) as e:
+                logger.debug(f"No se pudo listar el directorio {current_dir}: {e}")
                 continue
         return scanner.results
     except (OSError, RuntimeError, ValueError, TypeError): return []

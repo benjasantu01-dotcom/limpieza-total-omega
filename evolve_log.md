@@ -1627,3 +1627,35 @@ FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_wher
 - `2026-11-28T15:41:41` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez ante estados inconsistentes del sistema de archivos al añadir una verificación explícita de existencia mediante `os.path.exists` antes de intentar operaciones de I/O bloqueantes en `_get_file_attrs` y `_get_file_id`, previniendo excepciones innecesarias en entornos de alta concurrencia o archivos en proceso de eliminación.
 - `2026-11-28T15:41:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T15:41:41` Corrida terminada. Total usado hoy: 316.
+- `2026-11-28T15:49:23` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-28T15:49:52` ✅ Mejora aceptada en scanner.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez ante errores de acceso a disco en `process_entry` y `scan_directory` añadiendo un manejo de excepciones más granular y defensivo, asegurando que los errores de sistema no interrumpan el flujo de escaneo pero se registren adecuadamente para su auditoría.
+- `2026-11-28T15:49:53` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-28T15:50:26` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Mejora la resiliencia ante errores de entrada y concurrencia en `_read_and_parse_json` al manejar explícitamente posibles bloqueos de archivos en uso (common en Windows) y estados corruptos, añadiendo un `try-finally` para asegurar el cierre de descriptores de archivos incluso ante excepciones inesperadas.
+- `2026-11-28T15:50:55` Tests FALLARON:
+```
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+.........................................F.............................. [ 72%]
+........................................................................ [ 96%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+_______________ test_executable_extracted_from_unquoted_command ________________
+
+    def test_executable_extracted_from_unquoted_command():
+>       assert startup.StartupEntry("X", "/usr/bin/app --flag", "reg").executable == "/usr/bin/app"
+E       AssertionError: assert '' == '/usr/bin/app'
+E         
+E         - /usr/bin/app
+
+evolve/tests/test_modules.py:664: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_command - AssertionError: assert '' == '/usr/bin/app'
+  
+  - /usr/bin/app
+1 failed, 298 passed in 1.64s
+
+```
+- `2026-11-28T15:50:55` ❌ Mejora descartada en startup.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez de `StartupEntry._resolve_path_from_command` añadiendo una validación explícita para evitar que rutas que contienen caracteres de control o formato inválido (como múltiples barras iniciales que no sean UNC válidos, o caracteres fuera del rango imprimible) causen errores en `Path.resolve()` o inyecciones de comandos, fortaleciendo la sanitización en el punto de entrada de los datos del registro.
+- `2026-11-28T15:51:18` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Mejoré la seguridad en la deserialización y el transporte de datos hacia el motor Gemini, reforzando la validación del JSON de respuesta y restringiendo la URL de consulta mediante una lista blanca estricta de componentes de host para evitar cualquier redirección o manipulación de parámetros.
+- `2026-11-28T15:51:18` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T15:51:18` Corrida terminada. Total usado hoy: 320.

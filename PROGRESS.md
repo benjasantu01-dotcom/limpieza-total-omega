@@ -6,36 +6,36 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
-- Rechazadas por tests: 21
+- Mejoras aceptadas: **194** (38.5% de aceptación)
+- Rechazadas por tests: 22
 - Rechazadas por guardia de seguridad: 72
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 204
+- Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 72 | 7 | 27 | 7 | 75 |
-| 2026-11-28 | 119 | 14 | 45 | 9 | 129 |
+| 2026-11-27 | 72 | 7 | 27 | 7 | 71 |
+| 2026-11-28 | 122 | 15 | 45 | 9 | 129 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
 - manejo de errores y validación de entradas: **42**
+- robustez ante casos límite: **37**
 - rendimiento: **35**
-- robustez ante casos límite: **35**
-- seguridad defensiva: **34**
+- seguridad defensiva: **35**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **21**
 - `safety.py`: **21**
 - `healthscore.py`: **19**
-- `assistant.py`: **17**
+- `assistant.py`: **18**
 - `quarantine.py`: **17**
-- `settings.py`: **15**
-- `scanner.py`: **14**
+- `settings.py`: **16**
+- `scanner.py`: **15**
 - `startup.py`: **14**
 - `duplicates.py`: **13**
 - `branding.py`: **13**
@@ -45,6 +45,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-28T15:51:18` **assistant.py** (seguridad defensiva): Mejoré la seguridad en la deserialización y el transporte de datos hacia el motor Gemini, reforzando la validación del JSON de respuesta y restringiendo la URL de consulta mediante una lista blanca estricta de componentes de host para evitar cualquier redirección o manipulación de parámetros.
+- `2026-11-28T15:50:26` **settings.py** (robustez ante casos límite): Mejora la resiliencia ante errores de entrada y concurrencia en `_read_and_parse_json` al manejar explícitamente posibles bloqueos de archivos en uso (common en Windows) y estados corruptos, añadiendo un `try-finally` para asegurar el cierre de descriptores de archivos incluso ante excepciones inesperadas.
+- `2026-11-28T15:49:52` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez ante errores de acceso a disco en `process_entry` y `scan_directory` añadiendo un manejo de excepciones más granular y defensivo, asegurando que los errores de sistema no interrumpan el flujo de escaneo pero se registren adecuadamente para su auditoría.
 - `2026-11-28T15:40:18` **quarantine.py** (robustez ante casos límite): Se ha mejorado `quarantine.py` reforzando la tolerancia a fallos durante la manipulación de archivos mediante la implementación de `os.fsync` en el directorio padre durante el aislamiento, garantizando la persistencia del sistema de archivos, y añadiendo chequeos de `st_nlink` adicionales para detectar posibles cambios (TOCTOU) introducidos por procesos externos en entornos concurrentes.
 - `2026-11-28T15:31:38` **memory.py** (robustez ante casos límite): Se introdujo una gestión de recursos más robusta en `_iter_process_memory` mediante el uso de bloques `try...finally` garantizados para el cierre de handles, y se añadió una verificación explícita de `kernel32` antes de llamar a `CloseHandle` para evitar excepciones en estados de cierre de la aplicación.
 - `2026-11-28T15:30:13` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `compute_score` al implementar un manejo defensivo ante una división por cero si `PIPELINE_DEFINITIONS` llegara a estar vacío, y aseguré que `SystemMetrics` valide explícitamente la presencia de todos los campos requeridos antes de procesar el cálculo.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-28T14:49:12` **duplicates.py** (rendimiento): Optimicé el rendimiento de `group_by_size` eliminando la creación de objetos `Path` innecesarios y redundantes mediante el uso de `os.path.getsize` y `os.scandir` directamente, evitando así la sobrecarga de instanciar `Path` y realizar chequeos de sistema en cada iteración del bucle principal.
 - `2026-11-28T14:48:47` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `_collect_summary_data` evitando llamadas redundantes a `path.resolve()` y `path.exists()` dentro del bucle crítico, reemplazándolas por comparaciones de rutas relativas calculadas una sola vez.
 - `2026-11-28T14:39:10` **assistant.py** (rendimiento): Optimicé el cálculo de `active_problems` eliminando la recreación innecesaria de tuplas y la búsqueda repetitiva mediante el uso de un `frozenset` precalculado para los filtros, además de mejorar la eficiencia del acceso al mapa de criterios evitando la creación de listas intermedias.
-- `2026-11-28T14:38:30` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a los métodos de la clase `StartupEntry` y normalizando los parámetros en los métodos de validación, facilitando la comprensión del flujo de seguridad y evitando ambigüedades en la lógica de resolución de rutas.
-- `2026-11-28T14:29:13` **safety.py** (legibilidad y documentación): Se ha mejorado la legibilidad y mantenibilidad de `safety.py` mediante la refactorización de `_validate_high_level_constraints` para convertir sus validaciones imperativas en una lista de reglas declarativas, facilitando la auditoría de las condiciones de seguridad sin alterar la lógica de negocio.
-- `2026-11-28T14:19:44` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_win_has_system_attributes` para utilizar un conjunto de flags definido explícitamente y la estandarización de docstrings, asegurando que cada función crítica explique su rol en la cadena de seguridad sin alterar el comportamiento.
