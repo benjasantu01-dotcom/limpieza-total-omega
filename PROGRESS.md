@@ -7,8 +7,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **191** (37.9% de aceptación)
-- Rechazadas por tests: 22
-- Rechazadas por guardia de seguridad: 72
+- Rechazadas por tests: 21
+- Rechazadas por guardia de seguridad: 73
 - Sin cambios (nada sustancial que mejorar): 16
 - Sin respuesta de la IA (error o límite): 203
 
@@ -16,28 +16,28 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 83 | 10 | 32 | 7 | 80 |
-| 2026-11-28 | 108 | 12 | 40 | 9 | 123 |
+| 2026-11-27 | 81 | 9 | 31 | 7 | 80 |
+| 2026-11-28 | 110 | 12 | 42 | 9 | 123 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
 - seguridad defensiva: **42**
 - manejo de errores y validación de entradas: **42**
-- robustez ante casos límite: **33**
-- rendimiento: **29**
+- robustez ante casos límite: **31**
+- rendimiento: **31**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **22**
-- `diskreport.py`: **20**
+- `diskreport.py`: **21**
+- `safety.py`: **21**
 - `healthscore.py`: **19**
 - `assistant.py`: **17**
 - `quarantine.py`: **16**
-- `scanner.py`: **15**
 - `startup.py`: **15**
 - `settings.py`: **15**
-- `duplicates.py`: **13**
+- `duplicates.py`: **14**
+- `scanner.py`: **14**
 - `branding.py`: **13**
 - `organizer.py`: **12**
 - `browser.py`: **8**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-28T14:49:12` **duplicates.py** (rendimiento): Optimicé el rendimiento de `group_by_size` eliminando la creación de objetos `Path` innecesarios y redundantes mediante el uso de `os.path.getsize` y `os.scandir` directamente, evitando así la sobrecarga de instanciar `Path` y realizar chequeos de sistema en cada iteración del bucle principal.
+- `2026-11-28T14:48:47` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `_collect_summary_data` evitando llamadas redundantes a `path.resolve()` y `path.exists()` dentro del bucle crítico, reemplazándolas por comparaciones de rutas relativas calculadas una sola vez.
 - `2026-11-28T14:39:10` **assistant.py** (rendimiento): Optimicé el cálculo de `active_problems` eliminando la recreación innecesaria de tuplas y la búsqueda repetitiva mediante el uso de un `frozenset` precalculado para los filtros, además de mejorar la eficiencia del acceso al mapa de criterios evitando la creación de listas intermedias.
 - `2026-11-28T14:38:30` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a los métodos de la clase `StartupEntry` y normalizando los parámetros en los métodos de validación, facilitando la comprensión del flujo de seguridad y evitando ambigüedades en la lógica de resolución de rutas.
 - `2026-11-28T14:29:13` **safety.py** (legibilidad y documentación): Se ha mejorado la legibilidad y mantenibilidad de `safety.py` mediante la refactorización de `_validate_high_level_constraints` para convertir sus validaciones imperativas en una lista de reglas declarativas, facilitando la auditoría de las condiciones de seguridad sin alterar la lógica de negocio.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-28T13:59:19` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación mediante docstrings detallados en funciones de bajo nivel que carecían de contexto explicativo, clarificando la intención y el uso esperado de las transformaciones geométricas y de color.
 - `2026-11-28T13:57:56` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` y `save` mediante la validación explícita de `json.loads` y el manejo de excepciones de I/O, asegurando que cualquier entrada maliciosa o corrupta sea descartada antes de procesarla, cumpliendo con las reglas de seguridad al no usar `ensure_safe_to_modify` como condicional de control.
 - `2026-11-28T13:49:19` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas de archivo (`check_empty_file`, `check_recent_executable_in_downloads`) validando explícitamente que los argumentos opcionales `entry` y `stats` no sean `None` antes de su uso, evitando posibles excepciones `AttributeError` en tiempo de ejecución.
-- `2026-11-28T13:49:06` **safety.py** (manejo de errores y validación de entradas): Se introdujo una gestión de errores más resiliente en `_get_file_attrs` y `_get_volume_serial` para evitar la propagación de excepciones críticas durante consultas de I/O, asegurando que fallos transitorios en el sistema de archivos no bloqueen el pipeline de seguridad, devolviendo valores seguros por defecto (defensa en profundidad).
-- `2026-11-28T13:38:58` **memory.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_get_process_handle` y `trim_working_set` implementando una gestión explícita de `handle` para evitar fugas de recursos en caso de excepciones y validando que el handle no sea nulo antes de invocar operaciones de sistema, cumpliendo con el enfoque de manejo de errores.

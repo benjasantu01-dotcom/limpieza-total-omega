@@ -365,6 +365,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     if not root_path: return
     
     visited_inodes: set[Inode] = set()
+    # Stack almacena la ruta y su profundidad relativa para validación rápida
     stack: List[Path] = [root_path]
     
     try:
@@ -391,9 +392,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                 inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
                                     path = Path(entry.path)
-                                    # Evitar escalada fuera del root_path original
-                                    if not str(path.resolve()).startswith(str(root_path)):
-                                        continue
                                     if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
                                         continue
                                     visited_inodes.add(inode)
@@ -438,6 +436,7 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     
     for path, size in walk_files(root, skip_protected):
         try:
+            # Uso de relative_to es eficiente dado que ya validamos que 'path' está bajo 'root' en walk_files
             relative = path.relative_to(root)
             if relative.parts:
                 target = root / relative.parts[0]

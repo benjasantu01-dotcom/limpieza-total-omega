@@ -159,15 +159,13 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
     for p in paths:
         if not p: continue
-        item = Path(p)
-        if _is_valid_candidate(item):
-            try:
-                if item.is_file():
-                    sz: int = item.stat(follow_symlinks=False).st_size
+        path_obj = Path(p)
+        if _is_valid_candidate(path_obj):
+            with suppress(OSError, PermissionError):
+                if path_obj.is_file():
+                    sz: int = os.path.getsize(path_obj)
                     if sz > 0:
-                        groups_by_size[sz].append(item)
-            except (OSError, PermissionError):
-                continue
+                        groups_by_size[sz].append(path_obj)
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
@@ -188,16 +186,17 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_dir) as it:
                 for entry in it:
                     try:
-                        p = Path(os.fsdecode(entry.path))
                         if entry.is_dir(follow_symlinks=False):
-                            queue.append((p, depth + 1))
-                        elif entry.is_file(follow_symlinks=False) and _is_valid_candidate(p):
-                            st = entry.stat()
-                            if st.st_size >= min_size:
-                                inode: Tuple[int, int] = (st.st_dev, st.st_ino)
-                                if inode not in visited_files:
-                                    visited_files.add(inode)
-                                    size_map[st.st_size].append(p)
+                            queue.append((Path(entry.path), depth + 1))
+                        elif entry.is_file(follow_symlinks=False):
+                            p = Path(entry.path)
+                            if _is_valid_candidate(p):
+                                st = entry.stat()
+                                if st.st_size >= min_size:
+                                    inode: Tuple[int, int] = (st.st_dev, st.st_ino)
+                                    if inode not in visited_files:
+                                        visited_files.add(inode)
+                                        size_map[st.st_size].append(p)
                     except (OSError, PermissionError): continue
     return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
 

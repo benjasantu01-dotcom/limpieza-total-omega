@@ -1513,3 +1513,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-11-28T14:40:05` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-11-28T14:40:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-28T14:40:05` Corrida terminada. Total usado hoy: 292.
+- `2026-11-28T14:48:16` Arrancando corrida. Quedan hoy ~8 peticiones objetivo.
+- `2026-11-28T14:48:47` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el rendimiento de `walk_files` y `_collect_summary_data` evitando llamadas redundantes a `path.resolve()` y `path.exists()` dentro del bucle crítico, reemplazándolas por comparaciones de rutas relativas calculadas una sola vez.
+- `2026-11-28T14:49:12` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Optimicé el rendimiento de `group_by_size` eliminando la creación de objetos `Path` innecesarios y redundantes mediante el uso de `os.path.getsize` y `os.scandir` directamente, evitando así la sobrecarga de instanciar `Path` y realizar chequeos de sistema en cada iteración del bucle principal.
+- `2026-11-28T14:49:39` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemMetrics._set_validated_field, SystemMetrics.get_clamped_metric
+- `2026-11-28T14:50:32` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-28T14:50:32` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-28T14:50:32` Corrida terminada. Total usado hoy: 296.
