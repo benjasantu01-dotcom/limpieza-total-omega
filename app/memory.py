@@ -369,11 +369,14 @@ def _get_process_handle(pid: int, access_mask: int) -> wintypes.HANDLE:
 
 @_handle_api_errors(default=None)
 def _get_process_memory_counters(handle: wintypes.HANDLE, pmc: PROCESS_MEMORY_COUNTERS) -> Optional[int]:
-    """Consulta de contadores de memoria vía PSAPI de Windows."""
+    """Consulta de contadores de memoria vía PSAPI de Windows, inicializando el buffer de tamaño."""
     if not handle or handle is None or WindowsAPI.psapi is None:
         return None
+    
+    pmc.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
     if not WindowsAPI.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb):
         return None
+    
     ws_size = pmc.WorkingSetSize
     return ws_size if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES else None
 
@@ -390,7 +393,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
         return
     
     pmc = PROCESS_MEMORY_COUNTERS()
-    pmc.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
     name_buf = ctypes.create_unicode_buffer(256)
     
     for i in range(count):

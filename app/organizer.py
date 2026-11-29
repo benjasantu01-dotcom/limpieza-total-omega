@@ -340,8 +340,10 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             target = _can_move_file(junk_file, dest_base)
             if target and not target.exists(): 
                 try:
-                    ensure_safe_to_modify(junk_file.path)
-                    os.replace(str(junk_file.path), str(target))
+                    # Validamos individualmente si el archivo sigue siendo seguro antes de operar
+                    if is_safe_to_modify(junk_file.path):
+                        ensure_safe_to_modify(junk_file.path)
+                        os.replace(str(junk_file.path), str(target))
                 except (OSError, PermissionError): continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError): return None
@@ -370,11 +372,13 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
         if not dest.exists() or not dest.is_dir() or not is_safe_to_modify(dest): return 0
         count = 0
         for item in dest.iterdir():
+            # Protegemos contra iteración de carpetas y verificamos seguridad de cada item
             if not item.is_file() or is_protected_path(item) or not is_valid_junk_extension(item.name): continue
             try:
-                ensure_safe_to_modify(item)
-                item.unlink()
-                count += 1
+                if is_safe_to_modify(item):
+                    ensure_safe_to_modify(item)
+                    item.unlink()
+                    count += 1
             except (OSError, PermissionError): continue
         return count
     except (OSError, RuntimeError): return 0

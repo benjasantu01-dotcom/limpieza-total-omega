@@ -1006,14 +1006,16 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         
         with os.scandir(root_path) as it:
             for entry in it:
+                path_entry = Path(entry.path)
                 if entry.name in valid_items_map:
                     item = valid_items_map[entry.name]
-                    if _is_item_purgable(Path(entry.path), item):
+                    if _is_item_purgable(path_entry, item):
                         purgado_ids.add(item.item_id)
                 elif entry.name.startswith(".tmp_"):
                     try:
-                        if now - entry.stat(follow_symlinks=False).st_mtime > TEMP_FILE_TTL:
-                            if not entry.is_dir(follow_symlinks=False):
+                        # Seguridad: evitar seguir enlaces fuera del sandbox al limpiar temporales
+                        if not path_entry.is_symlink() and not path_entry.is_dir():
+                            if now - entry.stat(follow_symlinks=False).st_mtime > TEMP_FILE_TTL:
                                 os.unlink(entry.path)
                     except (OSError, PermissionError): pass
         

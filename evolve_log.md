@@ -489,3 +489,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T13:54:04` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
 - `2026-11-29T13:54:04` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T13:54:04` Corrida terminada. Total usado hoy: 276.
+- `2026-11-29T14:02:20` Arrancando corrida. Quedan hoy ~24 peticiones objetivo.
+- `2026-11-29T14:02:52` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Mejoré la robustez de `_get_process_memory_counters` y `_iter_process_memory` ante errores de entrada y cierres de procesos concurrentes, asegurando que las estructuras de memoria se inicialicen correctamente con el tamaño esperado (`cb`) y se manejen correctamente los punteros nulos.
+- `2026-11-29T14:03:20` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Mejoré la robustez de `stage_for_review` y `delete_reviewed` para manejar casos donde las rutas de destino o archivos individuales pueden estar bloqueados por el sistema, ser inválidos o residir en volúmenes de solo lectura, asegurando que `ensure_safe_to_modify` se utilice como comprobación pre-operativa sin riesgo de excepciones no capturadas.
+- `2026-11-29T14:04:07` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré la robustez de `quarantine.py` ante casos límite en la operación de purgado, añadiendo una validación explícita para asegurar que los archivos temporales de limpieza (`.tmp_`) no sean enlaces simbólicos antes de borrarlos, evitando que `purge_all` siga enlaces fuera del sandbox.
+- `2026-11-29T14:04:17` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-11-29T14:04:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T14:04:17` Corrida terminada. Total usado hoy: 280.
