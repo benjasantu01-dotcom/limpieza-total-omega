@@ -126,7 +126,7 @@ TRIM_WARNING: Final[str] = (
 )
 
 class MEMORYSTATUSEX(ctypes.Structure):
-    """Mapeo de la estructura Win32 GlobalMemoryStatusEx."""
+    """Mapeo de la estructura Win32 GlobalMemoryStatusEx (reporta estado global)."""
     _fields_: List[Tuple[str, Any]] = [
         ("dwLength", wintypes.DWORD),
         ("dwMemoryLoad", wintypes.DWORD),
@@ -140,7 +140,7 @@ class MEMORYSTATUSEX(ctypes.Structure):
     ]
 
 class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
-    """Estructura PSAPI para la consulta de contadores de memoria de proceso."""
+    """Estructura PSAPI para la consulta detallada de memoria de un proceso."""
     _fields_: List[Tuple[str, Any]] = [
         ("cb", wintypes.DWORD),
         ("PageFaultCount", wintypes.DWORD),

@@ -234,19 +234,23 @@ def _is_path_in_bounds(path: Path, root: Optional[Path]) -> bool:
     except (OSError, RuntimeError): return False
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
-    """Ejecuta un conjunto completo de verificaciones de integridad antes de una operación de movimiento."""
+    """
+    Ejecuta un conjunto completo de verificaciones de integridad antes de una operación de movimiento.
+    Verifica seguridad de rutas, bloqueos de sistema, integridad de archivos (inodo) y espacio en disco.
+    """
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
         if not (src.exists() and dst.exists() and dst.is_dir()): return False
         
-        # Validaciones de seguridad de ruta
+        # Validaciones de seguridad de ruta: Evita junctions y rutas demasiado largas
         if _is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH or len(str(dst)) >= LIMITS.MAX_PATH_LENGTH: return False
         if is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src): return False
         
-        # Validaciones estructurales y de estado
+        # Validaciones estructurales: Evita recursión y archivos críticos de Windows
         if _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES: return False
         if not (os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)): return False
         
+        # Validación de bloqueos y espacio: Asegura que el archivo no esté en uso y haya espacio
         return not _is_file_locked(src) and _can_write_to_destination(dst, junk_file.size_bytes)
     except (OSError, AttributeError, ValueError, PermissionError):
         return False
@@ -272,7 +276,10 @@ def _should_process_entry(entry: os.DirEntry) -> bool:
         return False
 
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
-    """Recursión controlada que evita ciclos mediante tracking de IDs de dispositivo/inodo visitados."""
+    """
+    Recursión controlada que recorre el árbol de directorios buscando archivos basura.
+    Utiliza un set de `visited` para evitar ciclos (junctions/links) basados en inodos.
+    """
     if depth > LIMITS.MAX_SCAN_DEPTH: return
     try:
         st = os.stat(current_path)

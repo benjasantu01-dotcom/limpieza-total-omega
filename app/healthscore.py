@@ -354,11 +354,20 @@ class HealthResult:
 def grade_for_score(score: float | int) -> str: return Grade.from_score(score)
 
 def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEntry, ScoreContribution, RecommendationList]]:
-    """Generador eficiente que procesa cada nodo del pipeline bajo demanda."""
+    """
+    Generador eficiente que procesa cada nodo del pipeline bajo demanda.
+    Itera sobre PIPELINE_DEFINITIONS, calcula el ratio, aplica ponderación y 
+    evalúa las reglas asociadas para cada área de salud.
+    """
     for entry in PIPELINE_DEFINITIONS:
-        ratio = entry.scorer(metrics)
-        contribution = int(ratio * entry.weight)
-        recs = [msg for rule in entry.rules if rule.is_triggered(metrics, ratio) and (msg := rule.msg_factory(metrics))]
+        ratio: NormalizedRatio = entry.scorer(metrics)
+        contribution: ScoreContribution = int(ratio * entry.weight)
+        
+        # Filtra reglas activadas y genera sus mensajes mediante los factories definidos
+        recs: RecommendationList = [
+            msg for rule in entry.rules 
+            if rule.is_triggered(metrics, ratio) and (msg := rule.msg_factory(metrics))
+        ]
         yield entry, contribution, recs
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
