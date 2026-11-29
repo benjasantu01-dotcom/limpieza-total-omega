@@ -1141,3 +1141,14 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T08:58:26` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 101): unterminated string literal (detected at line 101)
 - `2026-11-29T08:58:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T08:58:26` Corrida terminada. Total usado hoy: 160.
+- `2026-11-29T09:06:53` Arrancando corrida. Quedan hoy ~140 peticiones objetivo.
+- `2026-11-29T09:07:45` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 1379): invalid syntax
+- `2026-11-29T09:07:48` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T09:07:51` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-11-29T09:07:59` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-11-29T09:08:21` Gemini sigue devolviendo 503 tras 3 reintentos. Se salta esta iteración.
+- `2026-11-29T09:08:36` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T09:09:06` Gemini no devolvió un bloque de archivo válido para settings.py (enfoque: rendimiento).
+- `2026-11-29T09:09:36` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Se optimizó `_resolve_path_from_command` mediante la implementación de un mecanismo de "corta-fuego" de excepciones, evitando múltiples llamadas redundantes a `os.path.normpath` y validaciones de sintaxis cuando una ruta ya ha sido procesada o es manifiestamente inválida.
+- `2026-11-29T09:09:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T09:09:36` Corrida terminada. Total usado hoy: 164.

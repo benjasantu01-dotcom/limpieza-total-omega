@@ -296,15 +296,12 @@ class StartupEntry:
 
     def _resolve_path_from_command(self, cmd_line: str) -> str:
         """Extrae el ejecutable desde una línea de comandos potencialmente compleja."""
-        if not isinstance(cmd_line, str) or not cmd_line:
-            return ""
-        
-        if cmd_line in _COMMAND_CACHE:
-            return _COMMAND_CACHE[cmd_line]
+        if not cmd_line or cmd_line in _COMMAND_CACHE:
+            return _COMMAND_CACHE.get(cmd_line, "")
         
         result: str = ""
         try:
-            if any(ord(c) < MIN_ASCII_VAL for c in cmd_line) or self._is_reserved_device_name(cmd_line):
+            if self._is_reserved_device_name(cmd_line):
                 return ""
                 
             if cmd_line.startswith('"'):

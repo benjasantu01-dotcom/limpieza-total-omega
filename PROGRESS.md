@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **194** (38.5% de aceptación)
-- Rechazadas por tests: 19
-- Rechazadas por guardia de seguridad: 72
+- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Rechazadas por tests: 18
+- Rechazadas por guardia de seguridad: 73
 - Sin cambios (nada sustancial que mejorar): 13
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 126 | 15 | 46 | 8 | 149 |
-| 2026-11-29 | 68 | 4 | 26 | 5 | 57 |
+| 2026-11-28 | 123 | 14 | 46 | 8 | 149 |
+| 2026-11-29 | 69 | 4 | 27 | 5 | 59 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
 - manejo de errores y validación de entradas: **41**
-- seguridad defensiva: **38**
-- rendimiento: **36**
+- rendimiento: **37**
+- seguridad defensiva: **35**
 - robustez ante casos límite: **28**
 
 ## Mejoras aceptadas por archivo
 
-- `healthscore.py`: **21**
-- `diskreport.py`: **20**
 - `safety.py`: **20**
+- `healthscore.py`: **20**
+- `diskreport.py`: **19**
 - `quarantine.py`: **19**
 - `settings.py`: **16**
 - `assistant.py`: **16**
-- `duplicates.py`: **15**
 - `organizer.py`: **15**
 - `scanner.py`: **15**
-- `startup.py`: **11**
+- `duplicates.py`: **14**
+- `startup.py`: **12**
 - `branding.py`: **11**
 - `memory.py`: **10**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T09:09:36` **startup.py** (rendimiento): Se optimizó `_resolve_path_from_command` mediante la implementación de un mecanismo de "corta-fuego" de excepciones, evitando múltiples llamadas redundantes a `os.path.normpath` y validaciones de sintaxis cuando una ruta ya ha sido procesada o es manifiestamente inválida.
 - `2026-11-29T08:57:46` **organizer.py** (rendimiento): Se optimizó el proceso `_process_directory` reemplazando la comparación recursiva de rutas y llamadas costosas a `stat` por una lógica de filtrado de extensiones mediante un `frozenset` pre-indexado y la evitación de conversiones innecesarias a `Path` dentro del bucle.
 - `2026-11-29T08:57:18` **memory.py** (rendimiento): Optimicé el iterador `_iter_process_memory` utilizando un buffer de memoria reutilizable para los PIDs y pre-calculando el tamaño de los contadores, evitando la re-asignación de memoria en cada iteración del bucle.
 - `2026-11-29T08:47:50` **healthscore.py** (rendimiento): Se optimizó el rendimiento del `Pipeline` mediante la transición de un sistema de ejecución basado en listas a un generador eficiente, evitando la creación de estructuras intermedias en cada iteración del cálculo de salud.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T08:17:45` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `organizer.py` mediante la refactorización de `_process_directory`, extrayendo la lógica de filtrado de entradas a una función dedicada (`_should_process_entry`) para clarificar el flujo de trabajo y aplicando *type hinting* robusto en los bucles de iteración.
 - `2026-11-29T08:17:05` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación y la tipificación estricta mediante el uso de `Final` y `TypeAlias` (o alias documentados) para clarificar las unidades de medida, asegurando que cada función defina claramente su contrato de entrada y salida, facilitando el mantenimiento y la auditoría del código.
 - `2026-11-29T08:07:31` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación de los decoradores de seguridad y los esquemas de validación mediante docstrings claros, detallando no solo qué hace cada función, sino el propósito técnico de cada capa de protección en el pipeline.
-- `2026-11-29T08:07:20` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y el tipado de los métodos de gestión de archivos para clarificar la lógica de las estrategias de hashing y asegurar la consistencia del tipo de dato en los retornos de las funciones de filtrado.
