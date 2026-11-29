@@ -616,6 +616,11 @@ class SystemContext:
             
         # 1. Integridad: validar escalares, finitud y no ser NaN/Inf
         for k, v in updates.items():
+            # Forzar validación de tipo según el campo esperado
+            if k in _VALIDATORS:
+                expected_type = _VALIDATORS[k].type_hint
+                if not isinstance(v, (int, float)) or (expected_type is int and not isinstance(v, int)):
+                     raise ValueError(f"Tipo incorrecto en: {k}")
             if not _check_metric_integrity(v):
                 raise ValueError(f"Integridad fallida en: {k}")
 

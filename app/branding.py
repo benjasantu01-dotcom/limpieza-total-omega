@@ -247,10 +247,11 @@ def _hex_to_rgb(value: ColorHex) -> RGBTuple:
     if not isinstance(value, str) or len(value) != 7 or not value.startswith("#"):
         return (0, 0, 0)
     try:
-        r = int(value[1:3], 16)
-        g = int(value[3:5], 16)
-        b = int(value[5:7], 16)
-        return (max(0, min(255, r)), max(0, min(255, g)), max(0, min(255, b)))
+        return (
+            int(value[1:3], 16),
+            int(value[3:5], 16),
+            int(value[5:7], 16)
+        )
     except (ValueError, TypeError):
         return (0, 0, 0)
 
@@ -260,8 +261,8 @@ def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
     if not isinstance(rgb, (tuple, list)) or len(rgb) != 3:
         return "#000000"
     try:
-        r, g, b = [max(0, min(255, int(round(float(v))))) for v in rgb]
-        return f"#{r:02x}{g:02x}{b:02x}"
+        components = [max(0, min(255, int(round(float(v))))) for v in rgb]
+        return f"#{components[0]:02x}{components[1]:02x}{components[2]:02x}"
     except (ValueError, TypeError):
         return "#000000"
 

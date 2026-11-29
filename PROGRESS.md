@@ -7,45 +7,47 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **190** (37.7% de aceptación)
-- Rechazadas por tests: 21
-- Rechazadas por guardia de seguridad: 71
+- Rechazadas por tests: 20
+- Rechazadas por guardia de seguridad: 70
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 60 | 6 | 24 | 7 | 45 |
+| 2026-11-27 | 58 | 5 | 23 | 7 | 45 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 0 | 0 | 0 | 0 | 12 |
+| 2026-11-29 | 2 | 0 | 0 | 0 | 14 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **43**
-- legibilidad y documentación: **42**
+- legibilidad y documentación: **40**
 - robustez ante casos límite: **37**
 - rendimiento: **35**
-- manejo de errores y validación de entradas: **33**
+- manejo de errores y validación de entradas: **35**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **20**
 - `diskreport.py`: **20**
-- `healthscore.py`: **19**
+- `assistant.py`: **18**
+- `healthscore.py`: **18**
 - `quarantine.py`: **17**
-- `assistant.py`: **17**
 - `settings.py`: **16**
 - `startup.py`: **15**
 - `scanner.py`: **15**
-- `duplicates.py`: **13**
+- `branding.py`: **13**
 - `organizer.py`: **12**
-- `branding.py`: **12**
+- `duplicates.py`: **12**
 - `memory.py`: **8**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T00:41:55` **branding.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_hex_to_rgb` y `_rgb_to_hex` mediante la validación de tipos y rangos, asegurando que las conversiones de color no fallen silenciosamente ante entradas malformadas o inesperadas, siguiendo las guías de manejo de errores.
+- `2026-11-29T00:41:38` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_apply_updates` en `assistant.py` mediante la validación proactiva de tipos en el bucle de actualización y aseguré que `ingest` maneje correctamente las fallas de tipo que podrían ocurrir al recibir fuentes de datos externas, cumpliendo con el enfoque de validación de entradas.
 - `2026-11-28T16:31:19` **startup.py** (seguridad defensiva): Reforcé la seguridad defensiva en `_is_valid_registry_path` y `_resolve_and_cache_path` asegurando explícitamente que no se procesen rutas que contengan caracteres de control o estructuras de dispositivos reservados antes de interactuar con el sistema de archivos, previniendo inyecciones de rutas maliciosas.
 - `2026-11-28T16:30:51` **settings.py** (seguridad defensiva): Se reforzó la seguridad de la escritura atómica mediante la adición de una validación explícita de `st_nlink` para prevenir ataques de sustitución de archivos (hard link hijacking) antes de proceder con el reemplazo, asegurando que solo el archivo original sea reemplazado.
 - `2026-11-28T16:22:16` **scanner.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva del método `process_entry` al centralizar la validación de la ruta absoluta con `_get_canonical_path` antes de cualquier decisión de recursión, garantizando que no se procesen entradas cuyos nombres hayan sido alterados o que caigan fuera del área permitida después de la expansión de rutas.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-28T15:49:52` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez ante errores de acceso a disco en `process_entry` y `scan_directory` añadiendo un manejo de excepciones más granular y defensivo, asegurando que los errores de sistema no interrumpan el flujo de escaneo pero se registren adecuadamente para su auditoría.
 - `2026-11-28T15:40:18` **quarantine.py** (robustez ante casos límite): Se ha mejorado `quarantine.py` reforzando la tolerancia a fallos durante la manipulación de archivos mediante la implementación de `os.fsync` en el directorio padre durante el aislamiento, garantizando la persistencia del sistema de archivos, y añadiendo chequeos de `st_nlink` adicionales para detectar posibles cambios (TOCTOU) introducidos por procesos externos en entornos concurrentes.
 - `2026-11-28T15:31:38` **memory.py** (robustez ante casos límite): Se introdujo una gestión de recursos más robusta en `_iter_process_memory` mediante el uso de bloques `try...finally` garantizados para el cierre de handles, y se añadió una verificación explícita de `kernel32` antes de llamar a `CloseHandle` para evitar excepciones en estados de cierre de la aplicación.
-- `2026-11-28T15:30:13` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `compute_score` al implementar un manejo defensivo ante una división por cero si `PIPELINE_DEFINITIONS` llegara a estar vacío, y aseguré que `SystemMetrics` valide explícitamente la presencia de todos los campos requeridos antes de procesar el cálculo.
-- `2026-11-28T15:20:36` **diskreport.py** (robustez ante casos límite): Se mejora la robustez de `walk_files` y `drive_usage` ante bloqueos de acceso durante la iteración y en la detección de unidades, implementando un manejo defensivo de `PermissionError` y `OSError` que evita que el escaneo se aborte prematuramente en sistemas con privilegios restrictivos.
