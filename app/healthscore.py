@@ -76,7 +76,7 @@ def _is_finite_numeric(val: Any) -> bool:
     return math.isfinite(float(val))
 
 def _validate_numeric(value: Any, default: float, min_val: float, max_val: float) -> float:
-    """Valida y recorta un valor numérico dentro de los límites físicos definidos."""
+    """Aplica límites físicos: Recorta valores fuera de rango para evitar desbordes en el cálculo."""
     try:
         if value is None or not _is_finite_numeric(value): 
             return default
@@ -86,19 +86,24 @@ def _validate_numeric(value: Any, default: float, min_val: float, max_val: float
         return default
 
 def _clamp(value: float, min_val: float = 0.0, max_val: float = 1.0) -> float:
-    """Limita un valor numérico al rango [min_val, max_val] de forma segura."""
+    """Asegura matemáticamente que un resultado esté dentro del rango de normalización."""
     if not _is_finite_numeric(value): return min_val
     return float(max(min_val, min(max_val, value)))
 
 def _is_potentially_unsafe(text: str) -> bool:
-    """Detecta caracteres de control Unicode potencialmente maliciosos."""
+    """Detecta secuencias de escape y categorías Unicode 'Other' (C) peligrosas."""
     if any(c in text for c in ["\x1b", "\x9b", "\x07", "\x08"]): return True
     return any(unicodedata.category(c).startswith('C') for c in text)
 
 # --- Decoradores de Seguridad ---
 
 def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
-    """Interceptor: asegura que el resultado de una función de puntuación sea float válido [0.0, 1.0]."""
+    """
+    Interceptor de salida para funciones de scoring.
+    Garantiza que cualquier error matemático (división por cero) o valor fuera de 
+    rango se transforme en una puntuación neutra (0.0), protegiendo la integridad 
+    del cálculo del score total.
+    """
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> float:
         try:
@@ -109,7 +114,11 @@ def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
     return wrapper
 
 def _guard_metric_access(func: Callable[[Any, str, Any], Any]) -> Callable[[Any, str, Any], Any]:
-    """Interceptor: previene lectura de atributos no definidos en el contrato de métricas."""
+    """
+    Interceptor de acceso a datos.
+    Previene la consulta de atributos arbitrarios en SystemMetrics, limitando el 
+    acceso estrictamente a las métricas definidas en _ALL_METRICS.
+    """
     @wraps(func)
     def wrapper(instance: Any, field_name: str, default: Any = 0.0) -> Any:
         if field_name not in _ALL_METRICS:
@@ -124,7 +133,12 @@ def _is_sensitive_input(data: Any) -> bool:
     return any(term in d_low for term in _BLOCKED_TERMS)
 
 def _sanitize_msg(msg: str | Any) -> str:
-    """Limpia strings para evitar inyecciones, normaliza y trunca al límite."""
+    """
+    Limpieza profunda de mensajes.
+    1. Normaliza caracteres (NFKC).
+    2. Aplica filtro de inyección (caracteres de control).
+    3. Trunca al límite de seguridad y filtra términos sensibles.
+    """
     if not isinstance(msg, str): return ""
     if len(msg) > (_MAX_MSG_LEN * 2) or _is_potentially_unsafe(msg): return ""
     

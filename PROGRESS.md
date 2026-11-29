@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Mejoras aceptadas: **194** (38.5% de aceptación)
 - Rechazadas por tests: 20
 - Rechazadas por guardia de seguridad: 69
-- Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 208
+- Sin cambios (nada sustancial que mejorar): 14
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 10 | 1 | 3 | 1 | 3 |
+| 2026-11-27 | 9 | 1 | 2 | 0 | 2 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 52 | 4 | 19 | 5 | 56 |
+| 2026-11-29 | 55 | 4 | 20 | 5 | 56 |
 
 ## Mejoras aceptadas por enfoque
 
+- legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **41**
-- legibilidad y documentación: **41**
 - seguridad defensiva: **40**
 - robustez ante casos límite: **36**
-- rendimiento: **34**
+- rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **21**
-- `diskreport.py`: **20**
-- `healthscore.py`: **20**
+- `diskreport.py`: **21**
+- `healthscore.py`: **21**
+- `safety.py`: **20**
 - `quarantine.py`: **19**
 - `assistant.py`: **17**
 - `settings.py`: **16**
 - `scanner.py`: **15**
-- `duplicates.py`: **14**
+- `duplicates.py`: **15**
 - `organizer.py`: **13**
 - `startup.py`: **12**
 - `branding.py`: **12**
@@ -46,6 +46,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T08:07:31` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación de los decoradores de seguridad y los esquemas de validación mediante docstrings claros, detallando no solo qué hace cada función, sino el propósito técnico de cada capa de protección en el pipeline.
+- `2026-11-29T08:07:20` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y el tipado de los métodos de gestión de archivos para clarificar la lógica de las estrategias de hashing y asegurar la consistencia del tipo de dato en los retornos de las funciones de filtrado.
+- `2026-11-29T08:06:53` **diskreport.py** (legibilidad y documentación): Se introdujeron type hints en `GlobalStats` y `FolderMetrics`, y se documentaron las clases y funciones complejas con docstrings que clarifican el propósito técnico y las restricciones de seguridad, mejorando la mantenibilidad sin alterar la lógica.
 - `2026-11-29T07:57:51` **branding.py** (legibilidad y documentación): Documenté con docstrings detallados la jerarquía de los tipos de datos y el propósito de las funciones de renderizado, eliminando la ambigüedad en parámetros complejos como `CoordinateSequence` y `StripeParams` para mejorar la mantenibilidad del motor visual.
 - `2026-11-29T07:57:36` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_validate_keys_safe` y `_is_input_too_deep_or_complex` para reducir la profundidad de anidamiento y clarificar la lógica de recursión.
 - `2026-11-29T07:56:50` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado `entries_from_registry` para capturar errores de ejecución de procesos de forma más robusta y evitar el retorno de resultados inválidos en caso de timeout o errores del sistema mediante una validación explícita del objeto `proc` y sus campos antes de procesar la salida.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T07:27:36` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` reemplazando los chequeos implícitos de `os.scandir` por validaciones explícitas de estados de error, asegurando que el uso de `path.relative_to` no provoque excepciones no manejadas y que los límites de reporte se manejen siempre como enteros positivos.
 - `2026-11-29T07:25:35` **branding.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `save_logo_svg` y `_hex_to_rgb` implementando validaciones de entrada más estrictas y manejo de excepciones específicas para evitar estados inconsistentes en la UI.
 - `2026-11-29T06:04:50` **startup.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_extract_quoted_path` añadiendo una validación explícita mediante `_is_safe_path_structure` antes de procesar rutas extraídas de comandos, garantizando que ninguna cadena malformada o potencialmente peligrosa (links o rutas UNC) pueda ser aceptada como ejecutable válido.
-- `2026-11-29T05:55:38` **settings.py** (seguridad defensiva): Se endureció la seguridad en `perform_atomic_write` al validar la existencia y permisos del archivo antes de intentar cualquier operación de escritura, y se agregó una verificación explícita para evitar que `os.open` pueda ser engañado para crear archivos fuera de la ruta destino mediante condiciones de carrera o enlaces.
-- `2026-11-29T05:55:21` **scanner.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_valid_path_structure` validando que la ruta normalizada esté contenida dentro del sistema de archivos, previniendo así posibles ataques de "path traversal" o acceso fuera del ámbito esperado al procesar nombres de archivos maliciosos antes de realizar cualquier operación.
-- `2026-11-29T05:54:53` **safety.py** (seguridad defensiva): Se ha añadido un chequeo de integridad en `_is_file_accessible` para detectar si el handle obtenido apunta a un volumen diferente al de la ruta original, mitigando ataques de redirección mediante reparse points durante la validación de acceso.

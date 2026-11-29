@@ -1088,3 +1088,12 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T07:57:51` ✅ Mejora aceptada en branding.py (enfoque: legibilidad y documentación). Documenté con docstrings detallados la jerarquía de los tipos de datos y el propósito de las funciones de renderizado, eliminando la ambigüedad en parámetros complejos como `CoordinateSequence` y `StripeParams` para mejorar la mantenibilidad del motor visual.
 - `2026-11-29T07:57:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T07:57:51` Corrida terminada. Total usado hoy: 136.
+- `2026-11-29T08:05:54` Arrancando corrida. Quedan hoy ~164 peticiones objetivo.
+- `2026-11-29T08:05:58` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T08:06:27` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-29T08:06:53` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Se introdujeron type hints en `GlobalStats` y `FolderMetrics`, y se documentaron las clases y funciones complejas con docstrings que clarifican el propósito técnico y las restricciones de seguridad, mejorando la mantenibilidad sin alterar la lógica.
+- `2026-11-29T08:06:53` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T08:07:20` ✅ Mejora aceptada en duplicates.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y el tipado de los métodos de gestión de archivos para clarificar la lógica de las estrategias de hashing y asegurar la consistencia del tipo de dato en los retornos de las funciones de filtrado.
+- `2026-11-29T08:07:31` ✅ Mejora aceptada en healthscore.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación de los decoradores de seguridad y los esquemas de validación mediante docstrings claros, detallando no solo qué hace cada función, sino el propósito técnico de cada capa de protección en el pipeline.
+- `2026-11-29T08:07:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T08:07:31` Corrida terminada. Total usado hoy: 140.

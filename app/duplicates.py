@@ -123,7 +123,10 @@ def _is_valid_candidate(path: Path) -> bool:
     return not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
-    """Calcula el SHA256 completo del archivo. Utiliza caché para evitar re-lecturas."""
+    """
+    Calcula el SHA256 completo del archivo.
+    Implementa caché interno para optimizar el procesamiento en conjuntos grandes.
+    """
     if path in _full_hash_cache: return _full_hash_cache[path]
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -139,7 +142,10 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
         return None
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
-    """Calcula un hash rápido de los bytes iniciales para descartar candidatos disímiles."""
+    """
+    Calcula un hash (SHA256) solo de los bytes iniciales del archivo.
+    Permite descartar rápidamente archivos con contenido distinto al inicio.
+    """
     if path in _partial_cache: return _partial_cache[path]
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -154,7 +160,7 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
         return None
 
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
-    """Agrupa rutas por tamaño de archivo en bytes, omitiendo archivos protegidos."""
+    """Agrupa rutas por tamaño de archivo en bytes, omitiendo archivos protegidos o inaccesibles."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
     for raw_path in paths:
         if raw_path is None: continue
@@ -170,7 +176,10 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """Recorre recursivamente los directorios, usando inodos para evitar conteo doble."""
+    """
+    Recorre recursivamente los directorios buscando archivos candidatos.
+    Utiliza InodeMap (dev, ino) para prevenir duplicidad por hardlinks.
+    """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     queue: deque[Tuple[Path, int]] = deque((Path(d), 0) for d in directories if d)
@@ -217,7 +226,11 @@ def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Selecciona la estrategia de hash: directa para archivos pequeños, cascada para grandes."""
+    """
+    Selecciona la estrategia de hashing: 
+    Directa (SHA256 completo) para archivos pequeños, 
+    Cascada (Parcial luego completo) para archivos grandes.
+    """
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 

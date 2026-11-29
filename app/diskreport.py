@@ -85,6 +85,7 @@ def _get_extension(path: Path) -> str:
 
 
 class ExtStats:
+    """Acumulador de métricas para un grupo de extensiones específico."""
     __slots__ = ('total_bytes', 'count')
     
     def __init__(self) -> None:
@@ -98,6 +99,7 @@ class ExtStats:
 
 
 class GlobalStats:
+    """Contenedor de estado global durante el escaneo de directorios."""
     def __init__(self) -> None:
         self.total_bytes: int = 0
         self.total_files: int = 0
@@ -111,6 +113,7 @@ class GlobalStats:
 
 
 class FolderMetrics:
+    """Métricas de uso para una subcarpeta individual."""
     __slots__ = ('size', 'file_count')
     
     def __init__(self) -> None:
@@ -272,6 +275,7 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
+    """Generador recursivo que recorre archivos evitando bucles de inodos y rutas protegidas."""
     root_path = _validate_root(directory)
     if not root_path: return
     
@@ -363,6 +367,7 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
+    """Helper interno para procesar recursivamente el sistema de archivos."""
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
     
