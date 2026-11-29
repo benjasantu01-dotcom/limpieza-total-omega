@@ -189,9 +189,9 @@ class _SettingsManager:
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
         """
-        Persiste los datos de configuración mediante una operación de escritura atómica.
-        Crea un archivo temporal, verifica integridad tras escritura y reemplaza 
-        el destino original de forma que se garantice consistencia frente a bloqueos.
+        Persiste los datos mediante escritura atómica: escribe en archivo temporal,
+        valida, sincroniza a disco con fsync y realiza reemplazo POSIX/Windows.
+        Garantiza que el archivo de configuración nunca quede parcial o corrupto.
         """
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         try:
@@ -410,7 +410,11 @@ def _validate_structure(data: Any) -> bool:
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result]]:
-    """Lee y parsea configuración. Incluye chequeo de integridad TOCTOU y cierre seguro de fd."""
+    """
+    Lee, parsea y valida el JSON de configuración. Aplica chequeo de integridad 
+    TOCTOU (comparando inodo/tamaño antes y después de abrir) para evitar condiciones 
+    de carrera en la lectura de archivos.
+    """
     for attempt in range(3):
         try:
             if not file_path.exists(): return None
@@ -419,6 +423,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             
             with open(file_path, "rb") as f:
                 st_check = os.fstat(f.fileno())
+                # Verificación TOCTOU: confirmar que no cambió el archivo entre stat y open
                 if st_check.st_ino != st_initial.st_ino or st_check.st_size != st_initial.st_size: return None
                 
                 content = f.read()
@@ -434,7 +439,11 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
     return None
 
 def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
-    """Normaliza un diccionario de settings contra el esquema usando los validadores."""
+    """
+    Normaliza un diccionario de entrada contra el esquema definido en DEFAULTS.
+    Aplica validación de tipos y rangos por clave, y purga valores peligrosos 
+    o fuera de rango. Asegura consistencia de flags dependientes (e.g. Asistente).
+    """
     coerced = dict(DEFAULTS)
     if not isinstance(settings, dict): return coerced # type: ignore
     
@@ -445,6 +454,7 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
             if validated is not None: 
                 coerced[key_enum.value] = validated
     
+    # Invariante de seguridad: El asistente no se activa si no hay credenciales
     if coerced["asistente_activado"] and not (coerced["asistente_clave_api"] or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False
         
