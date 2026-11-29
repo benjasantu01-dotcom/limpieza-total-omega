@@ -171,7 +171,10 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """Recorre recursivamente los directorios buscando archivos, evitando inodos duplicados."""
+    """
+    Recorre directorios mediante BFS buscando candidatos según tamaño,
+    utilizando inodos para evitar el procesamiento redundante de enlaces físicos.
+    """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     queue: deque[Tuple[Path, int]] = deque()
@@ -197,6 +200,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat()
                             if st.st_size >= min_size:
+                                # Identificación única por dispositivo e inodo para evitar duplicados en el FS
                                 inode = (getattr(st, 'st_dev', 0), getattr(st, 'st_ino', entry.path))
                                 if inode not in visited_files:
                                     p = Path(entry.path)
@@ -210,7 +214,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
-    """Aplica una función de hash y filtra grupos con colisiones."""
+    """Aplica una función de hash y filtra grupos con colisiones confirmadas."""
     groups: Dict[str, List[Path]] = defaultdict(list)
     for path in paths:
         if (digest := hash_func(path)): 
@@ -218,15 +222,19 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """Estrategia en cascada para grandes archivos."""
+    """
+    Estrategia en cascada: reduce el espacio de búsqueda calculando primero un 
+    hash parcial y luego confirmando solo aquellos que coinciden.
+    """
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Selecciona estrategia de hashing según tamaño."""
+    """Selecciona la estrategia de hashing óptima según el tamaño del archivo."""
     if size <= 0 or not paths: return []
+    # Si el archivo es menor o igual al tamaño del buffer parcial, calculamos hash completo directamente.
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
         if size <= PARTIAL_READ_BYTES 
@@ -235,7 +243,7 @@ def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[Dupl
     return [DuplicateGroup(d, size, sorted(p)) for d, p in results.items()]
 
 def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> List[DuplicateGroup]:
-    """Flujo principal de detección de duplicados."""
+    """Flujo principal de detección de duplicados con limpieza de cachés previa."""
     _partial_cache.clear()
     _full_hash_cache.clear()
     size_map: Dict[int, List[Path]] = _collect_candidates(directories, min_size)
@@ -243,11 +251,11 @@ def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> Li
     return sorted(groups, key=lambda g: g.wasted_bytes, reverse=True)
 
 def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
-    """Retorna total de bytes recuperables."""
+    """Calcula el total de bytes que podrían ser recuperados."""
     return sum(g.wasted_bytes for g in groups) if groups else 0
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
-    """Elige el original según el timestamp más antiguo."""
+    """Elige el original basado en el timestamp de modificación más antiguo."""
     if not group or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
@@ -258,7 +266,7 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:
-    """Genera representación visual de grupos."""
+    """Genera representación textual amigable de un grupo de duplicados."""
     if not group or not group.paths: return []
     keeper = suggest_keeper(group)
     mb: float = group.size_bytes / 1048576

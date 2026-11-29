@@ -815,3 +815,10 @@ assert not True
 - `2026-11-29T16:58:14` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `diskreport.py` mediante la adición de Type Hints detallados, la unificación de la documentación bajo el estándar de Google Style, y la aclaración de las responsabilidades de los acumuladores `ExtStats` y `FolderMetrics`.
 - `2026-11-29T16:58:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T16:58:14` Corrida terminada. Total usado hoy: 348.
+- `2026-11-29T17:05:42` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-29T17:05:57` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T17:06:23` ✅ Mejora aceptada en duplicates.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y el mantenimiento del módulo mediante la introducción de Type Hints más precisos, la documentación de la lógica de "Estrategia en cascada" y la clarificación de los criterios de filtrado en el proceso de recolección de archivos.
+- `2026-11-29T17:06:51` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: SystemMetrics.get_clamped_metric, grade_for_score
+- `2026-11-29T17:06:51` Tope duro de presupuesto alcanzado en medio de la corrida. Freno.
+- `2026-11-29T17:06:51` Rotación — metrics: 2 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T17:06:51` Corrida terminada. Total usado hoy: 350.

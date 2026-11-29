@@ -5,9 +5,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Resumen general
 
-- Iteraciones totales: **504**
-- Mejoras aceptadas: **196** (38.9% de aceptación)
-- Rechazadas por tests: 13
+- Iteraciones totales: **502**
+- Mejoras aceptadas: **195** (38.8% de aceptación)
+- Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 74
 - Sin cambios (nada sustancial que mejorar): 15
 - Sin respuesta de la IA (error o límite): 206
@@ -16,35 +16,36 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 54 | 5 | 21 | 4 | 72 |
-| 2026-11-29 | 142 | 8 | 53 | 11 | 134 |
+| 2026-11-28 | 52 | 4 | 20 | 4 | 72 |
+| 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **47**
+- legibilidad y documentación: **48**
 - seguridad defensiva: **41**
 - robustez ante casos límite: **40**
 - manejo de errores y validación de entradas: **39**
-- rendimiento: **29**
+- rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **22**
 - `assistant.py`: **19**
 - `quarantine.py`: **19**
-- `safety.py`: **17**
 - `healthscore.py`: **17**
 - `settings.py`: **17**
-- `scanner.py`: **15**
+- `safety.py`: **16**
 - `organizer.py`: **15**
+- `duplicates.py`: **15**
 - `startup.py`: **14**
-- `duplicates.py`: **14**
+- `scanner.py`: **14**
 - `memory.py`: **12**
 - `branding.py`: **9**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T17:06:23` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y el mantenimiento del módulo mediante la introducción de Type Hints más precisos, la documentación de la lógica de "Estrategia en cascada" y la clarificación de los criterios de filtrado en el proceso de recolección de archivos.
 - `2026-11-29T16:58:14` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `diskreport.py` mediante la adición de Type Hints detallados, la unificación de la documentación bajo el estándar de Google Style, y la aclaración de las responsabilidades de los acumuladores `ExtStats` y `FolderMetrics`.
 - `2026-11-29T16:57:45` **browser.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `browser.py` mediante la adición de docstrings técnicos detallados en `DirectoryScanner` y la clarificación de tipos en las funciones de escaneo, facilitando la comprensión del flujo de seguridad sin alterar la lógica.
 - `2026-11-29T16:57:17` **branding.py** (legibilidad y documentación): Documenté con docstrings detallados las funciones de bajo nivel de manipulación de color y geometría (`_hex_to_rgb`, `_rgb_to_hex`, `_offset_coordinates`, `_draw_shield_glow`, `_draw_shield_stripes`) para aclarar la lógica matemática subyacente y mejorar la mantenibilidad del motor de renderizado gráfico.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T16:17:14` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `AssistantConfig` y `SystemContext` agregando validaciones de tipo explícitas y manejo de excepciones en la serialización/deserialización, asegurando que valores inesperados no propaguen errores de ejecución.
 - `2026-11-29T14:55:00` **startup.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `entries_from_registry` introduciendo una lista blanca estricta (`VALID_RUN_KEYS`) para validar las claves del registro antes de pasarlas a PowerShell, evitando el riesgo de inyección de comandos mediante rutas malformadas o maliciosas.
 - `2026-11-29T14:54:30` **settings.py** (seguridad defensiva): Se endureció la seguridad de `settings.py` al aplicar una validación de ruta estricta en `_Validators.path` y `_Validators._is_safe_path` para prevenir la inyección de rutas mediante caracteres de control o secuencias maliciosas, reforzando la integridad antes de cualquier operación de I/O.
-- `2026-11-29T14:53:42` **scanner.py** (seguridad defensiva): Se introdujo una validación de ruta absoluta crítica en `_run_file_heuristics` para asegurar que, incluso si un objeto `DirEntry` es accedido, la ruta sea validada contra `is_protected_path` antes de ejecutar heurísticas, mitigando riesgos de acceso a rutas protegidas por cambios de estado en el sistema de archivos durante el escaneo.
