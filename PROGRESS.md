@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **194** (38.5% de aceptación)
+- Mejoras aceptadas: **193** (38.3% de aceptación)
 - Rechazadas por tests: 19
 - Rechazadas por guardia de seguridad: 67
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 207
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 44 | 3 | 13 | 4 | 42 |
+| 2026-11-27 | 41 | 3 | 12 | 4 | 42 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 20 | 1 | 7 | 4 | 16 |
+| 2026-11-29 | 22 | 1 | 8 | 4 | 17 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **47**
 - seguridad defensiva: **43**
 - manejo de errores y validación de entradas: **42**
-- robustez ante casos límite: **32**
-- rendimiento: **30**
+- rendimiento: **32**
+- robustez ante casos límite: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **21**
 - `diskreport.py`: **21**
-- `healthscore.py`: **19**
+- `healthscore.py`: **20**
+- `safety.py`: **20**
 - `quarantine.py`: **18**
 - `assistant.py`: **17**
-- `scanner.py`: **16**
-- `settings.py`: **16**
+- `scanner.py`: **15**
+- `settings.py`: **15**
+- `duplicates.py`: **14**
 - `startup.py`: **13**
 - `branding.py`: **13**
-- `duplicates.py`: **13**
 - `organizer.py`: **12**
 - `memory.py`: **8**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T02:11:13` **healthscore.py** (rendimiento): Optimicé el cálculo del `total_points` y la recolección de recomendaciones en `compute_score` reemplazando los bucles y acumuladores manuales con generadores y funciones de suma, reduciendo la sobrecarga de asignaciones en el hot-path del motor de análisis.
+- `2026-11-29T02:10:45` **duplicates.py** (rendimiento): Se optimizó el rendimiento del escaneo al sustituir la llamada recursiva a `os.path.getsize` (que requiere abrir/acceder al archivo) por la información ya disponible en el objeto `DirEntry` del iterador `os.scandir`, evitando llamadas innecesarias al sistema de archivos para cada archivo encontrado.
 - `2026-11-29T02:01:48` **diskreport.py** (rendimiento): Se optimizó el proceso de recolección de estadísticas evitando el cálculo redundante de `path.relative_to(root)` en cada iteración dentro de `largest_folders` y mejorando la eficiencia de `walk_files` al reducir llamadas repetitivas a `Path()` dentro del bucle.
 - `2026-11-29T01:51:58` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a los métodos privados y clarificando las responsabilidades de las clases `_SettingsManager` y `_Validators` para facilitar el mantenimiento y la auditoría del código.
 - `2026-11-29T01:51:29` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de las heurísticas mediante docstrings estructurados (que clarifican el "porqué" de cada detección) y se ha extraído la lógica de decisión de `Scanner.process_entry` a un método privado `_should_process_file` para separar la responsabilidad de filtrado de la de navegación.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T01:21:12` **branding.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de renderizado geométrico y utilidades de color, clarificando el propósito, las dependencias de los parámetros y el comportamiento esperado, facilitando así la legibilidad para futuros desarrolladores sin alterar la lógica.
 - `2026-11-29T01:11:16` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_read_and_parse_json` y `perform_atomic_write` añadiendo verificaciones explícitas de estado de archivo antes de operar y mejorando la gestión de excepciones, asegurando que cualquier entrada maliciosa o corrupta sea descartada antes de procesar el contenido JSON.
 - `2026-11-29T01:10:59` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` y las funciones de escaneo envolviendo la obtención de atributos y estados con validaciones explícitas de errores de sistema (`OSError`) para evitar que fallos aislados en el acceso a archivos detengan todo el proceso.
-- `2026-11-29T01:10:29` **safety.py** (manejo de errores y validación de entradas): Se introdujo una captura selectiva de excepciones en `_execute_safety_pipeline` para evitar que fallos durante la normalización inicial o validaciones de bajo nivel propaguen errores genéricos, asegurando que cualquier fallo inesperado durante la ejecución del pipeline sea encapsulado de forma consistente como un `UnsafePathError`.
-- `2026-11-29T01:01:07` **quarantine.py** (manejo de errores y validación de entradas): Se introdujo una validación robusta de tipos y estados (`isinstance`, `None`, `exists`) en los métodos críticos de serialización y carga, previniendo excepciones no controladas durante la manipulación del manifiesto y mejorando la resiliencia del módulo ante archivos JSON corruptos o manipulados.

@@ -684,3 +684,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T02:01:48` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Se optimizó el proceso de recolección de estadísticas evitando el cálculo redundante de `path.relative_to(root)` en cada iteración dentro de `largest_folders` y mejorando la eficiencia de `walk_files` al reducir llamadas repetitivas a `Path()` dentro del bucle.
 - `2026-11-29T02:01:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T02:01:48` Corrida terminada. Total usado hoy: 48.
+- `2026-11-29T02:10:21` Arrancando corrida. Quedan hoy ~252 peticiones objetivo.
+- `2026-11-29T02:10:45` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Se optimizó el rendimiento del escaneo al sustituir la llamada recursiva a `os.path.getsize` (que requiere abrir/acceder al archivo) por la información ya disponible en el objeto `DirEntry` del iterador `os.scandir`, evitando llamadas innecesarias al sistema de archivos para cada archivo encontrado.
+- `2026-11-29T02:11:13` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Optimicé el cálculo del `total_points` y la recolección de recomendaciones en `compute_score` reemplazando los bucles y acumuladores manuales con generadores y funciones de suma, reduciendo la sobrecarga de asignaciones en el hot-path del motor de análisis.
+- `2026-11-29T02:12:23` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-29T02:12:37` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: rendimiento).
+- `2026-11-29T02:12:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T02:12:37` Corrida terminada. Total usado hoy: 52.

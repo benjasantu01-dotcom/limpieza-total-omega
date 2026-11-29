@@ -341,11 +341,7 @@ def _evaluate_pipeline_entry(entry: PipelineEntry, metrics: SystemMetrics) -> Tu
     ratio = entry.scorer(metrics)
     contribution = int(ratio * entry.weight)
     
-    recs = []
-    for rule in entry.rules:
-        if rule.is_triggered(metrics, ratio):
-            if msg := rule.msg_factory(metrics):
-                recs.append(msg)
+    recs = [msg for rule in entry.rules if rule.is_triggered(metrics, ratio) and (msg := rule.msg_factory(metrics))]
     return contribution, recs
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
@@ -353,17 +349,12 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     if metrics is None or not getattr(metrics, "is_finite", False):
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
-    metric_breakdown: Dict[MetricKey, int] = {}
-    total_points = 0
-    recommendations: List[str] = []
+    eval_results = [_evaluate_pipeline_entry(e, metrics) for e in PIPELINE_DEFINITIONS]
+    metric_breakdown = {PIPELINE_DEFINITIONS[i].area: res[0] for i, res in enumerate(eval_results)}
+    total_points = sum(res[0] for res in eval_results)
+    recommendations = [rec for res in eval_results for rec in res[1]]
     
-    for entry in PIPELINE_DEFINITIONS:
-        points, rules_recs = _evaluate_pipeline_entry(entry, metrics)
-        metric_breakdown[entry.area] = points
-        total_points += points
-        recommendations.extend(rules_recs)
-    
-    if metrics.safe_get("quarantined_count", 0) > 0:
+    if (q_count := metrics.safe_get("quarantined_count", 0)) > 0:
         if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 
             recommendations.append(msg)
     

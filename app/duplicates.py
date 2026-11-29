@@ -162,7 +162,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
         if _is_valid_candidate(path_obj):
             with suppress(OSError, PermissionError):
                 if path_obj.is_file():
-                    file_size: int = os.path.getsize(path_obj)
+                    file_size: int = path_obj.stat().st_size
                     if file_size > 0:
                         groups_by_size[file_size].append(path_obj)
     return dict(groups_by_size)
@@ -185,17 +185,14 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                         if entry.is_dir(follow_symlinks=False):
                             queue.append((Path(entry.path), depth + 1))
                         elif entry.is_file(follow_symlinks=False):
-                            p = Path(entry.path)
-                            if _is_valid_candidate(p):
-                                try:
-                                    st = entry.stat()
-                                    if st.st_size >= min_size:
-                                        inode: Tuple[int, int] = (st.st_dev, st.st_ino)
-                                        if inode not in visited_files:
-                                            visited_files.add(inode)
-                                            size_map[st.st_size].append(p)
-                                except (OSError, FileNotFoundError, PermissionError):
-                                    continue
+                            st = entry.stat()
+                            if st.st_size >= min_size:
+                                p = Path(entry.path)
+                                if _is_valid_candidate(p):
+                                    inode: Tuple[int, int] = (st.st_dev, st.st_ino)
+                                    if inode not in visited_files:
+                                        visited_files.add(inode)
+                                        size_map[st.st_size].append(p)
                     except (OSError, PermissionError): continue
     return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
 
