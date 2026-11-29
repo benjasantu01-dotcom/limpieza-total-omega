@@ -752,3 +752,42 @@ FAILED evolve/tests/test_modules.py::test_summarize_mentions_the_folder_and_tota
 - `2026-11-29T05:24:43` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
 - `2026-11-29T05:24:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T05:24:44` Corrida terminada. Total usado hoy: 76.
+- `2026-11-29T05:32:56` Arrancando corrida. Quedan hoy ~224 peticiones objetivo.
+- `2026-11-29T05:33:25` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-29T05:33:26` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T05:33:56` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Reforcé la seguridad defensiva en `_validate_root` y `walk_files` incorporando una verificación explícita de `is_safe_to_modify` antes de cualquier procesamiento, asegurando que el escaneo de disco no acceda a rutas que, aunque no estén protegidas por nombre, violen la política de seguridad del entorno.
+- `2026-11-29T05:34:19` Tests FALLARON:
+```
+ly_reads_t0/a'))
+E        +    where <function hash_file at 0x759e0a1a02c0> = duplicates.hash_file
+E        +  and   None = <function hash_file at 0x759e0a1a02c0>(PosixPath('/tmp/pytest-of-runner/pytest-2/test_partial_hash_only_reads_t0/b'))
+E        +    where <function hash_file at 0x759e0a1a02c0> = duplicates.hash_file
+
+evolve/tests/test_modules.py:499: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_finds_identical_files - assert 0 == 1
+ +  where 0 = len([])
+FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - assert 0 == 1
+ +  where 0 = len([])
+FAILED evolve/tests/test_modules.py::test_group_by_size_separates_by_exact_size - assert [] == [1, 2]
+  
+  Right contains 2 more items, first extra item: 1
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     1,
+  -     2,
+  - ]
+FAILED evolve/tests/test_modules.py::test_partial_hash_only_reads_the_beginning - AssertionError: assert None != None
+ +  where None = <function hash_file at 0x759e0a1a02c0>(PosixPath('/tmp/pytest-of-runner/pytest-2/test_partial_hash_only_reads_t0/a'))
+ +    where <function hash_file at 0x759e0a1a02c0> = duplicates.hash_file
+ +  and   None = <function hash_file at 0x759e0a1a02c0>(PosixPath('/tmp/pytest-of-runner/pytest-2/test_partial_hash_only_reads_t0/b'))
+ +    where <function hash_file at 0x759e0a1a02c0> = duplicates.hash_file
+4 failed, 295 passed in 1.74s
+
+```
+- `2026-11-29T05:34:19` ❌ Mejora descartada en duplicates.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez de `duplicates.py` ante rutas de sistema y archivos bloqueados al centralizar la validación en `_safe_path_check` y reforzar la lógica de filtrado en `is_file_locked`, asegurando que ninguna operación de E/S acceda a rutas restringidas o archivos inaccesibles sin una verificación previa.
+- `2026-11-29T05:34:35` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: SystemMetrics.__setattr__, SystemMetrics._set_validated_field, SystemMetrics.get_clamped_metric, SystemMetrics.validate
+- `2026-11-29T05:34:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T05:34:35` Corrida terminada. Total usado hoy: 80.

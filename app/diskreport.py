@@ -156,6 +156,7 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
         path = target.resolve(strict=True)
         if not path.is_dir() or _is_unc_path(path):
             return None
+        # Validamos integridad de acceso antes de retornar
         if is_protected_path(path) or not is_safe_to_modify(path) or not os.access(path, os.R_OK):
             return None
         return path
@@ -295,15 +296,17 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if entry.is_symlink():
                         continue
 
+                    # Seguridad defensiva: verificar acceso antes de procesar cualquier entrada
+                    path = Path(entry.path)
+                    if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
+                        continue
+
                     if entry.is_dir(follow_symlinks=False):
                         if not _is_reparse_point(entry):
                             try:
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
-                                    path = Path(entry.path)
-                                    if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
-                                        continue
                                     visited_inodes.add(inode)
                                     stack.append(path)
                             except (OSError, PermissionError):
@@ -313,7 +316,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         try:
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
-                                yield Path(entry.path), st.st_size
+                                yield path, st.st_size
                         except (OSError, PermissionError):
                             continue
         except (PermissionError, FileNotFoundError, OSError):
@@ -340,7 +343,6 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     if not root: return []
     
     stats: Dict[Path, FolderMetrics] = defaultdict(FolderMetrics)
-    root_str = str(root)
     
     for path, size in walk_files(root, skip_protected):
         try:

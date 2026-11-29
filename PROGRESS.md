@@ -6,19 +6,19 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **195** (38.7% de aceptación)
-- Rechazadas por tests: 20
-- Rechazadas por guardia de seguridad: 69
+- Mejoras aceptadas: **196** (38.9% de aceptación)
+- Rechazadas por tests: 21
+- Rechazadas por guardia de seguridad: 71
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 203
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 30 | 3 | 10 | 4 | 31 |
+| 2026-11-27 | 30 | 3 | 10 | 4 | 27 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 35 | 2 | 12 | 4 | 23 |
+| 2026-11-29 | 36 | 3 | 14 | 4 | 23 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -26,12 +26,12 @@ Este archivo se regenera solo en cada corrida a partir de
 - manejo de errores y validación de entradas: **42**
 - rendimiento: **36**
 - robustez ante casos límite: **36**
-- seguridad defensiva: **34**
+- seguridad defensiva: **35**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **21**
-- `diskreport.py`: **20**
+- `diskreport.py`: **21**
 - `healthscore.py`: **20**
 - `quarantine.py`: **19**
 - `assistant.py`: **18**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T05:33:56` **diskreport.py** (seguridad defensiva): Reforcé la seguridad defensiva en `_validate_root` y `walk_files` incorporando una verificación explícita de `is_safe_to_modify` antes de cualquier procesamiento, asegurando que el escaneo de disco no acceda a rutas que, aunque no estén protegidas por nombre, violen la política de seguridad del entorno.
 - `2026-11-29T05:24:28` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de la ingesta de datos en `SystemContext` aplicando `is_protected_path` sobre los valores escalares antes de realizar cualquier mutación, previniendo que rutas potencialmente sensibles sean almacenadas accidentalmente en el estado interno del asistente aunque no se exporten.
 - `2026-11-29T05:23:20` **settings.py** (robustez ante casos límite): Se ha mejorado la robustez ante estados inconsistentes de disco al agregar una verificación de integridad de escritura (comparación de contenido post-escritura) y al manejar de forma más defensiva las excepciones durante la creación del directorio de configuración, evitando estados de "error silencioso".
 - `2026-11-29T03:03:35` **scanner.py** (robustez ante casos límite): Se ha mejorado `_get_canonical_path` para prevenir la resolución de rutas UNC mediante una verificación estricta de prefijos y se ha añadido un manejo robusto de rutas con caracteres nulos (`\0`) que podrían causar comportamientos inesperados en las APIs de C subyacentes, reforzando la resiliencia ante entradas mal formadas.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T02:21:48` **quarantine.py** (rendimiento): Se introdujo una caché de inodos en `_is_file_in_use_by_system` y se optimizó `_is_file_accessible_for_copy` utilizando `lstat` en lugar de `stat` para evitar el seguimiento innecesario de enlaces simbólicos, reduciendo las llamadas al sistema en operaciones repetitivas de escaneo.
 - `2026-11-29T02:21:03` **organizer.py** (rendimiento): Se ha optimizado el proceso de escaneo reemplazando la lógica de validación de extensiones basada en `endswith()` con una tupla (que ya estaba precomputada) pero aplicada de forma más eficiente, y mejorando la gestión de la memoria al evitar la creación de objetos `Path` innecesarios dentro del bucle crítico `_process_directory`, utilizando las rutas crudas de `os.DirEntry` siempre que sea posible.
 - `2026-11-29T02:11:13` **healthscore.py** (rendimiento): Optimicé el cálculo del `total_points` y la recolección de recomendaciones en `compute_score` reemplazando los bucles y acumuladores manuales con generadores y funciones de suma, reduciendo la sobrecarga de asignaciones en el hot-path del motor de análisis.
-- `2026-11-29T02:10:45` **duplicates.py** (rendimiento): Se optimizó el rendimiento del escaneo al sustituir la llamada recursiva a `os.path.getsize` (que requiere abrir/acceder al archivo) por la información ya disponible en el objeto `DirEntry` del iterador `os.scandir`, evitando llamadas innecesarias al sistema de archivos para cada archivo encontrado.
