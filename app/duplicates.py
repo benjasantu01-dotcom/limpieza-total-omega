@@ -191,12 +191,15 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                         elif entry.is_file(follow_symlinks=False):
                             p = Path(entry.path)
                             if _is_valid_candidate(p):
-                                st = entry.stat()
-                                if st.st_size >= min_size:
-                                    inode: Tuple[int, int] = (st.st_dev, st.st_ino)
-                                    if inode not in visited_files:
-                                        visited_files.add(inode)
-                                        size_map[st.st_size].append(p)
+                                try:
+                                    st = entry.stat()
+                                    if st.st_size >= min_size:
+                                        inode: Tuple[int, int] = (st.st_dev, st.st_ino)
+                                        if inode not in visited_files:
+                                            visited_files.add(inode)
+                                            size_map[st.st_size].append(p)
+                                except (OSError, FileNotFoundError, PermissionError):
+                                    continue
                     except (OSError, PermissionError): continue
     return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
 

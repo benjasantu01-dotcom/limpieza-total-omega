@@ -583,3 +583,11 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-11-29T00:41:55` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `_hex_to_rgb` y `_rgb_to_hex` mediante la validación de tipos y rangos, asegurando que las conversiones de color no fallen silenciosamente ante entradas malformadas o inesperadas, siguiendo las guías de manejo de errores.
 - `2026-11-29T00:41:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T00:41:55` Corrida terminada. Total usado hoy: 16.
+- `2026-11-29T00:48:52` Arrancando corrida. Quedan hoy ~284 peticiones objetivo.
+- `2026-11-29T00:48:56` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T00:49:25` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-29T00:49:52` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `walk_files` y `_collect_summary_data` capturando excepciones específicas durante la iteración y el procesamiento, evitando que errores de acceso puntuales o lecturas fallidas interrumpan prematuramente el escaneo completo de disco.
+- `2026-11-29T00:50:16` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez de `_collect_candidates` mediante la captura explícita de `FileNotFoundError` y `PermissionError` al obtener estadísticas de archivos (`entry.stat()`), evitando que excepciones transitorias interrumpan el análisis del árbol de directorios.
+- `2026-11-29T00:50:29` ➖ Sin cambios en healthscore.py (enfoque: manejo de errores y validación de entradas). Motivo: Mejoré la robustez de `compute_score` y `summarize` reemplazando el acceso directo a los campos de `SystemMetrics` por el método seguro `safe_get`, asegurando así que fallos inesperados en la estructura no propaguen errores de ejecución.
+- `2026-11-29T00:50:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T00:50:29` Corrida terminada. Total usado hoy: 20.

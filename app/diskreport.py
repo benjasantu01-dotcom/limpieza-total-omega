@@ -458,7 +458,6 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
     
-    # walk_files ya gestiona sus propios errores internos de acceso y permisos
     for path, size in walk_files(directory, skip_protected):
         try:
             stats.register_file(size, _get_extension(path))
@@ -467,7 +466,7 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
                     heapq.heappush(top_heap, (size, path))
                 elif size > top_heap[0][0]:
                     heapq.heapreplace(top_heap, (size, path))
-        except Exception:
+        except (AttributeError, TypeError, ValueError):
             continue
                 
     return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap)
