@@ -277,6 +277,16 @@ def _is_valid_process(name: str, pid: int, ws_bytes: int) -> bool:
     """Valida los candidatos de proceso mediante umbrales de seguridad y tamaño."""
     return not _is_system_process(pid) and pid > 0 and not _is_invalid_process_name(name) and (0 < ws_bytes < MAX_VALID_PROCESS_MEM_BYTES)
 
+@lru_cache(maxsize=256)
+def _is_path_safe(path_str: Optional[str]) -> bool:
+    """Verificación de seguridad de ruta delegada al módulo `safety.py`."""
+    if not path_str or not isinstance(path_str, str) or len(path_str) > 1024: 
+        return False
+    try:
+        return not is_protected_path(Path(path_str))
+    except (OSError, RuntimeError, TypeError):
+        return False
+
 def _extract_process_info(line: str) -> Optional[ProcessMemory]:
     """Extrae metadatos de proceso desde una línea cruda de CSV."""
     if not isinstance(line, str) or not line.strip(): return None
@@ -291,7 +301,7 @@ def _extract_process_info(line: str) -> Optional[ProcessMemory]:
         
         if len(parts) > 3:
             path_str = str(parts[3]).strip()
-            if path_str and not _is_path_safe(path_str):
+            if not _is_path_safe(path_str):
                 return None
         
         if _is_valid_process(proc_name, pid_val, ws_bytes=ws_val):
@@ -335,16 +345,6 @@ def _get_cached_snapshot(timestamp_bucket: int) -> MemorySnapshot:
 def read_snapshot() -> MemorySnapshot:
     """Interfaz para obtener el estado actual de la memoria del sistema."""
     return _get_cached_snapshot(int(time.time() / 5))
-
-@lru_cache(maxsize=256)
-def _is_path_safe(path_str: Optional[str]) -> bool:
-    """Verificación de seguridad de ruta delegada al módulo `safety.py`."""
-    if not path_str or not isinstance(path_str, str) or len(path_str) > 1024: 
-        return False
-    try:
-        return not is_protected_path(Path(path_str))
-    except (OSError, RuntimeError, TypeError):
-        return False
 
 def _get_process_handle(pid: int, access_mask: int) -> wintypes.HANDLE:
     """Abre un handle de proceso con pre-validación de privilegios y estado."""

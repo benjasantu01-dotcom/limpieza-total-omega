@@ -112,6 +112,7 @@ def _safe_path_check(path: Path) -> bool:
     if not isinstance(path, Path): return False
     try:
         return (len(str(path)) < MAX_PATH_LENGTH and 
+                path.exists() and
                 is_safe_to_modify(path) and 
                 not is_protected_path(path) and 
                 not is_junction(path))
@@ -161,7 +162,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
         path_obj = Path(raw_path)
         if _is_valid_candidate(path_obj) and not is_file_locked(path_obj):
             try:
-                if path_obj.is_file():
+                if path_obj.is_file() and not path_obj.is_symlink():
                     file_size: int = path_obj.stat().st_size
                     if file_size > 0:
                         groups_by_size[file_size].append(path_obj)
@@ -189,7 +190,6 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat()
                             if st.st_size >= min_size:
-                                # Uso de getattr para evitar fallos si el SO no provee inodos (e.g. FAT32)
                                 inode = (getattr(st, 'st_dev', 0), getattr(st, 'st_ino', entry.path))
                                 if inode not in visited_files:
                                     p = Path(entry.path)
