@@ -577,7 +577,7 @@ def _validate_isolation_request(source_path: Path, target_directory: Path) -> No
     _check_isolation_safety_strict(source_path, resolved_target)
 
 def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = False) -> List[QuarantineItem]:
-    """Carga y valida el archivo de manifiesto JSON desde la base, usando caché de memoria."""
+    """Carga y valida el archivo de manifiesto JSON desde la base, usando caché de memoria con invalidación."""
     try: 
         base_dir: Path = quarantine_dir(base)
     except (OSError, UnsafePathError, PermissionError): 
@@ -589,8 +589,7 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
     
     try:
         st = m_path.lstat()
-        if not st.st_size:
-             return []
+        # Invalidación de caché: compara mtime y tamaño del archivo
         if not force_reload and base_dir in _MANIFEST_CACHE:
             cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
             if cached_mtime == st.st_mtime and cached_size == st.st_size:
@@ -609,7 +608,7 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
                         valid_items.append(item)
                 except (ValueError, TypeError): continue
             
-            _MANIFEST_CACHE[base_dir] = (valid_items, st.st_mtime, st.st_size)
+            _MANIFEST_CACHE[base_dir] = (valid_items, st.st_mtime, int(st.st_size))
             return valid_items
     except (OSError, IOError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):
         return []
@@ -640,7 +639,7 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
     if not target_path.exists(): raise RuntimeError("Manifiesto no persistido correctamente.")
     
     st = target_path.lstat()
-    _MANIFEST_CACHE[base_path] = (items, st.st_mtime, st.st_size)
+    _MANIFEST_CACHE[base_path] = (items, st.st_mtime, int(st.st_size))
     return target_path
 
 def _ensure_disk_space(dest_dir: Path, required_size: int) -> None:
