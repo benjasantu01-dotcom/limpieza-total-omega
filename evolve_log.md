@@ -1456,3 +1456,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T11:43:33` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-11-29T11:43:33` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T11:43:33` Corrida terminada. Total usado hoy: 224.
+- `2026-11-29T11:49:34` Arrancando corrida. Quedan hoy ~76 peticiones objetivo.
+- `2026-11-29T11:50:13` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación de tipo específica en `_apply_updates` para asegurar que las métricas flotantes no sean tratadas como enteros por error, evitando excepciones en tiempo de ejecución.
+- `2026-11-29T11:50:43` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de las funciones `_hex_to_rgb`, `_rgb_to_hex` y `draw_ring` mediante la validación proactiva de parámetros y el manejo específico de excepciones, reemplazando chequeos implícitos por verificaciones explícitas de tipos y rangos para evitar fallos inesperados en el renderizado de la UI.
+- `2026-11-29T11:51:18` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-29T11:51:29` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Se ha robustecido el manejo de errores en `summarize` y `walk_files` capturando excepciones específicas en las operaciones de lectura de archivos y estado, asegurando que fallos puntuales en metadatos no interrumpan el análisis completo.
+- `2026-11-29T11:51:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T11:51:29` Corrida terminada. Total usado hoy: 228.

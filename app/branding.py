@@ -245,8 +245,8 @@ def bar(percent: Union[float, int, None], width: int = 24, filled: str = "\u2588
 
 @lru_cache(maxsize=512)
 def _hex_to_rgb(value: ColorHex) -> RGBTuple:
-    """Descompone un string hexadecimal en sus componentes RGB (0-255)."""
-    if not isinstance(value, str) or len(value) != 7 or not value.startswith("#"):
+    """Descompone un string hexadecimal en sus componentes RGB (0-255) con validación estricta."""
+    if not isinstance(value, str) or not (len(value) == 7 and value.startswith("#")):
         return (0, 0, 0)
     try:
         return (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16))
@@ -255,12 +255,12 @@ def _hex_to_rgb(value: ColorHex) -> RGBTuple:
 
 @lru_cache(maxsize=512)
 def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
-    """Recompone una tupla RGB a un string hexadecimal con formato #RRGGBB."""
+    """Recompone una tupla RGB a un string hexadecimal con validación de rangos."""
     if not isinstance(rgb, (tuple, list)) or len(rgb) != 3:
         return "#000000"
     try:
-        components = [max(0, min(255, int(round(float(v))))) for v in rgb]
-        return f"#{components[0]:02x}{components[1]:02x}{components[2]:02x}"
+        r, g, b = [max(0, min(255, int(round(float(v))))) for v in rgb]
+        return f"#{r:02x}{g:02x}{b:02x}"
     except (ValueError, TypeError):
         return "#000000"
 
@@ -463,13 +463,13 @@ def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int
     try:
         val = float(percent)
         d = max(20, min(2048, int(size)))
-        thickness = max(1, int(thickness))
+        t = max(1, int(thickness))
         x_val, y_val = float(canvas_x), float(canvas_y)
         if not all(math.isfinite(v) for v in (val, x_val, y_val)): return
         
         val = max(0.0, min(100.0, val))
-        pad = thickness / 2.0
+        pad = t / 2.0
         bb = (x_val + pad, y_val + pad, x_val + d - pad, y_val + d - pad)
-        canvas.create_arc(*bb, start=0.0, extent=359.9, style="arc", outline=track or PALETTE["surface_alt"], width=thickness)
-        if val > 0: canvas.create_arc(*bb, start=90.0, extent=-(val / 100.0 * 359.9), style="arc", outline=fill or score_color(val), width=thickness)
+        canvas.create_arc(*bb, start=0.0, extent=359.9, style="arc", outline=track or PALETTE["surface_alt"], width=t)
+        if val > 0: canvas.create_arc(*bb, start=90.0, extent=-(val / 100.0 * 359.9), style="arc", outline=fill or score_color(val), width=t)
     except (AttributeError, TypeError, ValueError): pass

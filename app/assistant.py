@@ -617,8 +617,13 @@ class SystemContext:
         for k, v in updates.items():
             if k in _VALIDATORS:
                 expected_type = _VALIDATORS[k].type_hint
-                if not isinstance(v, (int, float)) or (expected_type is int and not isinstance(v, int)):
-                     raise ValueError(f"Tipo incorrecto en: {k}")
+                # Validación estricta: asegurar que valores para int sean enteros reales
+                if expected_type is int:
+                    if not isinstance(v, int):
+                         raise ValueError(f"Tipo incorrecto en: {k}, esperado int.")
+                elif expected_type is float:
+                    if not isinstance(v, (int, float)):
+                         raise ValueError(f"Tipo incorrecto en: {k}, esperado float.")
             if not _check_metric_integrity(v):
                 raise ValueError(f"Integridad fallida en: {k}")
             if isinstance(v, str) and is_protected_path(v):

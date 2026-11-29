@@ -6,8 +6,8 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **196** (38.9% de aceptación)
-- Rechazadas por tests: 15
+- Mejoras aceptadas: **197** (39.1% de aceptación)
+- Rechazadas por tests: 14
 - Rechazadas por guardia de seguridad: 73
 - Sin cambios (nada sustancial que mejorar): 13
 - Sin respuesta de la IA (error o límite): 207
@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 108 | 10 | 39 | 8 | 115 |
-| 2026-11-29 | 88 | 5 | 34 | 5 | 92 |
+| 2026-11-28 | 106 | 9 | 38 | 8 | 115 |
+| 2026-11-29 | 91 | 5 | 35 | 5 | 92 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **47**
+- legibilidad y documentación: **45**
 - seguridad defensiva: **40**
 - robustez ante casos límite: **38**
 - rendimiento: **37**
-- manejo de errores y validación de entradas: **34**
+- manejo de errores y validación de entradas: **37**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **21**
 - `safety.py`: **20**
-- `diskreport.py`: **19**
+- `diskreport.py`: **20**
+- `quarantine.py`: **20**
 - `healthscore.py`: **18**
+- `assistant.py`: **18**
 - `scanner.py`: **17**
-- `assistant.py`: **17**
 - `settings.py`: **16**
-- `organizer.py`: **15**
+- `organizer.py`: **14**
 - `duplicates.py`: **13**
 - `startup.py`: **13**
+- `branding.py`: **11**
 - `memory.py`: **11**
-- `branding.py`: **10**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T11:51:29` **diskreport.py** (manejo de errores y validación de entradas): Se ha robustecido el manejo de errores en `summarize` y `walk_files` capturando excepciones específicas en las operaciones de lectura de archivos y estado, asegurando que fallos puntuales en metadatos no interrumpan el análisis completo.
+- `2026-11-29T11:50:43` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones `_hex_to_rgb`, `_rgb_to_hex` y `draw_ring` mediante la validación proactiva de parámetros y el manejo específico de excepciones, reemplazando chequeos implícitos por verificaciones explícitas de tipos y rangos para evitar fallos inesperados en el renderizado de la UI.
+- `2026-11-29T11:50:13` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación de tipo específica en `_apply_updates` para asegurar que las métricas flotantes no sean tratadas como enteros por error, evitando excepciones en tiempo de ejecución.
 - `2026-11-29T10:29:23` **startup.py** (seguridad defensiva): Mejoré la seguridad defensiva en `startup.py` refactorizando `_is_file_accessible` para evitar el uso de `open(path, 'ab')`, que podría causar efectos secundarios o bloqueos innecesarios en archivos, reemplazándolo por una validación estricta de metadatos y permisos mediante `os.stat` y `os.access`, alineándolo con la política de no modificar el estado del sistema.
 - `2026-11-29T10:28:50` **settings.py** (seguridad defensiva): Se endureció la seguridad en `perform_atomic_write` añadiendo una validación explícita mediante `is_protected_path` sobre la ruta del archivo temporal antes de crearlo, evitando el riesgo de escribir en ubicaciones críticas durante la etapa de staging.
 - `2026-11-29T10:20:20` **scanner.py** (seguridad defensiva): Se ha mejorado la robustez defensiva del escaneo al integrar una validación de longitud de ruta antes de cualquier operación de I/O en `scan_file`, y al implementar una verificación de existencia de archivo mediante `is_file()` en el paso de heurísticas para prevenir condiciones de carrera donde el archivo desaparece o cambia de tipo tras el `scandir`.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T09:49:04` **startup.py** (robustez ante casos límite): Se introdujo una verificación de "archivo en uso" mediante un intento de apertura en modo `append` (sin alterar el contenido) dentro de `_is_file_accessible`, previniendo errores de acceso concurrente o bloqueo por sistema durante el escaneo de ejecutables de inicio.
 - `2026-11-29T09:48:35` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante fallos de I/O y corrupción de datos añadiendo una validación explícita de `stat` antes y después de la lectura del archivo, además de asegurar que la creación de directorios y la manipulación de descriptores de archivo manejen casos de denegación de acceso sin dejar estados inconsistentes.
 - `2026-11-29T09:48:04` **scanner.py** (robustez ante casos límite): Se introdujo una validación robusta para prevenir ciclos de recursión mediante la comparación estricta de IDs de dispositivo e inodos (`st_dev` y `st_ino`), protegiendo al escáner ante estructuras de directorios complejas o errores de lectura en puntos de montaje.
-- `2026-11-29T09:39:39` **safety.py** (robustez ante casos límite): Se implementó un mecanismo de verificación de "locks" a nivel de sistema operativo para detectar descriptores de archivos huérfanos que pudieran mantener una ruta bloqueada, mejorando la robustez ante la concurrencia en entornos Windows.
-- `2026-11-29T09:38:34` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_file_in_use_by_system` implementando un chequeo previo de `os.access` con `os.W_OK`, lo cual permite detectar bloqueos de escritura a nivel de SO de forma más eficiente y compatible antes de intentar abrir el archivo, evitando excepciones innecesarias en sistemas donde la semántica de `CreateFileW` puede variar por restricciones de privilegios.
-- `2026-11-29T09:37:51` **organizer.py** (robustez ante casos límite): Se ha robustecido `organizer.py` añadiendo una validación explícita para evitar que la operación de escaneo o limpieza intente trabajar sobre archivos que exceden la longitud máxima de ruta (MAX_PATH_LENGTH) antes de iniciar cualquier operación, previniendo errores de sistema en llamadas de bajo nivel y mejorando la resiliencia ante rutas extremadamente largas.

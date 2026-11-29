@@ -307,7 +307,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
-                            if st.st_size >= 0:
+                            if isinstance(st.st_size, int) and st.st_size >= 0:
                                 yield path, st.st_size
                     except (OSError, PermissionError):
                         continue
@@ -369,9 +369,9 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
             if limit > 0:
                 if len(top_heap) < limit:
                     heapq.heappush(top_heap, (size, path))
-                elif size > top_heap[0][0]:
+                elif top_heap and size > top_heap[0][0]:
                     heapq.heapreplace(top_heap, (size, path))
-        except (AttributeError, TypeError, ValueError):
+        except (AttributeError, TypeError, ValueError, IndexError):
             continue
                 
     return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap)
@@ -381,7 +381,11 @@ def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = T
     root = _validate_root(directory)
     if root is None: return ["Error: Ruta raíz inaccesible o no válida."]
     
-    data = _collect_summary_data(root, skip_protected, limit=20)
+    try:
+        data = _collect_summary_data(root, skip_protected, limit=20)
+    except Exception:
+        return ["Error: Fallo inesperado durante el escaneo de archivos."]
+        
     if data.total_files == 0: return ["Aviso: No se encontraron archivos procesables."]
     
     lines = [f"Carpeta: {root}", f"Total: {format_size(data.total_bytes)} ({data.total_files} archivos)", "", "Por tipo:"]
