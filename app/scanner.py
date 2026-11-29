@@ -296,6 +296,10 @@ class Scanner:
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
         path_str = entry.path
+        norm_path = _get_canonical_path(path_str)
+        if not norm_path or _cached_is_protected(norm_path):
+            return
+            
         stats = self.attr_cache.get(path_str) or _safe_stat(entry)
         if not _is_valid_stat(stats): 
             return

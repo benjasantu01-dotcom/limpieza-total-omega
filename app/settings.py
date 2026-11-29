@@ -308,7 +308,7 @@ class _Validators:
     @lru_cache(maxsize=64)
     def _is_safe_path(path_str: str) -> bool:
         """Filtra caracteres prohibidos y valida la ruta según políticas de seguridad."""
-        if not path_str or len(path_str) > 260 or "\0" in path_str or any(c in path_str for c in ("\r", "\n", "\033")): return False
+        if not path_str or len(path_str) > 260 or any(c in path_str for c in ("\0", "\r", "\n", "\033")): return False
         if path_str.startswith(("\\\\", "//")) or ".." in path_str: return False
         try:
             return _Validators._check_path_safety(Path(path_str))

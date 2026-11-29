@@ -53,6 +53,9 @@ REGISTRY_RUN_KEYS: Tuple[str, ...] = (
     r"HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run",
 )
 
+# Lista blanca estricta para mitigar inyecciones en la ejecución de PowerShell
+VALID_RUN_KEYS: Set[str] = set(REGISTRY_RUN_KEYS)
+
 EXECUTABLE_EXTS: Set[str] = {'.exe', '.bat', '.cmd', '.scr', '.lnk'}
 
 # Caracteres prohibidos para prevenir inyección de comandos o manipulación de shell.
@@ -540,11 +543,12 @@ def entries_from_registry(keys: RegistryKeySet = REGISTRY_RUN_KEYS, seen_command
     """Ejecución de PowerShell para inventariar claves de inicio del registro."""
     if os.name != "nt": return []
     
-    registry_pattern: re.Pattern = re.compile(r"^[a-zA-Z0-9:\\_]+$")
-    valid_keys = [k for k in keys if registry_pattern.match(k)]
-    if not valid_keys: return []
+    # Validar que todas las claves pedidas estén en la lista blanca
+    safe_keys = [k for k in keys if k in VALID_RUN_KEYS]
+    if not safe_keys:
+        return []
     
-    keys_formatted = ", ".join([f"'{k}'" for k in valid_keys])
+    keys_formatted = ", ".join([f"'{k}'" for k in safe_keys])
     powershell_script = f"""
     $ErrorActionPreference = 'SilentlyContinue'
     try {{

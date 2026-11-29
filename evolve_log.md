@@ -556,3 +556,16 @@ assert not True
 - `2026-11-29T14:45:23` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 1098): invalid syntax
 - `2026-11-29T14:45:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T14:45:23` Corrida terminada. Total usado hoy: 296.
+- `2026-11-29T14:53:14` Arrancando corrida. Quedan hoy ~4 peticiones objetivo.
+- `2026-11-29T14:53:42` ✅ Mejora aceptada en scanner.py (enfoque: seguridad defensiva). Se introdujo una validación de ruta absoluta crítica en `_run_file_heuristics` para asegurar que, incluso si un objeto `DirEntry` es accedido, la ruta sea validada contra `is_protected_path` antes de ejecutar heurísticas, mitigando riesgos de acceso a rutas protegidas por cambios de estado en el sistema de archivos durante el escaneo.
+- `2026-11-29T14:53:43` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T14:54:30` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Se endureció la seguridad de `settings.py` al aplicar una validación de ruta estricta en `_Validators.path` y `_Validators._is_safe_path` para prevenir la inyección de rutas mediante caracteres de control o secuencias maliciosas, reforzando la integridad antes de cualquier operación de I/O.
+- `2026-11-29T14:55:00` ✅ Mejora aceptada en startup.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `entries_from_registry` introduciendo una lista blanca estricta (`VALID_RUN_KEYS`) para validar las claves del registro antes de pasarlas a PowerShell, evitando el riesgo de inyección de comandos mediante rutas malformadas o maliciosas.
+- `2026-11-29T14:55:01` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-29T14:55:01` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-11-29T14:55:21` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-29T14:55:21` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-11-29T14:55:51` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-29T14:55:51` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-11-29T14:55:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T14:55:51` Corrida terminada. Total usado hoy: 300.
