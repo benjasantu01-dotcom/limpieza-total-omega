@@ -311,8 +311,9 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
         if not dest_base.exists(): dest_base.mkdir(parents=True, exist_ok=True)
-        # Bloqueo adicional para evitar rutas UNC en el destino
+        # Verificación estricta de la carpeta destino
         if _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base): return None
+        if len(str(dest_base)) >= LIMITS.MAX_PATH_LENGTH: return None
         
         for junk_file in files:
             if not _is_safe_for_disk_op(junk_file, dest_base): continue
@@ -332,10 +333,12 @@ def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
         safe_name = f"{Path(junk_file.path.stem).name[:128]}_{timestamp}{junk_file.path.suffix}"
         target = (dest_base / safe_name).resolve(strict=False)
         
+        # Validar profundidad y alcances
         if not str(target).startswith(str(dest_base)):
             return None
         
-        if len(str(target)) >= LIMITS.MAX_PATH_LENGTH or _has_forbidden_chars(target):
+        # Validar existencia de directorio padre y límites de caracteres
+        if not target.parent.exists() or len(str(target)) >= LIMITS.MAX_PATH_LENGTH or _has_forbidden_chars(target):
             return None
         return _generate_unique_target(target)
     except (OSError, AttributeError, ValueError, OverflowError): return None

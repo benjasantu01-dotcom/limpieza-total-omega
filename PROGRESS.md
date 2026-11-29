@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 20
-- Rechazadas por guardia de seguridad: 67
+- Rechazadas por guardia de seguridad: 68
 - Sin cambios (nada sustancial que mejorar): 17
 - Sin respuesta de la IA (error o límite): 209
 
@@ -16,36 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 34 | 3 | 10 | 4 | 39 |
+| 2026-11-27 | 30 | 3 | 10 | 4 | 39 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 27 | 2 | 10 | 4 | 21 |
+| 2026-11-29 | 30 | 2 | 11 | 4 | 21 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **47**
 - manejo de errores y validación de entradas: **42**
-- seguridad defensiva: **37**
 - rendimiento: **36**
-- robustez ante casos límite: **29**
+- seguridad defensiva: **33**
+- robustez ante casos límite: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **21**
+- `safety.py`: **20**
 - `diskreport.py`: **20**
-- `healthscore.py`: **19**
+- `healthscore.py`: **20**
 - `quarantine.py`: **18**
 - `assistant.py`: **17**
-- `scanner.py`: **15**
-- `settings.py`: **15**
 - `duplicates.py`: **14**
-- `startup.py`: **13**
-- `organizer.py`: **13**
+- `organizer.py`: **14**
+- `scanner.py`: **14**
+- `settings.py`: **14**
 - `branding.py`: **12**
-- `memory.py`: **8**
+- `startup.py`: **12**
+- `memory.py`: **9**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T02:53:29` **organizer.py** (robustez ante casos límite): Se introdujo una validación de profundidad y de existencia de atributos para las rutas de destino en `_can_move_file` y `stage_for_review`, además de asegurar que la carpeta de revisión no sea un punto de reanálisis (Junction), mejorando la robustez frente a intentos de inyección de rutas externas o malformadas.
+- `2026-11-29T02:53:09` **memory.py** (robustez ante casos límite): Se reforzó la robustez de `trim_working_set` y las interacciones con la API mediante la verificación explícita de `EmptyWorkingSet` en `psapi` antes de su invocación, evitando posibles `AttributeError` o bloqueos si la función no está expuesta en la versión de Windows, y se estandarizó la limpieza del handle.
+- `2026-11-29T02:51:37` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `SystemMetrics` ante asignaciones de atributos inesperados y el manejo de inicialización, asegurando que cualquier intento de inyectar datos inválidos sea capturado y validado mediante la lógica de `__setattr__`.
 - `2026-11-29T02:32:43` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `_apply_updates` en `SystemContext` para asegurar una transición de estado atómica y consistente ante actualizaciones parciales, evitando que una métrica inválida deje el contexto en un estado mixto corrupto.
 - `2026-11-29T02:32:13` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y los mecanismos de caché transformando el uso de `seen_commands` de una `List` a un `Set` compartido, evitando iteraciones repetitivas y validaciones costosas de rutas ya procesadas.
 - `2026-11-29T02:22:47` **safety.py** (rendimiento): Optimicé el rendimiento de `is_protected_path` y `_is_kernel_managed` reduciendo la cantidad de llamadas al sistema operativo (syscalls) mediante una pre-verificación de caché y un filtrado por `frozenset` antes de invocar operaciones pesadas de resolución de rutas.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T01:51:29` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de las heurísticas mediante docstrings estructurados (que clarifican el "porqué" de cada detección) y se ha extraído la lógica de decisión de `Scanner.process_entry` a un método privado `_should_process_file` para separar la responsabilidad de filtrado de la de navegación.
 - `2026-11-29T01:50:59` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings de estilo Google a las funciones críticas de validación de seguridad para clarificar el flujo de control y las precondiciones de integridad.
 - `2026-11-29T01:41:32` **quarantine.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_write_temp_to_final` para extraer la lógica de escritura y validación en pasos más claros, añadiendo además type hints faltantes y docstrings explicativos sobre el flujo de protección contra condiciones de carrera (TOCTOU).
-- `2026-11-29T01:40:44` **organizer.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y type hints faltantes en funciones críticas de recursión y validación para clarificar la lógica de filtrado de directorios y la manipulación de estados de archivos, facilitando el mantenimiento a largo plazo.
-- `2026-11-29T01:30:56` **healthscore.py** (legibilidad y documentación): Se introdujo documentación explicativa en el `SystemMetrics` y se clarificaron los nombres de las funciones de evaluación y decoradores para que el flujo de datos (de métrica cruda a puntuación final) sea evidente para un desarrollador que entra al proyecto.
-- `2026-11-29T01:30:28` **duplicates.py** (legibilidad y documentación): Se introdujeron type hints en funciones críticas, se reemplazaron los nombres de variables ambiguos (como `p` o `sz`) por otros explícitos, y se añadieron docstrings detallados en funciones internas para aclarar la lógica de los pasos de hashing, facilitando el mantenimiento y la auditoría.

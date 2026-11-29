@@ -469,11 +469,10 @@ def trim_working_set(pid: int | str) -> Tuple[bool, str]:
         return False, "Acceso denegado, proceso no encontrado o ruta restringida."
     
     try:
-        if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
+        if hasattr(WindowsAPI.psapi, "EmptyWorkingSet") and WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"
-        return False, "El sistema operativo rechazó la solicitud."
+        return False, "El sistema operativo rechazó la solicitud o función no disponible."
     except Exception:
         return False, "Error interno al ejecutar la operación."
     finally:
-        if WindowsAPI.kernel32:
-            WindowsAPI.kernel32.CloseHandle(handle)
+        WindowsAPI.kernel32.CloseHandle(handle)

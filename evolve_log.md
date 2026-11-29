@@ -730,3 +730,10 @@ FAILED evolve/tests/test_modules.py::test_summarize_mentions_the_folder_and_tota
 - `2026-11-29T02:42:57` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
 - `2026-11-29T02:42:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T02:42:57` Corrida terminada. Total usado hoy: 64.
+- `2026-11-29T02:51:06` Arrancando corrida. Quedan hoy ~236 peticiones objetivo.
+- `2026-11-29T02:51:37` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `SystemMetrics` ante asignaciones de atributos inesperados y el manejo de inicialización, asegurando que cualquier intento de inyectar datos inválidos sea capturado y validado mediante la lógica de `__setattr__`.
+- `2026-11-29T02:52:40` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-29T02:53:09` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `trim_working_set` y las interacciones con la API mediante la verificación explícita de `EmptyWorkingSet` en `psapi` antes de su invocación, evitando posibles `AttributeError` o bloqueos si la función no está expuesta en la versión de Windows, y se estandarizó la limpieza del handle.
+- `2026-11-29T02:53:29` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Se introdujo una validación de profundidad y de existencia de atributos para las rutas de destino en `_can_move_file` y `stage_for_review`, además de asegurar que la carpeta de revisión no sea un punto de reanálisis (Junction), mejorando la robustez frente a intentos de inyección de rutas externas o malformadas.
+- `2026-11-29T02:53:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T02:53:29` Corrida terminada. Total usado hoy: 68.

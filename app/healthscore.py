@@ -302,6 +302,7 @@ class SystemMetrics:
         elif name.startswith("_"):
             super().__setattr__(name, value)
         else:
+            # Ignora silenciosamente intentos de inyección de atributos no definidos
             return
 
     @_guard_metric_access
