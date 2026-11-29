@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **195** (38.7% de aceptación)
+- Mejoras aceptadas: **194** (38.5% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 75
-- Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 207
+- Rechazadas por guardia de seguridad: 76
+- Sin cambios (nada sustancial que mejorar): 15
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 61 | 5 | 23 | 4 | 75 |
-| 2026-11-29 | 134 | 8 | 52 | 10 | 132 |
+| 2026-11-28 | 58 | 5 | 23 | 4 | 74 |
+| 2026-11-29 | 136 | 8 | 53 | 11 | 132 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **45**
+- legibilidad y documentación: **43**
 - seguridad defensiva: **41**
 - robustez ante casos límite: **40**
-- manejo de errores y validación de entradas: **35**
-- rendimiento: **34**
+- manejo de errores y validación de entradas: **37**
+- rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **22**
 - `quarantine.py`: **20**
-- `assistant.py`: **19**
 - `healthscore.py`: **18**
-- `settings.py`: **17**
+- `assistant.py`: **18**
 - `safety.py`: **17**
+- `settings.py`: **16**
 - `scanner.py`: **15**
-- `startup.py`: **14**
-- `organizer.py`: **14**
+- `organizer.py`: **15**
 - `duplicates.py`: **14**
-- `memory.py`: **12**
+- `memory.py`: **13**
+- `startup.py`: **13**
 - `branding.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T16:36:31` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando excepciones específicas en la iteración de archivos y validando la integridad del destino, evitando que un fallo individual en un archivo bloquee la operación de procesamiento de toda la lista.
+- `2026-11-29T16:35:43` **memory.py** (manejo de errores y validación de entradas): Se reforzó la validación de entrada en `trim_working_set` y se centralizó el manejo de estados nulos en `_get_process_handle`, asegurando que cualquier PID inválido, nulo o de sistema sea filtrado correctamente antes de interactuar con la API.
 - `2026-11-29T16:27:04` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del `Pipeline` introduciendo validación de tipo y valor en el generador `_generate_pipeline_data`, evitando que una métrica mal formada o un error en una función de `scorer` provoquen un resultado inconsistente o una interrupción del bucle.
 - `2026-11-29T16:26:10` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_collect_candidates` integrando un manejo explícito de errores y validación de tipos para evitar excepciones inesperadas al procesar rutas, asegurando que `None` o rutas mal formadas no interrumpan el flujo de escaneo.
 - `2026-11-29T16:25:35` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_collect_summary_data` y `summarize` reemplazando capturas de excepciones genéricas (`Exception`) por bloques que aseguran que el estado acumulado hasta el fallo se procese correctamente, y agregué validación de entrada en la función `_bytes_to_mb` para prevenir comportamientos inesperados en cálculos de UI.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T14:34:19` **duplicates.py** (seguridad defensiva): Se ha robustecido la validación de seguridad añadiendo un chequeo explícito de existencia antes de procesar cada archivo en `group_by_size` y `_collect_candidates`, asegurando que el acceso no sea a través de enlaces simbólicos (evitando el seguimiento de rutas fuera del alcance esperado) y centralizando la validación mediante el uso consistente de `_is_valid_candidate` en todas las etapas de recolección y agrupación.
 - `2026-11-29T14:24:26` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad del recorrido de directorios en `walk_files` y `_collect_summary_data` garantizando que cualquier error al intentar obtener atributos de un archivo (como un acceso denegado a nivel de sistema de archivos) sea capturado silenciosamente, evitando que una excepción inesperada detenga el análisis de todo el volumen.
 - `2026-11-29T14:24:12` **browser.py** (seguridad defensiva): Se ha robustecido `_is_target_valid` para evitar posibles ataques de "Time-of-check to time-of-use" (TOCTOU) y fugas fuera del sandbox, asegurando que las comprobaciones de seguridad se realicen sobre la ruta resuelta canónicamente antes de cualquier operación de I/O.
-- `2026-11-29T14:23:47` **branding.py** (seguridad defensiva): Mejoré la seguridad de `save_logo_svg` utilizando `is_safe_to_modify` para validar la integridad de la ruta antes de cualquier operación, asegurando que la función no dependa únicamente de `ensure_safe_to_modify` como único filtro, evitando así posibles errores de ejecución inesperados al intentar escribir en directorios restringidos.
-- `2026-11-29T14:23:15` **assistant.py** (seguridad defensiva): Se endureció la seguridad defensiva de `assistant.py` al aplicar `is_protected_path` como chequeo obligatorio durante la ingesta dinámica de datos y en el acceso a atributos, impidiendo que claves de configuración o métricas inyectadas intenten resolver o exponer rutas del sistema bloqueadas, garantizando así que `SystemContext` sea una caja negra de números agregados sin riesgos de traversal o acceso indebido.

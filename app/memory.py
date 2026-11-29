@@ -348,9 +348,8 @@ def read_snapshot() -> MemorySnapshot:
 
 def _get_process_handle(pid: int, access_mask: int) -> wintypes.HANDLE:
     """Abre un handle de proceso con pre-validación de privilegios y estado."""
-    if WindowsAPI.kernel32 is None: return wintypes.HANDLE(None)
-    
-    if _is_system_process(pid): return wintypes.HANDLE(None)
+    if WindowsAPI.kernel32 is None or pid <= 0 or _is_system_process(pid): 
+        return wintypes.HANDLE(None)
     
     handle_val = WindowsAPI.kernel32.OpenProcess(access_mask, False, pid)
     if not handle_val: return wintypes.HANDLE(None)
@@ -358,7 +357,6 @@ def _get_process_handle(pid: int, access_mask: int) -> wintypes.HANDLE:
     handle = wintypes.HANDLE(handle_val)
     try:
         exit_code = wintypes.DWORD(0)
-        # Verifica si el proceso sigue activo antes de retornarlo
         if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0 or exit_code.value != STILL_ACTIVE_EXIT_CODE:
             WindowsAPI.kernel32.CloseHandle(handle)
             return wintypes.HANDLE(None)
@@ -465,8 +463,8 @@ def trim_working_set(pid: int | str) -> Tuple[bool, str]:
         target_pid = int(pid)
     except (ValueError, TypeError): return False, "El PID debe ser numérico."
     
-    if _is_system_process(target_pid):
-        return False, "Proceso protegido por el sistema."
+    if target_pid <= 0 or _is_system_process(target_pid):
+        return False, "Proceso no válido o protegido por el sistema."
     
     handle = _get_process_handle(target_pid, WinAccessMasks.TRIM_REQUIRED)
     if not handle:

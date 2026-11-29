@@ -337,13 +337,15 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
         
         for junk_file in files:
             if not _is_safe_for_disk_op(junk_file, dest_base): continue
-            target = _can_move_file(junk_file, dest_base)
-            if target and target.parent == dest_base: 
-                try:
+            try:
+                target = _can_move_file(junk_file, dest_base)
+                if target and target.parent == dest_base: 
                     if is_safe_to_modify(junk_file.path):
                         ensure_safe_to_modify(junk_file.path)
                         os.replace(str(junk_file.path), str(target))
-                except (OSError, PermissionError): continue
+            except (OSError, PermissionError, ValueError): 
+                logger.warning(f"Error procesando {junk_file.path}: movimiento fallido.")
+                continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError): return None
 

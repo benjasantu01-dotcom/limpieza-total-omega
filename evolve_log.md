@@ -783,3 +783,12 @@ assert not True
 - `2026-11-29T16:28:56` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
 - `2026-11-29T16:28:56` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T16:28:56` Corrida terminada. Total usado hoy: 336.
+- `2026-11-29T16:35:14` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-29T16:35:43` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Se reforzó la validación de entrada en `trim_working_set` y se centralizó el manejo de estados nulos en `_get_process_handle`, asegurando que cualquier PID inválido, nulo o de sistema sea filtrado correctamente antes de interactuar con la API.
+- `2026-11-29T16:35:48` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T16:35:59` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-11-29T16:36:31` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `stage_for_review` capturando excepciones específicas en la iteración de archivos y validando la integridad del destino, evitando que un fallo individual en un archivo bloquee la operación de procesamiento de toda la lista.
+- `2026-11-29T16:37:14` ➖ Sin cambios en quarantine.py (enfoque: manejo de errores y validación de entradas). Motivo: Se mejora el manejo de errores en `restore_item` al centralizar la validación de la integridad y asegurar que el manifiesto se limpie correctamente si el archivo en cuarentena ya no existe o está corrupto, evitando estados inconsistentes.
+- `2026-11-29T16:37:17` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 112): unterminated string literal (detected at line 112)
+- `2026-11-29T16:37:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T16:37:17` Corrida terminada. Total usado hoy: 340.
