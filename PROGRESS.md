@@ -7,45 +7,46 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **194** (38.5% de aceptación)
-- Rechazadas por tests: 20
+- Rechazadas por tests: 19
 - Rechazadas por guardia de seguridad: 67
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 45 | 4 | 14 | 5 | 42 |
+| 2026-11-27 | 44 | 3 | 13 | 4 | 42 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 19 | 1 | 6 | 3 | 15 |
+| 2026-11-29 | 20 | 1 | 7 | 4 | 16 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **47**
 - seguridad defensiva: **43**
 - manejo de errores y validación de entradas: **42**
-- robustez ante casos límite: **33**
-- rendimiento: **29**
+- robustez ante casos límite: **32**
+- rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **21**
-- `diskreport.py`: **20**
+- `diskreport.py`: **21**
 - `healthscore.py`: **19**
 - `quarantine.py`: **18**
 - `assistant.py`: **17**
 - `scanner.py`: **16**
 - `settings.py`: **16**
-- `organizer.py`: **13**
 - `startup.py`: **13**
 - `branding.py`: **13**
 - `duplicates.py`: **13**
+- `organizer.py`: **12**
 - `memory.py`: **8**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T02:01:48` **diskreport.py** (rendimiento): Se optimizó el proceso de recolección de estadísticas evitando el cálculo redundante de `path.relative_to(root)` en cada iteración dentro de `largest_folders` y mejorando la eficiencia de `walk_files` al reducir llamadas repetitivas a `Path()` dentro del bucle.
 - `2026-11-29T01:51:58` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a los métodos privados y clarificando las responsabilidades de las clases `_SettingsManager` y `_Validators` para facilitar el mantenimiento y la auditoría del código.
 - `2026-11-29T01:51:29` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de las heurísticas mediante docstrings estructurados (que clarifican el "porqué" de cada detección) y se ha extraído la lógica de decisión de `Scanner.process_entry` a un método privado `_should_process_file` para separar la responsabilidad de filtrado de la de navegación.
 - `2026-11-29T01:50:59` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings de estilo Google a las funciones críticas de validación de seguridad para clarificar el flujo de control y las precondiciones de integridad.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T01:10:59` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` y las funciones de escaneo envolviendo la obtención de atributos y estados con validaciones explícitas de errores de sistema (`OSError`) para evitar que fallos aislados en el acceso a archivos detengan todo el proceso.
 - `2026-11-29T01:10:29` **safety.py** (manejo de errores y validación de entradas): Se introdujo una captura selectiva de excepciones en `_execute_safety_pipeline` para evitar que fallos durante la normalización inicial o validaciones de bajo nivel propaguen errores genéricos, asegurando que cualquier fallo inesperado durante la ejecución del pipeline sea encapsulado de forma consistente como un `UnsafePathError`.
 - `2026-11-29T01:01:07` **quarantine.py** (manejo de errores y validación de entradas): Se introdujo una validación robusta de tipos y estados (`isinstance`, `None`, `exists`) en los métodos críticos de serialización y carga, previniendo excepciones no controladas durante la manipulación del manifiesto y mejorando la resiliencia del módulo ante archivos JSON corruptos o manipulados.
-- `2026-11-29T01:00:41` **organizer.py** (manejo de errores y validación de entradas): Mejora la robustez en `stage_for_review` y `delete_reviewed` al asegurar que las rutas sean validadas explícitamente y capturando excepciones de sistema de forma más granular para evitar interrupciones en el procesamiento de listas de archivos.

@@ -677,3 +677,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T01:52:09` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
 - `2026-11-29T01:52:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T01:52:09` Corrida terminada. Total usado hoy: 44.
+- `2026-11-29T02:00:05` Arrancando corrida. Quedan hoy ~256 peticiones objetivo.
+- `2026-11-29T02:00:44` ➖ Sin cambios en assistant.py (enfoque: rendimiento). Motivo: Se optimizó el acceso a los criterios de salud mediante la eliminación de la búsqueda lineal en `_evaluate_active_problems`, sustituyéndola por una lógica de pre-filtrado basada en `_CRITERIOS_MAP_IMMUTABLE` y utilizando una tupla preparada de criterios para cada métrica, reduciendo la complejidad del cálculo de alertas de O(N*M) a O(N) donde N es el número de métricas presentes.
+- `2026-11-29T02:01:13` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
+- `2026-11-29T02:01:38` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-29T02:01:48` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Se optimizó el proceso de recolección de estadísticas evitando el cálculo redundante de `path.relative_to(root)` en cada iteración dentro de `largest_folders` y mejorando la eficiencia de `walk_files` al reducir llamadas repetitivas a `Path()` dentro del bucle.
+- `2026-11-29T02:01:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T02:01:48` Corrida terminada. Total usado hoy: 48.
