@@ -6,46 +6,50 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
-- Rechazadas por tests: 21
-- Rechazadas por guardia de seguridad: 70
+- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Rechazadas por tests: 20
+- Rechazadas por guardia de seguridad: 69
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 209
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 11 | 2 | 4 | 1 | 4 |
+| 2026-11-27 | 10 | 1 | 3 | 1 | 3 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 48 | 4 | 19 | 5 | 56 |
+| 2026-11-29 | 52 | 4 | 19 | 5 | 56 |
 
 ## Mejoras aceptadas por enfoque
 
+- manejo de errores y validación de entradas: **41**
+- legibilidad y documentación: **41**
 - seguridad defensiva: **40**
-- manejo de errores y validación de entradas: **39**
-- legibilidad y documentación: **39**
 - robustez ante casos límite: **36**
-- rendimiento: **35**
+- rendimiento: **34**
 
 ## Mejoras aceptadas por archivo
 
-- `healthscore.py`: **21**
 - `safety.py`: **21**
 - `diskreport.py`: **20**
+- `healthscore.py`: **20**
 - `quarantine.py`: **19**
-- `assistant.py`: **16**
+- `assistant.py`: **17**
+- `settings.py`: **16**
 - `scanner.py`: **15**
-- `settings.py`: **15**
 - `duplicates.py`: **14**
 - `organizer.py`: **13**
-- `startup.py`: **11**
-- `branding.py`: **11**
+- `startup.py`: **12**
+- `branding.py`: **12**
 - `memory.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T07:57:51` **branding.py** (legibilidad y documentación): Documenté con docstrings detallados la jerarquía de los tipos de datos y el propósito de las funciones de renderizado, eliminando la ambigüedad en parámetros complejos como `CoordinateSequence` y `StripeParams` para mejorar la mantenibilidad del motor visual.
+- `2026-11-29T07:57:36` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_validate_keys_safe` y `_is_input_too_deep_or_complex` para reducir la profundidad de anidamiento y clarificar la lógica de recursión.
+- `2026-11-29T07:56:50` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado `entries_from_registry` para capturar errores de ejecución de procesos de forma más robusta y evitar el retorno de resultados inválidos en caso de timeout o errores del sistema mediante una validación explícita del objeto `proc` y sus campos antes de procesar la salida.
+- `2026-11-29T07:56:19` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `save` y `load` mediante la validación explícita del estado del sistema de archivos y el manejo de excepciones durante la serialización/deserialización, evitando que fallos de I/O bloqueen la aplicación o propaguen datos inconsistentes.
 - `2026-11-29T07:47:43` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` y las funciones de escaneo envolviendo las llamadas a `os.scandir` y `stat` con manejadores de excepciones más específicos y verificaciones preventivas de estado para evitar la propagación de errores en entornos de disco inestables.
 - `2026-11-29T07:47:31` **safety.py** (manejo de errores y validación de entradas): Mejoré la robustez de `ensure_safe_to_modify` y sus helpers encapsulando la lógica de validación de argumentos en `_execute_safety_pipeline` para evitar `AttributeErrors` o `TypeErrors` al procesar entradas malformadas, garantizando que cualquier error de validación sea capturado explícitamente y convertido a una `UnsafePathError`.
 - `2026-11-29T07:46:14` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `quarantine_dir` añadiendo validaciones explícitas de tipo y manejo de errores mediante excepciones específicas, evitando el uso de `str(base).strip()` sin control y asegurando que las rutas resultantes sean siempre objetos `Path` validados antes de operar, cumpliendo con el enfoque de validación de entradas.
@@ -57,7 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T05:55:38` **settings.py** (seguridad defensiva): Se endureció la seguridad en `perform_atomic_write` al validar la existencia y permisos del archivo antes de intentar cualquier operación de escritura, y se agregó una verificación explícita para evitar que `os.open` pueda ser engañado para crear archivos fuera de la ruta destino mediante condiciones de carrera o enlaces.
 - `2026-11-29T05:55:21` **scanner.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_valid_path_structure` validando que la ruta normalizada esté contenida dentro del sistema de archivos, previniendo así posibles ataques de "path traversal" o acceso fuera del ámbito esperado al procesar nombres de archivos maliciosos antes de realizar cualquier operación.
 - `2026-11-29T05:54:53` **safety.py** (seguridad defensiva): Se ha añadido un chequeo de integridad en `_is_file_accessible` para detectar si el handle obtenido apunta a un volumen diferente al de la ruta original, mitigando ataques de redirección mediante reparse points durante la validación de acceso.
-- `2026-11-29T05:47:18` **quarantine.py** (seguridad defensiva): Se reforzó la seguridad del proceso `purge_all` añadiendo una validación explícita mediante `is_safe_to_modify` antes de iterar sobre los archivos, garantizando que ninguna operación de borrado masivo ocurra fuera de un directorio validado y seguro.
-- `2026-11-29T05:33:56` **diskreport.py** (seguridad defensiva): Reforcé la seguridad defensiva en `_validate_root` y `walk_files` incorporando una verificación explícita de `is_safe_to_modify` antes de cualquier procesamiento, asegurando que el escaneo de disco no acceda a rutas que, aunque no estén protegidas por nombre, violen la política de seguridad del entorno.
-- `2026-11-29T05:24:28` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de la ingesta de datos en `SystemContext` aplicando `is_protected_path` sobre los valores escalares antes de realizar cualquier mutación, previniendo que rutas potencialmente sensibles sean almacenadas accidentalmente en el estado interno del asistente aunque no se exporten.
-- `2026-11-29T05:23:20` **settings.py** (robustez ante casos límite): Se ha mejorado la robustez ante estados inconsistentes de disco al agregar una verificación de integridad de escritura (comparación de contenido post-escritura) y al manejar de forma más defensiva las excepciones durante la creación del directorio de configuración, evitando estados de "error silencioso".

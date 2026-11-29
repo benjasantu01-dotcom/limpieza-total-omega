@@ -556,11 +556,10 @@ def entries_from_registry(keys: RegistryKeySet = REGISTRY_RUN_KEYS, seen_command
     try:
         proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", powershell_script],
                               capture_output=True, text=True, timeout=8, check=False)
-        if proc.returncode != 0:
-            return []
-        return parse_registry_csv(proc.stdout, seen_commands=seen_commands)
+        if proc and proc.returncode == 0 and proc.stdout:
+            return parse_registry_csv(proc.stdout, seen_commands=seen_commands)
     except (subprocess.TimeoutExpired, OSError, Exception):
-        return []
+        pass
     return []
 
 

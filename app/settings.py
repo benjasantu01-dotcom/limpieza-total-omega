@@ -193,7 +193,11 @@ class _SettingsManager:
         y utiliza os.replace para garantizar que el archivo final sea consistente.
         """
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
-        serialized_bytes = serialized.encode("utf-8")
+        try:
+            serialized_bytes = serialized.encode("utf-8")
+        except UnicodeEncodeError:
+            return False
+
         if not (MIN_SETTINGS_SIZE <= len(serialized_bytes) <= MAX_SETTINGS_SIZE): return False
         
         for attempt in range(3):
@@ -412,7 +416,10 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             with open(file_path, "rb") as f:
                 st_check = os.fstat(f.fileno())
                 if st_check.st_ino != st_initial.st_ino or st_check.st_size != st_initial.st_size: return None
-                data = json.loads(f.read().decode("utf-8"))
+                
+                content = f.read()
+                data = json.loads(content.decode("utf-8"))
+                
                 if not _validate_structure(data): return None
                 return data, st_check
         except (json.JSONDecodeError, UnicodeDecodeError, MemoryError, IOError, OSError, PermissionError):

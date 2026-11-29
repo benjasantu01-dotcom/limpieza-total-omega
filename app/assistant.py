@@ -417,12 +417,11 @@ def _is_input_too_deep_or_complex(val: Any, depth: int = 0) -> bool:
     if val is None or isinstance(val, (int, float, bool, str)): return False
     if isinstance(val, (Path, set, bytearray, bytes, type, Callable)): return True
     
-    # Validar profundidad de colecciones
     if isinstance(val, (list, tuple, dict)):
         if len(val) > _MAX_COLLECTION_SIZE: return True
-        # En caso de dicts, solo iteramos valores para evitar recursión innecesaria en keys
-        collection = val.values() if isinstance(val, dict) else val
-        return any(_is_input_too_deep_or_complex(item, depth + 1) for item in collection)
+        # Simplificación: aplanar check de complejidad en colecciones
+        container = val.values() if isinstance(val, dict) else val
+        return any(_is_input_too_deep_or_complex(item, depth + 1) for item in container)
     return True
 
 def _is_metric_within_bounds(val: float, spec: MetricSpec) -> bool:
@@ -516,9 +515,8 @@ class SystemContext:
         if id(source) in memo: return True
         if isinstance(source, (dict, list, tuple)):
             memo.add(id(source))
-            if isinstance(source, dict):
-                return any(self._has_circular_refs(v, memo) for v in source.values())
-            return any(self._has_circular_refs(i, memo) for i in source)
+            container = source.values() if isinstance(source, dict) else source
+            return any(self._has_circular_refs(item, memo) for item in container)
         return False
 
     def _apply_field(self, source: Any, key: str, spec: MetricSpec) -> Optional[Union[int, float]]:
@@ -527,10 +525,7 @@ class SystemContext:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_attr(source, key)
             if val is None or isinstance(val, (Path, Callable, type, bool)): return None
             
-            # Validación recursiva para evitar inyección vía tipos complejos no esperados
             if isinstance(val, (list, dict)) and _is_input_too_deep_or_complex(val): return None
-            
-            # Verificación explícita contra NaN/Inf antes de cualquier cast
             if isinstance(val, (int, float)) and _is_nan_or_inf(val): return None
 
             validated = _is_valid_numeric_update(val, spec)
@@ -545,34 +540,33 @@ class SystemContext:
         if val is None or not isinstance(val, (str, int, float)) or isinstance(val, bool): return ""
         try:
             clean: str = str(val).strip()
-            # Validar que no sea una ruta antes de truncar
             if is_protected_path(clean): return ""
             clean = _REGEX_CONTROL_CHARS.sub(" ", clean)[:_MAX_GRADE_LEN]
             return clean if _ensure_safe_text(clean) else ""
         except Exception:
             return ""
 
+    def _check_mapping_safe(self, mapping: Mapping[str, Any], depth: int) -> bool:
+        """Helper para validar recursivamente mappings."""
+        for k, v in mapping.items():
+            if v is None: continue
+            if not isinstance(v, (str, int, float, bool, Mapping, list, tuple)): return False
+            if is_protected_path(str(k)) or (isinstance(v, str) and is_protected_path(v)): return False
+            
+            if isinstance(v, Mapping):
+                if not self._validate_keys_safe(v, depth + 1): return False
+            elif isinstance(v, (list, tuple)):
+                if len(v) > _MAX_COLLECTION_SIZE: return False
+                for x in v:
+                    if isinstance(x, Mapping) and not self._validate_keys_safe(x, depth + 1): return False
+                    if isinstance(x, str) and is_protected_path(x): return False
+        return True
+
     def _validate_keys_safe(self, source: Mapping[str, Any], depth: int = 0) -> bool:
-        """Verifica que las llaves y valores de la fuente no sean rutas restringidas ni estructuras profundas."""
+        """Verifica que las llaves y valores no sean rutas restringidas ni estructuras profundas."""
         if depth > _MAX_NESTING_DEPTH: return False
         try:
-            for k, v in source.items():
-                if v is None: continue
-                # Validación de tipos escalares antes de convertir a string para is_protected_path
-                if not isinstance(v, (str, int, float, bool, Mapping, list, tuple)): return False
-                
-                k_str = str(k)
-                if is_protected_path(k_str) or (isinstance(v, str) and is_protected_path(v)): return False
-                
-                if isinstance(v, Mapping):
-                    if not self._validate_keys_safe(v, depth + 1): return False
-                elif isinstance(v, (list, tuple)):
-                    if len(v) > _MAX_COLLECTION_SIZE: return False
-                    for x in v:
-                        if isinstance(x, Mapping):
-                            if not self._validate_keys_safe(x, depth + 1): return False
-                        elif isinstance(x, str) and is_protected_path(x): return False
-            return True
+            return self._check_mapping_safe(source, depth)
         except Exception:
             return False
 
@@ -585,7 +579,6 @@ class SystemContext:
     def _validate_and_sanitize_data(self, source: Any) -> Dict[str, Any]:
         """Normaliza datos de entrada crudos hacia un diccionario de métricas validadas."""
         if not isinstance(source, (Mapping, object)): return {}
-        # Verificación estricta de estructura antes de procesar cualquier campo
         if isinstance(source, Mapping) and not self._validate_keys_safe(source): return {}
         
         updates = {
@@ -606,7 +599,7 @@ class SystemContext:
                 return self._validate_keys_safe(source) and not _is_input_too_deep_or_complex(source)
             if isinstance(source, (list, tuple)):
                 return not _is_input_too_deep_or_complex(source)
-            return True # Objeto base tratado mediante _get_safe_attr en _apply_field
+            return True
         except (AttributeError, TypeError):
             return False
 
@@ -615,31 +608,25 @@ class SystemContext:
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
             
-        # 1. Integridad: validar escalares, finitud y no ser NaN/Inf
         for k, v in updates.items():
-            # Forzar validación de tipo según el campo esperado
             if k in _VALIDATORS:
                 expected_type = _VALIDATORS[k].type_hint
                 if not isinstance(v, (int, float)) or (expected_type is int and not isinstance(v, int)):
                      raise ValueError(f"Tipo incorrecto en: {k}")
             if not _check_metric_integrity(v):
                 raise ValueError(f"Integridad fallida en: {k}")
-            # Seguridad: evitar que valores string oculten rutas
             if isinstance(v, str) and is_protected_path(v):
                 raise ValueError(f"Ruta restringida detectada en: {k}")
 
-        # 2. Mutación segura con estado previo para rollback
         original_state = {k: getattr(self, k) for k in updates if hasattr(self, k)}
         try:
             for k, v in updates.items():
                 if isinstance(k, str) and _is_safe_key(k):
                     setattr(self, k, v)
             self.analyzed = True
-            # Limpiar caché de propiedades para forzar recálculo
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
-            # Revertir estado ante error crítico de mutación
             for k, v in original_state.items(): setattr(self, k, v)
             logging.error(f"Error crítico en _apply_updates: {e}")
             raise

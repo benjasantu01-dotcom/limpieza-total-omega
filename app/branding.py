@@ -20,10 +20,12 @@ ColorHex: TypeAlias = str
 GradeKey: TypeAlias = Literal["A", "B", "C", "D", "F"]
 SeverityStyle: TypeAlias = Tuple[ColorHex, str]  
 RGBTuple: TypeAlias = Tuple[int, int, int]
+# Secuencia de coordenadas planas [x1, y1, x2, y2, ...] usada para polígonos
 CoordinateSequence: TypeAlias = Tuple[float, ...]
 BoundingBox: TypeAlias = Tuple[float, float, float, float]
 StopPoint: TypeAlias = Tuple[float, ColorHex]
 AnchorPoint: TypeAlias = Literal["center", "n", "s", "e", "w", "nw", "ne", "sw", "se"]
+# Parámetros para bandas decorativas: (grosor_promedio, y_inicio, y_fin)
 StripeParams: TypeAlias = Tuple[float, float, float] 
 
 # --- Constantes de Layout y Renderizado ---
@@ -134,7 +136,7 @@ class CanvasElement(Protocol):
     def create_arc(self, x0: float, y0: float, x1: float, y1: float, *, start: float, extent: float, style: str = ..., outline: str = ..., width: int = ...) -> int: ...
 
 class ColorSegment(NamedTuple):
-    """Segmento de color para optimizar el dibujo de degradados en canvas."""
+    """Representa una porción continua de color en un degradado para optimizar el dibujo."""
     hex_color: ColorHex
     start_index: int
     end_index: int
