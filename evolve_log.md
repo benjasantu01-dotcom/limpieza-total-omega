@@ -519,3 +519,40 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T14:36:00` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `memory.py` al aplicar una validación estricta de rutas mediante `is_protected_path` (a través de `_is_path_safe`) antes de procesar metadatos de archivos, evitando la manipulación de rutas externas no validadas o potencialmente maliciosas.
 - `2026-11-29T14:36:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T14:36:00` Corrida terminada. Total usado hoy: 292.
+- `2026-11-29T14:43:06` Arrancando corrida. Quedan hoy ~8 peticiones objetivo.
+- `2026-11-29T14:43:35` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Se ha robustecido la validación de seguridad en `stage_for_review` para prevenir ataques de *path traversal* y garantizar que el destino sea un directorio legítimo, asegurando que la operación de movimiento siempre ocurra dentro del contexto de `safety.py` y bajo límites de ruta estrictos.
+- `2026-11-29T14:44:15` Tests FALLARON:
+```
+......                                                              [100%]
+=================================== FAILURES ===================================
+______________ test_quarantine_moves_the_file_without_deleting_it ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-2/test_quarantine_moves_the_file0')
+cuarentena = PosixPath('/tmp/pytest-of-runner/pytest-2/test_quarantine_moves_the_file0/_Cuarentena')
+
+    def test_quarantine_moves_the_file_without_deleting_it(tmp_path, cuarentena):
+        origen = tmp_path / "sospechoso.exe"
+        origen.write_text("contenido importante")
+    
+        item = quarantine.quarantine_file(origen, reason="prueba", base=cuarentena)
+    
+>       assert not origen.exists(), "el archivo debe salir de su lugar original"
+E       AssertionError: el archivo debe salir de su lugar original
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-runner/pytest-2/test_quarantine_moves_the_file0/sospechoso.exe').exists
+
+evolve/tests/test_safety.py:184: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - AssertionError: el archivo debe salir de su lugar original
+assert not True
+ +  where True = exists()
+ +    where exists = PosixPath('/tmp/pytest-of-runner/pytest-2/test_quarantine_moves_the_file0/sospechoso.exe').exists
+1 failed, 298 passed in 1.63s
+
+```
+- `2026-11-29T14:44:15` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Reforcé la seguridad en `purge_all` y `_safe_unlink` eliminando el uso de `os.unlink` directo en favor de `_safe_unlink`, y asegurando que las comprobaciones de integridad no puedan ser saltadas mediante errores de I/O, garantizando que todo borrado en el sandbox pase por la misma validación estricta de inodos y hashes.
+- `2026-11-29T14:44:35` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-11-29T14:45:23` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 1098): invalid syntax
+- `2026-11-29T14:45:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T14:45:23` Corrida terminada. Total usado hoy: 296.

@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **205** (40.7% de aceptación)
-- Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 77
+- Mejoras aceptadas: **206** (40.9% de aceptación)
+- Rechazadas por tests: 13
+- Rechazadas por guardia de seguridad: 79
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 195
+- Sin respuesta de la IA (error o límite): 191
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 79 | 5 | 28 | 5 | 95 |
-| 2026-11-29 | 126 | 7 | 49 | 10 | 100 |
+| 2026-11-28 | 79 | 5 | 28 | 5 | 91 |
+| 2026-11-29 | 127 | 8 | 51 | 10 | 100 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **54**
 - manejo de errores y validación de entradas: **40**
 - robustez ante casos límite: **40**
-- seguridad defensiva: **37**
+- seguridad defensiva: **38**
 - rendimiento: **34**
 
 ## Mejoras aceptadas por archivo
@@ -36,15 +36,16 @@ Este archivo se regenera solo en cada corrida a partir de
 - `safety.py`: **19**
 - `settings.py`: **16**
 - `duplicates.py`: **15**
+- `organizer.py`: **15**
 - `memory.py`: **14**
 - `startup.py`: **14**
-- `organizer.py`: **14**
 - `scanner.py`: **14**
 - `branding.py`: **9**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T14:43:35` **organizer.py** (seguridad defensiva): Se ha robustecido la validación de seguridad en `stage_for_review` para prevenir ataques de *path traversal* y garantizar que el destino sea un directorio legítimo, asegurando que la operación de movimiento siempre ocurra dentro del contexto de `safety.py` y bajo límites de ruta estrictos.
 - `2026-11-29T14:36:00` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `memory.py` al aplicar una validación estricta de rutas mediante `is_protected_path` (a través de `_is_path_safe`) antes de procesar metadatos de archivos, evitando la manipulación de rutas externas no validadas o potencialmente maliciosas.
 - `2026-11-29T14:34:46` **healthscore.py** (seguridad defensiva): Mejoré la seguridad defensiva del Pipeline al validar estrictamente que la entrada sea una instancia de `SystemMetrics` mediante una verificación de tipo en `compute_score`, previniendo potenciales inyecciones de datos no estructurados o ataques por falsificación de objetos en el punto de entrada principal.
 - `2026-11-29T14:34:19` **duplicates.py** (seguridad defensiva): Se ha robustecido la validación de seguridad añadiendo un chequeo explícito de existencia antes de procesar cada archivo en `group_by_size` y `_collect_candidates`, asegurando que el acceso no sea a través de enlaces simbólicos (evitando el seguimiento de rutas fuera del alcance esperado) y centralizando la validación mediante el uso consistente de `_is_valid_candidate` en todas las etapas de recolección y agrupación.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T14:02:52` **memory.py** (robustez ante casos límite): Mejoré la robustez de `_get_process_memory_counters` y `_iter_process_memory` ante errores de entrada y cierres de procesos concurrentes, asegurando que las estructuras de memoria se inicialicen correctamente con el tamaño esperado (`cb`) y se manejen correctamente los punteros nulos.
 - `2026-11-29T13:53:21` **healthscore.py** (robustez ante casos límite): Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de acceso para evitar estados de objeto inconsistentes ante entradas inesperadas, garantizando que el contenedor siempre refleje un estado válido incluso si los datos fuente son corruptos o parciales.
 - `2026-11-29T13:52:52` **duplicates.py** (robustez ante casos límite): Se reforzó la robustez ante errores de acceso a disco en la recolección inicial y el cálculo de hashes, asegurando que archivos que se vuelven inaccesibles durante el escaneo no rompan el proceso, y validando la existencia de `st_ino` en sistemas que no soportan índices de inodos.
-- `2026-11-29T13:52:28` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `_collect_summary_data` ante archivos que desaparecen durante el escaneo (condición de carrera) o que devuelven errores inesperados al intentar leer su estado, asegurando que el recorrido no se interrumpa ante fallos individuales de acceso.

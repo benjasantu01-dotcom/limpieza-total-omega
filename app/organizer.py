@@ -331,16 +331,15 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
         if not dest_base.exists(): dest_base.mkdir(parents=True, exist_ok=True)
-        # Verificación estricta de la carpeta destino
-        if _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base): return None
+        # Verificación estricta: debe ser directorio, seguro y no una ruta UNC o punto de reanálisis
+        if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base): return None
         if len(str(dest_base)) >= LIMITS.MAX_PATH_LENGTH: return None
         
         for junk_file in files:
             if not _is_safe_for_disk_op(junk_file, dest_base): continue
             target = _can_move_file(junk_file, dest_base)
-            if target and not target.exists(): 
+            if target and target.parent == dest_base: 
                 try:
-                    # Validamos individualmente si el archivo sigue siendo seguro antes de operar
                     if is_safe_to_modify(junk_file.path):
                         ensure_safe_to_modify(junk_file.path)
                         os.replace(str(junk_file.path), str(target))
@@ -355,7 +354,7 @@ def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"
         target = (dest_base / safe_name).resolve(strict=False)
         
-        # Validar que la ruta resuelta esté contenida estrictamente en la base
+        # Validar que la ruta resuelta esté contenida estrictamente en la base (evitar traversal)
         if not str(target).startswith(str(dest_base)):
             return None
         
