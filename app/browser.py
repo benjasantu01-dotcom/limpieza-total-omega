@@ -64,16 +64,16 @@ SYSTEM_HIDDEN_FLAGS: int = (
 @dataclass
 class ScanContext:
     """
-    Estado compartido para operaciones de escaneo recursivo.
+    Estado compartido para el escaneo recursivo.
 
     Attributes:
-        sandbox_base_norm: Ruta base absoluta para delimitar el escaneo.
-        kernel32: Handle a kernel32.dll para consultas de atributos Win32.
-        is_junction: Función para detectar puntos de reparse (recursión infinita).
-        visited_files: Conjunto de identificadores únicos (dev, ino) para evitar contar duplicados.
-        visited_dirs: Conjunto de identificadores de carpetas para prevenir bucles.
-        never_touch_lower: Lista de nombres de archivos/carpetas prohibidos por política.
-        max_depth: Profundidad máxima de recursión permitida.
+        sandbox_base_norm: Ruta base absoluta para limitar el alcance del escaneo.
+        kernel32: Instancia opcional de la DLL kernel32 para consultas de atributos Win32.
+        is_junction: Callback para identificar puntos de reparse (evita bucles infinitos).
+        visited_files: Cache de tuplas (dev, ino) para evitar contar el mismo archivo físico.
+        visited_dirs: Cache de tuplas (dev, ino) para evitar recursión circular en el FS.
+        never_touch_lower: Lista de nombres de archivos/carpetas prohibidos por política de seguridad.
+        max_depth: Límite máximo de recursión para prevenir desbordamiento de pila.
     """
     sandbox_base_norm: str
     kernel32: Optional[ctypes.WinDLL]
@@ -97,7 +97,7 @@ class DirectoryScanner:
     def _is_restricted_name(self, name: str) -> bool:
         """
         Verifica si el nombre de una entrada está en la lista negra (NEVER_TOUCH)
-        o contiene caracteres de control prohibidos.
+        o contiene caracteres de control prohibidos (< 32).
         """
         if not name: return True
         return any(ord(c) < 32 for c in name) or name.lower() in self.ctx.never_touch_lower
@@ -105,7 +105,7 @@ class DirectoryScanner:
     def _is_entry_valid(self, entry: os.DirEntry) -> bool:
         """
         Valida que la entrada no sea un enlace simbólico, junction o archivo del sistema.
-        Actúa como filtro de seguridad en cada paso de la iteración.
+        Actúa como filtro de seguridad en cada iteración del escaneo.
         """
         if self._is_restricted_name(entry.name):
             return False
@@ -116,7 +116,10 @@ class DirectoryScanner:
         return True
 
     def _should_stop_traversal(self, entry: os.DirEntry, depth: int) -> bool:
-        """Determina si la profundidad o la seguridad impiden entrar en un directorio."""
+        """
+        Determina si el escaneo debe abortar una rama del árbol debido a restricciones
+        de seguridad, profundidad o tipos de archivos prohibidos.
+        """
         if not self._is_entry_valid(entry):
             return True
         if depth > self.ctx.max_depth:
@@ -125,8 +128,8 @@ class DirectoryScanner:
 
     def _is_path_allowed(self, path_str: str) -> bool:
         """
-        Valida que una ruta esté dentro del sandbox y sea segura para lectura.
-        Lanza excepciones capturadas externamente en caso de rutas malformadas.
+        Verifica si la ruta está dentro del sandbox permitido y cumple con los
+        criterios de seguridad (no UNC, no protegida, modificable).
         """
         if not isinstance(path_str, str) or not path_str or _is_unc_path(path_str): 
             return False
@@ -141,8 +144,8 @@ class DirectoryScanner:
 
     def _handle_directory(self, entry: os.DirEntry, depth: int) -> int:
         """
-        Recursión controlada sobre directorios. Retorna el tamaño en bytes acumulado
-        en los sub-niveles solo si la ruta es segura.
+        Gestiona la recursión en directorios. Realiza comprobaciones de seguridad
+        antes de delegar el cálculo al nivel inferior.
         """
         try:
             if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
@@ -159,7 +162,8 @@ class DirectoryScanner:
 
     def _handle_file(self, entry: os.DirEntry) -> int:
         """
-        Extrae el tamaño de un archivo y marca su ID (dev+ino) para evitar conteos duplicados.
+        Obtiene el tamaño de archivo. Utiliza el identificador de nodo (dev/ino)
+        para asegurar que no se contabilice el mismo archivo físico múltiples veces.
         """
         try:
             if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
@@ -175,8 +179,8 @@ class DirectoryScanner:
 
     def _process_entry(self, entry: os.DirEntry, depth: int, total_bytes: int) -> int:
         """
-        Orquestador que procesa una entrada individual (archivo o directorio)
-        aplicando filtros de seguridad antes de sumar su tamaño.
+        Procesa una entrada individual (archivo o carpeta). Filtra elementos prohibidos
+        y delega el conteo según el tipo de objeto detectado.
         """
         if entry is None or not hasattr(entry, 'path') or not entry.path: 
             return total_bytes
@@ -202,8 +206,8 @@ class DirectoryScanner:
 
     def get_size(self, root_path: str, depth: int = 0) -> ScanResult:
         """
-        Calcula recursivamente el tamaño de un directorio.
-        Verifica que el path no sea cíclico y recorre el contenido mediante `os.scandir`.
+        Punto de entrada para el cálculo de tamaño recursivo. Valida el nodo raíz,
+        detecta ciclos mediante IDs de directorio y orquesta la iteración del contenido.
         """
         if depth > self.ctx.max_depth or not os.access(root_path, os.R_OK) or _is_unc_path(root_path):
             return ScanResult(0, True)
