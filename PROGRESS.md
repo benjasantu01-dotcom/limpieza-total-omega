@@ -6,18 +6,18 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **201** (39.9% de aceptación)
-- Rechazadas por tests: 16
-- Rechazadas por guardia de seguridad: 75
+- Mejoras aceptadas: **202** (40.1% de aceptación)
+- Rechazadas por tests: 17
+- Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 13
-- Sin respuesta de la IA (error o límite): 199
+- Sin respuesta de la IA (error o límite): 195
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 119 | 12 | 44 | 8 | 137 |
-| 2026-11-29 | 82 | 4 | 31 | 5 | 62 |
+| 2026-11-28 | 119 | 12 | 44 | 8 | 133 |
+| 2026-11-29 | 83 | 5 | 33 | 5 | 62 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -25,7 +25,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - manejo de errores y validación de entradas: **41**
 - robustez ante casos límite: **38**
 - rendimiento: **37**
-- seguridad defensiva: **34**
+- seguridad defensiva: **35**
 
 ## Mejoras aceptadas por archivo
 
@@ -34,10 +34,10 @@ Este archivo se regenera solo en cada corrida a partir de
 - `safety.py`: **20**
 - `quarantine.py`: **20**
 - `assistant.py`: **18**
+- `organizer.py`: **16**
 - `settings.py`: **16**
 - `scanner.py`: **16**
 - `duplicates.py`: **15**
-- `organizer.py`: **15**
 - `startup.py`: **12**
 - `branding.py`: **11**
 - `memory.py`: **11**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T10:10:47` **organizer.py** (seguridad defensiva): Se ha mejorado `_can_move_file` para evitar ataques de salto de directorio (directory traversal) mediante la validación estricta de que el destino final resida efectivamente bajo el directorio base (`dest_base`), utilizando `pathlib` de forma robusta antes de cualquier operación.
 - `2026-11-29T09:59:42` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `largest_folders` validando la existencia y el estado de seguridad de los subdirectorios antes de intentar acceder a ellos, evitando errores de carrera (TOCTOU) y garantizando que los bloqueos de `safety.py` se apliquen consistentemente durante la recursión.
 - `2026-11-29T09:59:05` **browser.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_target_valid` integrando `is_safe_to_modify` como filtro proactivo antes de cualquier operación de resolución de rutas, asegurando que el motor de escaneo no solo valide la existencia del archivo, sino también su integridad respecto a la política de seguridad global, previniendo errores de acceso inesperados.
 - `2026-11-29T09:49:27` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de la función `ask` añadiendo una validación explícita mediante `is_protected_path` sobre el argumento `base` antes de cargarlo, protegiendo así el acceso al sistema de archivos desde la configuración del asistente.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T09:19:00` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `drive_usage` ante bloqueos de acceso y archivos en uso mediante el uso de `os.scandir` de forma más defensiva y validaciones adicionales en el bucle de exploración para evitar que una excepción en un subdirectorio detenga el análisis completo.
 - `2026-11-29T09:17:54` **assistant.py** (robustez ante casos límite): Se mejora la robustez de `SystemContext` ante valores inesperados en `ingest` mediante una validación de tipo más estricta en `_apply_field`, asegurando que incluso si el objeto fuente contiene datos "basura" no numéricos, estos sean descartados explícitamente antes de intentar cualquier operación aritmética.
 - `2026-11-29T09:09:36` **startup.py** (rendimiento): Se optimizó `_resolve_path_from_command` mediante la implementación de un mecanismo de "corta-fuego" de excepciones, evitando múltiples llamadas redundantes a `os.path.normpath` y validaciones de sintaxis cuando una ruta ya ha sido procesada o es manifiestamente inválida.
-- `2026-11-29T08:57:46` **organizer.py** (rendimiento): Se optimizó el proceso `_process_directory` reemplazando la comparación recursiva de rutas y llamadas costosas a `stat` por una lógica de filtrado de extensiones mediante un `frozenset` pre-indexado y la evitación de conversiones innecesarias a `Path` dentro del bucle.

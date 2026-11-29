@@ -346,7 +346,7 @@ def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"
         target = (dest_base / safe_name).resolve(strict=False)
         
-        # Validar profundidad y alcances
+        # Validar que la ruta resuelta esté contenida estrictamente en la base
         if not str(target).startswith(str(dest_base)):
             return None
         
