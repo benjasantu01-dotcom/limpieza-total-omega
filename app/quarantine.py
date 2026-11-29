@@ -972,6 +972,10 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
     """Limpia cuarentena eliminando ítems registrados y temporales obsoletos."""
     try:
         root_path: Path = quarantine_dir(base)
+        # Validación de seguridad defensiva: confirmar que el directorio raíz es seguro antes de iterar
+        if not is_safe_to_modify(root_path):
+            return 0
+        
         items = load_manifest(base)
         if not items: return 0
         
