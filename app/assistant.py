@@ -552,6 +552,14 @@ class SystemContext:
         except Exception:
             return ""
 
+    def _validate_collection_item(self, item: Any, depth: int) -> bool:
+        """Valida recursivamente elementos individuales dentro de una colección."""
+        if isinstance(item, Mapping):
+            return self._validate_keys_safe(item, depth + 1)
+        if isinstance(item, str) and is_protected_path(item):
+            return False
+        return True
+
     def _check_mapping_safe(self, mapping: Mapping[str, Any], depth: int) -> bool:
         """Helper para validar recursivamente mappings."""
         for k, v in mapping.items():
@@ -563,9 +571,7 @@ class SystemContext:
                 if not self._validate_keys_safe(v, depth + 1): return False
             elif isinstance(v, (list, tuple)):
                 if len(v) > _MAX_COLLECTION_SIZE: return False
-                for x in v:
-                    if isinstance(x, Mapping) and not self._validate_keys_safe(x, depth + 1): return False
-                    if isinstance(x, str) and is_protected_path(x): return False
+                if not all(self._validate_collection_item(x, depth) for x in v): return False
         return True
 
     def _validate_keys_safe(self, source: Mapping[str, Any], depth: int = 0) -> bool:

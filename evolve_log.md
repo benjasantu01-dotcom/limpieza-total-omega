@@ -1522,3 +1522,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T12:12:10` ✅ Mejora aceptada en safety.py (enfoque: manejo de errores y validación de entradas). Se introdujo un bloque `try-except` específico en `_get_file_id` y se mejoró el manejo de errores en `_get_path_stat_robust` para asegurar que las fallas de acceso (comunes en sistemas vivos) se transformen en excepciones manejables por el pipeline, evitando abortos silenciosos o retornos de valores inválidos (como `(0,0,0,0)`) que podrían comprometer la integridad.
 - `2026-11-29T12:12:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T12:12:10` Corrida terminada. Total usado hoy: 236.
+- `2026-11-29T12:20:08` Arrancando corrida. Quedan hoy ~64 peticiones objetivo.
+- `2026-11-29T12:20:34` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: manejo de errores y validación de entradas).
+- `2026-11-29T12:21:03` ➖ Sin cambios en settings.py (enfoque: manejo de errores y validación de entradas). Motivo: Se mejoró la robustez de `_read_and_parse_json` y `_coerce_and_verify` mediante la adición de manejo de excepciones explícito ante datos malformados, garantizando que errores de parseo no propaguen estados inconsistentes y asegurando la integridad del tipo de datos incluso ante archivos JSON manipulados manualmente.
+- `2026-11-29T12:21:34` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
+- `2026-11-29T12:22:08` ✅ Mejora aceptada en assistant.py (enfoque: legibilidad y documentación). Se ha mejorado la legibilidad y mantenibilidad de `SystemContext` extrayendo la lógica de validación de colecciones (diccionarios y listas) a un método privado dedicado, reduciendo la complejidad ciclomática de `_validate_keys_safe` y clarificando la intención del código.
+- `2026-11-29T12:22:08` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T12:22:08` Corrida terminada. Total usado hoy: 240.
