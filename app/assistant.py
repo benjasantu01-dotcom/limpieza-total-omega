@@ -169,7 +169,6 @@ def _get_safe_attr(obj: Any, name: str, default: Any = None) -> Any:
     """Accede a un atributo de objeto solo si el nombre de clave es seguro y el atributo es un escalar."""
     if obj is None or not _is_safe_key(name): return default
     try:
-        # Usar getattr con pre-verificación de atributo permitido para evitar efectos secundarios
         if not hasattr(obj, name): return default
         val: Any = getattr(obj, name, default)
         if isinstance(val, (Path, type, Callable)): return default
@@ -259,7 +258,6 @@ class ProblemCriterion(NamedTuple):
         if not self.is_triggered_by(val):
             return None
         try:
-            # Asegurar truncado de mensaje y validación estricta de seguridad
             raw_msg: str = self.message_format.format(val)
             msg: str = raw_msg[:_MAX_MSG_CHUNK]
             return msg if _ensure_safe_text(msg) else None
@@ -419,7 +417,6 @@ def _is_input_too_deep_or_complex(val: Any, depth: int = 0) -> bool:
     
     if isinstance(val, (list, tuple, dict)):
         if len(val) > _MAX_COLLECTION_SIZE: return True
-        # Simplificación: aplanar check de complejidad en colecciones
         container = val.values() if isinstance(val, dict) else val
         return any(_is_input_too_deep_or_complex(item, depth + 1) for item in container)
     return True
@@ -474,7 +471,6 @@ class SystemContext:
         Calcula qué criterios de salud están activados basándose en el estado actual.
         """
         snap = self.metrics_snapshot
-        # Filtrado previo para asegurar que solo evaluamos métricas que existen en el snapshot
         return _evaluate_active_problems(tuple((k, snap[k]) for k in _KEYS_WITH_CRITERIA if k in snap))
 
     @property
@@ -523,11 +519,10 @@ class SystemContext:
         """Extrae y normaliza un campo específico usando la especificación definida."""
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_attr(source, key)
-            # Validación estricta de tipos: si no es numérico, lo descartamos inmediatamente
             if not isinstance(val, (int, float, str)) or isinstance(val, bool): return None
             
-            # Convertir string a float solo si representa un número válido
             if isinstance(val, str):
+                if is_protected_path(val): return None
                 try: val = float(val)
                 except ValueError: return None
             
@@ -638,7 +633,6 @@ class SystemContext:
                 if isinstance(k, str) and _is_safe_key(k):
                     setattr(self, k, v)
             self.analyzed = True
-            # Limpiar caché de propiedades computadas para forzar recálculo
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
@@ -869,7 +863,6 @@ def _build_payload(question: str, context_text: str) -> Optional[bytes]:
         "contents": [{"parts": [{"text": f"{SYSTEM_PROMPT}\n\nMétricas:\n{context_text}\n\nPregunta: {q}"}]}]
     }
     
-    # Validación estricta de estructura antes de serializar
     if not _is_safe_payload_structure(content_payload): 
         logging.error("Estructura de payload de asistencia insegura.")
         return None
@@ -907,7 +900,6 @@ def _call_gemini(question: str, context_text: str, api_key: str, model: str) -> 
     payload = _build_payload(question, context_text)
     if not payload: return None
     
-    # Construcción segura de URL: Host fijo estricto
     url = f"https://{_API_HOST_ROOT}/v1beta/models/{model}:generateContent?key={urllib.parse.quote(api_key)}"
     
     req = urllib.request.Request(
@@ -930,7 +922,6 @@ def ask(question: str, context: Optional[SystemContext] = None, base: Optional[U
     q_sanitized: str = _sanitize_query(question)
     if not q_sanitized: return Answer("Entrada no válida.")
     
-    # Validación defensiva de la ruta de configuración antes de cualquier acceso
     if base and (not isinstance(base, (str, Path)) or is_protected_path(base)): 
         return Answer("Ruta de configuración insegura.")
         

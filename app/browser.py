@@ -328,31 +328,29 @@ def directory_size(path: Optional[OSPath]) -> int:
     except (OSError, ValueError, TypeError):
         return 0
 
-def _is_canonical_path(target: Path, base_norm: str) -> bool:
-    """Valida que la ruta sea canónica y resida dentro del sandbox permitido."""
-    try:
-        target_abs = str(target.resolve())
-        return target_abs.startswith(base_norm)
-    except (OSError, RuntimeError):
-        return False
-
 def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
     """Validación exhaustiva de ruta para evitar escapes de sandbox y proteger componentes."""
     if not isinstance(target, Path): return False
     try:
-        if not is_safe_to_modify(target) or is_protected_path(target): return False
+        # Resolver canónicamente antes de cualquier chequeo para prevenir TOCTOU
+        resolved_target = target.resolve()
+        target_abs = str(resolved_target)
         
-        if not target.exists() or len(target.parts) > 64: return False
-        for part in target.parts:
+        if not is_safe_to_modify(resolved_target) or is_protected_path(resolved_target): 
+            return False
+        
+        if not resolved_target.exists() or len(resolved_target.parts) > 64: 
+            return False
+            
+        if not target_abs.startswith(sandbox_root): 
+            return False
+            
+        for part in resolved_target.parts:
             if not part or any(ord(c) < 32 for c in part) or any(c in part for c in PATH_FORBIDDEN_CHARS): 
                 return False
         
-        target_abs = str(target.absolute())
-        if not target_abs.startswith(sandbox_root): return False
-        if not _is_canonical_path(target, sandbox_root): return False
-        
-        curr = Path(target.anchor)
-        for part in target.parts[1:]:
+        curr = Path(resolved_target.anchor)
+        for part in resolved_target.parts[1:]:
             curr = curr / part
             if is_protected_path(curr) or part.lower() in NEVER_TOUCH: return False
             if _IS_JUNCTION_FN(str(curr)) or curr.is_symlink(): return False
@@ -378,7 +376,7 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
         if not isinstance(base, Path): continue
         try:
             if not base.exists(): continue
-            base_norm = str(base.absolute())
+            base_norm = str(base.resolve())
         except (OSError, RuntimeError):
             continue
             
