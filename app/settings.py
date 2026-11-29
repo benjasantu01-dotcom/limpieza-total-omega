@@ -429,6 +429,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 content = f.read()
                 data = json.loads(content.decode("utf-8"))
                 
+                # Validación de estructura estricta tras el parseo
                 if not _validate_structure(data): return None
                 return data, st_initial
         except (json.JSONDecodeError, UnicodeDecodeError, MemoryError, IOError, OSError, PermissionError):
@@ -449,7 +450,8 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
-        if val is not None:
+        # Validación estricta de tipo contra el esquema por defecto antes de normalizar
+        if val is not None and isinstance(val, type(DEFAULTS[key_enum.value])):
             validated = _VALIDATOR_MAP[key_enum].func(key_enum, val)
             if validated is not None: 
                 coerced[key_enum.value] = validated

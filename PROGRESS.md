@@ -8,43 +8,45 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **194** (38.5% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 76
+- Rechazadas por guardia de seguridad: 75
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 58 | 5 | 23 | 4 | 74 |
-| 2026-11-29 | 136 | 8 | 53 | 11 | 132 |
+| 2026-11-28 | 56 | 5 | 22 | 4 | 73 |
+| 2026-11-29 | 138 | 8 | 53 | 11 | 134 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **43**
 - seguridad defensiva: **41**
 - robustez ante casos límite: **40**
-- manejo de errores y validación de entradas: **37**
-- rendimiento: **33**
+- manejo de errores y validación de entradas: **39**
+- rendimiento: **31**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **22**
+- `diskreport.py`: **21**
 - `quarantine.py`: **20**
-- `healthscore.py`: **18**
 - `assistant.py`: **18**
 - `safety.py`: **17**
-- `settings.py`: **16**
+- `healthscore.py`: **17**
+- `settings.py`: **17**
 - `scanner.py`: **15**
 - `organizer.py`: **15**
+- `startup.py`: **14**
 - `duplicates.py`: **14**
 - `memory.py`: **13**
-- `startup.py`: **13**
 - `branding.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T16:50:09` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que los datos del CSV sean cadenas de texto antes de intentar procesarlos, evitando así errores de tipo inesperados durante la iteración sobre el objeto `DictReader`.
+- `2026-11-29T16:49:29` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado `_read_and_parse_json` y `_coerce_and_verify` para incluir una validación estricta de tipos tras la deserialización JSON, asegurando que si un usuario manipula el archivo `config.json` insertando tipos incorrectos (ej. un string donde va un booleano), la función descarte esa entrada en lugar de procesar valores potencialmente inseguros.
 - `2026-11-29T16:36:31` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando excepciones específicas en la iteración de archivos y validando la integridad del destino, evitando que un fallo individual en un archivo bloquee la operación de procesamiento de toda la lista.
 - `2026-11-29T16:35:43` **memory.py** (manejo de errores y validación de entradas): Se reforzó la validación de entrada en `trim_working_set` y se centralizó el manejo de estados nulos en `_get_process_handle`, asegurando que cualquier PID inválido, nulo o de sistema sea filtrado correctamente antes de interactuar con la API.
 - `2026-11-29T16:27:04` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del `Pipeline` introduciendo validación de tipo y valor en el generador `_generate_pipeline_data`, evitando que una métrica mal formada o un error en una función de `scorer` provoquen un resultado inconsistente o una interrupción del bucle.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T14:36:00` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `memory.py` al aplicar una validación estricta de rutas mediante `is_protected_path` (a través de `_is_path_safe`) antes de procesar metadatos de archivos, evitando la manipulación de rutas externas no validadas o potencialmente maliciosas.
 - `2026-11-29T14:34:46` **healthscore.py** (seguridad defensiva): Mejoré la seguridad defensiva del Pipeline al validar estrictamente que la entrada sea una instancia de `SystemMetrics` mediante una verificación de tipo en `compute_score`, previniendo potenciales inyecciones de datos no estructurados o ataques por falsificación de objetos en el punto de entrada principal.
 - `2026-11-29T14:34:19` **duplicates.py** (seguridad defensiva): Se ha robustecido la validación de seguridad añadiendo un chequeo explícito de existencia antes de procesar cada archivo en `group_by_size` y `_collect_candidates`, asegurando que el acceso no sea a través de enlaces simbólicos (evitando el seguimiento de rutas fuera del alcance esperado) y centralizando la validación mediante el uso consistente de `_is_valid_candidate` en todas las etapas de recolección y agrupación.
-- `2026-11-29T14:24:26` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad del recorrido de directorios en `walk_files` y `_collect_summary_data` garantizando que cualquier error al intentar obtener atributos de un archivo (como un acceso denegado a nivel de sistema de archivos) sea capturado silenciosamente, evitando que una excepción inesperada detenga el análisis de todo el volumen.
-- `2026-11-29T14:24:12` **browser.py** (seguridad defensiva): Se ha robustecido `_is_target_valid` para evitar posibles ataques de "Time-of-check to time-of-use" (TOCTOU) y fugas fuera del sandbox, asegurando que las comprobaciones de seguridad se realicen sobre la ruta resuelta canónicamente antes de cualquier operación de I/O.

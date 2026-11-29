@@ -525,10 +525,12 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             try:
                 raw_name = row.get("Name")
                 raw_cmd = row.get("Value")
-                if raw_name is None or raw_cmd is None: 
+                
+                # Validación estricta de tipos antes de proceder
+                if not isinstance(raw_name, str) or not isinstance(raw_cmd, str):
                     continue
                 
-                clean_name, clean_cmd = str(raw_name).strip(), str(raw_cmd).strip()
+                clean_name, clean_cmd = raw_name.strip(), raw_cmd.strip()
                 if clean_name and clean_cmd and _is_registry_entry_safe(clean_name, clean_cmd, seen):
                     seen.add(clean_cmd)
                     parsed_entries.append(StartupEntry(name=clean_name, command=clean_cmd, source=source))
