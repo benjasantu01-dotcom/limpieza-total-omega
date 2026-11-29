@@ -8,31 +8,31 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **198** (39.3% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 71
+- Rechazadas por guardia de seguridad: 72
 - Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 208
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 92 | 7 | 31 | 6 | 112 |
-| 2026-11-29 | 106 | 6 | 40 | 8 | 96 |
+| 2026-11-28 | 91 | 7 | 30 | 6 | 110 |
+| 2026-11-29 | 107 | 6 | 42 | 8 | 97 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **54**
 - seguridad defensiva: **40**
 - manejo de errores y validación de entradas: **40**
-- robustez ante casos límite: **34**
-- rendimiento: **30**
+- robustez ante casos límite: **33**
+- rendimiento: **31**
 
 ## Mejoras aceptadas por archivo
 
+- `diskreport.py`: **21**
 - `quarantine.py`: **21**
-- `safety.py`: **20**
-- `diskreport.py`: **20**
 - `assistant.py`: **19**
+- `safety.py`: **19**
 - `healthscore.py`: **18**
 - `scanner.py`: **16**
 - `settings.py`: **16**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T13:13:22` **diskreport.py** (rendimiento): Optimicé el método `largest_folders` para evitar la creación innecesaria de objetos `Path` intermedios mediante el uso de `parts[0]` directamente sobre el objeto `Path`, y mejoré el rendimiento de la búsqueda de archivos al reutilizar la lógica de `walk_files` sin duplicar chequeos de seguridad que ya ocurren en el generador.
 - `2026-11-29T13:02:46` **assistant.py** (rendimiento): Optimicé el método `_compute_active_problems` y el uso de `_CRITERIOS_MAP_IMMUTABLE` para reducir las iteraciones en bucle y evitar cálculos redundantes sobre las métricas durante la evaluación de problemas de salud, mejorando la eficiencia en el flujo de consulta.
 - `2026-11-29T13:01:41` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación interna mediante la adición de docstrings técnicos en funciones críticas de persistencia y validación (`_read_and_parse_json`, `perform_atomic_write`, `_coerce_and_verify`), clarificando los mecanismos de integridad, manejo de errores y seguridad TOCTOU implementados.
 - `2026-11-29T12:53:03` **scanner.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y se normalizaron los nombres de las funciones de chequeo de heurísticas siguiendo el patrón `check_...` para mejorar la mantenibilidad y documentación, facilitando la comprensión del flujo de análisis.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T12:22:08` **assistant.py** (legibilidad y documentación): Se ha mejorado la legibilidad y mantenibilidad de `SystemContext` extrayendo la lógica de validación de colecciones (diccionarios y listas) a un método privado dedicado, reduciendo la complejidad ciclomática de `_validate_keys_safe` y clarificando la intención del código.
 - `2026-11-29T12:12:10` **safety.py** (manejo de errores y validación de entradas): Se introdujo un bloque `try-except` específico en `_get_file_id` y se mejoró el manejo de errores en `_get_path_stat_robust` para asegurar que las fallas de acceso (comunes en sistemas vivos) se transformen en excepciones manejables por el pipeline, evitando abortos silenciosos o retornos de valores inválidos (como `(0,0,0,0)`) que podrían comprometer la integridad.
 - `2026-11-29T12:11:06` **quarantine.py** (manejo de errores y validación de entradas): Se mejora la robustez de `load_manifest` añadiendo una captura de `OSError` más granular y una validación explícita del estado del archivo antes de intentar su lectura, previniendo errores de estado inconsistente en el sistema de archivos durante la carga.
-- `2026-11-29T12:00:51` **healthscore.py** (manejo de errores y validación de entradas): Se reforzó la robustez del cálculo de `compute_score` validando explícitamente el estado de los datos, sustituyendo el uso de `getattr` por la API pública `is_finite` y manejando la ausencia de `SystemMetrics` con mayor rigor.

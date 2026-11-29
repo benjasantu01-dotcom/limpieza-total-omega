@@ -402,3 +402,14 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T13:03:01` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
 - `2026-11-29T13:03:01` Rotación — log: 1158 líneas archivadas; metrics: 4 registros archivados; 2 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T13:03:01` Corrida terminada. Total usado hoy: 256.
+- `2026-11-29T13:11:15` Arrancando corrida. Quedan hoy ~44 peticiones objetivo.
+- `2026-11-29T13:11:42` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-29T13:12:42` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-29T13:12:50` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-11-29T13:13:22` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el método `largest_folders` para evitar la creación innecesaria de objetos `Path` intermedios mediante el uso de `parts[0]` directamente sobre el objeto `Path`, y mejoré el rendimiento de la búsqueda de archivos al reutilizar la lógica de `walk_files` sin duplicar chequeos de seguridad que ya ocurren en el generador.
+- `2026-11-29T13:13:26` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T13:13:51` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
+- `2026-11-29T13:14:51` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-29T13:15:08` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: score_duplicates, score_junk, score_startup
+- `2026-11-29T13:15:08` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T13:15:08` Corrida terminada. Total usado hoy: 260.
