@@ -292,10 +292,14 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
     if os.name == 'nt':
         kernel32 = ctypes.windll.kernel32
         handle = kernel32.CreateFileW(_to_long_path(path_str), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None)
-        if handle != INVALID_HANDLE_VALUE:
-            info = BY_HANDLE_FILE_INFORMATION()
-            if kernel32.GetFileInformationByHandle(handle, ctypes.byref(info)):
-                res = (info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow, 0)
+        try:
+            if handle != INVALID_HANDLE_VALUE:
+                info = BY_HANDLE_FILE_INFORMATION()
+                if kernel32.GetFileInformationByHandle(handle, ctypes.byref(info)):
+                    res = (info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow, 0)
+        except Exception:
+            pass
+        finally:
             _validate_kernel_handles(handle)
     else:
         try:

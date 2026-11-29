@@ -1514,3 +1514,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T12:02:01` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez de `_get_process_handle` mediante la captura explícita de excepciones al interactuar con la API Win32 y la adición de una validación de `handle` más estricta, evitando potenciales fugas de recursos o errores de desreferenciación en casos de procesos en terminación o con privilegios insuficientes.
 - `2026-11-29T12:02:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T12:02:01` Corrida terminada. Total usado hoy: 232.
+- `2026-11-29T12:09:58` Arrancando corrida. Quedan hoy ~68 peticiones objetivo.
+- `2026-11-29T12:10:24` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
+- `2026-11-29T12:11:06` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Se mejora la robustez de `load_manifest` añadiendo una captura de `OSError` más granular y una validación explícita del estado del archivo antes de intentar su lectura, previniendo errores de estado inconsistente en el sistema de archivos durante la carga.
+- `2026-11-29T12:11:09` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T12:11:30` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 114): unterminated string literal (detected at line 114)
+- `2026-11-29T12:12:10` ✅ Mejora aceptada en safety.py (enfoque: manejo de errores y validación de entradas). Se introdujo un bloque `try-except` específico en `_get_file_id` y se mejoró el manejo de errores en `_get_path_stat_robust` para asegurar que las fallas de acceso (comunes en sistemas vivos) se transformen en excepciones manejables por el pipeline, evitando abortos silenciosos o retornos de valores inválidos (como `(0,0,0,0)`) que podrían comprometer la integridad.
+- `2026-11-29T12:12:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T12:12:10` Corrida terminada. Total usado hoy: 236.

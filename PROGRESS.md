@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **196** (38.9% de aceptación)
+- Mejoras aceptadas: **197** (39.1% de aceptación)
 - Rechazadas por tests: 15
 - Rechazadas por guardia de seguridad: 72
-- Sin cambios (nada sustancial que mejorar): 13
+- Sin cambios (nada sustancial que mejorar): 12
 - Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 104 | 9 | 36 | 8 | 115 |
-| 2026-11-29 | 92 | 6 | 36 | 5 | 93 |
+| 2026-11-28 | 103 | 9 | 35 | 7 | 114 |
+| 2026-11-29 | 94 | 6 | 37 | 5 | 94 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **43**
 - seguridad defensiva: **40**
+- manejo de errores y validación de entradas: **40**
 - robustez ante casos límite: **38**
-- manejo de errores y validación de entradas: **38**
-- rendimiento: **37**
+- rendimiento: **36**
 
 ## Mejoras aceptadas por archivo
 
+- `quarantine.py`: **21**
 - `diskreport.py`: **20**
-- `quarantine.py`: **20**
+- `safety.py`: **20**
 - `healthscore.py`: **19**
-- `safety.py`: **19**
 - `assistant.py`: **18**
 - `scanner.py`: **16**
 - `settings.py`: **16**
 - `organizer.py`: **14**
 - `duplicates.py`: **13**
 - `startup.py`: **13**
-- `branding.py`: **11**
 - `memory.py`: **11**
+- `branding.py`: **10**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T12:12:10` **safety.py** (manejo de errores y validación de entradas): Se introdujo un bloque `try-except` específico en `_get_file_id` y se mejoró el manejo de errores en `_get_path_stat_robust` para asegurar que las fallas de acceso (comunes en sistemas vivos) se transformen en excepciones manejables por el pipeline, evitando abortos silenciosos o retornos de valores inválidos (como `(0,0,0,0)`) que podrían comprometer la integridad.
+- `2026-11-29T12:11:06` **quarantine.py** (manejo de errores y validación de entradas): Se mejora la robustez de `load_manifest` añadiendo una captura de `OSError` más granular y una validación explícita del estado del archivo antes de intentar su lectura, previniendo errores de estado inconsistente en el sistema de archivos durante la carga.
 - `2026-11-29T12:00:51` **healthscore.py** (manejo de errores y validación de entradas): Se reforzó la robustez del cálculo de `compute_score` validando explícitamente el estado de los datos, sustituyendo el uso de `getattr` por la API pública `is_finite` y manejando la ausencia de `SystemMetrics` con mayor rigor.
 - `2026-11-29T11:51:29` **diskreport.py** (manejo de errores y validación de entradas): Se ha robustecido el manejo de errores en `summarize` y `walk_files` capturando excepciones específicas en las operaciones de lectura de archivos y estado, asegurando que fallos puntuales en metadatos no interrumpan el análisis completo.
 - `2026-11-29T11:50:43` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones `_hex_to_rgb`, `_rgb_to_hex` y `draw_ring` mediante la validación proactiva de parámetros y el manejo específico de excepciones, reemplazando chequeos implícitos por verificaciones explícitas de tipos y rangos para evitar fallos inesperados en el renderizado de la UI.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T09:59:42` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `largest_folders` validando la existencia y el estado de seguridad de los subdirectorios antes de intentar acceder a ellos, evitando errores de carrera (TOCTOU) y garantizando que los bloqueos de `safety.py` se apliquen consistentemente durante la recursión.
 - `2026-11-29T09:59:05` **browser.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_target_valid` integrando `is_safe_to_modify` como filtro proactivo antes de cualquier operación de resolución de rutas, asegurando que el motor de escaneo no solo valide la existencia del archivo, sino también su integridad respecto a la política de seguridad global, previniendo errores de acceso inesperados.
 - `2026-11-29T09:49:27` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de la función `ask` añadiendo una validación explícita mediante `is_protected_path` sobre el argumento `base` antes de cargarlo, protegiendo así el acceso al sistema de archivos desde la configuración del asistente.
-- `2026-11-29T09:49:04` **startup.py** (robustez ante casos límite): Se introdujo una verificación de "archivo en uso" mediante un intento de apertura en modo `append` (sin alterar el contenido) dentro de `_is_file_accessible`, previniendo errores de acceso concurrente o bloqueo por sistema durante el escaneo de ejecutables de inicio.
-- `2026-11-29T09:48:35` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante fallos de I/O y corrupción de datos añadiendo una validación explícita de `stat` antes y después de la lectura del archivo, además de asegurar que la creación de directorios y la manipulación de descriptores de archivo manejen casos de denegación de acceso sin dejar estados inconsistentes.

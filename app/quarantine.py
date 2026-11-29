@@ -589,12 +589,14 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
     except (OSError, UnsafePathError, PermissionError): 
         return []
     m_path: Path = _manifest_path(base_dir)
-    if not m_path.exists() or m_path.lstat().st_size == 0:
+    if not m_path.exists():
         _MANIFEST_CACHE[base_dir] = ([], 0.0, 0)
         return []
     
     try:
         st = m_path.lstat()
+        if not st.st_size:
+             return []
         if not force_reload and base_dir in _MANIFEST_CACHE:
             cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
             if cached_mtime == st.st_mtime and cached_size == st.st_size:
