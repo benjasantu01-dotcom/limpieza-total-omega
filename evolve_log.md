@@ -1159,3 +1159,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T09:19:00` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `walk_files` y `drive_usage` ante bloqueos de acceso y archivos en uso mediante el uso de `os.scandir` de forma más defensiva y validaciones adicionales en el bucle de exploración para evitar que una excepción en un subdirectorio detenga el análisis completo.
 - `2026-11-29T09:19:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T09:19:00` Corrida terminada. Total usado hoy: 168.
+- `2026-11-29T09:27:15` Arrancando corrida. Quedan hoy ~132 peticiones objetivo.
+- `2026-11-29T09:27:41` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se introdujo una comprobación explícita de `is_file_locked` dentro de `group_by_size` para evitar errores de `PermissionError` o accesos fallidos en archivos abiertos por otros procesos durante el escaneo inicial, mejorando la robustez ante casos de concurrencia.
+- `2026-11-29T09:28:09` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: SystemMetrics._set_validated_field, SystemMetrics.get_clamped_metric, SystemMetrics.validate
+- `2026-11-29T09:29:21` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-29T09:30:21` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-29T09:30:40` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `_get_process_handle` y `trim_working_set` al asegurar que el manejo de recursos Win32 sea consistente frente a cierres inesperados de procesos o denegaciones de acceso, centralizando la lógica de cierre de handles con un bloque `try-finally` más estricto y añadiendo validación explícita para evitar intentar manipular procesos que hayan finalizado (exit code 259) durante la apertura.
+- `2026-11-29T09:30:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T09:30:40` Corrida terminada. Total usado hoy: 172.

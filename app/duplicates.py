@@ -165,7 +165,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     for raw_path in paths:
         if raw_path is None: continue
         path_obj = Path(raw_path)
-        if _is_valid_candidate(path_obj):
+        if _is_valid_candidate(path_obj) and not is_file_locked(path_obj):
             try:
                 if path_obj.is_file():
                     file_size: int = path_obj.stat().st_size

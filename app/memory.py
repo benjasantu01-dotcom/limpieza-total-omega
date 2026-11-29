@@ -358,7 +358,9 @@ def _get_process_handle(pid: int, access_mask: int) -> wintypes.HANDLE:
     handle = wintypes.HANDLE(handle_val)
     try:
         exit_code = wintypes.DWORD(0)
+        # Verifica si el proceso sigue activo antes de retornarlo
         if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0 or exit_code.value != STILL_ACTIVE_EXIT_CODE:
+            WindowsAPI.kernel32.CloseHandle(handle)
             return wintypes.HANDLE(None)
         return handle
     except Exception:
