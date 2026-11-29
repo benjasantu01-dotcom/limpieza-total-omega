@@ -1115,3 +1115,12 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T08:28:10` ✅ Mejora aceptada en settings.py (enfoque: legibilidad y documentación). Se introdujeron docstrings descriptivos y se refinó la tipografía de las funciones en `_SettingsManager` para clarificar la lógica de persistencia atómica y el manejo de recursos, mejorando la mantenibilidad sin alterar la funcionalidad.
 - `2026-11-29T08:28:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T08:28:10` Corrida terminada. Total usado hoy: 148.
+- `2026-11-29T08:36:24` Arrancando corrida. Quedan hoy ~152 peticiones objetivo.
+- `2026-11-29T08:36:29` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T08:37:05` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `startup.py` documentando los motivos técnicos de las validaciones de rutas y refinando la estructura de las constantes globales para separar claramente las configuraciones de los límites operativos.
+- `2026-11-29T08:37:49` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Optimicé el mapeo de criterios de salud utilizando un `frozenset` y un diccionario de búsqueda precomputado, y sustituí la creación de tuplas temporales en `_compute_active_problems` por un generador eficiente, reduciendo el costo computacional en cada iteración del análisis de salud.
+- `2026-11-29T08:38:21` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Optimicé el cálculo de `get_gradient_segments` mediante la eliminación de un `tuple` intermedio y la conversión a generador, reduciendo las asignaciones de memoria y el estrés en el recolector de basura durante el renderizado constante del canvas.
+- `2026-11-29T08:38:33` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T08:38:49` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-29T08:38:49` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T08:38:49` Corrida terminada. Total usado hoy: 152.

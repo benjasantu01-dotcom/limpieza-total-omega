@@ -307,15 +307,15 @@ def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STO
     except (TypeError, ValueError): return ()
     
     if not colors: return ()
-    segments: List[ColorSegment] = []
-    start = 0
-    current_color = colors[0]
-    for i in range(1, len(colors)):
-        if colors[i] != current_color:
-            segments.append(ColorSegment(current_color, start, i))
-            start, current_color = i, colors[i]
-    segments.append(ColorSegment(current_color, start, len(colors)))
-    return tuple(segments)
+    def _gen():
+        start = 0
+        current = colors[0]
+        for i in range(1, len(colors)):
+            if colors[i] != current:
+                yield ColorSegment(current, start, i)
+                start, current = i, colors[i]
+        yield ColorSegment(current, start, len(colors))
+    return tuple(_gen())
 
 @lru_cache(maxsize=64)
 def _get_scaled_poly(scale: float) -> CoordinateSequence:

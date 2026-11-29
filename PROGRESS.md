@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **193** (38.3% de aceptación)
-- Rechazadas por tests: 20
+- Mejoras aceptadas: **195** (38.7% de aceptación)
+- Rechazadas por tests: 19
 - Rechazadas por guardia de seguridad: 71
 - Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 2 | 1 | 2 | 0 | 1 |
+| 2026-11-27 | 1 | 0 | 1 | 0 | 0 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 61 | 4 | 22 | 5 | 56 |
+| 2026-11-29 | 64 | 4 | 23 | 5 | 56 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **50**
+- legibilidad y documentación: **51**
 - manejo de errores y validación de entradas: **41**
 - seguridad defensiva: **40**
-- robustez ante casos límite: **32**
-- rendimiento: **30**
+- rendimiento: **32**
+- robustez ante casos límite: **31**
 
 ## Mejoras aceptadas por archivo
 
-- `healthscore.py`: **21**
 - `safety.py`: **21**
 - `quarantine.py`: **20**
 - `diskreport.py`: **20**
-- `assistant.py`: **16**
+- `healthscore.py`: **20**
+- `assistant.py`: **17**
 - `settings.py`: **16**
 - `scanner.py`: **15**
 - `duplicates.py`: **14**
 - `organizer.py`: **14**
-- `startup.py`: **11**
-- `branding.py`: **11**
+- `startup.py`: **12**
+- `branding.py`: **12**
 - `memory.py`: **9**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T08:38:21` **branding.py** (rendimiento): Optimicé el cálculo de `get_gradient_segments` mediante la eliminación de un `tuple` intermedio y la conversión a generador, reduciendo las asignaciones de memoria y el estrés en el recolector de basura durante el renderizado constante del canvas.
+- `2026-11-29T08:37:49` **assistant.py** (rendimiento): Optimicé el mapeo de criterios de salud utilizando un `frozenset` y un diccionario de búsqueda precomputado, y sustituí la creación de tuplas temporales en `_compute_active_problems` por un generador eficiente, reduciendo el costo computacional en cada iteración del análisis de salud.
+- `2026-11-29T08:37:05` **startup.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `startup.py` documentando los motivos técnicos de las validaciones de rutas y refinando la estructura de las constantes globales para separar claramente las configuraciones de los límites operativos.
 - `2026-11-29T08:28:10` **settings.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y se refinó la tipografía de las funciones en `_SettingsManager` para clarificar la lógica de persistencia atómica y el manejo de recursos, mejorando la mantenibilidad sin alterar la funcionalidad.
 - `2026-11-29T08:27:55` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `scanner.py` mediante la normalización de la estructura de las funciones de heurística y la adición de docstrings técnicos detallados que explican el "porqué" de cada validación de seguridad, facilitando el mantenimiento y la auditoría.
 - `2026-11-29T08:27:27` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo `safety.py` mediante la refactorización de `_validate_high_level_constraints` para utilizar una estructura de datos clara y declarativa, reduciendo la complejidad ciclomática y facilitando la adición futura de nuevas reglas de validación sin degradar la claridad del flujo.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T07:57:51` **branding.py** (legibilidad y documentación): Documenté con docstrings detallados la jerarquía de los tipos de datos y el propósito de las funciones de renderizado, eliminando la ambigüedad en parámetros complejos como `CoordinateSequence` y `StripeParams` para mejorar la mantenibilidad del motor visual.
 - `2026-11-29T07:57:36` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_validate_keys_safe` y `_is_input_too_deep_or_complex` para reducir la profundidad de anidamiento y clarificar la lógica de recursión.
 - `2026-11-29T07:56:50` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado `entries_from_registry` para capturar errores de ejecución de procesos de forma más robusta y evitar el retorno de resultados inválidos en caso de timeout o errores del sistema mediante una validación explícita del objeto `proc` y sus campos antes de procesar la salida.
-- `2026-11-29T07:56:19` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `save` y `load` mediante la validación explícita del estado del sistema de archivos y el manejo de excepciones durante la serialización/deserialización, evitando que fallos de I/O bloqueen la aplicación o propaguen datos inconsistentes.
-- `2026-11-29T07:47:43` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` y las funciones de escaneo envolviendo las llamadas a `os.scandir` y `stat` con manejadores de excepciones más específicos y verificaciones preventivas de estado para evitar la propagación de errores en entornos de disco inestables.
-- `2026-11-29T07:47:31` **safety.py** (manejo de errores y validación de entradas): Mejoré la robustez de `ensure_safe_to_modify` y sus helpers encapsulando la lógica de validación de argumentos en `_execute_safety_pipeline` para evitar `AttributeErrors` o `TypeErrors` al procesar entradas malformadas, garantizando que cualquier error de validación sea capturado explícitamente y convertido a una `UnsafePathError`.

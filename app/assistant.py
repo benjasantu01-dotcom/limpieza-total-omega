@@ -431,12 +431,12 @@ def _is_metric_within_bounds(val: float, spec: MetricSpec) -> bool:
 @lru_cache(maxsize=128)
 def _evaluate_active_problems(metrics_items: Tuple[Tuple[str, float], ...]) -> ProblemList:
     """Evalúa el estado de salud basado en métricas utilizando los criterios configurados."""
-    results = []
-    for key, val in metrics_items:
-        for criterion in _CRITERIOS_MAP_IMMUTABLE[key]:
-            if (msg := criterion.format_if_triggered(val)) is not None:
-                results.append(msg)
-    return tuple(results)
+    # Uso de generador para evitar creación de listas intermedias largas
+    return tuple(
+        msg for key, val in metrics_items 
+        for criterion in _CRITERIOS_MAP_IMMUTABLE[key] 
+        if (msg := criterion.format_if_triggered(val)) is not None
+    )
 
 @dataclass
 class SystemContext:
