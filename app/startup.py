@@ -85,6 +85,14 @@ HOW_TO_DISABLE: str = (
 )
 
 
+def _safe_path_factory(path_str: str) -> Optional[Path]:
+    """Crea un objeto Path de forma segura, capturando excepciones de formato."""
+    try:
+        return Path(path_str)
+    except (ValueError, TypeError, OSError):
+        return None
+
+
 @dataclass
 class StartupEntry:
     __slots__ = ("name", "command", "source", "_exec_cache", "_initialized", "_norm_key")
@@ -131,7 +139,8 @@ class StartupEntry:
             path_upper: str = path_raw.upper()
             if path_upper.startswith(("\\\\.\\", "\\\\?\\")):
                 return True
-            p: Path = Path(path_raw)
+            p = _safe_path_factory(path_raw)
+            if not p: return True
             return p.stem.upper() in RESERVED_DEVICE_NAMES
         except (ValueError, TypeError, AttributeError, OSError):
             return True
@@ -221,8 +230,8 @@ class StartupEntry:
             if self._is_reserved_device_name(path_str) or len(path_str) > MAX_PATH_LEN:
                 return ""
                 
-            path_obj: Path = Path(path_str)
-            if not path_obj.name or path_obj.parent == path_obj:
+            path_obj = _safe_path_factory(path_str)
+            if not path_obj or not path_obj.name or path_obj.parent == path_obj:
                 return ""
             
             # Validación estructural estricta antes de procesar la ruta
@@ -278,9 +287,9 @@ class StartupEntry:
         try:
             norm: str = os.path.normpath(path_raw)
             if len(norm) > MAX_PATH_LEN: return ""
-            p: Path = Path(norm)
+            p = _safe_path_factory(norm)
             
-            if not p.is_absolute() or not p.anchor or not _is_safe_path_structure(p):
+            if not p or not p.is_absolute() or not p.anchor or not _is_safe_path_structure(p):
                 _EXISTS_CACHE[path_raw] = False
                 return ""
             
@@ -368,9 +377,11 @@ def startup_folders() -> List[Path]:
     programdata: Optional[str] = os.environ.get("ProgramData")
     try:
         if appdata:
-            candidates.append(Path(appdata) / r"Microsoft\Windows\Start Menu\Programs\Startup")
+            c = _safe_path_factory(appdata)
+            if c: candidates.append(c / r"Microsoft\Windows\Start Menu\Programs\Startup")
         if programdata:
-            candidates.append(Path(programdata) / r"Microsoft\Windows\Start Menu\Programs\Startup")
+            c = _safe_path_factory(programdata)
+            if c: candidates.append(c / r"Microsoft\Windows\Start Menu\Programs\Startup")
     except (ValueError, TypeError, OSError):
         pass
     
@@ -403,8 +414,8 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             _PROCESS_CACHE[entry.path] = False
             return None
             
-        path_obj: Path = Path(entry.path)
-        if not is_safe_to_modify(path_obj) or is_protected_path(path_obj):
+        path_obj = _safe_path_factory(entry.path)
+        if not path_obj or not is_safe_to_modify(path_obj) or is_protected_path(path_obj):
             _EXCLUDED_PATH_CACHE.add(entry.path)
             _PROCESS_CACHE[entry.path] = False
             return None
@@ -461,8 +472,8 @@ def _is_valid_registry_path(path_str: str) -> bool:
             _REGISTRY_PATH_CACHE[path_str] = False
             return False
             
-        target: Path = Path(clean_str)
-        if target.stem.upper() in RESERVED_DEVICE_NAMES:
+        target = _safe_path_factory(clean_str)
+        if not target or target.stem.upper() in RESERVED_DEVICE_NAMES:
             _REGISTRY_PATH_CACHE[path_str] = False
             return False
         

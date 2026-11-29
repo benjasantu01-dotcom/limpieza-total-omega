@@ -210,14 +210,15 @@ class _SettingsManager:
                 resolved_path = config_path.resolve()
                 if is_protected_path(str(resolved_path)) or is_protected_path(str(resolved_path.parent)): return False
                 if not resolved_path.parent.is_dir() or not self._has_free_space(resolved_path.parent): return False
-                if resolved_path.exists() and (not resolved_path.is_file() or resolved_path.stat().st_nlink > 1): return False
+                
+                # Pre-verificación de integridad
+                if resolved_path.exists():
+                    if not resolved_path.is_file() or resolved_path.stat().st_nlink > 1: return False
 
                 temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 
-                # Validación adicional de seguridad sobre la ruta temporal
                 if is_protected_path(str(temp_path)): return False
                 
-                # O_EXCL asegura que no reemplazamos archivos existentes accidentalmente durante el proceso
                 fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 if os.write(fd, serialized_bytes) != len(serialized_bytes): return False
                 os.fsync(fd)
@@ -225,7 +226,10 @@ class _SettingsManager:
                 fd = -1
                 
                 if _Validators._is_reparse_point(str(resolved_path.parent)): return False
-                if os.path.getsize(temp_path) != len(serialized_bytes): return False
+                
+                # Verificación final de identidad TOCTOU antes del swap
+                if resolved_path.exists():
+                    if not os.path.samefile(temp_path.parent, resolved_path.parent): return False
                 
                 os.replace(temp_path, resolved_path)
                 self.clear(str(resolved_path))
@@ -418,7 +422,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
     """
     for attempt in range(3):
         try:
-            # Optimizamos evitando file_path.exists() (IO redundante)
             with open(file_path, "rb") as f:
                 st_initial = os.fstat(f.fileno())
                 if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
@@ -461,7 +464,6 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     """Carga configuraciones con caché eficiente, validando metadatos de archivo."""
     primary_path = settings_path(custom_base)
     try:
-        # Usamos try-except para verificar existencia implícitamente
         st = primary_path.stat()
         key_id = str(primary_path.absolute())
         

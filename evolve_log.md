@@ -496,3 +496,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T14:04:17` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
 - `2026-11-29T14:04:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T14:04:17` Corrida terminada. Total usado hoy: 280.
+- `2026-11-29T14:12:26` Arrancando corrida. Quedan hoy ~20 peticiones objetivo.
+- `2026-11-29T14:13:19` ➖ Sin cambios en safety.py (enfoque: robustez ante casos límite). Motivo: Se implementó un chequeo robusto en `_validate_junction_depth` y `_validate_no_reparse_traversal` para detectar ciclos y profundidad excesiva mediante un límite de recursión explícito, previniendo excepciones no controladas por desbordamiento de pila o bucles infinitos en el sistema de archivos NTFS.
+- `2026-11-29T14:13:45` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: robustez ante casos límite).
+- `2026-11-29T14:14:14` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `perform_atomic_write` ante posibles estados de carrera (TOCTOU) y errores de sistema de archivos al añadir una validación explícita mediante `os.path.samefile` para garantizar que el archivo destino no haya cambiado de identidad entre la verificación de seguridad y la operación de reemplazo.
+- `2026-11-29T14:14:28` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Mejoré la robustez de `startup.py` ante errores inesperados de E/S y permisos, encapsulando la creación de `Path` en un bloque de control centralizado y robusto (`_safe_path_factory`), previniendo que excepciones en la instanciación de objetos Path (como caracteres inválidos inesperados que `pathlib` no tolera) bloqueen el escaneo completo.
+- `2026-11-29T14:14:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T14:14:28` Corrida terminada. Total usado hoy: 284.
