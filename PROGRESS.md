@@ -16,9 +16,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 30 | 3 | 10 | 4 | 15 |
+| 2026-11-27 | 30 | 3 | 10 | 4 | 11 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 41 | 3 | 16 | 4 | 28 |
+| 2026-11-29 | 41 | 3 | 16 | 4 | 32 |
 
 ## Mejoras aceptadas por enfoque
 
