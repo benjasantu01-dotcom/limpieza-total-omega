@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **196** (38.9% de aceptación)
+- Mejoras aceptadas: **194** (38.5% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 76
+- Rechazadas por guardia de seguridad: 75
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 204
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 66 | 5 | 25 | 5 | 75 |
-| 2026-11-29 | 130 | 8 | 51 | 10 | 129 |
+| 2026-11-28 | 63 | 5 | 24 | 5 | 75 |
+| 2026-11-29 | 131 | 8 | 51 | 10 | 132 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **50**
+- legibilidad y documentación: **47**
 - seguridad defensiva: **41**
 - robustez ante casos límite: **40**
 - rendimiento: **34**
-- manejo de errores y validación de entradas: **31**
+- manejo de errores y validación de entradas: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **21**
 - `diskreport.py`: **21**
-- `healthscore.py`: **18**
+- `assistant.py`: **19**
 - `safety.py`: **18**
-- `assistant.py`: **18**
 - `settings.py`: **17**
-- `organizer.py`: **15**
+- `healthscore.py`: **17**
 - `scanner.py`: **15**
 - `startup.py`: **14**
-- `memory.py`: **13**
+- `organizer.py`: **14**
 - `duplicates.py`: **13**
+- `memory.py`: **12**
 - `branding.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T16:17:14` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `AssistantConfig` y `SystemContext` agregando validaciones de tipo explícitas y manejo de excepciones en la serialización/deserialización, asegurando que valores inesperados no propaguen errores de ejecución.
 - `2026-11-29T14:55:00` **startup.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `entries_from_registry` introduciendo una lista blanca estricta (`VALID_RUN_KEYS`) para validar las claves del registro antes de pasarlas a PowerShell, evitando el riesgo de inyección de comandos mediante rutas malformadas o maliciosas.
 - `2026-11-29T14:54:30` **settings.py** (seguridad defensiva): Se endureció la seguridad de `settings.py` al aplicar una validación de ruta estricta en `_Validators.path` y `_Validators._is_safe_path` para prevenir la inyección de rutas mediante caracteres de control o secuencias maliciosas, reforzando la integridad antes de cualquier operación de I/O.
 - `2026-11-29T14:53:42` **scanner.py** (seguridad defensiva): Se introdujo una validación de ruta absoluta crítica en `_run_file_heuristics` para asegurar que, incluso si un objeto `DirEntry` es accedido, la ruta sea validada contra `is_protected_path` antes de ejecutar heurísticas, mitigando riesgos de acceso a rutas protegidas por cambios de estado en el sistema de archivos durante el escaneo.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T14:14:28` **startup.py** (robustez ante casos límite): Mejoré la robustez de `startup.py` ante errores inesperados de E/S y permisos, encapsulando la creación de `Path` en un bloque de control centralizado y robusto (`_safe_path_factory`), previniendo que excepciones en la instanciación de objetos Path (como caracteres inválidos inesperados que `pathlib` no tolera) bloqueen el escaneo completo.
 - `2026-11-29T14:14:14` **settings.py** (robustez ante casos límite): Se reforzó la robustez de `perform_atomic_write` ante posibles estados de carrera (TOCTOU) y errores de sistema de archivos al añadir una validación explícita mediante `os.path.samefile` para garantizar que el archivo destino no haya cambiado de identidad entre la verificación de seguridad y la operación de reemplazo.
 - `2026-11-29T14:04:07` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante casos límite en la operación de purgado, añadiendo una validación explícita para asegurar que los archivos temporales de limpieza (`.tmp_`) no sean enlaces simbólicos antes de borrarlos, evitando que `purge_all` siga enlaces fuera del sandbox.
-- `2026-11-29T14:03:20` **organizer.py** (robustez ante casos límite): Mejoré la robustez de `stage_for_review` y `delete_reviewed` para manejar casos donde las rutas de destino o archivos individuales pueden estar bloqueados por el sistema, ser inválidos o residir en volúmenes de solo lectura, asegurando que `ensure_safe_to_modify` se utilice como comprobación pre-operativa sin riesgo de excepciones no capturadas.

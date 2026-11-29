@@ -758,3 +758,19 @@ assert not True
 - `2026-11-29T16:08:54` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-11-29T16:08:54` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T16:08:54` Corrida terminada. Total usado hoy: 328.
+- `2026-11-29T16:14:53` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-29T16:14:55` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-29T16:14:55` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-11-29T16:15:15` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-29T16:15:15` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-11-29T16:15:45` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-29T16:15:45` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-11-29T16:16:05` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T16:17:14` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de la ingesta de datos en `AssistantConfig` y `SystemContext` agregando validaciones de tipo explícitas y manejo de excepciones en la serialización/deserialización, asegurando que valores inesperados no propaguen errores de ejecución.
+- `2026-11-29T16:18:18` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: manejo de errores y validación de entradas).
+- `2026-11-29T16:19:18` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-29T16:19:21` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-11-29T16:19:27` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-11-29T16:19:40` Gemini sigue devolviendo 503 tras 3 reintentos. Se salta esta iteración.
+- `2026-11-29T16:19:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T16:19:40` Corrida terminada. Total usado hoy: 332.

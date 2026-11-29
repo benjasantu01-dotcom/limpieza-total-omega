@@ -833,21 +833,21 @@ def available(base: Optional[Union[str, Path]] = None) -> bool:
 def _parse_config(raw_cfg: Any) -> AssistantConfig:
     """Parsea la configuración externa y aplica validaciones estrictas sobre los campos."""
     default = AssistantConfig(api_key="", model="gemini-3.1-flash-lite", allow_metrics=True)
-    if not isinstance(raw_cfg, dict): return default
+    if not isinstance(raw_cfg, Mapping): return default
     try:
         api_key = os.environ.get("LTO_API_KEY", raw_cfg.get("asistente_api_key", ""))
         model_raw = raw_cfg.get("asistente_modelo", "gemini-3.1-flash-lite")
         allow_raw = raw_cfg.get("asistente_enviar_metricas", True)
         
         # Validaciones de seguridad sobre campos de configuración
-        if not isinstance(api_key, str) or is_protected_path(api_key) or not _API_KEY_REGEX.match(api_key):
+        if not isinstance(api_key, str) or is_protected_path(api_key) or not _API_KEY_REGEX.match(str(api_key)):
             api_key = ""
-        if not isinstance(model_raw, str) or is_protected_path(model_raw) or not _MODEL_NAME_REGEX.match(model_raw):
+        if not isinstance(model_raw, str) or is_protected_path(model_raw) or not _MODEL_NAME_REGEX.match(str(model_raw)):
             model_raw = "gemini-3.1-flash-lite"
             
         return AssistantConfig(
-            api_key=api_key,
-            model=model_raw,
+            api_key=str(api_key),
+            model=str(model_raw),
             allow_metrics=bool(allow_raw)
         )
     except (TypeError, ValueError, AttributeError):
@@ -882,9 +882,11 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
         if not isinstance(candidates, list) or not candidates: return None
         
         first = candidates[0]
+        if not isinstance(first, dict): return None
         content = first.get("content", {})
+        if not isinstance(content, dict): return None
         parts = content.get("parts", [])
-        if not parts or not isinstance(parts[0], dict): return None
+        if not parts or not isinstance(parts, list) or not isinstance(parts[0], dict): return None
         
         text = parts[0].get("text")
         if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH or _contains_forbidden_patterns(text): return None
