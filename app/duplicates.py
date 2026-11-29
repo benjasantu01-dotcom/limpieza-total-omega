@@ -174,7 +174,14 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     """Recorre recursivamente los directorios buscando archivos, evitando inodos duplicados."""
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
-    queue: deque[Tuple[Path, int]] = deque((Path(d), 0) for d in directories if d)
+    queue: deque[Tuple[Path, int]] = deque()
+    
+    for d in directories:
+        if d:
+            try:
+                queue.append((Path(d), 0))
+            except (TypeError, ValueError):
+                continue
     
     while queue:
         current_dir, depth = queue.popleft()

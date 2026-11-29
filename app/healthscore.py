@@ -356,20 +356,23 @@ def grade_for_score(score: float | int) -> str: return Grade.from_score(score)
 
 def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEntry, ScoreContribution, RecommendationList]]:
     """
-    Generador eficiente que procesa cada nodo del pipeline bajo demanda.
-    Itera sobre PIPELINE_DEFINITIONS, calcula el ratio, aplica ponderación y 
-    evalúa las reglas asociadas para cada área de salud.
+    Generador eficiente que procesa cada nodo del pipeline bajo demanda,
+    con validaciones de tipo para asegurar robustez en el procesamiento.
     """
     for entry in PIPELINE_DEFINITIONS:
-        ratio: NormalizedRatio = entry.scorer(metrics)
-        contribution: ScoreContribution = int(ratio * entry.weight)
-        
-        # Filtra reglas activadas y genera sus mensajes mediante los factories definidos
-        recs: RecommendationList = [
-            msg for rule in entry.rules 
-            if rule.is_triggered(metrics, ratio) and (msg := rule.msg_factory(metrics))
-        ]
-        yield entry, contribution, recs
+        try:
+            ratio: NormalizedRatio = entry.scorer(metrics)
+            if not _is_finite_numeric(ratio):
+                continue
+            contribution: ScoreContribution = int(ratio * entry.weight)
+            
+            recs: RecommendationList = [
+                msg for rule in entry.rules 
+                if rule.is_triggered(metrics, ratio) and (msg := rule.msg_factory(metrics))
+            ]
+            yield entry, contribution, recs
+        except (ValueError, TypeError, ZeroDivisionError):
+            continue
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     """Motor principal: coordina la ejecución secuencial del Pipeline optimizada."""

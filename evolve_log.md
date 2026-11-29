@@ -774,3 +774,12 @@ assert not True
 - `2026-11-29T16:19:40` Gemini sigue devolviendo 503 tras 3 reintentos. Se salta esta iteración.
 - `2026-11-29T16:19:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T16:19:40` Corrida terminada. Total usado hoy: 332.
+- `2026-11-29T16:25:07` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-29T16:25:35` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_collect_summary_data` y `summarize` reemplazando capturas de excepciones genéricas (`Exception`) por bloques que aseguran que el estado acumulado hasta el fallo se procese correctamente, y agregué validación de entrada en la función `_bytes_to_mb` para prevenir comportamientos inesperados en cálculos de UI.
+- `2026-11-29T16:26:10` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `_collect_candidates` integrando un manejo explícito de errores y validación de tipos para evitar excepciones inesperadas al procesar rutas, asegurando que `None` o rutas mal formadas no interrumpan el flujo de escaneo.
+- `2026-11-29T16:26:10` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T16:27:04` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez del `Pipeline` introduciendo validación de tipo y valor en el generador `_generate_pipeline_data`, evitando que una métrica mal formada o un error en una función de `scorer` provoquen un resultado inconsistente o una interrupción del bucle.
+- `2026-11-29T16:28:05` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-29T16:28:56` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-29T16:28:56` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T16:28:56` Corrida terminada. Total usado hoy: 336.

@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **194** (38.5% de aceptación)
+- Mejoras aceptadas: **195** (38.7% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 75
-- Sin cambios (nada sustancial que mejorar): 15
+- Sin cambios (nada sustancial que mejorar): 14
 - Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 63 | 5 | 24 | 5 | 75 |
-| 2026-11-29 | 131 | 8 | 51 | 10 | 132 |
+| 2026-11-28 | 61 | 5 | 23 | 4 | 75 |
+| 2026-11-29 | 134 | 8 | 52 | 10 | 132 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **47**
+- legibilidad y documentación: **45**
 - seguridad defensiva: **41**
 - robustez ante casos límite: **40**
+- manejo de errores y validación de entradas: **35**
 - rendimiento: **34**
-- manejo de errores y validación de entradas: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **21**
-- `diskreport.py`: **21**
+- `diskreport.py`: **22**
+- `quarantine.py`: **20**
 - `assistant.py`: **19**
-- `safety.py`: **18**
+- `healthscore.py`: **18**
 - `settings.py`: **17**
-- `healthscore.py`: **17**
+- `safety.py`: **17**
 - `scanner.py`: **15**
 - `startup.py`: **14**
 - `organizer.py`: **14**
-- `duplicates.py`: **13**
+- `duplicates.py`: **14**
 - `memory.py`: **12**
 - `branding.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T16:27:04` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del `Pipeline` introduciendo validación de tipo y valor en el generador `_generate_pipeline_data`, evitando que una métrica mal formada o un error en una función de `scorer` provoquen un resultado inconsistente o una interrupción del bucle.
+- `2026-11-29T16:26:10` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_collect_candidates` integrando un manejo explícito de errores y validación de tipos para evitar excepciones inesperadas al procesar rutas, asegurando que `None` o rutas mal formadas no interrumpan el flujo de escaneo.
+- `2026-11-29T16:25:35` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_collect_summary_data` y `summarize` reemplazando capturas de excepciones genéricas (`Exception`) por bloques que aseguran que el estado acumulado hasta el fallo se procese correctamente, y agregué validación de entrada en la función `_bytes_to_mb` para prevenir comportamientos inesperados en cálculos de UI.
 - `2026-11-29T16:17:14` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `AssistantConfig` y `SystemContext` agregando validaciones de tipo explícitas y manejo de excepciones en la serialización/deserialización, asegurando que valores inesperados no propaguen errores de ejecución.
 - `2026-11-29T14:55:00` **startup.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `entries_from_registry` introduciendo una lista blanca estricta (`VALID_RUN_KEYS`) para validar las claves del registro antes de pasarlas a PowerShell, evitando el riesgo de inyección de comandos mediante rutas malformadas o maliciosas.
 - `2026-11-29T14:54:30` **settings.py** (seguridad defensiva): Se endureció la seguridad de `settings.py` al aplicar una validación de ruta estricta en `_Validators.path` y `_Validators._is_safe_path` para prevenir la inyección de rutas mediante caracteres de control o secuencias maliciosas, reforzando la integridad antes de cualquier operación de I/O.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T14:24:12` **browser.py** (seguridad defensiva): Se ha robustecido `_is_target_valid` para evitar posibles ataques de "Time-of-check to time-of-use" (TOCTOU) y fugas fuera del sandbox, asegurando que las comprobaciones de seguridad se realicen sobre la ruta resuelta canónicamente antes de cualquier operación de I/O.
 - `2026-11-29T14:23:47` **branding.py** (seguridad defensiva): Mejoré la seguridad de `save_logo_svg` utilizando `is_safe_to_modify` para validar la integridad de la ruta antes de cualquier operación, asegurando que la función no dependa únicamente de `ensure_safe_to_modify` como único filtro, evitando así posibles errores de ejecución inesperados al intentar escribir en directorios restringidos.
 - `2026-11-29T14:23:15` **assistant.py** (seguridad defensiva): Se endureció la seguridad defensiva de `assistant.py` al aplicar `is_protected_path` como chequeo obligatorio durante la ingesta dinámica de datos y en el acceso a atributos, impidiendo que claves de configuración o métricas inyectadas intenten resolver o exponer rutas del sistema bloqueadas, garantizando así que `SystemContext` sea una caja negra de números agregados sin riesgos de traversal o acceso indebido.
-- `2026-11-29T14:14:28` **startup.py** (robustez ante casos límite): Mejoré la robustez de `startup.py` ante errores inesperados de E/S y permisos, encapsulando la creación de `Path` en un bloque de control centralizado y robusto (`_safe_path_factory`), previniendo que excepciones en la instanciación de objetos Path (como caracteres inválidos inesperados que `pathlib` no tolera) bloqueen el escaneo completo.
-- `2026-11-29T14:14:14` **settings.py** (robustez ante casos límite): Se reforzó la robustez de `perform_atomic_write` ante posibles estados de carrera (TOCTOU) y errores de sistema de archivos al añadir una validación explícita mediante `os.path.samefile` para garantizar que el archivo destino no haya cambiado de identidad entre la verificación de seguridad y la operación de reemplazo.
-- `2026-11-29T14:04:07` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante casos límite en la operación de purgado, añadiendo una validación explícita para asegurar que los archivos temporales de limpieza (`.tmp_`) no sean enlaces simbólicos antes de borrarlos, evitando que `purge_all` siga enlaces fuera del sandbox.
