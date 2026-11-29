@@ -66,8 +66,8 @@ class SuspicionCheck(Protocol):
     """
     Protocolo de interfaz funcional para heurísticas de seguridad.
     
-    Implementar este protocolo garantiza que la heurística pueda manejar 
-    archivos de forma independiente y consistente con el flujo del scanner.
+    Cada función que implemente este protocolo debe retornar una instancia de 
+    Suspicion si se detecta una amenaza, o None si el archivo es considerado seguro.
     """
     def __call__(
         self, 
@@ -201,26 +201,26 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
 # --- Suite de Heurísticas ---
 
 def check_empty_file(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Identifica ejecutables de 0 bytes, a menudo utilizados como marcadores o pruebas de payload."""
+    """Heurística: Detecta archivos con tamaño 0 bytes, usados frecuentemente como marcadores maliciosos."""
     if stats is not None and _is_valid_stat(stats) and stats.st_size == 0:
         return Suspicion(path, "Archivo vacío detectado", "warning")
     return None
 
 def check_double_extension(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta intentos de spoofing de archivos (ej. doc.pdf.exe) para engañar al usuario."""
+    """Heurística: Identifica archivos que intentan ocultar extensiones ejecutables (ej: doc.pdf.exe)."""
     if path.name and DOUBLE_EXTENSION_RE.search(path.name):
         return Suspicion(path, "Doble extensión detectada", "warning")
     return None
 
 def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Identifica binarios con nombres críticos de Windows fuera de C:\\Windows\\System32."""
+    """Heurística: Detecta binarios con nombres de procesos críticos de sistema fuera de System32."""
     if path.name.lower() in SYSTEM_LOOKALIKES:
         if SYSTEM32_LOWER not in str(path).lower():
             return Suspicion(path, "Nombre de proceso del sistema fuera de ubicación legítima", "warning")
     return None
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Alerta sobre ejecutables recién descargados en carpetas volátiles (Downloads/Temp)."""
+    """Heurística: Alerta sobre la presencia de ejecutables recién creados en carpetas volátiles."""
     if stats is not None and _is_valid_stat(stats) and path.parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
         age_seconds = now_ts - float(stats.st_mtime)
         if age_seconds < (SCAN_LIMITS.recent_file_window_hours * 3600):

@@ -171,7 +171,6 @@ def _check_for_reparse_points(path: Path) -> None:
     if path is None: raise UnsafePathError("Ruta nula en chequeo de reparse.")
     # Usamos lstat para no seguir enlaces al verificar
     try:
-        st = path.lstat()
         if os.path.islink(path):
              raise UnsafePathError("Ruta detectada como enlace simbólico.")
     except OSError:
@@ -332,9 +331,8 @@ class QuarantineItem:
         except (OSError, PermissionError): return False
 
 def _get_sha256(path: Path, st_stat: Optional[os.stat_result] = None) -> str:
-    """Cálculo de SHA256 con caché temporal para optimizar operaciones de I/O recurrentes."""
+    """Calcula el hash SHA256 usando caché de estado para evitar re-cálculos costosos."""
     try:
-        # Validación crítica: asegurar que el stat obtenido sea del archivo real
         st = st_stat or path.lstat()
         if os.path.islink(path): return ""
         
@@ -342,9 +340,11 @@ def _get_sha256(path: Path, st_stat: Optional[os.stat_result] = None) -> str:
         now = time.monotonic()
         if key in _HASH_CACHE and (now - _HASH_CACHE[key][1] < CACHE_TTL):
             return _HASH_CACHE[key][0]
-        res = _compute_file_hash(path)
-        _HASH_CACHE[key] = (res, now)
-        return res
+        
+        h = _compute_file_hash(path)
+        if h:
+            _HASH_CACHE[key] = (h, now)
+        return h
     except (OSError, IOError, MemoryError, PermissionError): 
         return ""
 
@@ -354,10 +354,7 @@ def _compute_file_hash(path: Path) -> str:
     try:
         with open(path, "rb") as f:
             if hasattr(hashlib, "file_digest"):
-                try:
-                    return hashlib.file_digest(f, "sha256").hexdigest()
-                except (OSError, ValueError):
-                    pass
+                return hashlib.file_digest(f, "sha256").hexdigest()
             while True:
                 chunk = f.read(CHUNK_SIZE)
                 if not chunk: break
@@ -367,28 +364,25 @@ def _compute_file_hash(path: Path) -> str:
         return ""
 
 def _is_file_in_use_by_system(path: Path) -> bool:
-    """Verifica si el sistema operativo mantiene un bloqueo activo sobre el archivo."""
+    """Verifica bloqueos del sistema mediante análisis de inodo y exclusividad."""
     if path is None or not path.exists(): return False
     try:
-        # Usamos lstat para evitar seguir enlaces sospechosos
         st = path.lstat()
         if os.path.islink(path): return True
         
         key = (st.st_dev, st.st_ino)
         now = time.monotonic()
+        
+        # Uso de caché con TTL de 5s para evitar llamadas de sistema repetitivas en escaneos masivos
         cached = _INODE_USE_CACHE.get(key)
         if cached and (now - cached[1] < 5.0):
             return cached[0]
         
-        # Primero probamos acceso de escritura básico: si no, seguro está en uso/bloqueado
+        in_use = False
         if not os.access(path, os.W_OK):
             in_use = True
-        else:
-            is_reparse = (os.name == 'nt' and (_get_win_attributes(path) & FILE_ATTRIBUTE_REPARSE_POINT))
-            try:
-                in_use = (is_reparse or st.st_nlink > 1 or _win_has_system_attributes(path) or not _is_file_exclusive(path))
-            except PermissionError:
-                in_use = True
+        elif st.st_nlink > 1 or _win_has_system_attributes(path) or not _is_file_exclusive(path):
+            in_use = True
         
         _INODE_USE_CACHE[key] = (in_use, now)
         return in_use

@@ -23,7 +23,7 @@ import errno
 import sys
 from enum import Enum, auto, IntEnum
 from pathlib import Path
-from typing import Union, Iterable, TypeAlias, Final, NamedTuple, Callable, Optional, TypedDict, Any, Dict
+from typing import Union, Iterable, TypeAlias, Final, NamedTuple, Callable, Optional, TypedDict, Any, Dict, List
 from functools import lru_cache
 import unicodedata
 
@@ -92,6 +92,11 @@ class PathContext(NamedTuple):
 class VolumeViolation(NamedTuple):
     condition: bool
     error_msg: str
+    code: SafetyValidationErrorCode
+
+class HighLevelRule(NamedTuple):
+    condition: bool
+    msg: str
     code: SafetyValidationErrorCode
 
 def _validate_kernel_handles(handle: int) -> None:
@@ -1376,18 +1381,18 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
 
 def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
     """Evalúa restricciones de alto nivel para abortar rápidamente si hay peligro."""
-    rules = (
-        (is_protected_path(str(p)), "Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
-        (len(p.parts) <= 1, "Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS),
-        (p.name.lower() in _KERNEL_PROTECTED_FILES, "Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
-        (_is_volume_busy_or_invalid(str(p)), "Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR),
-        (not allow_sensitive and is_sensitive_file(p), "Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS),
-        (any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts), "Ofuscación detectada en directorio.", SafetyValidationErrorCode.INVALID_CHARS)
-    )
+    rules: List[HighLevelRule] = [
+        HighLevelRule(is_protected_path(str(p)), "Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
+        HighLevelRule(len(p.parts) <= 1, "Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS),
+        HighLevelRule(p.name.lower() in _KERNEL_PROTECTED_FILES, "Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
+        HighLevelRule(_is_volume_busy_or_invalid(str(p)), "Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR),
+        HighLevelRule(not allow_sensitive and is_sensitive_file(p), "Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS),
+        HighLevelRule(any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts), "Ofuscación detectada en directorio.", SafetyValidationErrorCode.INVALID_CHARS)
+    ]
     
-    for condition, msg, code in rules:
-        if condition:
-            return PathValidationResult(False, UnsafePathError(msg, code, SafetyValidationCategory.ENVIRONMENT))
+    for rule in rules:
+        if rule.condition:
+            return PathValidationResult(False, UnsafePathError(rule.msg, rule.code, SafetyValidationCategory.ENVIRONMENT))
             
     if "~" in p.name and any(protected.upper() in str(p).upper() for protected in PROTECTED_DIR_NAMES):
         return PathValidationResult(False, UnsafePathError("Uso de alias 8.3 en zona crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
