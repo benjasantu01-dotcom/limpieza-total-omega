@@ -268,7 +268,13 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
-    """Generador recursivo que recorre archivos evitando bucles de inodos y rutas protegidas."""
+    """
+    Generador recursivo que recorre el sistema de archivos de forma segura.
+    
+    Implementa prevención de bucles infinitos mediante el rastreo de inodos
+    visitados y respeta los filtros de seguridad de `safety.py` para ignorar
+    rutas restringidas o puntos de montaje de sistema.
+    """
     root_path = _validate_root(directory)
     if not root_path: return
     
@@ -359,7 +365,13 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
-    """Helper interno para procesar recursivamente el sistema de archivos."""
+    """
+    Agrega métricas globales mediante un recorrido de árbol único.
+    
+    Usa un min-heap de tamaño fijo (`top_heap`) para mantener eficientemente
+    los N archivos más grandes encontrados sin necesidad de ordenar toda la
+    colección de archivos en memoria.
+    """
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
     

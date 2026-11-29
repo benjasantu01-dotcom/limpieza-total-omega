@@ -125,7 +125,7 @@ def _is_valid_candidate(path: Path) -> bool:
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """
     Calcula el SHA256 completo del archivo.
-    Implementa caché interno para optimizar el procesamiento en conjuntos grandes.
+    Implementa caché interno para evitar re-cálculos costosos en archivos grandes.
     """
     if path in _full_hash_cache: return _full_hash_cache[path]
     if not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -143,8 +143,8 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """
-    Calcula un hash (SHA256) solo de los bytes iniciales del archivo.
-    Permite descartar rápidamente archivos con contenido distinto al inicio.
+    Calcula un hash (SHA256) de los primeros 64KB.
+    Estrategia usada para descartar rápidamente archivos diferentes antes de una lectura total.
     """
     if path in _partial_cache: return _partial_cache[path]
     if not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -160,7 +160,7 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
         return None
 
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
-    """Agrupa rutas por tamaño de archivo en bytes, omitiendo archivos protegidos o inaccesibles."""
+    """Agrupa rutas por tamaño en bytes, esencial para reducir el espacio de búsqueda del hash."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
     for raw_path in paths:
         if raw_path is None: continue
@@ -177,8 +177,9 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
-    Recorre recursivamente los directorios buscando archivos candidatos.
-    Utiliza InodeMap (dev, ino) para prevenir duplicidad por hardlinks.
+    Recorre recursivamente los directorios buscando archivos.
+    El InodeMap (dev, ino) es crítico para no procesar el mismo archivo físico
+    montado en distintas rutas (hardlinks).
     """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
@@ -211,7 +212,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
-    """Aplica una función de hash a una lista y retorna solo grupos con colisiones (duplicados)."""
+    """Aplica una función de hash y filtra grupos con colisiones (duplicados)."""
     groups: Dict[str, List[Path]] = defaultdict(list)
     for path in paths:
         if (digest := hash_func(path)): 
@@ -219,18 +220,14 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """Optimización: reduce candidatos mediante hash parcial antes de aplicar hash completo."""
+    """Implementa estrategia en cascada: hash parcial para reducir, luego hash completo."""
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """
-    Selecciona la estrategia de hashing: 
-    Directa (SHA256 completo) para archivos pequeños, 
-    Cascada (Parcial luego completo) para archivos grandes.
-    """
+    """Selecciona si usar hashing directo o cascada basado en el tamaño del archivo."""
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
@@ -252,7 +249,7 @@ def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
     return sum(g.wasted_bytes for g in groups) if groups else 0
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
-    """Heurística para sugerir el archivo original: elige el que tiene la fecha de modificación más antigua."""
+    """Heurística para elegir el archivo original: el que tiene el timestamp de creación más antiguo."""
     if not group or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
