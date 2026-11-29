@@ -1073,3 +1073,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T07:37:34` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
 - `2026-11-29T07:37:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T07:37:34` Corrida terminada. Total usado hoy: 128.
+- `2026-11-29T07:45:27` Arrancando corrida. Quedan hoy ~172 peticiones objetivo.
+- `2026-11-29T07:46:14` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `quarantine_dir` añadiendo validaciones explícitas de tipo y manejo de errores mediante excepciones específicas, evitando el uso de `str(base).strip()` sin control y asegurando que las rutas resultantes sean siempre objetos `Path` validados antes de operar, cumpliendo con el enfoque de validación de entradas.
+- `2026-11-29T07:46:32` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 111): unterminated string literal (detected at line 111)
+- `2026-11-29T07:46:35` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T07:47:31` ✅ Mejora aceptada en safety.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `ensure_safe_to_modify` y sus helpers encapsulando la lógica de validación de argumentos en `_execute_safety_pipeline` para evitar `AttributeErrors` o `TypeErrors` al procesar entradas malformadas, garantizando que cualquier error de validación sea capturado explícitamente y convertido a una `UnsafePathError`.
+- `2026-11-29T07:47:43` ✅ Mejora aceptada en scanner.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_safe_stat` y las funciones de escaneo envolviendo las llamadas a `os.scandir` y `stat` con manejadores de excepciones más específicos y verificaciones preventivas de estado para evitar la propagación de errores en entornos de disco inestables.
+- `2026-11-29T07:47:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T07:47:43` Corrida terminada. Total usado hoy: 132.

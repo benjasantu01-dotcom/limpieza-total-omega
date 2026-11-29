@@ -165,12 +165,12 @@ def _get_file_attributes(entry: os.DirEntry) -> int:
 
 def _safe_stat(entry: os.DirEntry) -> Optional[os.stat_result]:
     """Obtiene metadatos (stat) filtrando puntos de reanálisis para evitar bucles o accesos indebidos."""
-    if _get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask:
-        return None
+    if not entry: return None
     try:
+        if _get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask:
+            return None
         return entry.stat(follow_symlinks=False)
     except OSError as e:
-        # Registramos solo errores inesperados del sistema
         if getattr(e, 'winerror', 0) not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED, ERROR_FILE_NOT_FOUND, ERROR_NOT_READY):
             logger.debug(f"Error accediendo a metadatos en {entry.path}: {e}")
         return None
@@ -181,7 +181,6 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
     """Verifica que el nombre y estructura de la ruta no contengan técnicas de ofuscación (RTL, caracteres prohibidos)."""
     if path_str is None or "\0" in path_str: return False
     abs_path_str = _get_canonical_path(path_str)
-    # Validar que la ruta normalizada efectivamente exista en el sistema
     if not abs_path_str or not os.path.exists(abs_path_str) or _cached_is_protected(abs_path_str):
         return False
     try:
@@ -195,26 +194,26 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
 # --- Suite de Heurísticas ---
 
 def check_empty_file(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta archivos con tamaño 0 bytes. Muchos malwares usan archivos dummy para crear mutexes o bloquear recursos."""
+    """Heurística: Detecta archivos con tamaño 0 bytes."""
     if stats is not None and _is_valid_stat(stats) and stats.st_size == 0:
         return Suspicion(path, "Archivo vacío detectado", "warning")
     return None
 
 def check_double_extension(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta spoofing de extensión. El usuario ve 'foto.jpg' pero el sistema ejecuta 'foto.jpg.exe'."""
+    """Heurística: Detecta spoofing de extensión."""
     if path.name and DOUBLE_EXTENSION_RE.search(path.name):
         return Suspicion(path, "Doble extensión detectada", "warning")
     return None
 
 def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta binarios con nombres de sistema (ej. svchost.exe) fuera de System32 para evitar suplantación de identidad de proceso."""
+    """Heurística: Detecta binarios con nombres de sistema fuera de System32."""
     if path.name.lower() in SYSTEM_LOOKALIKES:
         if SYSTEM32_LOWER not in str(path).lower():
             return Suspicion(path, "Nombre de proceso del sistema fuera de ubicación legítima", "warning")
     return None
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta nuevos ejecutables en carpetas volátiles (Downloads/Temp) como posible indicativo de descarga reciente de malware."""
+    """Heurística: Detecta nuevos ejecutables en carpetas volátiles."""
     if stats is not None and _is_valid_stat(stats) and path.parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
         age_seconds = now_ts - float(stats.st_mtime)
         if age_seconds < (SCAN_LIMITS.recent_file_window_hours * 3600):
@@ -257,7 +256,6 @@ class Scanner:
         return True
 
     def _should_process_file(self, entry: os.DirEntry, norm_path: str) -> bool:
-        """Determina si un archivo es un candidato legítimo para el análisis heurístico."""
         return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
@@ -271,7 +269,7 @@ class Scanner:
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
         try:
-            if self._has_invalid_name(entry.name): return
+            if not entry or self._has_invalid_name(entry.name): return
             norm_path = _get_canonical_path(entry.path)
             if not norm_path: return
             

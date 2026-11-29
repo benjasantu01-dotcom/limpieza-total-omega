@@ -301,7 +301,7 @@ class QuarantineItem:
             return None
 
     def _validate_integrity(self, stored_path: Path, st_stat: os.stat_result) -> bool:
-        """Validación interna de consistencia de metadatos (TOCTOU)."""
+        """Verificación interna de consistencia de metadatos (TOCTOU)."""
         try:
             if hasattr(os, 'getuid') and st_stat.st_uid != os.getuid(): return False
             if self.file_inode != 0 and st_stat.st_ino != self.file_inode: return False
@@ -466,22 +466,27 @@ def _ensure_path_ownership(path: Path) -> None:
 
 def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     """Valida y prepara el directorio base de cuarentena."""
-    if not base or not str(base).strip(): raise ValueError("Directorio base vacío.")
+    if not isinstance(base, (str, Path)) or not str(base).strip():
+        raise ValueError("Directorio base vacío o tipo inválido.")
+    
     try:
         path: Path = _is_path_canonical(Path(str(base)).expanduser())
     except (OSError, RuntimeError) as e:
         raise UnsafePathError(f"Error resolviendo: {e}")
+        
     if len(path.parts) <= 1 or path.parent == path:
         raise UnsafePathError("Sandbox en raíz no permitido.")
     if ":" in path.name or any(part.upper() in WINDOWS_RESERVED_NAMES for part in path.parts):
         raise UnsafePathError("Ruta reservada o ADS.")
     if len(str(path)) > 240: raise UnsafePathError("Longitud excesiva.")
     if len(path.parts) > 16: raise UnsafePathError("Profundidad excesiva.")
+    
     _check_path_for_junctions(path)
     if is_protected_path(path): raise UnsafePathError("Reside en ruta protegida.")
-    if path.exists() and not path.is_dir():
-        raise UnsafePathError("Bloqueado por archivo existente.")
+    
     if path.exists():
+        if not path.is_dir():
+            raise UnsafePathError("Bloqueado por archivo existente.")
         if not is_safe_to_modify(path): raise UnsafePathError("Inseguro.")
         if not os.access(path, os.W_OK | os.R_OK): raise PermissionError("Inaccesible.")
         if _is_filesystem_read_only(path): raise PermissionError("Read-only.")
@@ -490,6 +495,7 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
             path.mkdir(parents=True, exist_ok=True)
         except OSError as e:
             raise RuntimeError(f"Fallo crítico al crear: {e}")
+            
     try:
         now = time.time()
         for f in path.glob(".tmp_*"):
