@@ -380,6 +380,9 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
     """
     if not isinstance(target, Path): return False
     try:
+        # Pre-validación de seguridad antes de cualquier operación profunda
+        if not is_safe_to_modify(target) or is_protected_path(target): return False
+        
         if not target.exists() or len(target.parts) > 64: return False
         for part in target.parts:
             if not part or any(ord(c) < 32 for c in part) or any(c in part for c in PATH_FORBIDDEN_CHARS): 
@@ -395,7 +398,6 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
             if is_protected_path(curr) or part.lower() in NEVER_TOUCH: return False
             if _IS_JUNCTION_FN(str(curr)) or curr.is_symlink(): return False
         
-        if not is_safe_to_modify(target) or is_protected_path(target): return False
         if _is_system_hidden(target_abs, kernel): return False
             
         return True

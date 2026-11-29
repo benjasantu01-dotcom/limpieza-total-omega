@@ -6,18 +6,18 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **199** (39.5% de aceptación)
+- Mejoras aceptadas: **201** (39.9% de aceptación)
 - Rechazadas por tests: 16
 - Rechazadas por guardia de seguridad: 75
 - Sin cambios (nada sustancial que mejorar): 13
-- Sin respuesta de la IA (error o límite): 201
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 119 | 12 | 44 | 8 | 141 |
-| 2026-11-29 | 80 | 4 | 31 | 5 | 60 |
+| 2026-11-28 | 119 | 12 | 44 | 8 | 137 |
+| 2026-11-29 | 82 | 4 | 31 | 5 | 62 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -25,11 +25,11 @@ Este archivo se regenera solo en cada corrida a partir de
 - manejo de errores y validación de entradas: **41**
 - robustez ante casos límite: **38**
 - rendimiento: **37**
-- seguridad defensiva: **32**
+- seguridad defensiva: **34**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
+- `diskreport.py`: **21**
 - `healthscore.py`: **20**
 - `safety.py`: **20**
 - `quarantine.py`: **20**
@@ -41,10 +41,12 @@ Este archivo se regenera solo en cada corrida a partir de
 - `startup.py`: **12**
 - `branding.py`: **11**
 - `memory.py`: **11**
-- `browser.py`: **5**
+- `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T09:59:42` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `largest_folders` validando la existencia y el estado de seguridad de los subdirectorios antes de intentar acceder a ellos, evitando errores de carrera (TOCTOU) y garantizando que los bloqueos de `safety.py` se apliquen consistentemente durante la recursión.
+- `2026-11-29T09:59:05` **browser.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_target_valid` integrando `is_safe_to_modify` como filtro proactivo antes de cualquier operación de resolución de rutas, asegurando que el motor de escaneo no solo valide la existencia del archivo, sino también su integridad respecto a la política de seguridad global, previniendo errores de acceso inesperados.
 - `2026-11-29T09:49:27` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de la función `ask` añadiendo una validación explícita mediante `is_protected_path` sobre el argumento `base` antes de cargarlo, protegiendo así el acceso al sistema de archivos desde la configuración del asistente.
 - `2026-11-29T09:49:04` **startup.py** (robustez ante casos límite): Se introdujo una verificación de "archivo en uso" mediante un intento de apertura en modo `append` (sin alterar el contenido) dentro de `_is_file_accessible`, previniendo errores de acceso concurrente o bloqueo por sistema durante el escaneo de ejecutables de inicio.
 - `2026-11-29T09:48:35` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante fallos de I/O y corrupción de datos añadiendo una validación explícita de `stat` antes y después de la lectura del archivo, además de asegurar que la creación de directorios y la manipulación de descriptores de archivo manejen casos de denegación de acceso sin dejar estados inconsistentes.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T09:17:54` **assistant.py** (robustez ante casos límite): Se mejora la robustez de `SystemContext` ante valores inesperados en `ingest` mediante una validación de tipo más estricta en `_apply_field`, asegurando que incluso si el objeto fuente contiene datos "basura" no numéricos, estos sean descartados explícitamente antes de intentar cualquier operación aritmética.
 - `2026-11-29T09:09:36` **startup.py** (rendimiento): Se optimizó `_resolve_path_from_command` mediante la implementación de un mecanismo de "corta-fuego" de excepciones, evitando múltiples llamadas redundantes a `os.path.normpath` y validaciones de sintaxis cuando una ruta ya ha sido procesada o es manifiestamente inválida.
 - `2026-11-29T08:57:46` **organizer.py** (rendimiento): Se optimizó el proceso `_process_directory` reemplazando la comparación recursiva de rutas y llamadas costosas a `stat` por una lógica de filtrado de extensiones mediante un `frozenset` pre-indexado y la evitación de conversiones innecesarias a `Path` dentro del bucle.
-- `2026-11-29T08:57:18` **memory.py** (rendimiento): Optimicé el iterador `_iter_process_memory` utilizando un buffer de memoria reutilizable para los PIDs y pre-calculando el tamaño de los contadores, evitando la re-asignación de memoria en cada iteración del bucle.
-- `2026-11-29T08:47:50` **healthscore.py** (rendimiento): Se optimizó el rendimiento del `Pipeline` mediante la transición de un sistema de ejecución basado en listas a un generador eficiente, evitando la creación de estructuras intermedias en cada iteración del cálculo de salud.
