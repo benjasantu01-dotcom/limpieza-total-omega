@@ -191,7 +191,7 @@ class _SettingsManager:
         Escribe datos de forma atómica: escribe en archivo temp y usa os.replace para
         asegurar integridad incluso ante fallos de escritura parcial.
         """
-        if "\0" in str(config_path) or any(c in str(config_path) for c in ("\r", "\n", "\033")): return False
+        if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         serialized_bytes = serialized.encode("utf-8")
         if not (MIN_SETTINGS_SIZE <= len(serialized_bytes) <= MAX_SETTINGS_SIZE): return False
         
@@ -201,19 +201,12 @@ class _SettingsManager:
             try:
                 if not is_safe_to_modify(str(config_path)): return False
                 resolved_path = config_path.resolve()
-                if is_protected_path(str(resolved_path)): return False
-                parent_dir = resolved_path.parent
-                if is_protected_path(str(parent_dir)): return False
-                if not parent_dir.exists() or not parent_dir.is_dir(): return False
-                if not self._has_free_space(parent_dir): return False
-                
-                # Pre-verificación de integridad antes de reemplazar: que no sea un hard link múltiple
-                if resolved_path.exists():
-                    if resolved_path.stat().st_nlink > 1: return False
+                if is_protected_path(str(resolved_path)) or is_protected_path(str(resolved_path.parent)): return False
+                if not resolved_path.parent.is_dir() or not self._has_free_space(resolved_path.parent): return False
+                if resolved_path.exists() and (not resolved_path.is_file() or resolved_path.stat().st_nlink > 1): return False
 
-                temp_path = parent_dir / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
+                temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
-                
                 if os.write(fd, serialized_bytes) != len(serialized_bytes): return False
                 os.fsync(fd)
                 os.close(fd)
@@ -396,30 +389,24 @@ def _validate_structure(data: Any) -> bool:
     """Verifica que el JSON parseado contenga todas las claves requeridas y tipos correctos."""
     if not isinstance(data, dict): return False
     for k, default_val in DEFAULTS.items():
-        if k not in data: return False
-        if data[k] is None or not isinstance(data[k], type(default_val)): return False
+        if k not in data or data[k] is None or not isinstance(data[k], type(default_val)): return False
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result]]:
     """Lee y parsea configuración. Incluye chequeo de integridad TOCTOU y cierre seguro de fd."""
     for attempt in range(3):
-        fd: int = -1
         try:
+            if not file_path.is_file(): return None
             st_initial = file_path.stat()
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
-            fd = os.open(file_path, os.O_RDONLY)
-            st_check = os.fstat(fd)
-            if st_check.st_ino != st_initial.st_ino or st_check.st_size != st_initial.st_size: return None
-            
-            with os.fdopen(fd, "rb") as f:
-                fd = -1 # El contexto cierra el fd
-                content = f.read()
-                data = json.loads(content.decode("utf-8"))
+            with open(file_path, "rb") as f:
+                st_check = os.fstat(f.fileno())
+                if st_check.st_ino != st_initial.st_ino or st_check.st_size != st_initial.st_size: return None
+                data = json.loads(f.read().decode("utf-8"))
                 if not _validate_structure(data): return None
-            return data, st_check
+                return data, st_check
         except (json.JSONDecodeError, UnicodeDecodeError, MemoryError, IOError, OSError, PermissionError):
-            if fd != -1: os.close(fd)
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
                 continue
@@ -472,7 +459,7 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
     """Calcula y verifica la ruta de almacenamiento asegurando que sea segura."""
     try:
         raw_path = str(custom_base) if custom_base else str(SETTINGS_DIR)
-        if "\0" in raw_path or any(c in raw_path for c in ("\r", "\n", "\033")) or raw_path.startswith("\\\\"): 
+        if any(c in raw_path for c in ("\0", "\r", "\n", "\033")) or raw_path.startswith("\\\\"): 
             return SETTINGS_DIR / SETTINGS_FILE
         target = Path(raw_path).resolve()
         if is_protected_path(str(target)) or not is_safe_to_modify(str(target)): return SETTINGS_DIR / SETTINGS_FILE

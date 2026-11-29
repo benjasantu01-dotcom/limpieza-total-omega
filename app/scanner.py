@@ -168,6 +168,7 @@ def _safe_stat(entry: os.DirEntry) -> Optional[os.stat_result]:
     try:
         return entry.stat(follow_symlinks=False)
     except OSError as e:
+        # Registramos solo errores inesperados del sistema
         if getattr(e, 'winerror', 0) not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED, ERROR_FILE_NOT_FOUND, ERROR_NOT_READY):
             logger.debug(f"Error accediendo a metadatos en {entry.path}: {e}")
         return None
