@@ -36,7 +36,7 @@ RecommendationList: TypeAlias = List[str]
 # --- Protocolos de Evaluación ---
 
 class Scorer(Protocol):
-    """Interfaz para funciones que transforman métricas de sistema en un ratio normalizado."""
+    """Interfaz funcional para convertir SystemMetrics en un ratio [0.0, 1.0]."""
     def __call__(self, metrics: SystemMetrics) -> NormalizedRatio: ...
 
 # --- Constantes de Seguridad y Validación ---
@@ -80,7 +80,6 @@ def _validate_numeric(value: Any, default: float, min_val: float, max_val: float
     try:
         if value is None or not _is_finite_numeric(value): 
             return default
-        # Asegura orden correcto de límites ante configuración errónea
         low, high = (min_val, max_val) if min_val <= max_val else (max_val, min_val)
         return float(max(low, min(high, float(value))))
     except (ValueError, TypeError):
@@ -92,14 +91,14 @@ def _clamp(value: float, min_val: float = 0.0, max_val: float = 1.0) -> float:
     return float(max(min_val, min(max_val, value)))
 
 def _is_potentially_unsafe(text: str) -> bool:
-    """Detecta caracteres de control Unicode potencialmente maliciosos o secuencias de escape."""
+    """Detecta caracteres de control Unicode potencialmente maliciosos."""
     if any(c in text for c in ["\x1b", "\x9b", "\x07", "\x08"]): return True
     return any(unicodedata.category(c).startswith('C') for c in text)
 
 # --- Decoradores de Seguridad ---
 
 def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
-    """Interceptor para funciones de cálculo que asegura un resultado float [0.0, 1.0]."""
+    """Interceptor: asegura que el resultado de una función de puntuación sea float válido [0.0, 1.0]."""
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> float:
         try:
@@ -110,7 +109,7 @@ def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
     return wrapper
 
 def _guard_metric_access(func: Callable[[Any, str, Any], Any]) -> Callable[[Any, str, Any], Any]:
-    """Interceptor que limita el acceso a atributos de SystemMetrics según _ALL_METRICS."""
+    """Interceptor: previene lectura de atributos no definidos en el contrato de métricas."""
     @wraps(func)
     def wrapper(instance: Any, field_name: str, default: Any = 0.0) -> Any:
         if field_name not in _ALL_METRICS:
@@ -152,30 +151,26 @@ class Grade(Enum):
 
     @classmethod
     def from_score(cls, score: float | int | None) -> str:
-        """Convierte una puntuación numérica [0-100] a su etiqueta de grado."""
         if score is None or not _is_finite_numeric(score):
             return cls.F.value
         return cls._get_letter(float(score))
 
 class RecommendationRule(NamedTuple):
-    """Define la lógica de recomendación: dispara un mensaje si 'check' es verdadero."""
+    """Regla lógica que emite una recomendación según el estado de las métricas."""
     area: MetricKey
     threshold: float
     msg_factory: Callable[[SystemMetrics], str]
     is_triggered: Callable[[SystemMetrics, NormalizedRatio], bool]
 
 class PipelineEntry(NamedTuple):
-    """
-    Define un nodo de procesamiento en el pipeline de salud.
-    Los atributos son inmutables por naturaleza de NamedTuple.
-    """
+    """Define un nodo de procesamiento: cómo puntuar un área y qué reglas aplicar."""
     area: MetricKey
     weight: int
     scorer: Scorer
     rules: Tuple[RecommendationRule, ...]
     formatted_label: str = ""
 
-# --- Parámetros de Configuración de Umbrales (Inmutables) ---
+# --- Parámetros de Configuración de Umbrales ---
 
 _LIMIT_JUNK_MB: Final[float] = 5000.0        
 _LIMIT_DUPLICATE_MB: Final[float] = 2000.0   
@@ -187,15 +182,14 @@ WARN_THRESHOLD_HIGH: Final[float] = 0.9
 WARN_THRESHOLD_MED: Final[float] = 0.8
 WARN_THRESHOLD_LOW: Final[float] = 0.6
 
-# Pesos relativos de cada módulo en el puntaje final (suma = 100)
 WEIGHTS: Final[MappingProxyType[str, int]] = MappingProxyType({
     "seguridad": 30, "disco": 20, "memoria": 18, "basura": 14, "duplicados": 10, "arranque": 8,
 })
 
-# --- Factorías y Scorers ---
+# --- Scorers: Normalización de métricas ---
 
 def create_linear_scorer(limit: float, inverse: bool = True) -> Callable[[float], NormalizedRatio]:
-    """Crea una función evaluadora lineal para métricas de tipo contador o capacidad."""
+    """Factory: genera una función que mapea una magnitud a un ratio [0, 1]."""
     safe_limit = float(limit) if limit > 1e-6 else 1.0
     
     @lru_cache(maxsize=32)
@@ -258,7 +252,6 @@ def _pipe_junk(m: SystemMetrics) -> NormalizedRatio: return score_junk(m.safe_ge
 def _pipe_duplicates(m: SystemMetrics) -> NormalizedRatio: return score_duplicates(m.safe_get('duplicate_mb', 0.0))
 def _pipe_startup(m: SystemMetrics) -> NormalizedRatio: return score_startup(m.safe_get('startup_count', 0))
 
-# --- Definición Global del Pipeline (Inmutable) ---
 PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("seguridad", 30, _pipe_security, (RecommendationRule("seguridad", WARN_THRESHOLD_HIGH, _msg_security, _check_high),), "Seguridad  "),
     PipelineEntry("disco", 20, _pipe_disk, (RecommendationRule("disco", WARN_THRESHOLD_LOW, _msg_disk, _check_low),), "Disco      "),
@@ -273,7 +266,11 @@ _NORMALIZATION_BASE: Final[int] = sum(p.weight for p in PIPELINE_DEFINITIONS if 
 @dataclass
 class SystemMetrics:
     """
-    Contenedor inmutable de telemetría del sistema.
+    Contenedor inmutable (estructuralmente) de telemetría del sistema.
+    
+    Almacena datos crudos del sistema y asegura su integridad mediante 
+    validaciones en __post_init__ y __setattr__. Cada instancia actúa 
+    como la fuente única de verdad para las funciones del Pipeline.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -286,20 +283,19 @@ class SystemMetrics:
     _is_valid: bool = field(init=False, default=True)
 
     def __post_init__(self) -> None: 
-        """Valida recursivamente todas las métricas tras la inicialización del objeto."""
         for f in _ALL_METRICS:
             raw_val = getattr(self, f, 0.0)
             self._set_validated_field(f, raw_val)
         self.validate()
 
     def _set_validated_field(self, name: str, value: Any) -> None:
-        """Privada: aplica recorte de límites físicos antes de persistir la métrica."""
+        """Fuerza el recorte de valores dentro de los rangos físicos configurados."""
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
         clean_val = _validate_numeric(value, 0.0, *limits)
         super().__setattr__(name, clean_val)
 
     def __setattr__(self, name: str, value: Any) -> None:
-        """Controlador de acceso seguro: limita escrituras solo a métricas definidas."""
+        """Interceptor para evitar asignaciones fuera del contrato definido."""
         if name in _ALL_METRICS:
             self._set_validated_field(name, value)
             self.validate()
@@ -310,27 +306,26 @@ class SystemMetrics:
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
-        """Lectura protegida que retorna un valor predeterminado si el campo no existe."""
+        """Lectura protegida que retorna valor si existe, o el default."""
         return getattr(self, field_name, default)
 
     def get_clamped_metric(self, field_name: str) -> float:
-        """Recupera una métrica asegurando que se mantenga dentro de sus límites físicos."""
+        """Recupera la métrica asegurando el rango físico correcto."""
         limits = _METRIC_LIMITS.get(field_name, (0.0, 0.0))
         return _validate_numeric(self.safe_get(field_name, 0.0), 0.0, *limits)
 
     def validate(self) -> None:
-        """Verifica la integridad de los datos almacenados; marca el estado _is_valid."""
+        """Marca internamente si la instancia contiene datos numéricos válidos."""
         valid = all(_is_finite_numeric(self.safe_get(f, 0.0)) for f in _ALL_METRICS)
         super().__setattr__("_is_valid", valid)
 
     @property
     def is_finite(self) -> bool: 
-        """Retorna True si todas las métricas internas tienen valores finitos."""
         return self._is_valid
 
 @dataclass
 class HealthResult:
-    """Resultado consolidado del cálculo de salud con desglose y recomendaciones."""
+    """Resultado final consolidado tras ejecutar el Pipeline de salud."""
     score: int = 0
     grade: str = "F"
     breakdown: Dict[MetricKey, ScoreContribution] = field(default_factory=dict)
@@ -342,7 +337,7 @@ class HealthResult:
 def grade_for_score(score: float | int) -> str: return Grade.from_score(score)
 
 def _evaluate_pipeline_entry(entry: PipelineEntry, metrics: SystemMetrics) -> Tuple[ScoreContribution, RecommendationList]:
-    """Ejecuta un nodo del pipeline de forma defensiva, obteniendo ratio y recomendaciones."""
+    """Calcula la contribución de un nodo y recolecta sugerencias de sus reglas."""
     ratio = entry.scorer(metrics)
     contribution = int(ratio * entry.weight)
     
@@ -354,7 +349,7 @@ def _evaluate_pipeline_entry(entry: PipelineEntry, metrics: SystemMetrics) -> Tu
     return contribution, recs
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
-    """Motor principal: coordina el pipeline de evaluación con validación preventiva."""
+    """Motor principal: coordina la ejecución secuencial del Pipeline."""
     if metrics is None or not getattr(metrics, "is_finite", False):
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
@@ -372,7 +367,6 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
         if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 
             recommendations.append(msg)
     
-    # Previene división por cero en entornos de testing donde PIPELINE_DEFINITIONS sea modificado
     divisor = _NORMALIZATION_BASE if _NORMALIZATION_BASE > 0 else 1
     final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
             
@@ -383,13 +377,13 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
 
 @lru_cache(maxsize=128)
 def _render_bar(points: int, max_val: int) -> str:
-    """Representación gráfica de progreso (ASCII) para informes."""
+    """Genera representación visual simple para los reportes de salud."""
     if max_val <= 0: return ""
     progress = max(0, min(points, max_val))
     return "#" * progress + "." * (max_val - progress)
 
 def summarize(result: HealthResult | None) -> List[str]:
-    """Genera informe textual legible del estado de salud detectado."""
+    """Formatea el resultado en una lista de strings lista para impresión o UI."""
     if result is None or not isinstance(result, HealthResult):
         return ["Error: Informe no disponible."]
     

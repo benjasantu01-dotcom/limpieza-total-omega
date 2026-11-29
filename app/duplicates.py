@@ -83,7 +83,6 @@ def is_file_locked(path: Path) -> bool:
     if not path.is_file(): return True
     try:
         with open(path, 'rb') as f:
-            # Intento de lectura mínima para verificar accesibilidad
             return f.read(0) is None
     except (PermissionError, OSError, FileNotFoundError, ValueError):
         return True
@@ -124,7 +123,7 @@ def _is_valid_candidate(path: Path) -> bool:
     return not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
-    """Calcula el SHA256 completo. Utiliza caché para evitar re-lecturas de disco."""
+    """Calcula el SHA256 completo del archivo. Utiliza caché para evitar re-lecturas."""
     if path in _full_hash_cache: return _full_hash_cache[path]
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -140,7 +139,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
         return None
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
-    """Calcula un hash rápido de los primeros bytes para descartar falsos positivos."""
+    """Calcula un hash rápido de los bytes iniciales para descartar candidatos disímiles."""
     if path in _partial_cache: return _partial_cache[path]
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -155,24 +154,21 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
         return None
 
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
-    """Agrupa rutas por tamaño (bytes), omitiendo archivos protegidos o inválidos."""
+    """Agrupa rutas por tamaño de archivo en bytes, omitiendo archivos protegidos."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
-    for p in paths:
-        if not p: continue
-        path_obj = Path(p)
+    for raw_path in paths:
+        if not raw_path: continue
+        path_obj = Path(raw_path)
         if _is_valid_candidate(path_obj):
             with suppress(OSError, PermissionError):
                 if path_obj.is_file():
-                    sz: int = os.path.getsize(path_obj)
-                    if sz > 0:
-                        groups_by_size[sz].append(path_obj)
+                    file_size: int = os.path.getsize(path_obj)
+                    if file_size > 0:
+                        groups_by_size[file_size].append(path_obj)
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """
-    Recorre recursivamente los directorios buscando archivos candidatos.
-    Utiliza un mapa de inodos (dev, ino) para evitar procesar el mismo archivo físico varias veces.
-    """
+    """Recorre recursivamente los directorios, usando inodos para evitar conteo doble."""
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     queue: deque[Tuple[Path, int]] = deque((Path(d), 0) for d in directories if d)
@@ -204,7 +200,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
-    """Aplica un algoritmo de hashing a una lista y retorna solo grupos con múltiples coincidencias."""
+    """Aplica una función de hash a una lista y retorna solo grupos con colisiones (duplicados)."""
     groups: Dict[str, List[Path]] = defaultdict(list)
     for path in paths:
         if (digest := hash_func(path)): 
@@ -212,14 +208,14 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """Reduce el conjunto de candidatos aplicando hash parcial antes del hash completo definitivo."""
+    """Optimización: reduce candidatos mediante hash parcial antes de aplicar hash completo."""
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Selecciona la técnica de hash según el tamaño: directo para pequeños, cascada para grandes."""
+    """Selecciona la estrategia de hash: directa para archivos pequeños, cascada para grandes."""
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
@@ -237,11 +233,11 @@ def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> Li
     return sorted(groups, key=lambda g: g.wasted_bytes, reverse=True)
 
 def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
-    """Suma total de bytes recuperables de una lista de grupos."""
+    """Retorna la suma total de bytes recuperables si se eliminan los duplicados."""
     return sum(g.wasted_bytes for g in groups) if groups else 0
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
-    """Heurística: retorna la ruta del archivo con la fecha de modificación más antigua como conservable."""
+    """Heurística para sugerir el archivo original: elige el que tiene la fecha de modificación más antigua."""
     if not group or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
@@ -252,7 +248,7 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:
-    """Genera una representación textual formateada de un grupo para reportes."""
+    """Genera una representación visual de los grupos de duplicados para reportes."""
     if not group or not group.paths: return []
     keeper = suggest_keeper(group)
     mb: float = group.size_bytes / 1048576

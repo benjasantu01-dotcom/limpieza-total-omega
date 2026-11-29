@@ -357,8 +357,9 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     """
     Generador iterativo que recorre archivos bajo un directorio de forma segura.
     
-    Usa un stack para DFS y un set de Inodes (dev, ino) para evitar ciclos 
-    infinitos causados por enlaces simbólicos o puntos de montaje.
+    Utiliza un algoritmo Depth-First Search (DFS) para recorrer el árbol de archivos.
+    Mantiene un registro de Inodes visitados para detectar enlaces simbólicos o
+    puntos de montaje que podrían causar ciclos infinitos.
     """
     root_path = _validate_root(directory)
     if not root_path: return
@@ -387,7 +388,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         if not _is_reparse_point(entry):
                             try:
                                 st = entry.stat(follow_symlinks=False)
-                                inode = (st.st_dev, st.st_ino)
+                                inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
                                     path = Path(entry.path)
                                     if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
@@ -454,7 +455,12 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
-    """Realiza una pasada única (O(n)) para calcular estadísticas y rastrear top files."""
+    """
+    Realiza una pasada única (O(n)) del sistema de archivos.
+    
+    Calcula estadísticas globales y mantiene un min-heap para rastrear los 
+    archivos más grandes en memoria con una complejidad espacial eficiente O(limit).
+    """
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
     
