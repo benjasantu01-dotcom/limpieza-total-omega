@@ -705,3 +705,28 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T02:32:43` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Mejoré la robustez de `_apply_updates` en `SystemContext` para asegurar una transición de estado atómica y consistente ante actualizaciones parciales, evitando que una métrica inválida deje el contexto en un estado mixto corrupto.
 - `2026-11-29T02:32:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T02:32:43` Corrida terminada. Total usado hoy: 60.
+- `2026-11-29T02:40:55` Arrancando corrida. Quedan hoy ~240 peticiones objetivo.
+- `2026-11-29T02:42:01` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: robustez ante casos límite).
+- `2026-11-29T02:42:24` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-11-29T02:42:48` Tests FALLARON:
+```
+t has no attribute 'exists'
+
+app/diskreport.py:292: AttributeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_walk_files_finds_everything_recursively - AttributeError: 'posix.DirEntry' object has no attribute 'exists'
+FAILED evolve/tests/test_modules.py::test_walk_files_skips_system_folders - AttributeError: 'posix.DirEntry' object has no attribute 'exists'
+FAILED evolve/tests/test_modules.py::test_largest_files_sorted_descending - AttributeError: 'posix.DirEntry' object has no attribute 'exists'
+FAILED evolve/tests/test_modules.py::test_largest_files_respects_the_limit - AttributeError: 'posix.DirEntry' object has no attribute 'exists'
+FAILED evolve/tests/test_modules.py::test_usage_by_extension_groups_and_counts - AttributeError: 'posix.DirEntry' object has no attribute 'exists'
+FAILED evolve/tests/test_modules.py::test_usage_by_extension_labels_files_without_extension - AttributeError: 'posix.DirEntry' object has no attribute 'exists'
+FAILED evolve/tests/test_modules.py::test_largest_folders_ranks_subfolders - AttributeError: 'posix.DirEntry' object has no attribute 'exists'
+FAILED evolve/tests/test_modules.py::test_total_size_counts_bytes_and_files - AttributeError: 'posix.DirEntry' object has no attribute 'exists'
+FAILED evolve/tests/test_modules.py::test_summarize_mentions_the_folder_and_totals - AttributeError: 'posix.DirEntry' object has no attribute 'exists'
+9 failed, 290 passed in 1.02s
+
+```
+- `2026-11-29T02:42:48` ❌ Mejora descartada en diskreport.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez de `walk_files` y `_safe_stat` al manejar casos de rutas que cambian o desaparecen durante el recorrido (race conditions), añadiendo una capa de validación explícita mediante `entry.exists()` y `entry.is_symlink()` en el ciclo de escaneo para evitar errores de E/S innecesarios en sistemas dinámicos.
+- `2026-11-29T02:42:57` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-11-29T02:42:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T02:42:57` Corrida terminada. Total usado hoy: 64.
