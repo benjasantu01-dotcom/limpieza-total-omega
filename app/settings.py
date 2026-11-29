@@ -213,6 +213,9 @@ class _SettingsManager:
 
                 temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 
+                # Validación adicional de seguridad sobre la ruta temporal
+                if is_protected_path(str(temp_path)): return False
+                
                 # O_EXCL asegura que no reemplazamos archivos existentes accidentalmente durante el proceso
                 fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 if os.write(fd, serialized_bytes) != len(serialized_bytes): return False

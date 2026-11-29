@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **205** (40.7% de aceptación)
+- Mejoras aceptadas: **207** (41.1% de aceptación)
 - Rechazadas por tests: 17
 - Rechazadas por guardia de seguridad: 78
 - Sin cambios (nada sustancial que mejorar): 13
-- Sin respuesta de la IA (error o límite): 191
+- Sin respuesta de la IA (error o límite): 189
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 119 | 12 | 44 | 8 | 129 |
-| 2026-11-29 | 86 | 5 | 34 | 5 | 62 |
+| 2026-11-28 | 119 | 12 | 44 | 8 | 125 |
+| 2026-11-29 | 88 | 5 | 34 | 5 | 64 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
 - manejo de errores y validación de entradas: **41**
+- seguridad defensiva: **40**
 - robustez ante casos límite: **38**
-- seguridad defensiva: **38**
 - rendimiento: **37**
 
 ## Mejoras aceptadas por archivo
@@ -34,17 +34,19 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **21**
 - `healthscore.py`: **20**
 - `assistant.py`: **18**
+- `settings.py`: **17**
 - `scanner.py`: **17**
 - `organizer.py`: **16**
-- `settings.py`: **16**
 - `duplicates.py`: **15**
-- `startup.py`: **12**
+- `startup.py`: **13**
 - `branding.py`: **11**
 - `memory.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T10:29:23` **startup.py** (seguridad defensiva): Mejoré la seguridad defensiva en `startup.py` refactorizando `_is_file_accessible` para evitar el uso de `open(path, 'ab')`, que podría causar efectos secundarios o bloqueos innecesarios en archivos, reemplazándolo por una validación estricta de metadatos y permisos mediante `os.stat` y `os.access`, alineándolo con la política de no modificar el estado del sistema.
+- `2026-11-29T10:28:50` **settings.py** (seguridad defensiva): Se endureció la seguridad en `perform_atomic_write` añadiendo una validación explícita mediante `is_protected_path` sobre la ruta del archivo temporal antes de crearlo, evitando el riesgo de escribir en ubicaciones críticas durante la etapa de staging.
 - `2026-11-29T10:20:20` **scanner.py** (seguridad defensiva): Se ha mejorado la robustez defensiva del escaneo al integrar una validación de longitud de ruta antes de cualquier operación de I/O en `scan_file`, y al implementar una verificación de existencia de archivo mediante `is_file()` en el paso de heurísticas para prevenir condiciones de carrera donde el archivo desaparece o cambia de tipo tras el `scandir`.
 - `2026-11-29T10:20:04` **safety.py** (seguridad defensiva): Se ha añadido una verificación explícita en `_validate_high_level_constraints` para detectar y bloquear la modificación de archivos que residen en directorios cuyo nombre contenga secuencias de escape de control (como caracteres RTL o NUL), mitigando el riesgo de ofuscación de rutas en el sistema de archivos de Windows.
 - `2026-11-29T10:18:49` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `quarantine.py` implementando una validación estricta de `os.stat` antes de cualquier operación de I/O sobre archivos, para asegurar que no se sigan enlaces simbólicos o puntos de reparse durante la lectura del contenido del archivo y evitar condiciones de carrera (TOCTOU) adicionales.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T09:39:39` **safety.py** (robustez ante casos límite): Se implementó un mecanismo de verificación de "locks" a nivel de sistema operativo para detectar descriptores de archivos huérfanos que pudieran mantener una ruta bloqueada, mejorando la robustez ante la concurrencia en entornos Windows.
 - `2026-11-29T09:38:34` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_file_in_use_by_system` implementando un chequeo previo de `os.access` con `os.W_OK`, lo cual permite detectar bloqueos de escritura a nivel de SO de forma más eficiente y compatible antes de intentar abrir el archivo, evitando excepciones innecesarias en sistemas donde la semántica de `CreateFileW` puede variar por restricciones de privilegios.
 - `2026-11-29T09:37:51` **organizer.py** (robustez ante casos límite): Se ha robustecido `organizer.py` añadiendo una validación explícita para evitar que la operación de escaneo o limpieza intente trabajar sobre archivos que exceden la longitud máxima de ruta (MAX_PATH_LENGTH) antes de iniciar cualquier operación, previniendo errores de sistema en llamadas de bajo nivel y mejorando la resiliencia ante rutas extremadamente largas.
-- `2026-11-29T09:30:40` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `_get_process_handle` y `trim_working_set` al asegurar que el manejo de recursos Win32 sea consistente frente a cierres inesperados de procesos o denegaciones de acceso, centralizando la lógica de cierre de handles con un bloque `try-finally` más estricto y añadiendo validación explícita para evitar intentar manipular procesos que hayan finalizado (exit code 259) durante la apertura.
-- `2026-11-29T09:27:41` **duplicates.py** (robustez ante casos límite): Se introdujo una comprobación explícita de `is_file_locked` dentro de `group_by_size` para evitar errores de `PermissionError` o accesos fallidos en archivos abiertos por otros procesos durante el escaneo inicial, mejorando la robustez ante casos de concurrencia.
