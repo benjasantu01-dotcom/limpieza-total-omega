@@ -28,7 +28,7 @@ import unicodedata
 from dataclasses import dataclass, asdict
 from datetime import datetime
 from pathlib import Path
-from typing import List, Union, Dict, Any, TypeAlias, Set, Tuple, Optional, Callable, TypeVar, functools
+from typing import List, Union, Dict, Any, TypeAlias, Set, Tuple, Optional, Callable, TypeVar
 
 from safety import (
     UnsafePathError,
@@ -51,6 +51,7 @@ def retry_io(func: Callable[..., T]) -> Callable[..., T]:
     Decora funciones de I/O para reintentar operaciones ante fallos transitorios.
     Aplica retroceso exponencial (0.05s, 0.1s, 0.2s) para mitigar bloqueos del sistema.
     """
+    import functools
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> T:
         last_ex: Optional[Exception] = None
@@ -168,13 +169,18 @@ def _is_path_canonical(path: Path) -> Path:
 def _check_for_reparse_points(path: Path) -> None:
     """Lanza UnsafePathError si la ruta apunta a un reparse point o enlace simbólico."""
     if path is None: raise UnsafePathError("Ruta nula en chequeo de reparse.")
-    path = _is_path_canonical(path)
+    # Usamos lstat para no seguir enlaces al verificar
+    try:
+        st = path.lstat()
+        if os.path.islink(path):
+             raise UnsafePathError("Ruta detectada como enlace simbólico.")
+    except OSError:
+        pass
+        
     if os.name == 'nt':
         attrs = _get_win_attributes(path)
         if attrs != -1 and (attrs & FILE_ATTRIBUTE_REPARSE_POINT):
             raise UnsafePathError("Ruta detectada como punto de reparse.")
-    if path.is_symlink():
-        raise UnsafePathError("Ruta detectada como enlace simbólico.")
 
 def _check_path_for_junctions(path: Path) -> None:
     """Auditoría ascendente para detectar si algún componente padre es un reparse point."""
@@ -328,7 +334,10 @@ class QuarantineItem:
 def _get_sha256(path: Path, st_stat: Optional[os.stat_result] = None) -> str:
     """Cálculo de SHA256 con caché temporal para optimizar operaciones de I/O recurrentes."""
     try:
-        st = st_stat or path.stat()
+        # Validación crítica: asegurar que el stat obtenido sea del archivo real
+        st = st_stat or path.lstat()
+        if os.path.islink(path): return ""
+        
         key = _get_cache_key(st)
         now = time.monotonic()
         if key in _HASH_CACHE and (now - _HASH_CACHE[key][1] < CACHE_TTL):
@@ -361,7 +370,10 @@ def _is_file_in_use_by_system(path: Path) -> bool:
     """Verifica si el sistema operativo mantiene un bloqueo activo sobre el archivo."""
     if path is None or not path.exists(): return False
     try:
-        st = path.stat()
+        # Usamos lstat para evitar seguir enlaces sospechosos
+        st = path.lstat()
+        if os.path.islink(path): return True
+        
         key = (st.st_dev, st.st_ino)
         now = time.monotonic()
         cached = _INODE_USE_CACHE.get(key)
@@ -394,7 +406,7 @@ def _validate_unlink_constraints(path: Path, expected_hash: Optional[str], expec
         raise UnsafePathError("Ruta de sistema excedida o ADS prohibido.")
     
     try:
-        st = path.stat()
+        st = path.lstat()
         if not (st.st_mode & 0o100000): raise UnsafePathError("No es archivo regular.")
         if st.st_nlink > 1 or (expected_inode != 0 and st.st_ino != expected_inode): 
             raise UnsafePathError("Inconsistencia en inodo.")
@@ -413,7 +425,7 @@ def _validate_file_for_unlink(path: Path, expected_hash: Optional[str], expected
     if path is None or not path.exists(): raise UnsafePathError("Ruta inexistente.")
     _validate_unlink_constraints(path, expected_hash, expected_inode)
     try:
-        if expected_device != 0 and path.stat().st_dev != expected_device: raise UnsafePathError("Falla de consistencia de dispositivo.")
+        if expected_device != 0 and path.lstat().st_dev != expected_device: raise UnsafePathError("Falla de consistencia de dispositivo.")
     except OSError: raise UnsafePathError("Falla al consultar dispositivo.")
 
 @retry_io
@@ -470,7 +482,7 @@ def _ensure_path_ownership(path: Path) -> None:
     if path is None or not path.exists(): raise UnsafePathError("Ruta nula.")
     if hasattr(os, 'getuid'):
         try:
-            if path.stat().st_uid != os.getuid(): raise UnsafePathError("Propiedad no coincide.")
+            if path.lstat().st_uid != os.getuid(): raise UnsafePathError("Propiedad no coincide.")
         except OSError: raise UnsafePathError("No se pudo verificar propiedad.")
 
 def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
@@ -511,7 +523,7 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     try:
         now = time.time()
         for f in path.glob(".tmp_*"):
-            if now - f.stat().st_mtime > TEMP_FILE_TTL:
+            if now - f.lstat().st_mtime > TEMP_FILE_TTL:
                 f.unlink()
     except OSError: pass
     _ensure_path_ownership(path)
@@ -530,19 +542,19 @@ def _check_device_consistency(source: Path, target_directory: Path) -> None:
     """Asegura que el origen y destino residan en el mismo volumen físico para permitir atomicidad."""
     if not isinstance(source, Path) or not isinstance(target_directory, Path):
         raise TypeError("Rutas deben ser pathlib.Path.")
-    if _is_path_canonical(source).stat().st_dev != _is_path_canonical(target_directory).stat().st_dev:
+    if _is_path_canonical(source).lstat().st_dev != _is_path_canonical(target_directory).lstat().st_dev:
         raise UnsafePathError("Operación entre volúmenes distintos no permitida.")
 
 def _check_isolation_safety_strict(source_abs: Path, target_abs: Path) -> None:
     """Valida requisitos estrictos previo al aislamiento de un archivo."""
     _check_for_reparse_points(source_abs)
     if not source_abs.is_file(): raise UnsafePathError("Solo archivos regulares.")
-    if source_abs.stat().st_size == 0: raise UnsafePathError("Archivos vacíos no permitidos.")
+    if source_abs.lstat().st_size == 0: raise UnsafePathError("Archivos vacíos no permitidos.")
     if _is_filesystem_read_only(target_abs): raise PermissionError("Destino read-only.")
     if not _is_file_accessible_for_copy(source_abs) or not _is_file_exclusive(source_abs):
         raise IOError("Origen bloqueado o en uso.")
     if hasattr(os, 'getuid'):
-        if source_abs.stat().st_uid != os.getuid(): raise UnsafePathError("Propiedad incorrecta.")
+        if source_abs.lstat().st_uid != os.getuid(): raise UnsafePathError("Propiedad incorrecta.")
     _check_device_consistency(source_abs, target_abs)
 
 def _validate_isolation_request(source_path: Path, target_directory: Path) -> None:
@@ -553,7 +565,7 @@ def _validate_isolation_request(source_path: Path, target_directory: Path) -> No
     source_path = _is_path_canonical(source_path)
     if not source_path.exists() or not source_path.is_file():
         raise UnsafePathError("Origen debe ser archivo existente.")
-    if source_path.stat().st_size == 0:
+    if source_path.lstat().st_size == 0:
         raise UnsafePathError("Archivos vacíos prohibidos.")
     if ":" in source_path.name or source_path.name.endswith(" ") or source_path.name.endswith("."):
         raise UnsafePathError("Nombre de archivo inválido.")
@@ -567,7 +579,7 @@ def _validate_isolation_request(source_path: Path, target_directory: Path) -> No
     resolved_target = _is_path_canonical(target_directory)
     if is_within_directory(source_path, resolved_target) or source_path == resolved_target:
         raise UnsafePathError("Colisión de rutas.")
-    _ensure_disk_space(target_directory, source_path.stat().st_size)
+    _ensure_disk_space(target_directory, source_path.lstat().st_size)
     _check_isolation_safety_strict(source_path, resolved_target)
 
 def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = False) -> List[QuarantineItem]:
@@ -577,12 +589,12 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
     except (OSError, UnsafePathError, PermissionError): 
         return []
     m_path: Path = _manifest_path(base_dir)
-    if not m_path.exists() or m_path.stat().st_size == 0:
+    if not m_path.exists() or m_path.lstat().st_size == 0:
         _MANIFEST_CACHE[base_dir] = ([], 0.0, 0)
         return []
     
     try:
-        st = m_path.stat()
+        st = m_path.lstat()
         if not force_reload and base_dir in _MANIFEST_CACHE:
             cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
             if cached_mtime == st.st_mtime and cached_size == st.st_size:
@@ -631,7 +643,7 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
     
     if not target_path.exists(): raise RuntimeError("Manifiesto no persistido correctamente.")
     
-    st = target_path.stat()
+    st = target_path.lstat()
     _MANIFEST_CACHE[base_path] = (items, st.st_mtime, st.st_size)
     return target_path
 
@@ -688,14 +700,14 @@ def _create_temp_file(source: Path, destination: Path) -> Path:
 
 def _verify_copied_data(source_stat: os.stat_result, dest_path: Path, source_hash: str) -> None:
     """Validación bit a bit post-copia, verificando tamaño e integridad hash."""
-    if dest_path.stat().st_size != source_stat.st_size: raise OSError("Tamaño mismatch.")
+    if dest_path.lstat().st_size != source_stat.st_size: raise OSError("Tamaño mismatch.")
     final_hash: str = _get_sha256(dest_path)
     if not final_hash or final_hash != source_hash: raise OSError("Falla integridad: hash.")
 
 @retry_io
 def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_hash: str) -> None:
     """Copia archivo bloque a bloque, forzando la sincronización en disco."""
-    st = source.stat()
+    st = source.lstat()
     if not (st.st_mode & 0o100000): raise OSError("No es archivo regular.")
     _check_for_reparse_points(source)
     if st.st_nlink > 1: raise UnsafePathError("Enlaces múltiples prohibidos.")
@@ -710,7 +722,7 @@ def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_ha
             shutil.copyfileobj(f_src, f_dst)
             f_dst.flush()
             os.fsync(f_dst.fileno()) 
-    post_st = temporary_isolation_path.stat()
+    post_st = temporary_isolation_path.lstat()
     if post_st.st_nlink != 1: raise UnsafePathError("Integridad temporal comprometida.")
     try: os.chmod(temporary_isolation_path, 0o600)
     except OSError: pass
@@ -730,12 +742,12 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
         
         if dest_path.exists(): raise FileExistsError("Colisión destino.")
         if not is_safe_to_modify(dest_path.parent): raise UnsafePathError("Destino inseguro.")
-        if temp_path.stat().st_nlink != 1: raise UnsafePathError("Integridad temporal.")
+        if temp_path.lstat().st_nlink != 1: raise UnsafePathError("Integridad temporal.")
         
         os.replace(temp_path, dest_path)
         _sync_directory(dest_path.parent)
         
-        dest_stat = dest_path.stat()
+        dest_stat = dest_path.lstat()
         if dest_stat.st_nlink > 1: raise UnsafePathError("Enlaces físicos inesperados.")
         return source_hash, dest_stat.st_ino, dest_stat.st_dev, dest_stat.st_mtime
     except (OSError, IOError, UnsafePathError, FileExistsError) as e:
@@ -767,7 +779,7 @@ class IsolationManager:
 
 def _verify_post_isolation_integrity(dest_path: Path, expected_hash: str, expected_inode: Inode, expected_device: DeviceId) -> None:
     """Valida la integridad final del archivo ya ubicado en el sandbox."""
-    dest_stat = dest_path.stat()
+    dest_stat = dest_path.lstat()
     if dest_stat.st_nlink > 1:
         raise UnsafePathError("Integridad destino comprometida: enlace físico detectado.")
     if dest_stat.st_ino != expected_inode or dest_stat.st_dev != expected_device:
@@ -824,7 +836,7 @@ def _register_quarantine_item(destination: Path, source_path: Path, file_hash: s
     """Registra un nuevo ítem en el manifiesto JSON de la cuarentena."""
     if destination is None or not destination.exists(): raise RuntimeError("Archivo inexistente.")
     items_list: List[QuarantineItem] = load_manifest(base)
-    dest_stat = destination.stat()
+    dest_stat = destination.lstat()
     if dest_stat.st_ino != file_inode or dest_stat.st_dev != device_id or dest_stat.st_nlink > 1: raise RuntimeError("Inconsistencia.")
     quarantine_item: QuarantineItem = QuarantineItem(
         item_id=uuid.uuid4().hex[:12], original_path=str(_is_path_canonical(source_path)), stored_name=destination.name,
@@ -850,7 +862,7 @@ def _validate_input_path(source: PathLike) -> Path:
     _check_for_reparse_points(p_source)
     if not p_source.is_file(): raise ValueError("No es archivo regular.")
     try:
-        if p_source.stat().st_size <= 0: raise ValueError("Archivo vacío.")
+        if p_source.lstat().st_size <= 0: raise ValueError("Archivo vacío.")
     except OSError: raise ValueError("Error auditoría tamaño.")
     if not os.access(p_source, os.R_OK): raise PermissionError("Sin permisos de lectura.")
     return p_source
@@ -872,7 +884,7 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
         raise PermissionError("Directorio sin permisos de escritura.")
     
     try:
-        initial_stat = p_source.stat()
+        initial_stat = p_source.lstat()
     except OSError as e:
         raise RuntimeError(f"Falla auditoría origen: {e}")
         
@@ -883,7 +895,7 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
     if _win_has_system_attributes(p_source): 
         raise PermissionError("Archivo con atributos restringidos.")
     
-    if _is_path_canonical(p_source).stat().st_dev != dest_dir.stat().st_dev: 
+    if _is_path_canonical(p_source).lstat().st_dev != dest_dir.lstat().st_dev: 
         raise UnsafePathError("Operación entre volúmenes distintos no soportada.")
         
     _validate_isolation_request(p_source, dest_dir)

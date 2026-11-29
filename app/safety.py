@@ -70,9 +70,9 @@ _KERNEL_PROTECTED_FILES: Final[frozenset[str]] = frozenset((
     "memory.dmp", "bootmgr", "ntldr", "ntdetect.com"
 ))
 
-# Expresión regular para detectar caracteres de control bidireccional
+# Expresión regular para detectar caracteres de control bidireccional y otros no imprimibles
 _BIDI_CONTROL_PATTERN: Final[re.Pattern] = re.compile(
-    r'[\u200E\u200F\u202A-\u202E\u206A-\u206F]'
+    r'[\u200E\u200F\u202A-\u202E\u206A-\u206F\u0000-\u001F]'
 )
 
 class _SafetyConstraint(NamedTuple):
@@ -595,7 +595,6 @@ def _is_file_owned_by_system(path_str: str) -> bool:
 def _has_invalid_chars(path_str: Optional[str]) -> bool:
     """Valida la presencia de caracteres ilegales o de ofuscación en la ruta."""
     if not isinstance(path_str, str) or not path_str: return True
-    if re.search(r'[\u0000-\u001F\u007F-\u009F]', path_str): return True
     return bool(_BIDI_CONTROL_PATTERN.search(path_str))
 
 def _is_spoofing_detected(text: str) -> bool:
@@ -1270,7 +1269,7 @@ def _validate_boundary_conditions(target_path: Path, root_directory: Optional[Pa
             raise UnsafePathError("Modificación de App denegada.", SafetyValidationErrorCode.OUT_OF_BOUNDS, SafetyValidationCategory.PERMISSION)
     except (OSError, RuntimeError, ValueError, AttributeError): pass
     if is_drive_root(target_path):
-        raise UnsafePathError("Acceso a raíz denegado.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.ROOT_ACCESS)
+        raise UnsafePathError("Acceso a raíz denegado.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationErrorCode.ROOT_ACCESS)
 
 def _validate_ntfs_reparse_redirection(path: Path, base_dir: Optional[Path]) -> None:
     """Valida la integridad de las redirecciones NTFS (junctions/symlinks)."""
@@ -1378,7 +1377,8 @@ def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional
         (len(p.parts) <= 1, "Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS),
         (p.name.lower() in _KERNEL_PROTECTED_FILES, "Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
         (_is_volume_busy_or_invalid(str(p)), "Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR),
-        (not allow_sensitive and is_sensitive_file(p), "Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS)
+        (not allow_sensitive and is_sensitive_file(p), "Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS),
+        (any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts), "Ofuscación detectada en directorio.", SafetyValidationErrorCode.INVALID_CHARS)
     )
     
     for condition, msg, code in rules:

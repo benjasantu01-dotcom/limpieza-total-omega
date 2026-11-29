@@ -314,10 +314,13 @@ class Scanner:
 def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) -> ScanResult:
     """Escanea un archivo único aplicando todas las heurísticas disponibles."""
     path_str = str(path)
-    if not _is_valid_path_structure(path_str) or not _is_readable(path_str): return []
+    # Validar integridad estructural y longitud de ruta antes de I/O
+    if not _get_canonical_path(path_str) or not _is_readable(path_str): return []
     if not _is_safe_by_attributes(path): return []
     
     try:
+        # Confirmar que sigue siendo un archivo (evitar race conditions)
+        if not path.is_file(): return []
         stats = entry.stat(follow_symlinks=False) if entry else path.stat()
     except (OSError, PermissionError, FileNotFoundError, TypeError, ValueError): 
         return []
