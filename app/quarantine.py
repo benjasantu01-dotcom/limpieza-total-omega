@@ -132,7 +132,7 @@ def _is_file_accessible_for_copy(path: Path) -> bool:
 @retry_io
 def _sync_directory(directory: Path) -> None:
     """Fuerza la sincronización de metadatos de directorio al almacenamiento físico."""
-    if not directory.is_dir() or not is_safe_to_modify(directory):
+    if not isinstance(directory, Path) or not directory.is_dir() or not is_safe_to_modify(directory):
         return
     
     if os.name == 'nt':

@@ -320,8 +320,10 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             if not _is_safe_for_disk_op(junk_file, dest_base): continue
             target = _can_move_file(junk_file, dest_base)
             if target and not target.exists(): 
-                ensure_safe_to_modify(junk_file.path)
-                os.replace(str(junk_file.path), str(target))
+                try:
+                    ensure_safe_to_modify(junk_file.path)
+                    os.replace(str(junk_file.path), str(target))
+                except (OSError, PermissionError): continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError): return None
 

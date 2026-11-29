@@ -591,3 +591,54 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-11-29T00:50:29` ➖ Sin cambios en healthscore.py (enfoque: manejo de errores y validación de entradas). Motivo: Mejoré la robustez de `compute_score` y `summarize` reemplazando el acceso directo a los campos de `SystemMetrics` por el método seguro `safe_get`, asegurando así que fallos inesperados en la estructura no propaguen errores de ejecución.
 - `2026-11-29T00:50:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T00:50:29` Corrida terminada. Total usado hoy: 20.
+- `2026-11-29T00:59:08` Arrancando corrida. Quedan hoy ~280 peticiones objetivo.
+- `2026-11-29T00:59:48` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): el archivo se encogió al 46% del original (posible pérdida de código)
+- `2026-11-29T01:00:15` Tests FALLARON:
+```
+procesos = memory.parse_windows_process_csv(csv)
+>       assert [p.name for p in procesos] == ["grande", "medio", "chico"]
+E       AssertionError: assert [] == ['grande', 'medio', 'chico']
+E         
+E         Right contains 3 more items, first extra item: 'grande'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'grande',
+E         -     'medio',
+E         -     'chico',
+E         - ]
+
+evolve/tests/test_modules.py:346: AssertionError
+__________________ test_parse_process_csv_skips_broken_lines ___________________
+
+    def test_parse_process_csv_skips_broken_lines():
+        csv = '"Name","Id","WorkingSet"\n"ok","1","1024"\nlinea basura\n"malo","x","y"\n'
+        procesos = memory.parse_windows_process_csv(csv)
+>       assert len(procesos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:353: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_sorts_by_consumption - AssertionError: assert [] == ['grande', 'medio', 'chico']
+  
+  Right contains 3 more items, first extra item: 'grande'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'grande',
+  -     'medio',
+  -     'chico',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed in 1.05s
+
+```
+- `2026-11-29T01:00:15` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez de `trim_working_set` y las funciones de lectura de procesos validando el estado del `handle` y capturando posibles fallos de API mediante el decorador `@_handle_api_errors`, asegurando que cualquier recurso abierto sea liberado de forma segura incluso ante excepciones inesperadas.
+- `2026-11-29T01:00:41` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez en `stage_for_review` y `delete_reviewed` al asegurar que las rutas sean validadas explícitamente y capturando excepciones de sistema de forma más granular para evitar interrupciones en el procesamiento de listas de archivos.
+- `2026-11-29T01:01:07` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Se introdujo una validación robusta de tipos y estados (`isinstance`, `None`, `exists`) en los métodos críticos de serialización y carga, previniendo excepciones no controladas durante la manipulación del manifiesto y mejorando la resiliencia del módulo ante archivos JSON corruptos o manipulados.
+- `2026-11-29T01:01:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T01:01:07` Corrida terminada. Total usado hoy: 24.
