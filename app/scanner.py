@@ -42,7 +42,7 @@ IO_REPARSE_TAG_SYMLINK: Final = 0xA000000C
 # Alias de tipos para mejorar la legibilidad y el análisis estático
 ScanResult: TypeAlias = List["Suspicion"]
 TraversalStack: TypeAlias = List[Tuple[str, int]]
-VisitedNodes: TypeAlias = set[str]
+VisitedNodes: TypeAlias = set[Tuple[int, int]]
 
 @dataclass(frozen=True)
 class ScannerLimits:
@@ -266,10 +266,15 @@ class Scanner:
         return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
-        if depth >= SCAN_LIMITS.max_recursion_depth or norm_path in visited: 
+        try:
+            st = entry.stat(follow_symlinks=False)
+            node_id = (st.st_dev, st.st_ino)
+            if depth >= SCAN_LIMITS.max_recursion_depth or node_id in visited:
+                return
+            visited.add(node_id)
+            stack.append((entry.path, depth + 1))
+        except OSError:
             return
-        visited.add(norm_path)
-        stack.append((entry.path, depth + 1))
 
     def _is_relevant_extension(self, name: str) -> bool:
         return name.lower().endswith(self._relevant_exts_tuple)
@@ -334,10 +339,11 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
     abs_path_str = _get_canonical_path(str(directory))
     if not abs_path_str or _cached_is_protected(abs_path_str): return []
     try:
+        st = os.stat(abs_path_str)
         if not os.path.isdir(abs_path_str): return []
         scanner: Scanner = Scanner(base_root=Path(abs_path_str))
         stack: TraversalStack = [(abs_path_str, 0)]
-        visited: VisitedNodes = {abs_path_str}
+        visited: VisitedNodes = {(st.st_dev, st.st_ino)}
         while stack:
             current_dir, depth = stack.pop()
             try:

@@ -151,9 +151,16 @@ class StartupEntry:
         return result
 
     def _is_file_accessible(self, path: Path) -> bool:
-        """Verifica existencia y permisos de lectura sin seguir enlaces simbólicos."""
+        """Verifica existencia y permisos de lectura, asegurando que el archivo no esté bloqueado."""
         try:
-            return path.is_file() and not path.is_symlink() and os.access(path, os.R_OK)
+            if not path.is_file() or path.is_symlink():
+                return False
+            # Verifica permisos y, si es posible, intenta abrir brevemente para asegurar que no está bloqueado exclusivamente
+            if not os.access(path, os.R_OK):
+                return False
+            with open(path, 'ab') as _:
+                pass
+            return True
         except (OSError, PermissionError, ValueError, RuntimeError):
             return False
 

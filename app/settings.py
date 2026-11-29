@@ -410,7 +410,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
     """Lee y parsea configuración. Incluye chequeo de integridad TOCTOU y cierre seguro de fd."""
     for attempt in range(3):
         try:
-            if not file_path.is_file(): return None
+            if not file_path.exists(): return None
             st_initial = file_path.stat()
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
