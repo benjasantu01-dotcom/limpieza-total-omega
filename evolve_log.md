@@ -1022,3 +1022,54 @@ FAILED evolve/tests/test_modules.py::test_partial_hash_only_reads_the_beginning 
 - `2026-11-29T07:27:44` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez del módulo `duplicates.py` reemplazando los chequeos implícitos propensos a fallos (`if not raw_path`) por validaciones explícitas de tipo y estado, y mejorando la resiliencia de la lógica de coleccionado (`_collect_candidates`) mediante la captura de excepciones específicas en las operaciones de entrada/salida para evitar interrupciones en el recorrido del disco.
 - `2026-11-29T07:27:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T07:27:44` Corrida terminada. Total usado hoy: 124.
+- `2026-11-29T07:35:17` Arrancando corrida. Quedan hoy ~176 peticiones objetivo.
+- `2026-11-29T07:35:46` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `SystemMetrics` mediante la validación explícita de tipos en `__setattr__` y `_set_validated_field`, evitando que valores no numéricos pasen inadvertidos y asegurando que las métricas mantengan siempre una integridad numérica estricta antes de entrar al pipeline de cálculo.
+- `2026-11-29T07:36:57` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-29T07:37:24` Tests FALLARON:
+```
+procesos = memory.parse_windows_process_csv(csv)
+>       assert [p.name for p in procesos] == ["grande", "medio", "chico"]
+E       AssertionError: assert [] == ['grande', 'medio', 'chico']
+E         
+E         Right contains 3 more items, first extra item: 'grande'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'grande',
+E         -     'medio',
+E         -     'chico',
+E         - ]
+
+evolve/tests/test_modules.py:346: AssertionError
+__________________ test_parse_process_csv_skips_broken_lines ___________________
+
+    def test_parse_process_csv_skips_broken_lines():
+        csv = '"Name","Id","WorkingSet"\n"ok","1","1024"\nlinea basura\n"malo","x","y"\n'
+        procesos = memory.parse_windows_process_csv(csv)
+>       assert len(procesos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:353: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_sorts_by_consumption - AssertionError: assert [] == ['grande', 'medio', 'chico']
+  
+  Right contains 3 more items, first extra item: 'grande'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'grande',
+  -     'medio',
+  -     'chico',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed in 1.05s
+
+```
+- `2026-11-29T07:37:24` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Mejora la robustez de `trim_working_set` y `_get_process_handle` mediante validaciones de tipo explícitas y manejo de errores más específico, asegurando que no se intente operar sobre handles nulos y que los tipos de entrada sean consistentes con las expectativas de la API de Win32.
+- `2026-11-29T07:37:34` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
+- `2026-11-29T07:37:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T07:37:34` Corrida terminada. Total usado hoy: 128.

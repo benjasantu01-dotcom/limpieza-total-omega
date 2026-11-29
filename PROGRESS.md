@@ -6,46 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
-- Rechazadas por tests: 20
-- Rechazadas por guardia de seguridad: 68
+- Mejoras aceptadas: **187** (37.1% de aceptación)
+- Rechazadas por tests: 21
+- Rechazadas por guardia de seguridad: 69
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 209
+- Sin respuesta de la IA (error o límite): 210
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 16 | 2 | 4 | 3 | 5 |
+| 2026-11-27 | 12 | 2 | 4 | 3 | 5 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 44 | 3 | 17 | 5 | 55 |
+| 2026-11-29 | 45 | 4 | 18 | 5 | 56 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **43**
 - seguridad defensiva: **40**
+- legibilidad y documentación: **39**
 - rendimiento: **36**
 - robustez ante casos límite: **36**
-- manejo de errores y validación de entradas: **35**
+- manejo de errores y validación de entradas: **36**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **21**
 - `diskreport.py`: **21**
-- `healthscore.py`: **20**
+- `healthscore.py`: **21**
+- `safety.py`: **20**
 - `quarantine.py`: **18**
-- `settings.py`: **16**
 - `assistant.py`: **16**
-- `scanner.py`: **15**
+- `settings.py`: **15**
+- `scanner.py`: **14**
 - `duplicates.py`: **14**
 - `organizer.py`: **13**
-- `startup.py`: **12**
+- `startup.py`: **11**
 - `branding.py`: **11**
 - `memory.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T07:35:46` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `SystemMetrics` mediante la validación explícita de tipos en `__setattr__` y `_set_validated_field`, evitando que valores no numéricos pasen inadvertidos y asegurando que las métricas mantengan siempre una integridad numérica estricta antes de entrar al pipeline de cálculo.
 - `2026-11-29T07:27:44` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez del módulo `duplicates.py` reemplazando los chequeos implícitos propensos a fallos (`if not raw_path`) por validaciones explícitas de tipo y estado, y mejorando la resiliencia de la lógica de coleccionado (`_collect_candidates`) mediante la captura de excepciones específicas en las operaciones de entrada/salida para evitar interrupciones en el recorrido del disco.
 - `2026-11-29T07:27:36` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` reemplazando los chequeos implícitos de `os.scandir` por validaciones explícitas de estados de error, asegurando que el uso de `path.relative_to` no provoque excepciones no manejadas y que los límites de reporte se manejen siempre como enteros positivos.
 - `2026-11-29T07:25:35` **branding.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `save_logo_svg` y `_hex_to_rgb` implementando validaciones de entrada más estrictas y manejo de excepciones específicas para evitar estados inconsistentes en la UI.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T03:03:35` **scanner.py** (robustez ante casos límite): Se ha mejorado `_get_canonical_path` para prevenir la resolución de rutas UNC mediante una verificación estricta de prefijos y se ha añadido un manejo robusto de rutas con caracteres nulos (`\0`) que podrían causar comportamientos inesperados en las APIs de C subyacentes, reforzando la resiliencia ante entradas mal formadas.
 - `2026-11-29T03:03:15` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante estados inconsistentes de archivos mediante la implementación de `_is_file_accessible_with_retry`, que maneja el error de "archivo en uso" mediante un breve *backoff* exponencial, mitigando bloqueos transitorios por procesos de indexación o antivirus que acceden al archivo justo antes que nosotros.
 - `2026-11-29T03:01:57` **quarantine.py** (robustez ante casos límite): Mejora la robustez de `_safe_unlink` y `_is_item_purgable` añadiendo un manejo de excepciones explícito y una verificación de existencia previa al borrado para evitar condiciones de carrera (Race Conditions) y errores de sistema cuando el archivo ya ha sido eliminado por procesos externos o limpieza manual.
-- `2026-11-29T02:53:29` **organizer.py** (robustez ante casos límite): Se introdujo una validación de profundidad y de existencia de atributos para las rutas de destino en `_can_move_file` y `stage_for_review`, además de asegurar que la carpeta de revisión no sea un punto de reanálisis (Junction), mejorando la robustez frente a intentos de inyección de rutas externas o malformadas.

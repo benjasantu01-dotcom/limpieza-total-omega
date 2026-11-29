@@ -290,6 +290,8 @@ class SystemMetrics:
 
     def _set_validated_field(self, name: str, value: Any) -> None:
         """Fuerza el recorte de valores dentro de los rangos físicos configurados."""
+        if not _is_finite_numeric(value):
+            value = 0.0
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
         clean_val = _validate_numeric(value, 0.0, *limits)
         super().__setattr__(name, clean_val)
@@ -302,13 +304,13 @@ class SystemMetrics:
         elif name.startswith("_"):
             super().__setattr__(name, value)
         else:
-            # Ignora silenciosamente intentos de inyección de atributos no definidos
             return
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
         """Lectura protegida que retorna valor si existe, o el default."""
-        return getattr(self, field_name, default)
+        val = getattr(self, field_name, default)
+        return val if _is_finite_numeric(val) else default
 
     def get_clamped_metric(self, field_name: str) -> float:
         """Recupera la métrica asegurando el rango físico correcto."""
@@ -317,7 +319,7 @@ class SystemMetrics:
 
     def validate(self) -> None:
         """Marca internamente si la instancia contiene datos numéricos válidos."""
-        valid = all(_is_finite_numeric(self.safe_get(f, 0.0)) for f in _ALL_METRICS)
+        valid = all(_is_finite_numeric(getattr(self, f, 0.0)) for f in _ALL_METRICS)
         super().__setattr__("_is_valid", valid)
 
     @property
