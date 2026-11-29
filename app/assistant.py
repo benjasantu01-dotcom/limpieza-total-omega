@@ -523,7 +523,13 @@ class SystemContext:
         """Extrae y normaliza un campo específico usando la especificación definida."""
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_attr(source, key)
-            if val is None or isinstance(val, (Path, Callable, type, bool)): return None
+            # Validación estricta de tipos: si no es numérico, lo descartamos inmediatamente
+            if not isinstance(val, (int, float, str)) or isinstance(val, bool): return None
+            
+            # Convertir string a float solo si representa un número válido
+            if isinstance(val, str):
+                try: val = float(val)
+                except ValueError: return None
             
             if isinstance(val, (list, dict)) and _is_input_too_deep_or_complex(val): return None
             if isinstance(val, (int, float)) and _is_nan_or_inf(val): return None

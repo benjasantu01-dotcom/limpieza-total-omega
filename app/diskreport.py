@@ -64,7 +64,7 @@ def _bytes_to_mb(size_bytes: int | float | None) -> float:
 def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
     try:
         p = Path(path).resolve()
-        if is_protected_path(p) or not is_safe_to_modify(p) or not p.exists() or not os.access(p, os.R_OK):
+        if is_protected_path(p) or not is_safe_to_modify(p) or not p.exists():
             return None
         return p.lstat()
     except (OSError, PermissionError, FileNotFoundError, TypeError):
@@ -159,7 +159,7 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
         path = target.resolve(strict=True)
         if not path.is_dir() or _is_unc_path(path):
             return None
-        if is_protected_path(path) or not is_safe_to_modify(path) or not os.access(path, os.R_OK):
+        if is_protected_path(path) or not is_safe_to_modify(path):
             return None
         return path
     except (OSError, RuntimeError, PermissionError, TypeError, ValueError):
@@ -182,12 +182,8 @@ def _get_local_windows_drives() -> List[str]:
     drives: List[str] = []
     for letter in string.ascii_uppercase:
         drive: str = f"{letter}:\\"
-        try:
-            if os.path.exists(drive):
-                if os.access(drive, os.R_OK):
-                    drives.append(drive)
-        except (OSError, PermissionError):
-            continue
+        if os.path.exists(drive):
+            drives.append(drive)
     return drives
 
 
@@ -258,20 +254,17 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     try:
         if not mount: return None
         p = Path(mount).resolve()
-        if not p.is_dir() or _is_unc_path(p) or not os.access(p, os.R_OK):
+        if not p.is_dir() or _is_unc_path(p):
             return None
         usage = shutil.disk_usage(p)
         return DriveUsage(str(p), usage.total, usage.used, usage.free)
-    except (OSError, PermissionError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError):
         return None
 
 
 def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]:
-    try:
-        targets = mounts if mounts is not None else (_get_local_windows_drives() if os.name == "nt" else ["/"])
-        return [d for m in targets if (d := drive_usage(m)) is not None]
-    except (TypeError, AttributeError):
-        return []
+    targets = mounts if mounts is not None else (_get_local_windows_drives() if os.name == "nt" else ["/"])
+    return [d for m in targets if (d := drive_usage(m)) is not None]
 
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
@@ -296,32 +289,29 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_excluded_path(entry.name):
                         continue
                     
-                    if entry.is_symlink():
-                        continue
+                    try:
+                        if entry.is_symlink():
+                            continue
 
-                    path = Path(entry.path)
-                    if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
-                        continue
+                        path = Path(entry.path)
+                        if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
+                            continue
 
-                    if entry.is_dir(follow_symlinks=False):
-                        if not _is_reparse_point(entry):
-                            try:
+                        if entry.is_dir(follow_symlinks=False):
+                            if not _is_reparse_point(entry):
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
                                     visited_inodes.add(inode)
                                     stack.append(path)
-                            except (OSError, PermissionError):
-                                continue
-                    
-                    elif entry.is_file(follow_symlinks=False):
-                        try:
+                        
+                        elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
                                 yield path, st.st_size
-                        except (OSError, PermissionError):
-                            continue
-        except (PermissionError, FileNotFoundError, OSError):
+                    except (OSError, PermissionError):
+                        continue
+        except (PermissionError, OSError):
             continue
 
 

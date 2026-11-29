@@ -1152,3 +1152,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T09:09:36` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Se optimizó `_resolve_path_from_command` mediante la implementación de un mecanismo de "corta-fuego" de excepciones, evitando múltiples llamadas redundantes a `os.path.normpath` y validaciones de sintaxis cuando una ruta ya ha sido procesada o es manifiestamente inválida.
 - `2026-11-29T09:09:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T09:09:36` Corrida terminada. Total usado hoy: 164.
+- `2026-11-29T09:17:04` Arrancando corrida. Quedan hoy ~136 peticiones objetivo.
+- `2026-11-29T09:17:54` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se mejora la robustez de `SystemContext` ante valores inesperados en `ingest` mediante una validación de tipo más estricta en `_apply_field`, asegurando que incluso si el objeto fuente contiene datos "basura" no numéricos, estos sean descartados explícitamente antes de intentar cualquier operación aritmética.
+- `2026-11-29T09:18:24` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: robustez ante casos límite).
+- `2026-11-29T09:18:51` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-29T09:19:00` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `walk_files` y `drive_usage` ante bloqueos de acceso y archivos en uso mediante el uso de `os.scandir` de forma más defensiva y validaciones adicionales en el bucle de exploración para evitar que una excepción en un subdirectorio detenga el análisis completo.
+- `2026-11-29T09:19:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T09:19:00` Corrida terminada. Total usado hoy: 168.
