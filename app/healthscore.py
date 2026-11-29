@@ -363,7 +363,7 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     """Motor principal: coordina la ejecución secuencial del Pipeline optimizada."""
-    if metrics is None or not getattr(metrics, "is_finite", False):
+    if metrics is None or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
     metric_breakdown: Dict[str, int] = {}

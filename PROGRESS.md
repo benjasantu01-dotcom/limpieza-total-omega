@@ -6,35 +6,35 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **197** (39.1% de aceptación)
-- Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 73
+- Mejoras aceptadas: **196** (38.9% de aceptación)
+- Rechazadas por tests: 15
+- Rechazadas por guardia de seguridad: 72
 - Sin cambios (nada sustancial que mejorar): 13
-- Sin respuesta de la IA (error o límite): 207
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 106 | 9 | 38 | 8 | 115 |
-| 2026-11-29 | 91 | 5 | 35 | 5 | 92 |
+| 2026-11-28 | 104 | 9 | 36 | 8 | 115 |
+| 2026-11-29 | 92 | 6 | 36 | 5 | 93 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **45**
+- legibilidad y documentación: **43**
 - seguridad defensiva: **40**
 - robustez ante casos límite: **38**
+- manejo de errores y validación de entradas: **38**
 - rendimiento: **37**
-- manejo de errores y validación de entradas: **37**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **20**
 - `diskreport.py`: **20**
 - `quarantine.py`: **20**
-- `healthscore.py`: **18**
+- `healthscore.py`: **19**
+- `safety.py`: **19**
 - `assistant.py`: **18**
-- `scanner.py`: **17**
+- `scanner.py`: **16**
 - `settings.py`: **16**
 - `organizer.py`: **14**
 - `duplicates.py`: **13**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T12:00:51` **healthscore.py** (manejo de errores y validación de entradas): Se reforzó la robustez del cálculo de `compute_score` validando explícitamente el estado de los datos, sustituyendo el uso de `getattr` por la API pública `is_finite` y manejando la ausencia de `SystemMetrics` con mayor rigor.
 - `2026-11-29T11:51:29` **diskreport.py** (manejo de errores y validación de entradas): Se ha robustecido el manejo de errores en `summarize` y `walk_files` capturando excepciones específicas en las operaciones de lectura de archivos y estado, asegurando que fallos puntuales en metadatos no interrumpan el análisis completo.
 - `2026-11-29T11:50:43` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones `_hex_to_rgb`, `_rgb_to_hex` y `draw_ring` mediante la validación proactiva de parámetros y el manejo específico de excepciones, reemplazando chequeos implícitos por verificaciones explícitas de tipos y rangos para evitar fallos inesperados en el renderizado de la UI.
 - `2026-11-29T11:50:13` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación de tipo específica en `_apply_updates` para asegurar que las métricas flotantes no sean tratadas como enteros por error, evitando excepciones en tiempo de ejecución.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T09:49:27` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de la función `ask` añadiendo una validación explícita mediante `is_protected_path` sobre el argumento `base` antes de cargarlo, protegiendo así el acceso al sistema de archivos desde la configuración del asistente.
 - `2026-11-29T09:49:04` **startup.py** (robustez ante casos límite): Se introdujo una verificación de "archivo en uso" mediante un intento de apertura en modo `append` (sin alterar el contenido) dentro de `_is_file_accessible`, previniendo errores de acceso concurrente o bloqueo por sistema durante el escaneo de ejecutables de inicio.
 - `2026-11-29T09:48:35` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante fallos de I/O y corrupción de datos añadiendo una validación explícita de `stat` antes y después de la lectura del archivo, además de asegurar que la creación de directorios y la manipulación de descriptores de archivo manejen casos de denegación de acceso sin dejar estados inconsistentes.
-- `2026-11-29T09:48:04` **scanner.py** (robustez ante casos límite): Se introdujo una validación robusta para prevenir ciclos de recursión mediante la comparación estricta de IDs de dispositivo e inodos (`st_dev` y `st_ino`), protegiendo al escáner ante estructuras de directorios complejas o errores de lectura en puntos de montaje.
