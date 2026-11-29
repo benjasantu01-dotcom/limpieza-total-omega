@@ -482,3 +482,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T13:45:02` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
 - `2026-11-29T13:45:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T13:45:02` Corrida terminada. Total usado hoy: 272.
+- `2026-11-29T13:51:59` Arrancando corrida. Quedan hoy ~28 peticiones objetivo.
+- `2026-11-29T13:52:28` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `walk_files` y `_collect_summary_data` ante archivos que desaparecen durante el escaneo (condición de carrera) o que devuelven errores inesperados al intentar leer su estado, asegurando que el recorrido no se interrumpa ante fallos individuales de acceso.
+- `2026-11-29T13:52:52` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se reforzó la robustez ante errores de acceso a disco en la recolección inicial y el cálculo de hashes, asegurando que archivos que se vuelven inaccesibles durante el escaneo no rompan el proceso, y validando la existencia de `st_ino` en sistemas que no soportan índices de inodos.
+- `2026-11-29T13:53:21` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de acceso para evitar estados de objeto inconsistentes ante entradas inesperadas, garantizando que el contenedor siempre refleje un estado válido incluso si los datos fuente son corruptos o parciales.
+- `2026-11-29T13:54:04` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-29T13:54:04` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T13:54:04` Corrida terminada. Total usado hoy: 276.
