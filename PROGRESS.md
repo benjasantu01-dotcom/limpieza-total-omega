@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **200** (39.7% de aceptación)
+- Mejoras aceptadas: **201** (39.9% de aceptación)
 - Rechazadas por tests: 21
 - Rechazadas por guardia de seguridad: 73
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 193
+- Sin respuesta de la IA (error o límite): 192
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 30 | 3 | 10 | 4 | 19 |
+| 2026-11-27 | 30 | 3 | 10 | 4 | 15 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 40 | 3 | 16 | 4 | 25 |
+| 2026-11-29 | 41 | 3 | 16 | 4 | 28 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **47**
 - manejo de errores y validación de entradas: **42**
-- seguridad defensiva: **39**
+- seguridad defensiva: **40**
 - rendimiento: **36**
 - robustez ante casos límite: **36**
 
@@ -39,13 +39,14 @@ Este archivo se regenera solo en cada corrida a partir de
 - `settings.py`: **16**
 - `duplicates.py`: **14**
 - `organizer.py`: **14**
+- `startup.py`: **13**
 - `branding.py`: **12**
-- `startup.py`: **12**
 - `memory.py`: **9**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T06:04:50` **startup.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_extract_quoted_path` añadiendo una validación explícita mediante `_is_safe_path_structure` antes de procesar rutas extraídas de comandos, garantizando que ninguna cadena malformada o potencialmente peligrosa (links o rutas UNC) pueda ser aceptada como ejecutable válido.
 - `2026-11-29T05:55:38` **settings.py** (seguridad defensiva): Se endureció la seguridad en `perform_atomic_write` al validar la existencia y permisos del archivo antes de intentar cualquier operación de escritura, y se agregó una verificación explícita para evitar que `os.open` pueda ser engañado para crear archivos fuera de la ruta destino mediante condiciones de carrera o enlaces.
 - `2026-11-29T05:55:21` **scanner.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_valid_path_structure` validando que la ruta normalizada esté contenida dentro del sistema de archivos, previniendo así posibles ataques de "path traversal" o acceso fuera del ámbito esperado al procesar nombres de archivos maliciosos antes de realizar cualquier operación.
 - `2026-11-29T05:54:53` **safety.py** (seguridad defensiva): Se ha añadido un chequeo de integridad en `_is_file_accessible` para detectar si el handle obtenido apunta a un volumen diferente al de la ruta original, mitigando ataques de redirección mediante reparse points durante la validación de acceso.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T02:53:09` **memory.py** (robustez ante casos límite): Se reforzó la robustez de `trim_working_set` y las interacciones con la API mediante la verificación explícita de `EmptyWorkingSet` en `psapi` antes de su invocación, evitando posibles `AttributeError` o bloqueos si la función no está expuesta en la versión de Windows, y se estandarizó la limpieza del handle.
 - `2026-11-29T02:51:37` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `SystemMetrics` ante asignaciones de atributos inesperados y el manejo de inicialización, asegurando que cualquier intento de inyectar datos inválidos sea capturado y validado mediante la lógica de `__setattr__`.
 - `2026-11-29T02:32:43` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `_apply_updates` en `SystemContext` para asegurar una transición de estado atómica y consistente ante actualizaciones parciales, evitando que una métrica inválida deje el contexto en un estado mixto corrupto.
-- `2026-11-29T02:32:13` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y los mecanismos de caché transformando el uso de `seen_commands` de una `List` a un `Set` compartido, evitando iteraciones repetitivas y validaciones costosas de rutas ya procesadas.

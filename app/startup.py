@@ -228,6 +228,7 @@ class StartupEntry:
             if not path_obj.name or path_obj.parent == path_obj:
                 return ""
             
+            # Refuerzo: validación estructural obligatoria antes de procesar la ruta
             if not _is_safe_path_structure(path_obj):
                 return ""
 
@@ -560,6 +561,7 @@ def entries_from_registry(keys: RegistryKeySet = REGISTRY_RUN_KEYS, seen_command
         return parse_registry_csv(proc.stdout, seen_commands=seen_commands)
     except (subprocess.TimeoutExpired, OSError, Exception):
         return []
+    return []
 
 
 def list_startup_entries() -> StartupEntries:
