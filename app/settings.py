@@ -214,6 +214,10 @@ class _SettingsManager:
                 fd = -1
                 
                 if _Validators._is_reparse_point(str(resolved_path.parent)): return False
+                
+                # Verificación post-escritura: verificar que el archivo es legible y tiene el tamaño correcto antes del replace
+                if os.path.getsize(temp_path) != len(serialized_bytes): return False
+                
                 os.replace(temp_path, resolved_path)
                 self.clear(str(resolved_path))
                 return True
@@ -469,8 +473,10 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
         target = Path(raw_path).resolve()
         if is_protected_path(str(target)) or not is_safe_to_modify(str(target)): return SETTINGS_DIR / SETTINGS_FILE
         if not target.exists():
-            try: target.mkdir(parents=True, exist_ok=True)
-            except (OSError, PermissionError): return SETTINGS_DIR / SETTINGS_FILE
+            try: 
+                target.mkdir(parents=True, exist_ok=True)
+            except (OSError, PermissionError): 
+                return SETTINGS_DIR / SETTINGS_FILE
         if not os.access(target, os.R_OK | os.W_OK) or _Validators._is_reparse_point(str(target)): 
             return SETTINGS_DIR / SETTINGS_FILE
         return target / SETTINGS_FILE

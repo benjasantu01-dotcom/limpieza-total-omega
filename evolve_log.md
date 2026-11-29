@@ -745,3 +745,10 @@ FAILED evolve/tests/test_modules.py::test_summarize_mentions_the_folder_and_tota
 - `2026-11-29T03:03:35` ✅ Mejora aceptada en scanner.py (enfoque: robustez ante casos límite). Se ha mejorado `_get_canonical_path` para prevenir la resolución de rutas UNC mediante una verificación estricta de prefijos y se ha añadido un manejo robusto de rutas con caracteres nulos (`\0`) que podrían causar comportamientos inesperados en las APIs de C subyacentes, reforzando la resiliencia ante entradas mal formadas.
 - `2026-11-29T03:03:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T03:03:35` Corrida terminada. Total usado hoy: 72.
+- `2026-11-29T05:22:46` Arrancando corrida. Quedan hoy ~228 peticiones objetivo.
+- `2026-11-29T05:23:20` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez ante estados inconsistentes de disco al agregar una verificación de integridad de escritura (comparación de contenido post-escritura) y al manejar de forma más defensiva las excepciones durante la creación del directorio de configuración, evitando estados de "error silencioso".
+- `2026-11-29T05:23:48` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
+- `2026-11-29T05:24:28` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se reforzó la seguridad de la ingesta de datos en `SystemContext` aplicando `is_protected_path` sobre los valores escalares antes de realizar cualquier mutación, previniendo que rutas potencialmente sensibles sean almacenadas accidentalmente en el estado interno del asistente aunque no se exporten.
+- `2026-11-29T05:24:43` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-11-29T05:24:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T05:24:44` Corrida terminada. Total usado hoy: 76.

@@ -545,8 +545,9 @@ class SystemContext:
         if val is None or not isinstance(val, (str, int, float)) or isinstance(val, bool): return ""
         try:
             clean: str = str(val).strip()
+            # Validar que no sea una ruta antes de truncar
+            if is_protected_path(clean): return ""
             clean = _REGEX_CONTROL_CHARS.sub(" ", clean)[:_MAX_GRADE_LEN]
-            if not clean or is_protected_path(clean): return ""
             return clean if _ensure_safe_text(clean) else ""
         except Exception:
             return ""
@@ -623,6 +624,9 @@ class SystemContext:
                      raise ValueError(f"Tipo incorrecto en: {k}")
             if not _check_metric_integrity(v):
                 raise ValueError(f"Integridad fallida en: {k}")
+            # Seguridad: evitar que valores string oculten rutas
+            if isinstance(v, str) and is_protected_path(v):
+                raise ValueError(f"Ruta restringida detectada en: {k}")
 
         # 2. Mutación segura con estado previo para rollback
         original_state = {k: getattr(self, k) for k in updates if hasattr(self, k)}
