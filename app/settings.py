@@ -169,7 +169,7 @@ class _SettingsManager:
         self.max_cache_size: int = 8
 
     def _has_free_space(self, path: Path) -> bool:
-        """Verifica si el disco tiene espacio suficiente (>64KB) para persistir la configuración."""
+        """Verifica si el volumen destino tiene espacio libre (>64KB) para escritura."""
         try:
             target = path if path.is_dir() else path.parent
             if platform.system() == "Windows":
@@ -189,8 +189,9 @@ class _SettingsManager:
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
         """
-        Realiza una escritura atómica: persiste los datos en un archivo temporal
-        y utiliza os.replace para garantizar que el archivo final sea consistente.
+        Persiste los datos de configuración mediante una operación de escritura atómica.
+        Crea un archivo temporal, verifica integridad tras escritura y reemplaza 
+        el destino original de forma que se garantice consistencia frente a bloqueos.
         """
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         try:
@@ -212,7 +213,7 @@ class _SettingsManager:
 
                 temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 
-                # O_EXCL asegura que no reemplazamos archivos existentes accidentalmente
+                # O_EXCL asegura que no reemplazamos archivos existentes accidentalmente durante el proceso
                 fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 if os.write(fd, serialized_bytes) != len(serialized_bytes): return False
                 os.fsync(fd)

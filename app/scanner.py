@@ -64,10 +64,10 @@ class Suspicion:
 
 class SuspicionCheck(Protocol):
     """
-    Protocolo de interfaz funcional que deben implementar las heurísticas de seguridad.
+    Protocolo de interfaz funcional para heurísticas de seguridad.
     
-    Cada implementación debe procesar un archivo individual y retornar un objeto 
-    Suspicion si se cumplen las condiciones de riesgo, o None si es seguro.
+    Implementar este protocolo garantiza que la heurística pueda manejar 
+    archivos de forma independiente y consistente con el flujo del scanner.
     """
     def __call__(
         self, 
@@ -91,13 +91,13 @@ TARGETED_DOWNLOAD_FOLDERS: Final[frozenset[str]] = frozenset({"downloads", "temp
 SYSTEM32_LOWER: Final[str] = "system32"
 
 def _is_valid_stat(stats: Optional[os.stat_result]) -> TypeGuard[os.stat_result]:
-    """Verifica si el objeto stats contiene información válida de metadatos mediante comprobación de atributos."""
+    """Valida la integridad del objeto stat. Es crítico para evitar falsos positivos por errores de lectura en disco."""
     if stats is None: return False
     return isinstance(getattr(stats, 'st_size', None), (int, float)) and isinstance(getattr(stats, 'st_mtime', None), (int, float))
 
 @lru_cache(maxsize=4096)
 def _cached_is_protected(path_str: str) -> bool:
-    """Valida si una ruta está protegida por políticas de sistema, utilizando caché."""
+    """Valida contra lista negra global mediante caché LRU para reducir llamadas a I/O."""
     try:
         if not path_str or "\0" in path_str: return True
         return is_protected_path(Path(path_str))
@@ -105,7 +105,11 @@ def _cached_is_protected(path_str: str) -> bool:
         return True
 
 def _get_canonical_path(path_str: str) -> str:
-    """Normaliza una ruta a su forma absoluta, validando que no sea UNC, no contenga null bytes y respete límites de longitud."""
+    """
+    Normaliza rutas para comparaciones seguras.
+    Bloquea rutas UNC que no se pueden manejar de forma determinista 
+    y verifica límites de MAX_PATH de Windows.
+    """
     if not isinstance(path_str, str) or not path_str:
         return ""
     if "\0" in path_str:
@@ -121,7 +125,10 @@ def _get_canonical_path(path_str: str) -> str:
         return ""
 
 def _is_safe_by_attributes(path: Path) -> bool:
-    """Valida que la ruta no sea un punto de reanálisis (Junction/Symlink) evitando seguir el enlace."""
+    """
+    Detecta puntos de reanálisis (Junction/Symlink). 
+    Previene el escape del árbol de directorios que se está analizando.
+    """
     try:
         attrs = path.stat().st_file_attributes
         return not (attrs & SCAN_LIMITS.reparse_point_mask)
@@ -129,7 +136,7 @@ def _is_safe_by_attributes(path: Path) -> bool:
         return True
 
 def _is_valid_file_path(path: Union[Path, str, None]) -> bool:
-    """Valida que una ruta sea un archivo ejecutable/sospechoso escaneable y no protegido."""
+    """Verifica si el objeto es un archivo ejecutable legítimo para ser procesado por heurísticas."""
     if path is None: return False
     abs_path = _get_canonical_path(str(path))
     if not abs_path or _cached_is_protected(abs_path): return False
@@ -145,7 +152,7 @@ def _is_valid_file_path(path: Union[Path, str, None]) -> bool:
         return False
 
 def _is_readable(path: Union[Path, str, None]) -> bool:
-    """Determina si la ruta tiene permisos mínimos de lectura según el usuario actual."""
+    """Comprueba permisos de lectura antes de intentar acceder, evitando excepciones bloqueantes."""
     if path is None: return False
     abs_path = _get_canonical_path(str(path))
     if not abs_path or _cached_is_protected(abs_path):
@@ -156,7 +163,7 @@ def _is_readable(path: Union[Path, str, None]) -> bool:
         return False
 
 def _get_file_attributes(entry: os.DirEntry) -> int:
-    """Extrae atributos de archivo Win32 sin resolver punteros simbólicos."""
+    """Obtiene atributos de Win32 sin seguir enlaces, para identificar tipos de archivos de forma eficiente."""
     try:
         stat_res = entry.stat(follow_symlinks=False)
         return int(getattr(stat_res, "st_file_attributes", 0))
@@ -164,7 +171,7 @@ def _get_file_attributes(entry: os.DirEntry) -> int:
         return 0
 
 def _safe_stat(entry: os.DirEntry) -> Optional[os.stat_result]:
-    """Obtiene metadatos (stat) filtrando puntos de reanálisis para evitar bucles o accesos indebidos."""
+    """Wraps os.stat para filtrar de forma silenciosa errores de sistema y puntos de reanálisis."""
     if not entry: return None
     try:
         if _get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask:
@@ -178,7 +185,7 @@ def _safe_stat(entry: os.DirEntry) -> Optional[os.stat_result]:
         return None
 
 def _is_valid_path_structure(path_str: Optional[str]) -> bool:
-    """Verifica que el nombre y estructura de la ruta no contengan técnicas de ofuscación (RTL, caracteres prohibidos)."""
+    """Valida la sanitización de nombres de archivo contra caracteres prohibidos o caracteres invisibles (RTL)."""
     if path_str is None or "\0" in path_str: return False
     abs_path_str = _get_canonical_path(path_str)
     if not abs_path_str or not os.path.exists(abs_path_str) or _cached_is_protected(abs_path_str):
@@ -194,26 +201,26 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
 # --- Suite de Heurísticas ---
 
 def check_empty_file(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta archivos con tamaño 0 bytes."""
+    """Heurística: Identifica ejecutables de 0 bytes, a menudo utilizados como marcadores o pruebas de payload."""
     if stats is not None and _is_valid_stat(stats) and stats.st_size == 0:
         return Suspicion(path, "Archivo vacío detectado", "warning")
     return None
 
 def check_double_extension(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta spoofing de extensión."""
+    """Heurística: Detecta intentos de spoofing de archivos (ej. doc.pdf.exe) para engañar al usuario."""
     if path.name and DOUBLE_EXTENSION_RE.search(path.name):
         return Suspicion(path, "Doble extensión detectada", "warning")
     return None
 
 def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta binarios con nombres de sistema fuera de System32."""
+    """Heurística: Identifica binarios con nombres críticos de Windows fuera de C:\\Windows\\System32."""
     if path.name.lower() in SYSTEM_LOOKALIKES:
         if SYSTEM32_LOWER not in str(path).lower():
             return Suspicion(path, "Nombre de proceso del sistema fuera de ubicación legítima", "warning")
     return None
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta nuevos ejecutables en carpetas volátiles."""
+    """Heurística: Alerta sobre ejecutables recién descargados en carpetas volátiles (Downloads/Temp)."""
     if stats is not None and _is_valid_stat(stats) and path.parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
         age_seconds = now_ts - float(stats.st_mtime)
         if age_seconds < (SCAN_LIMITS.recent_file_window_hours * 3600):
@@ -300,7 +307,7 @@ class Scanner:
                 continue
 
 def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) -> ScanResult:
-    """Escanea un archivo puntual devolviendo todas las sospechas encontradas."""
+    """Escanea un archivo único aplicando todas las heurísticas disponibles."""
     path_str = str(path)
     if not _is_valid_path_structure(path_str) or not _is_readable(path_str): return []
     if not _is_safe_by_attributes(path): return []
@@ -322,7 +329,7 @@ def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) ->
     return results
 
 def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
-    """Realiza un escaneo recursivo completo mediante un bucle iterativo controlado."""
+    """Realiza un recorrido recursivo controlado mediante una pila para evitar desbordamientos de stack."""
     if directory is None: return []
     abs_path_str = _get_canonical_path(str(directory))
     if not abs_path_str or _cached_is_protected(abs_path_str): return []
@@ -344,7 +351,10 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
     except (OSError, RuntimeError, ValueError, TypeError): return []
 
 def run_windows_defender_quick_scan() -> str:
-    """Consulta el estado del firewall y Defender, ejecutando un escaneo rápido si es posible."""
+    """
+    Interactúa con PowerShell para verificar el estado de la seguridad de Windows.
+    El método asegura que el escaneo solo se lance si el firewall/defender están activos.
+    """
     try:
         status = subprocess.run(
             ["powershell", "-Command", "Get-MpComputerStatus | Select-Object -ExpandProperty RealTimeProtectionEnabled"],

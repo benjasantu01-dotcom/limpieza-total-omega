@@ -1380,13 +1380,13 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
 
 def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
     """Evalúa restricciones de alto nivel para abortar rápidamente si hay peligro."""
-    rules = [
-        (_is_volume_busy_or_invalid(str(p)), "Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR),
+    rules = (
+        (is_protected_path(str(p)), "Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
         (len(p.parts) <= 1, "Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS),
         (p.name.lower() in _KERNEL_PROTECTED_FILES, "Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
-        (is_protected_path(str(p)), "Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
+        (_is_volume_busy_or_invalid(str(p)), "Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR),
         (not allow_sensitive and is_sensitive_file(p), "Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS)
-    ]
+    )
     
     for condition, msg, code in rules:
         if condition:
