@@ -16,7 +16,7 @@ Los cálculos utilizan decoradores para asegurar que solo se procesen métricas 
 
 from __future__ import annotations
 from dataclasses import dataclass, field
-from typing import Dict, List, Any, Final, NamedTuple, Annotated, Callable, TypeAlias, Protocol, Tuple
+from typing import Dict, List, Any, Final, NamedTuple, Annotated, Callable, TypeAlias, Protocol, Tuple, Iterator
 from types import MappingProxyType
 from enum import Enum
 from pathlib import Path
@@ -353,23 +353,27 @@ class HealthResult:
 
 def grade_for_score(score: float | int) -> str: return Grade.from_score(score)
 
-def _evaluate_pipeline_entry(entry: PipelineEntry, metrics: SystemMetrics) -> Tuple[ScoreContribution, RecommendationList]:
-    """Calcula la contribución de un nodo y recolecta sugerencias de sus reglas."""
-    ratio = entry.scorer(metrics)
-    contribution = int(ratio * entry.weight)
-    
-    recs = [msg for rule in entry.rules if rule.is_triggered(metrics, ratio) and (msg := rule.msg_factory(metrics))]
-    return contribution, recs
+def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEntry, ScoreContribution, RecommendationList]]:
+    """Generador eficiente que procesa cada nodo del pipeline bajo demanda."""
+    for entry in PIPELINE_DEFINITIONS:
+        ratio = entry.scorer(metrics)
+        contribution = int(ratio * entry.weight)
+        recs = [msg for rule in entry.rules if rule.is_triggered(metrics, ratio) and (msg := rule.msg_factory(metrics))]
+        yield entry, contribution, recs
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
-    """Motor principal: coordina la ejecución secuencial del Pipeline."""
+    """Motor principal: coordina la ejecución secuencial del Pipeline optimizada."""
     if metrics is None or not getattr(metrics, "is_finite", False):
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
-    eval_results = [_evaluate_pipeline_entry(e, metrics) for e in PIPELINE_DEFINITIONS]
-    metric_breakdown = {PIPELINE_DEFINITIONS[i].area: res[0] for i, res in enumerate(eval_results)}
-    total_points = sum(res[0] for res in eval_results)
-    recommendations = [rec for res in eval_results for rec in res[1]]
+    metric_breakdown: Dict[str, int] = {}
+    total_points = 0
+    recommendations: List[str] = []
+    
+    for entry, contrib, recs in _generate_pipeline_data(metrics):
+        metric_breakdown[entry.area] = contrib
+        total_points += contrib
+        recommendations.extend(recs)
     
     if (q_count := metrics.safe_get("quarantined_count", 0)) > 0:
         if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 

@@ -1124,3 +1124,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T08:38:49` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-11-29T08:38:49` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T08:38:49` Corrida terminada. Total usado hoy: 152.
+- `2026-11-29T08:46:34` Arrancando corrida. Quedan hoy ~148 peticiones objetivo.
+- `2026-11-29T08:47:00` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: rendimiento).
+- `2026-11-29T08:47:23` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Se ha optimizado `_collect_candidates` utilizando `os.scandir` de forma más eficiente y centralizando las comprobaciones de seguridad para evitar llamadas repetitivas a `stat()` y `is_protected_path`, reduciendo drásticamente la latencia de I/O durante el escaneo inicial.
+- `2026-11-29T08:47:50` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Se optimizó el rendimiento del `Pipeline` mediante la transición de un sistema de ejecución basado en listas a un generador eficiente, evitando la creación de estructuras intermedias en cada iteración del cálculo de salud.
+- `2026-11-29T08:48:02` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T08:48:54` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-29T08:48:54` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T08:48:54` Corrida terminada. Total usado hoy: 156.
