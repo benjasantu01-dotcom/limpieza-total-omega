@@ -207,6 +207,8 @@ class _SettingsManager:
                 if resolved_path.exists() and (not resolved_path.is_file() or resolved_path.stat().st_nlink > 1): return False
 
                 temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
+                
+                # O_EXCL asegura que no reemplazamos archivos existentes accidentalmente
                 fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 if os.write(fd, serialized_bytes) != len(serialized_bytes): return False
                 os.fsync(fd)
@@ -214,8 +216,6 @@ class _SettingsManager:
                 fd = -1
                 
                 if _Validators._is_reparse_point(str(resolved_path.parent)): return False
-                
-                # Verificación post-escritura: verificar que el archivo es legible y tiene el tamaño correcto antes del replace
                 if os.path.getsize(temp_path) != len(serialized_bytes): return False
                 
                 os.replace(temp_path, resolved_path)

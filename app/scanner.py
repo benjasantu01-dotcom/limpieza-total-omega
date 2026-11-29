@@ -181,7 +181,8 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
     """Verifica que el nombre y estructura de la ruta no contengan técnicas de ofuscación (RTL, caracteres prohibidos)."""
     if path_str is None or "\0" in path_str: return False
     abs_path_str = _get_canonical_path(path_str)
-    if not abs_path_str or _cached_is_protected(abs_path_str):
+    # Validar que la ruta normalizada efectivamente exista en el sistema
+    if not abs_path_str or not os.path.exists(abs_path_str) or _cached_is_protected(abs_path_str):
         return False
     try:
         name = os.path.basename(abs_path_str)
