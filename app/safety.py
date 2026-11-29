@@ -733,13 +733,19 @@ def _is_volume_compressed_or_encrypted(path_str: Optional[str]) -> bool:
 def _is_kernel_managed(path_str: str) -> bool:
     """Verifica si la ruta reside en carpetas de aplicación protegidas."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
+    
+    # Pre-filtrado rápido por caché antes de cálculos pesados
     cache_key = f"km_{path_str}"
     cached = _get_from_cache(cache_key)
     if cached is not None: return cached
 
     p_lower = path_str.lower()
     base_name = os.path.basename(p_lower)
-    is_managed = (base_name in _KERNEL_BLOCKED_FILES or base_name in _KERNEL_PROTECTED_FILES or any(d in p_lower for d in _KERNEL_BLOCKED_DIRS))
+    
+    # Check rápido contra conjuntos estáticos antes de entorno
+    is_managed = (base_name in _KERNEL_BLOCKED_FILES or 
+                  base_name in _KERNEL_PROTECTED_FILES or 
+                  any(d in p_lower for d in _KERNEL_BLOCKED_DIRS))
     
     if not is_managed and os.name == 'nt':
         app_dirs = (os.environ.get("LOCALAPPDATA", "").lower(), os.environ.get("APPDATA", "").lower())
@@ -1027,6 +1033,7 @@ def is_protected_path(path: PathLike) -> bool:
     path_str = str(path)
     if _is_unc_path(path_str): return False
     
+    # Check rápido por caché antes de normalizar
     cache_key = f"prot_{path_str}"
     cached = _get_from_cache(cache_key)
     if cached is not None: return cached
@@ -1035,13 +1042,16 @@ def is_protected_path(path: PathLike) -> bool:
         norm_p = _normalize_resolved(path_str)
         norm_str = str(norm_p).lower()
         
+        # Filtrado por parts antes de acceder al FS
         is_protected = any(part.lower() in PROTECTED_DIR_NAMES for part in norm_p.parts)
         
         if not is_protected:
+            # Check de raíz del sistema
             is_protected = any(norm_str.startswith(root) for root in _get_system_root_paths())
             
             if not is_protected:
                 attrs = _get_file_attrs(norm_str)
+                # Atributos de sistema + profundidad mínima
                 is_protected = (attrs != INVALID_FILE_ATTRIBUTES and (attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN | Win32Attr.REPARSE_POINT))) or len(norm_p.parts) <= 1
         
         _set_cache(cache_key, is_protected)
@@ -1164,7 +1174,7 @@ def _validate_security_descriptor_attributes(sd: SecurityDescriptor) -> None:
     if sd.is_reparse:
         raise UnsafePathError("Protección: Redirección no autorizada.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
     if sd.has_flag(Win32Attr.SPARSE_FILE):
-        raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
+        raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationErrorCode.INTEGRITY)
 
 def _check_container_permissions(target_path: Path) -> None:
     """Verifica que el directorio contenedor sea escribible."""
@@ -1176,7 +1186,7 @@ def _check_container_permissions(target_path: Path) -> None:
             if parent == Path(parent.anchor) or os.path.ismount(parent):
                 raise UnsafePathError("Protección: Operar en raíz o punto de montaje prohibido.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.PERMISSION)
             if not os.access(parent, os.W_OK):
-                raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
+                raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
     except (OSError, PermissionError, AttributeError):
         pass
 

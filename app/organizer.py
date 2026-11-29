@@ -122,12 +122,10 @@ class JunkFile:
 
     @property
     def is_junk_extension(self) -> bool:
-        return is_valid_junk_extension(self.path.name)
+        return self.path.name.lower().endswith(JUNK_EXTENSIONS_TUPLE)
 
 def is_valid_junk_extension(filename: str) -> bool:
     """Valida si el archivo posee una extensión categorizada como basura."""
-    if not isinstance(filename, str) or not filename: 
-        return False
     return filename.lower().endswith(JUNK_EXTENSIONS_TUPLE)
 
 def _get_win_attributes(entry: Union[os.DirEntry, Path]) -> int:
@@ -261,7 +259,7 @@ def _should_scan_directory(entry: os.DirEntry) -> bool:
 
 def _is_junk_candidate(entry: os.DirEntry, stats: os.stat_result) -> bool:
     """Valida si una entrada es un archivo basura considerando extensión, atributos y tamaño máximo."""
-    return is_valid_junk_extension(entry.name) and not _is_system_hidden(entry) and stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES
+    return entry.name.lower().endswith(JUNK_EXTENSIONS_TUPLE) and not _is_system_hidden(entry) and stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES
 
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
     """Recursión controlada que evita ciclos mediante tracking de IDs de dispositivo/inodo visitados."""

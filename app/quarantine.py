@@ -121,7 +121,7 @@ def _is_file_accessible_for_copy(path: Path) -> bool:
     """Valida si un archivo puede ser movido, evitando hardlinks o junctions."""
     try:
         _check_path_for_junctions(path)
-        st = path.stat()
+        st = path.lstat()
         if st.st_nlink > 1: return False
         with open(path, "rb") as f:
             if os.fstat(f.fileno()).st_ino != st.st_ino: return False
