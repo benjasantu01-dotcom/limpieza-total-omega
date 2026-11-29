@@ -698,3 +698,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T02:22:47` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Optimicé el rendimiento de `is_protected_path` y `_is_kernel_managed` reduciendo la cantidad de llamadas al sistema operativo (syscalls) mediante una pre-verificación de caché y un filtrado por `frozenset` antes de invocar operaciones pesadas de resolución de rutas.
 - `2026-11-29T02:22:47` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T02:22:47` Corrida terminada. Total usado hoy: 56.
+- `2026-11-29T02:30:49` Arrancando corrida. Quedan hoy ~244 peticiones objetivo.
+- `2026-11-29T02:31:16` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: rendimiento).
+- `2026-11-29T02:31:44` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: _Validators._check_path_safety, _Validators._is_safe_path, _Validators._parse_as_type, _Validators._run_safety_checks
+- `2026-11-29T02:32:13` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Optimicé el rendimiento de `list_startup_entries` y los mecanismos de caché transformando el uso de `seen_commands` de una `List` a un `Set` compartido, evitando iteraciones repetitivas y validaciones costosas de rutas ya procesadas.
+- `2026-11-29T02:32:43` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Mejoré la robustez de `_apply_updates` en `SystemContext` para asegurar una transición de estado atómica y consistente ante actualizaciones parciales, evitando que una métrica inválida deje el contexto en un estado mixto corrupto.
+- `2026-11-29T02:32:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T02:32:43` Corrida terminada. Total usado hoy: 60.

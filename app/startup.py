@@ -570,6 +570,7 @@ def list_startup_entries() -> StartupEntries:
     seen_cmds: Set[str] = set()
     results: StartupEntries = []
     
+    # Prioridad: carpetas -> registro, evitando duplicados via set normcase
     for entry in entries_from_folders():
         if entry._norm_key not in seen_cmds:
             seen_cmds.add(entry._norm_key)

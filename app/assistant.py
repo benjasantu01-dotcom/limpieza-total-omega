@@ -631,9 +631,11 @@ class SystemContext:
                 if isinstance(k, str) and _is_safe_key(k):
                     setattr(self, k, v)
             self.analyzed = True
+            # Limpiar caché de propiedades para forzar recálculo
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
+            # Revertir estado ante error crítico de mutación
             for k, v in original_state.items(): setattr(self, k, v)
             logging.error(f"Error crítico en _apply_updates: {e}")
             raise
