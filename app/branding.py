@@ -245,7 +245,7 @@ def bar(percent: Union[float, int, None], width: int = 24, filled: str = "\u2588
 
 @lru_cache(maxsize=512)
 def _hex_to_rgb(value: ColorHex) -> RGBTuple:
-    """Descompone un string hexadecimal en sus componentes RGB (0-255) con validación estricta."""
+    """Convierte un color #RRGGBB a una tupla de enteros (0-255). Retorna negro en fallo."""
     if not isinstance(value, str) or not (len(value) == 7 and value.startswith("#")):
         return (0, 0, 0)
     try:
@@ -255,7 +255,7 @@ def _hex_to_rgb(value: ColorHex) -> RGBTuple:
 
 @lru_cache(maxsize=512)
 def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
-    """Recompone una tupla RGB a un string hexadecimal con validación de rangos."""
+    """Convierte una tupla RGB a formato hexadecimal #RRGGBB, ajustando rangos [0, 255]."""
     if not isinstance(rgb, (tuple, list)) or len(rgb) != 3:
         return "#000000"
     try:
@@ -371,7 +371,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     return tuple(_gen_params())
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Dibuja un resplandor radial centrado tras el escudo (escala proporcional al factor)."""
+    """Dibuja un resplandor radial suave (círculo difuminado) detrás del cuerpo del escudo."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     radius = GEOM.glow_offset * scale
     canvas.create_oval(
@@ -381,7 +381,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     )
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza bandas decorativas internas mediante el uso de segmentos de color interpolados en canvas."""
+    """Renderiza bandas internas mediante rectángulos que siguen un degradado cromático."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     try:
         n = max(6, int(STRIPE_COUNT_FACTOR * scale))
@@ -400,7 +400,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     except (AttributeError, TypeError, ValueError, IndexError): pass
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Aplica detalles estéticos: línea divisoria superior, triángulo indicador y glifo Omega."""
+    """Aplica detalles estéticos: línea divisoria, triángulo superior y glifo Omega."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     try:
         ts = max(8, int(UI_CONFIG.header_size * scale))
@@ -423,7 +423,7 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
     except (AttributeError, TypeError, ValueError): pass
 
 def _offset_coordinates(coords: CoordinateSequence, x: float, y: float) -> CoordinateSequence:
-    """Traslada las coordenadas de un polígono en el espacio 2D del canvas."""
+    """Aplica un desplazamiento (offset) (x, y) a una secuencia de coordenadas (x, y, x, y...)."""
     return tuple(val + (x if i % 2 == 0 else y) for i, val in enumerate(coords))
 
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:

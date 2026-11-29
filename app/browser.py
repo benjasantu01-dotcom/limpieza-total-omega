@@ -91,12 +91,15 @@ class DirectoryScanner:
         self.ctx = context
 
     def _is_restricted_name(self, name: str) -> bool:
-        """Determina si el archivo/carpeta está en la lista de no tocar o tiene chars inválidos."""
+        """Determina si el nombre de entrada está en la lista negra o contiene caracteres ilegales."""
         if not name: return True
         return any(ord(c) < 32 for c in name) or name.lower() in self.ctx.never_touch_lower
 
     def _is_entry_valid(self, entry: os.DirEntry) -> bool:
-        """Filtra entradas basadas en enlaces, puntos de reparse o atributos de sistema."""
+        """
+        Valida una entrada del sistema de archivos antes de procesarla.
+        Ignora enlaces simbólicos, puntos de reparse y archivos marcados como sistema/ocultos.
+        """
         if self._is_restricted_name(entry.name):
             return False
         if entry.is_symlink() or self.ctx.is_junction(entry.path):
@@ -106,7 +109,7 @@ class DirectoryScanner:
         return True
 
     def _should_stop_traversal(self, entry: os.DirEntry, depth: int) -> bool:
-        """Decide si la rama actual debe ser ignorada por seguridad o profundidad."""
+        """Determina si la profundidad o la naturaleza de la entrada impiden continuar la recursión."""
         if not self._is_entry_valid(entry):
             return True
         if depth > self.ctx.max_depth:
@@ -114,7 +117,7 @@ class DirectoryScanner:
         return False
 
     def _is_path_allowed(self, path_str: str) -> bool:
-        """Verifica que la ruta resida dentro del sandbox y no sea UNC."""
+        """Verifica que la ruta resida dentro del sandbox configurado y no sea una ruta UNC de red."""
         if not isinstance(path_str, str) or not path_str or _is_unc_path(path_str): 
             return False
         
@@ -127,7 +130,7 @@ class DirectoryScanner:
             return False
 
     def _handle_directory(self, entry: os.DirEntry, depth: int) -> int:
-        """Recurre a subdirectorios tras validar acceso y permisos de seguridad."""
+        """Recurre a subdirectorios, asegurando que cada nodo cumpla con las políticas de `safety.py`."""
         try:
             if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
                 return 0
@@ -142,7 +145,10 @@ class DirectoryScanner:
         return 0
 
     def _handle_file(self, entry: os.DirEntry) -> int:
-        """Obtiene tamaño de archivo verificando que no haya sido contabilizado previamente."""
+        """
+        Obtiene el tamaño de un archivo individual evitando conteos duplicados 
+        mediante el chequeo de (device, inode).
+        """
         try:
             if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
                 return 0
@@ -156,7 +162,10 @@ class DirectoryScanner:
         return 0
 
     def _process_entry(self, entry: os.DirEntry, depth: int, total_bytes: int) -> int:
-        """Orquesta el procesamiento de una entrada: filtra, evalúa y suma tamaño."""
+        """
+        Gestiona el procesamiento de una entrada singular, discriminando entre 
+        directorios y archivos para delegar a los manejadores específicos.
+        """
         if entry is None or not hasattr(entry, 'path') or not entry.path: 
             return total_bytes
         
@@ -180,7 +189,10 @@ class DirectoryScanner:
         return total_bytes
 
     def get_size(self, root_path: str, depth: int = 0) -> ScanResult:
-        """Punto de entrada principal para escanear y sumar bytes de un directorio."""
+        """
+        Punto de entrada principal del escaneo recursivo. 
+        Retorna `ScanResult` conteniendo la suma acumulada de bytes.
+        """
         if depth > self.ctx.max_depth or not os.access(root_path, os.R_OK) or _is_unc_path(root_path):
             return ScanResult(0, True)
 
@@ -332,7 +344,6 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
     """Validación exhaustiva de ruta para evitar escapes de sandbox y proteger componentes."""
     if not isinstance(target, Path): return False
     try:
-        # Resolver canónicamente antes de cualquier chequeo para prevenir TOCTOU
         resolved_target = target.resolve()
         target_abs = str(resolved_target)
         

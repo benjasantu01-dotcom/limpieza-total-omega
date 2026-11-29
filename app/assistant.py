@@ -556,7 +556,7 @@ class SystemContext:
         return True
 
     def _check_mapping_safe(self, mapping: Mapping[str, Any], depth: int) -> bool:
-        """Helper para validar recursivamente mappings."""
+        """Verificador recursivo de diccionarios contra riesgos de seguridad."""
         for k, v in mapping.items():
             if v is None: continue
             if not isinstance(v, (str, int, float, bool, Mapping, list, tuple)): return False
