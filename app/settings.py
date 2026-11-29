@@ -161,7 +161,8 @@ _ENUM_VALS: Final[MappingProxyType[ConfigKey, frozenset[str]]] = MappingProxyTyp
 class _SettingsManager:
     """
     Gestiona la persistencia y caché de configuraciones.
-    Implementa escritura atómica y una caché de tamaño limitado para evitar I/O redundante.
+    Implementa escritura atómica (usando archivos temporales) y una caché de tamaño
+    limitado para minimizar I/O redundante y asegurar integridad ante fallos.
     """
     def __init__(self) -> None:
         self.data_cache: OrderedDict[str, CacheEntry] = OrderedDict()
@@ -183,13 +184,13 @@ class _SettingsManager:
             return False
 
     def clear(self, resolved_path_str: str) -> None:
-        """Elimina una entrada de la caché de memoria."""
+        """Elimina una entrada de la caché de memoria por su ruta resuelta."""
         self.data_cache.pop(resolved_path_str, None)
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
         """
-        Escribe datos de forma atómica: escribe en archivo temp y usa os.replace para
-        asegurar integridad incluso ante fallos de escritura parcial.
+        Realiza una escritura atómica: persiste los datos en un archivo temporal
+        y utiliza os.replace para garantizar que el archivo final sea consistente.
         """
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         serialized_bytes = serialized.encode("utf-8")
@@ -242,7 +243,11 @@ def type_check(func: Callable[P, T | None]) -> Callable[P, T | None]:
     return wrapper
 
 class _Validators:
-    """Utilidades de validación y normalización de datos para asegurar el esquema."""
+    """
+    Biblioteca estática de validadores y normalizadores de datos.
+    Cada método garantiza que el valor recibido cumpla con las restricciones
+    de tipo y de seguridad del sistema antes de aceptarlo en el esquema.
+    """
     
     @staticmethod
     def _parse_as_type(val: Any, target_type: type[T]) -> Optional[T]:
@@ -295,7 +300,7 @@ class _Validators:
 
     @staticmethod
     def bool(key: ConfigKey, val: Any) -> Optional[bool]:
-        """Normaliza valores a booleano, interpretando strings como 'si'/'1'/'true'."""
+        """Normaliza valores a booleano, interpretando cadenas comunes como booleano."""
         if isinstance(val, bool): return val
         if isinstance(val, str):
             normalized = val.strip().lower()
@@ -306,7 +311,7 @@ class _Validators:
     @staticmethod
     @type_check
     def int(key: ConfigKey, val: Any) -> Optional[int]:
-        """Convierte a entero y asegura que esté dentro de límites permitidos."""
+        """Convierte a entero y asegura que esté dentro de límites permitidos (rango)."""
         parsed_value = int(val)
         limit = _NUMERIC_LIMITS.get(key)
         if limit: return max(limit.min, min(limit.max, parsed_value))
@@ -333,7 +338,7 @@ class _Validators:
     @staticmethod
     @type_check
     def str(key: ConfigKey, val: Any) -> Optional[str]:
-        """Limpia cadenas y aplica validación de tipo y contenido."""
+        """Limpia cadenas y aplica validación de tipo y contenido (longitud y caracteres)."""
         if not isinstance(val, str): return None
         text = val.strip()
         if not text or "\0" in text or any(ord(c) < 32 for c in text) or ".." in text or len(text) > 1024: return None

@@ -670,3 +670,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T01:41:34` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
 - `2026-11-29T01:41:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T01:41:34` Corrida terminada. Total usado hoy: 40.
+- `2026-11-29T01:49:53` Arrancando corrida. Quedan hoy ~260 peticiones objetivo.
+- `2026-11-29T01:50:59` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna agregando docstrings de estilo Google a las funciones críticas de validación de seguridad para clarificar el flujo de control y las precondiciones de integridad.
+- `2026-11-29T01:51:29` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación y legibilidad de las heurísticas mediante docstrings estructurados (que clarifican el "porqué" de cada detección) y se ha extraído la lógica de decisión de `Scanner.process_entry` a un método privado `_should_process_file` para separar la responsabilidad de filtrado de la de navegación.
+- `2026-11-29T01:51:58` ✅ Mejora aceptada en settings.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna agregando docstrings descriptivos a los métodos privados y clarificando las responsabilidades de las clases `_SettingsManager` y `_Validators` para facilitar el mantenimiento y la auditoría del código.
+- `2026-11-29T01:52:09` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
+- `2026-11-29T01:52:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T01:52:09` Corrida terminada. Total usado hoy: 44.
