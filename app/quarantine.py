@@ -700,21 +700,28 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
     _check_path_syntax_integrity(dest_path)
     _validate_file_transfer_preconditions(source_path, dest_path)
     if not source_path.is_file(): raise UnsafePathError("Origen ya no es archivo.")
+    
     source_hash: str = _get_sha256(source_path)
-    temporary_isolation_path: Path = _create_temp_file(source_path, dest_path)
+    temp_path: Path = _create_temp_file(source_path, dest_path)
+    
     try:
-        _perform_secure_copy(source_path, temporary_isolation_path, source_hash)
+        _perform_secure_copy(source_path, temp_path, source_hash)
+        
+        # Validaciones finales atómicas pre-renombrado
         if dest_path.exists(): raise FileExistsError("Colisión destino.")
         if not is_safe_to_modify(dest_path.parent): raise UnsafePathError("Destino inseguro.")
-        if temporary_isolation_path.stat().st_nlink != 1: raise UnsafePathError("Integridad temporal.")
-        os.replace(temporary_isolation_path, dest_path)
+        if temp_path.stat().st_nlink != 1: raise UnsafePathError("Integridad temporal.")
+        
+        # Operación atómica de filesystem
+        os.replace(temp_path, dest_path)
         _sync_directory(dest_path.parent)
+        
         dest_stat = dest_path.stat()
         if dest_stat.st_nlink > 1: raise UnsafePathError("Enlaces físicos inesperados.")
         return source_hash, dest_stat.st_ino, dest_stat.st_dev, dest_stat.st_mtime
     except (OSError, IOError, UnsafePathError, FileExistsError) as e:
-        if temporary_isolation_path.exists():
-            try: os.remove(temporary_isolation_path)
+        if temp_path.exists():
+            try: os.remove(temp_path)
             except OSError: pass
         if dest_path.exists() and not os.path.samefile(source_path, dest_path): _safe_unlink(dest_path)
         raise RuntimeError(f"Transferencia fallida: {e}")

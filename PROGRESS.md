@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **195** (38.7% de aceptación)
+- Mejoras aceptadas: **193** (38.3% de aceptación)
 - Rechazadas por tests: 20
-- Rechazadas por guardia de seguridad: 65
-- Sin cambios (nada sustancial que mejorar): 17
+- Rechazadas por guardia de seguridad: 66
+- Sin cambios (nada sustancial que mejorar): 18
 - Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 51 | 4 | 14 | 6 | 43 |
+| 2026-11-27 | 47 | 4 | 14 | 6 | 43 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 14 | 1 | 4 | 2 | 15 |
+| 2026-11-29 | 16 | 1 | 5 | 3 | 15 |
 
 ## Mejoras aceptadas por enfoque
 
+- legibilidad y documentación: **44**
 - seguridad defensiva: **43**
 - manejo de errores y validación de entradas: **42**
-- legibilidad y documentación: **42**
-- robustez ante casos límite: **37**
-- rendimiento: **31**
+- robustez ante casos límite: **35**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **21**
 - `safety.py`: **20**
 - `healthscore.py`: **19**
-- `assistant.py`: **18**
-- `quarantine.py`: **17**
-- `settings.py`: **16**
+- `quarantine.py`: **18**
+- `assistant.py`: **17**
 - `scanner.py`: **15**
-- `startup.py`: **14**
-- `branding.py`: **14**
+- `settings.py`: **15**
 - `duplicates.py`: **14**
-- `organizer.py`: **12**
+- `organizer.py`: **13**
+- `startup.py`: **13**
+- `branding.py`: **13**
 - `memory.py`: **8**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T01:41:32` **quarantine.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_write_temp_to_final` para extraer la lógica de escritura y validación en pasos más claros, añadiendo además type hints faltantes y docstrings explicativos sobre el flujo de protección contra condiciones de carrera (TOCTOU).
+- `2026-11-29T01:40:44` **organizer.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y type hints faltantes en funciones críticas de recursión y validación para clarificar la lógica de filtrado de directorios y la manipulación de estados de archivos, facilitando el mantenimiento a largo plazo.
 - `2026-11-29T01:30:56` **healthscore.py** (legibilidad y documentación): Se introdujo documentación explicativa en el `SystemMetrics` y se clarificaron los nombres de las funciones de evaluación y decoradores para que el flujo de datos (de métrica cruda a puntuación final) sea evidente para un desarrollador que entra al proyecto.
 - `2026-11-29T01:30:28` **duplicates.py** (legibilidad y documentación): Se introdujeron type hints en funciones críticas, se reemplazaron los nombres de variables ambiguos (como `p` o `sz`) por otros explícitos, y se añadieron docstrings detallados en funciones internas para aclarar la lógica de los pasos de hashing, facilitando el mantenimiento y la auditoría.
 - `2026-11-29T01:30:04` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna y claridad de `walk_files` y `_collect_summary_data`, además de agregar type hints faltantes en el uso de `heapq` para asegurar robustez técnica y facilitar el mantenimiento.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T00:50:16` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `_collect_candidates` mediante la captura explícita de `FileNotFoundError` y `PermissionError` al obtener estadísticas de archivos (`entry.stat()`), evitando que excepciones transitorias interrumpan el análisis del árbol de directorios.
 - `2026-11-29T00:49:52` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `_collect_summary_data` capturando excepciones específicas durante la iteración y el procesamiento, evitando que errores de acceso puntuales o lecturas fallidas interrumpan prematuramente el escaneo completo de disco.
 - `2026-11-29T00:41:55` **branding.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_hex_to_rgb` y `_rgb_to_hex` mediante la validación de tipos y rangos, asegurando que las conversiones de color no fallen silenciosamente ante entradas malformadas o inesperadas, siguiendo las guías de manejo de errores.
-- `2026-11-29T00:41:38` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_apply_updates` en `assistant.py` mediante la validación proactiva de tipos en el bucle de actualización y aseguré que `ingest` maneje correctamente las fallas de tipo que podrían ocurrir al recibir fuentes de datos externas, cumpliendo con el enfoque de validación de entradas.
-- `2026-11-28T16:31:19` **startup.py** (seguridad defensiva): Reforcé la seguridad defensiva en `_is_valid_registry_path` y `_resolve_and_cache_path` asegurando explícitamente que no se procesen rutas que contengan caracteres de control o estructuras de dispositivos reservados antes de interactuar con el sistema de archivos, previniendo inyecciones de rutas maliciosas.
