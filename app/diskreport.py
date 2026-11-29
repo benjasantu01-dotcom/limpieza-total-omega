@@ -156,7 +156,6 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
         path = target.resolve(strict=True)
         if not path.is_dir() or _is_unc_path(path):
             return None
-        # Validamos integridad de acceso antes de retornar
         if is_protected_path(path) or not is_safe_to_modify(path) or not os.access(path, os.R_OK):
             return None
         return path
@@ -296,7 +295,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if entry.is_symlink():
                         continue
 
-                    # Seguridad defensiva: verificar acceso antes de procesar cualquier entrada
                     path = Path(entry.path)
                     if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
                         continue
@@ -346,9 +344,9 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     
     for path, size in walk_files(root, skip_protected):
         try:
-            relative_parts = path.relative_to(root).parts
-            if relative_parts:
-                target = root / relative_parts[0]
+            rel = path.relative_to(root)
+            if rel.parts:
+                target = root / rel.parts[0]
                 stats[target].add(size)
         except (ValueError, TypeError, IndexError):
             continue

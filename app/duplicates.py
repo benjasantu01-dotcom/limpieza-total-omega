@@ -80,8 +80,8 @@ def is_system_or_hidden(path: Path) -> bool:
 
 def is_file_locked(path: Path) -> bool:
     """Determina si un archivo está bloqueado mediante una prueba de apertura exclusiva."""
-    if not path.is_file(): return True
     try:
+        if not path.is_file(): return True
         with open(path, 'rb') as f:
             return f.read(0) is None
     except (PermissionError, OSError, FileNotFoundError, ValueError):
@@ -157,14 +157,16 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     """Agrupa rutas por tamaño de archivo en bytes, omitiendo archivos protegidos."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
     for raw_path in paths:
-        if not raw_path: continue
+        if raw_path is None: continue
         path_obj = Path(raw_path)
         if _is_valid_candidate(path_obj):
-            with suppress(OSError, PermissionError):
+            try:
                 if path_obj.is_file():
                     file_size: int = path_obj.stat().st_size
                     if file_size > 0:
                         groups_by_size[file_size].append(path_obj)
+            except (OSError, PermissionError):
+                continue
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
@@ -178,7 +180,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
         if depth > MAX_RECURSION_DEPTH or not _safe_path_check(current_dir):
             continue
             
-        with suppress(OSError):
+        try:
             with os.scandir(current_dir) as it:
                 for entry in it:
                     try:
@@ -193,7 +195,10 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                                     if inode not in visited_files:
                                         visited_files.add(inode)
                                         size_map[st.st_size].append(p)
-                    except (OSError, PermissionError): continue
+                    except (OSError, PermissionError): 
+                        continue
+        except (OSError, PermissionError):
+            continue
     return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:

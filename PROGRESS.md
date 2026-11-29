@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **188** (37.3% de aceptación)
-- Rechazadas por tests: 21
+- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Rechazadas por tests: 20
 - Rechazadas por guardia de seguridad: 68
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 210
+- Sin respuesta de la IA (error o límite): 209
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 17 | 3 | 5 | 3 | 6 |
+| 2026-11-27 | 16 | 2 | 4 | 3 | 5 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 41 | 3 | 16 | 5 | 55 |
+| 2026-11-29 | 44 | 3 | 17 | 5 | 55 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **44**
+- legibilidad y documentación: **43**
 - seguridad defensiva: **40**
 - rendimiento: **36**
 - robustez ante casos límite: **36**
-- manejo de errores y validación de entradas: **32**
+- manejo de errores y validación de entradas: **35**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **21**
-- `diskreport.py`: **20**
+- `diskreport.py`: **21**
 - `healthscore.py`: **20**
-- `quarantine.py`: **19**
+- `quarantine.py`: **18**
 - `settings.py`: **16**
 - `assistant.py`: **16**
 - `scanner.py`: **15**
-- `duplicates.py`: **13**
+- `duplicates.py`: **14**
 - `organizer.py`: **13**
 - `startup.py`: **12**
-- `branding.py`: **10**
+- `branding.py`: **11**
 - `memory.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T07:27:44` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez del módulo `duplicates.py` reemplazando los chequeos implícitos propensos a fallos (`if not raw_path`) por validaciones explícitas de tipo y estado, y mejorando la resiliencia de la lógica de coleccionado (`_collect_candidates`) mediante la captura de excepciones específicas en las operaciones de entrada/salida para evitar interrupciones en el recorrido del disco.
+- `2026-11-29T07:27:36` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` reemplazando los chequeos implícitos de `os.scandir` por validaciones explícitas de estados de error, asegurando que el uso de `path.relative_to` no provoque excepciones no manejadas y que los límites de reporte se manejen siempre como enteros positivos.
+- `2026-11-29T07:25:35` **branding.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `save_logo_svg` y `_hex_to_rgb` implementando validaciones de entrada más estrictas y manejo de excepciones específicas para evitar estados inconsistentes en la UI.
 - `2026-11-29T06:04:50` **startup.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_extract_quoted_path` añadiendo una validación explícita mediante `_is_safe_path_structure` antes de procesar rutas extraídas de comandos, garantizando que ninguna cadena malformada o potencialmente peligrosa (links o rutas UNC) pueda ser aceptada como ejecutable válido.
 - `2026-11-29T05:55:38` **settings.py** (seguridad defensiva): Se endureció la seguridad en `perform_atomic_write` al validar la existencia y permisos del archivo antes de intentar cualquier operación de escritura, y se agregó una verificación explícita para evitar que `os.open` pueda ser engañado para crear archivos fuera de la ruta destino mediante condiciones de carrera o enlaces.
 - `2026-11-29T05:55:21` **scanner.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_valid_path_structure` validando que la ruta normalizada esté contenida dentro del sistema de archivos, previniendo así posibles ataques de "path traversal" o acceso fuera del ámbito esperado al procesar nombres de archivos maliciosos antes de realizar cualquier operación.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T03:03:15` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante estados inconsistentes de archivos mediante la implementación de `_is_file_accessible_with_retry`, que maneja el error de "archivo en uso" mediante un breve *backoff* exponencial, mitigando bloqueos transitorios por procesos de indexación o antivirus que acceden al archivo justo antes que nosotros.
 - `2026-11-29T03:01:57` **quarantine.py** (robustez ante casos límite): Mejora la robustez de `_safe_unlink` y `_is_item_purgable` añadiendo un manejo de excepciones explícito y una verificación de existencia previa al borrado para evitar condiciones de carrera (Race Conditions) y errores de sistema cuando el archivo ya ha sido eliminado por procesos externos o limpieza manual.
 - `2026-11-29T02:53:29` **organizer.py** (robustez ante casos límite): Se introdujo una validación de profundidad y de existencia de atributos para las rutas de destino en `_can_move_file` y `stage_for_review`, además de asegurar que la carpeta de revisión no sea un punto de reanálisis (Junction), mejorando la robustez frente a intentos de inyección de rutas externas o malformadas.
-- `2026-11-29T02:53:09` **memory.py** (robustez ante casos límite): Se reforzó la robustez de `trim_working_set` y las interacciones con la API mediante la verificación explícita de `EmptyWorkingSet` en `psapi` antes de su invocación, evitando posibles `AttributeError` o bloqueos si la función no está expuesta en la versión de Windows, y se estandarizó la limpieza del handle.
-- `2026-11-29T02:51:37` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `SystemMetrics` ante asignaciones de atributos inesperados y el manejo de inicialización, asegurando que cualquier intento de inyectar datos inválidos sea capturado y validado mediante la lógica de `__setattr__`.
-- `2026-11-29T02:32:43` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `_apply_updates` en `SystemContext` para asegurar una transición de estado atómica y consistente ante actualizaciones parciales, evitando que una métrica inválida deje el contexto en un estado mixto corrupto.

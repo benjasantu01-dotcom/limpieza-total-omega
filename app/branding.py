@@ -247,11 +247,7 @@ def _hex_to_rgb(value: ColorHex) -> RGBTuple:
     if not isinstance(value, str) or len(value) != 7 or not value.startswith("#"):
         return (0, 0, 0)
     try:
-        return (
-            int(value[1:3], 16),
-            int(value[3:5], 16),
-            int(value[5:7], 16)
-        )
+        return (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16))
     except (ValueError, TypeError):
         return (0, 0, 0)
 
@@ -333,10 +329,9 @@ def logo_svg(size: int = DEFAULT_SVG_SIZE) -> str:
 
 def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_SIZE) -> Optional[Path]:
     """Guarda el logo SVG en la ruta especificada tras validar seguridad."""
-    if not isinstance(destination, (str, Path)) or not destination: return None
+    if not destination: return None
     try:
         target = Path(destination).resolve()
-        # Se valida integridad antes de proceder con la escritura
         if is_protected_path(target) or not is_safe_to_modify(target): return None
         if target.parent and not target.parent.exists(): 
             target.parent.mkdir(parents=True, exist_ok=True)
