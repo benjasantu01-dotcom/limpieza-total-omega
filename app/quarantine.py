@@ -368,11 +368,16 @@ def _is_file_in_use_by_system(path: Path) -> bool:
         if cached and (now - cached[1] < 5.0):
             return cached[0]
         
-        is_reparse = (os.name == 'nt' and (_get_win_attributes(path) & FILE_ATTRIBUTE_REPARSE_POINT))
-        try:
-            in_use = (is_reparse or st.st_nlink > 1 or _win_has_system_attributes(path) or not _is_file_exclusive(path))
-        except PermissionError:
+        # Primero probamos acceso de escritura básico: si no, seguro está en uso/bloqueado
+        if not os.access(path, os.W_OK):
             in_use = True
+        else:
+            is_reparse = (os.name == 'nt' and (_get_win_attributes(path) & FILE_ATTRIBUTE_REPARSE_POINT))
+            try:
+                in_use = (is_reparse or st.st_nlink > 1 or _win_has_system_attributes(path) or not _is_file_exclusive(path))
+            except PermissionError:
+                in_use = True
+        
         _INODE_USE_CACHE[key] = (in_use, now)
         return in_use
     except (OSError, PermissionError):

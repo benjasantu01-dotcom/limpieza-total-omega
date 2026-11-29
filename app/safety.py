@@ -51,7 +51,7 @@ ValidatorMap: TypeAlias = Dict["ProtectionReason", ViolationPredicate]
 
 # Caché centralizado y simplificado
 _CACHE: Final[dict[str, tuple[Any, float]]] = {}
-_CACHE_TTL: Final[float] = 2.0
+_CACHE_TTL: float = 2.0
 
 def _get_from_cache(key: str) -> Any:
     """Recupera un valor del caché si no ha expirado su TTL."""
@@ -95,8 +95,8 @@ class VolumeViolation(NamedTuple):
     code: SafetyValidationErrorCode
 
 def _validate_kernel_handles(handle: int) -> None:
-    """Cierra un handle de Win32 si es válido."""
-    if handle != INVALID_HANDLE_VALUE:
+    """Cierra un handle de Win32 si es válido, forzando limpieza de recursos."""
+    if handle is not None and handle != INVALID_HANDLE_VALUE:
         ctypes.windll.kernel32.CloseHandle(handle)
 
 class SafetyValidationCategory(Enum):
@@ -211,7 +211,6 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
             buf = ctypes.create_unicode_buffer(1024)
             if kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0) > 0:
                 final_path = Path(buf.value)
-                # Verifica que el handle resuelto pertenezca al mismo volumen de raíz
                 if final_path.anchor != Path(path_str).anchor and not _is_unc_path(path_str):
                     return False
             return True
@@ -744,7 +743,6 @@ def _is_kernel_managed(path_str: str) -> bool:
     """Verifica si la ruta reside en carpetas de aplicación protegidas."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     
-    # Pre-filtrado rápido por caché antes de cálculos pesados
     cache_key = f"km_{path_str}"
     cached = _get_from_cache(cache_key)
     if cached is not None: return cached
@@ -752,7 +750,6 @@ def _is_kernel_managed(path_str: str) -> bool:
     p_lower = path_str.lower()
     base_name = os.path.basename(p_lower)
     
-    # Check rápido contra conjuntos estáticos antes de entorno
     is_managed = (base_name in _KERNEL_BLOCKED_FILES or 
                   base_name in _KERNEL_PROTECTED_FILES or 
                   any(d in p_lower for d in _KERNEL_BLOCKED_DIRS))
@@ -1043,7 +1040,6 @@ def is_protected_path(path: PathLike) -> bool:
     path_str = str(path)
     if _is_unc_path(path_str): return False
     
-    # Check rápido por caché antes de normalizar
     cache_key = f"prot_{path_str}"
     cached = _get_from_cache(cache_key)
     if cached is not None: return cached
@@ -1052,16 +1048,13 @@ def is_protected_path(path: PathLike) -> bool:
         norm_p = _normalize_resolved(path_str)
         norm_str = str(norm_p).lower()
         
-        # Filtrado por parts antes de acceder al FS
         is_protected = any(part.lower() in PROTECTED_DIR_NAMES for part in norm_p.parts)
         
         if not is_protected:
-            # Check de raíz del sistema
             is_protected = any(norm_str.startswith(root) for root in _get_system_root_paths())
             
             if not is_protected:
                 attrs = _get_file_attrs(norm_str)
-                # Atributos de sistema + profundidad mínima
                 is_protected = (attrs != INVALID_FILE_ATTRIBUTES and (attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN | Win32Attr.REPARSE_POINT))) or len(norm_p.parts) <= 1
         
         _set_cache(cache_key, is_protected)

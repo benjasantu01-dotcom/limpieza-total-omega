@@ -240,7 +240,7 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
         if not (src.exists() and dst.exists() and dst.is_dir()): return False
         
         # Validaciones de seguridad de ruta
-        if _is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH: return False
+        if _is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH or len(str(dst)) >= LIMITS.MAX_PATH_LENGTH: return False
         if is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src): return False
         
         # Validaciones estructurales y de estado
@@ -254,19 +254,20 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
 def _should_scan_directory(entry: os.DirEntry) -> bool:
     """Determina si un directorio es candidato para ser escaneado basándose en políticas de sistema."""
     try:
+        if len(entry.path) >= LIMITS.MAX_PATH_LENGTH: return False
         return _is_allowed_directory(entry.name) and not _is_junction(entry) and not _is_system_hidden(entry)
     except (OSError, PermissionError): return False
 
 def _is_junk_candidate(entry: os.DirEntry, name_lower: str, stats: os.stat_result) -> bool:
     """Valida si una entrada es un archivo basura considerando extensión, atributos y tamaño máximo."""
-    return name_lower.endswith(JUNK_EXTENSIONS_TUPLE) and not _is_system_hidden(entry) and stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES
+    return len(entry.path) < LIMITS.MAX_PATH_LENGTH and name_lower.endswith(JUNK_EXTENSIONS_TUPLE) and not _is_system_hidden(entry) and stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES
 
 def _should_process_entry(entry: os.DirEntry) -> bool:
     """Decisión centralizada para filtrar qué archivos o carpetas incluir en el escaneo."""
     try:
         if entry.is_dir(follow_symlinks=False):
             return _should_scan_directory(entry)
-        return True 
+        return len(entry.path) < LIMITS.MAX_PATH_LENGTH
     except (OSError, PermissionError):
         return False
 
@@ -308,7 +309,7 @@ def scan_for_junk(directories: Optional[Iterable[PathLike]] = None) -> List[Junk
         if not d: continue
         try:
             p = Path(d).expanduser().resolve(strict=False)
-            if p.exists() and p.is_dir() and not _is_unc_path(p) and is_safe_to_modify(p) and not is_protected_path(p):
+            if len(str(p)) < LIMITS.MAX_PATH_LENGTH and p.exists() and p.is_dir() and not _is_unc_path(p) and is_safe_to_modify(p) and not is_protected_path(p):
                 _process_directory(str(p), junk_candidates, 0, visited)
         except (OSError, RuntimeError): continue
     return junk_candidates
