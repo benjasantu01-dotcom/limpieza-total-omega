@@ -122,11 +122,11 @@ class JunkFile:
 
     @property
     def is_junk_extension(self) -> bool:
-        return self.path.name.lower().endswith(JUNK_EXTENSIONS_TUPLE)
+        return self.path.suffix.lower() in JUNK_EXTENSIONS
 
 def is_valid_junk_extension(filename: str) -> bool:
     """Valida si el archivo posee una extensión categorizada como basura."""
-    return filename.lower().endswith(JUNK_EXTENSIONS_TUPLE)
+    return Path(filename).suffix.lower() in JUNK_EXTENSIONS
 
 def _get_win_attributes(entry: Union[os.DirEntry, Path]) -> int:
     """Obtiene atributos Win32; utiliza `follow_symlinks=False` para evitar seguir accesos directos/junctions."""
@@ -257,16 +257,16 @@ def _should_scan_directory(entry: os.DirEntry) -> bool:
         return _is_allowed_directory(entry.name) and not _is_junction(entry) and not _is_system_hidden(entry)
     except (OSError, PermissionError): return False
 
-def _is_junk_candidate(entry: os.DirEntry, stats: os.stat_result) -> bool:
+def _is_junk_candidate(entry: os.DirEntry, name_lower: str, stats: os.stat_result) -> bool:
     """Valida si una entrada es un archivo basura considerando extensión, atributos y tamaño máximo."""
-    return entry.name.lower().endswith(JUNK_EXTENSIONS_TUPLE) and not _is_system_hidden(entry) and stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES
+    return name_lower.endswith(JUNK_EXTENSIONS_TUPLE) and not _is_system_hidden(entry) and stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES
 
 def _should_process_entry(entry: os.DirEntry) -> bool:
     """Decisión centralizada para filtrar qué archivos o carpetas incluir en el escaneo."""
     try:
         if entry.is_dir(follow_symlinks=False):
             return _should_scan_directory(entry)
-        return True # El filtrado de archivos ocurre en _is_junk_candidate
+        return True 
     except (OSError, PermissionError):
         return False
 
@@ -288,12 +288,14 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                     if entry.is_dir(follow_symlinks=False):
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
                     else:
-                        stats: os.stat_result = entry.stat(follow_symlinks=False)
-                        if _is_junk_candidate(entry, stats):
-                            junk_candidates.append(JunkFile(
-                                Path(entry.path), stats.st_size, datetime.fromtimestamp(stats.st_mtime), 
-                                stats.st_ino, stats.st_dev
-                            ))
+                        name_l = entry.name.lower()
+                        if name_l.endswith(JUNK_EXTENSIONS_TUPLE):
+                            stats = entry.stat(follow_symlinks=False)
+                            if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not _is_system_hidden(entry):
+                                junk_candidates.append(JunkFile(
+                                    Path(entry.path), stats.st_size, datetime.fromtimestamp(stats.st_mtime), 
+                                    stats.st_ino, stats.st_dev
+                                ))
                 except (PermissionError, OSError): continue
     except (PermissionError, OSError, RuntimeError): pass
 
@@ -340,7 +342,7 @@ def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     """Calcula y sanitiza el nombre destino para garantizar nombres únicos en la carpeta de revisión."""
     try:
         timestamp = int(junk_file.modified.timestamp())
-        safe_name = f"{Path(junk_file.path.stem).name[:128]}_{timestamp}{junk_file.path.suffix}"
+        safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"
         target = (dest_base / safe_name).resolve(strict=False)
         
         # Validar profundidad y alcances

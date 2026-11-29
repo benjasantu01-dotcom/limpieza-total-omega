@@ -380,7 +380,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     if WindowsAPI.psapi is None or WindowsAPI.kernel32 is None: return
     
     needed = wintypes.DWORD(0)
-    if not WindowsAPI.psapi.EnumProcesses(None, 0, ctypes.byref(needed)): return
+    WindowsAPI.psapi.EnumProcesses(None, 0, ctypes.byref(needed))
     
     count = needed.value // ctypes.sizeof(wintypes.DWORD)
     pids = (wintypes.DWORD * count)()
@@ -405,8 +405,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
                 proc_name = name_buf.value if res > 0 else f"PID-{pid}"
                 yield ProcessMemory(proc_name, pid, BytesValue(ws))
         finally:
-            if WindowsAPI.kernel32:
-                WindowsAPI.kernel32.CloseHandle(handle)
+            WindowsAPI.kernel32.CloseHandle(handle)
 
 def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
     """Captura el listado de procesos con mayor impacto en memoria."""

@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **195** (38.7% de aceptación)
+- Mejoras aceptadas: **194** (38.5% de aceptación)
 - Rechazadas por tests: 19
-- Rechazadas por guardia de seguridad: 70
-- Sin cambios (nada sustancial que mejorar): 14
+- Rechazadas por guardia de seguridad: 72
+- Sin cambios (nada sustancial que mejorar): 13
 - Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 129 | 15 | 46 | 9 | 149 |
-| 2026-11-29 | 66 | 4 | 24 | 5 | 57 |
+| 2026-11-28 | 126 | 15 | 46 | 8 | 149 |
+| 2026-11-29 | 68 | 4 | 26 | 5 | 57 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
 - manejo de errores y validación de entradas: **41**
-- seguridad defensiva: **40**
-- rendimiento: **34**
-- robustez ante casos límite: **29**
+- seguridad defensiva: **38**
+- rendimiento: **36**
+- robustez ante casos límite: **28**
 
 ## Mejoras aceptadas por archivo
 
@@ -33,18 +33,20 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **20**
 - `safety.py`: **20**
 - `quarantine.py`: **19**
-- `assistant.py`: **17**
 - `settings.py`: **16**
+- `assistant.py`: **16**
 - `duplicates.py`: **15**
+- `organizer.py`: **15**
 - `scanner.py`: **15**
-- `organizer.py`: **14**
-- `startup.py`: **12**
-- `branding.py`: **12**
-- `memory.py`: **9**
+- `startup.py`: **11**
+- `branding.py`: **11**
+- `memory.py`: **10**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T08:57:46` **organizer.py** (rendimiento): Se optimizó el proceso `_process_directory` reemplazando la comparación recursiva de rutas y llamadas costosas a `stat` por una lógica de filtrado de extensiones mediante un `frozenset` pre-indexado y la evitación de conversiones innecesarias a `Path` dentro del bucle.
+- `2026-11-29T08:57:18` **memory.py** (rendimiento): Optimicé el iterador `_iter_process_memory` utilizando un buffer de memoria reutilizable para los PIDs y pre-calculando el tamaño de los contadores, evitando la re-asignación de memoria en cada iteración del bucle.
 - `2026-11-29T08:47:50` **healthscore.py** (rendimiento): Se optimizó el rendimiento del `Pipeline` mediante la transición de un sistema de ejecución basado en listas a un generador eficiente, evitando la creación de estructuras intermedias en cada iteración del cálculo de salud.
 - `2026-11-29T08:47:23` **duplicates.py** (rendimiento): Se ha optimizado `_collect_candidates` utilizando `os.scandir` de forma más eficiente y centralizando las comprobaciones de seguridad para evitar llamadas repetitivas a `stat()` y `is_protected_path`, reduciendo drásticamente la latencia de I/O durante el escaneo inicial.
 - `2026-11-29T08:38:21` **branding.py** (rendimiento): Optimicé el cálculo de `get_gradient_segments` mediante la eliminación de un `tuple` intermedio y la conversión a generador, reduciendo las asignaciones de memoria y el estrés en el recolector de basura durante el renderizado constante del canvas.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T08:17:05` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación y la tipificación estricta mediante el uso de `Final` y `TypeAlias` (o alias documentados) para clarificar las unidades de medida, asegurando que cada función defina claramente su contrato de entrada y salida, facilitando el mantenimiento y la auditoría del código.
 - `2026-11-29T08:07:31` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación de los decoradores de seguridad y los esquemas de validación mediante docstrings claros, detallando no solo qué hace cada función, sino el propósito técnico de cada capa de protección en el pipeline.
 - `2026-11-29T08:07:20` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y el tipado de los métodos de gestión de archivos para clarificar la lógica de las estrategias de hashing y asegurar la consistencia del tipo de dato en los retornos de las funciones de filtrado.
-- `2026-11-29T08:06:53` **diskreport.py** (legibilidad y documentación): Se introdujeron type hints en `GlobalStats` y `FolderMetrics`, y se documentaron las clases y funciones complejas con docstrings que clarifican el propósito técnico y las restricciones de seguridad, mejorando la mantenibilidad sin alterar la lógica.
-- `2026-11-29T07:57:51` **branding.py** (legibilidad y documentación): Documenté con docstrings detallados la jerarquía de los tipos de datos y el propósito de las funciones de renderizado, eliminando la ambigüedad en parámetros complejos como `CoordinateSequence` y `StripeParams` para mejorar la mantenibilidad del motor visual.

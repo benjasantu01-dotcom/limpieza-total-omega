@@ -1132,3 +1132,12 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T08:48:54` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
 - `2026-11-29T08:48:54` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T08:48:54` Corrida terminada. Total usado hoy: 156.
+- `2026-11-29T08:56:43` Arrancando corrida. Quedan hoy ~144 peticiones objetivo.
+- `2026-11-29T08:56:45` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T08:57:18` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimicé el iterador `_iter_process_memory` utilizando un buffer de memoria reutilizable para los PIDs y pre-calculando el tamaño de los contadores, evitando la re-asignación de memoria en cada iteración del bucle.
+- `2026-11-29T08:57:46` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Se optimizó el proceso `_process_directory` reemplazando la comparación recursiva de rutas y llamadas costosas a `stat` por una lógica de filtrado de extensiones mediante un `frozenset` pre-indexado y la evitación de conversiones innecesarias a `Path` dentro del bucle.
+- `2026-11-29T08:58:19` 🛑 Propuesta bloqueada por la guardia en quarantine.py (enfoque: rendimiento): el archivo se encogió al 59% del original (posible pérdida de código)
+- `2026-11-29T08:58:20` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T08:58:26` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 101): unterminated string literal (detected at line 101)
+- `2026-11-29T08:58:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T08:58:26` Corrida terminada. Total usado hoy: 160.
