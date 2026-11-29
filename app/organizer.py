@@ -261,6 +261,15 @@ def _is_junk_candidate(entry: os.DirEntry, stats: os.stat_result) -> bool:
     """Valida si una entrada es un archivo basura considerando extensión, atributos y tamaño máximo."""
     return entry.name.lower().endswith(JUNK_EXTENSIONS_TUPLE) and not _is_system_hidden(entry) and stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES
 
+def _should_process_entry(entry: os.DirEntry) -> bool:
+    """Decisión centralizada para filtrar qué archivos o carpetas incluir en el escaneo."""
+    try:
+        if entry.is_dir(follow_symlinks=False):
+            return _should_scan_directory(entry)
+        return True # El filtrado de archivos ocurre en _is_junk_candidate
+    except (OSError, PermissionError):
+        return False
+
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
     """Recursión controlada que evita ciclos mediante tracking de IDs de dispositivo/inodo visitados."""
     if depth > LIMITS.MAX_SCAN_DEPTH: return
@@ -273,12 +282,13 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
     try:
         with os.scandir(current_path) as iterator:
             for entry in iterator:
+                if not _should_process_entry(entry):
+                    continue
                 try:
                     if entry.is_dir(follow_symlinks=False):
-                        if _should_scan_directory(entry):
-                            _process_directory(entry.path, junk_candidates, depth + 1, visited)
+                        _process_directory(entry.path, junk_candidates, depth + 1, visited)
                     else:
-                        stats = entry.stat(follow_symlinks=False)
+                        stats: os.stat_result = entry.stat(follow_symlinks=False)
                         if _is_junk_candidate(entry, stats):
                             junk_candidates.append(JunkFile(
                                 Path(entry.path), stats.st_size, datetime.fromtimestamp(stats.st_mtime), 

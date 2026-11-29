@@ -49,7 +49,7 @@ T = TypeVar("T")
 def retry_io(func: Callable[..., T]) -> Callable[..., T]:
     """
     Decora funciones de I/O para reintentar operaciones ante fallos transitorios.
-    Aplica retroceso exponencial para mitigar bloqueos del sistema o antivirus.
+    Aplica retroceso exponencial (0.05s, 0.1s, 0.2s) para mitigar bloqueos del sistema.
     """
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> T:
@@ -83,18 +83,18 @@ __all__: Tuple[str, ...] = (
 # --- Constantes de Configuración ---
 DEFAULT_QUARANTINE_DIR: str = "~/LimpiezaTotalOmega/_Cuarentena"
 MANIFEST_NAME: str = "manifest.json"
-CHUNK_SIZE: int = 262144
-CACHE_TTL: float = 30.0
-TEMP_FILE_TTL: float = 3600.0
+CHUNK_SIZE: int = 262144        # 256 KB para lectura en streams
+CACHE_TTL: float = 30.0        # Segundos de validez para caché de metadatos
+TEMP_FILE_TTL: float = 3600.0  # Tiempo máximo de vida para archivos temporales
 
-# Atributos de archivo binarios
+# Atributos de archivo binarios (Windows)
 FILE_ATTRIBUTE_READONLY: int = 0x01
 FILE_ATTRIBUTE_HIDDEN: int = 0x02
 FILE_ATTRIBUTE_SYSTEM: int = 0x04
 FILE_ATTRIBUTE_TEMPORARY: int = 0x100
 FILE_ATTRIBUTE_REPARSE_POINT: int = 0x400
 
-# Cachés globales
+# Cachés globales de estado
 _MANIFEST_CACHE: Dict[Path, Tuple[List[QuarantineItem], float, int]] = {}
 _HASH_CACHE: Dict[Tuple[int, int, float, float], Tuple[str, float]] = {}
 _WIN_ATTR_CACHE: Dict[str, Tuple[int, float]] = {}
@@ -111,7 +111,7 @@ def _get_cache_key(st: os.stat_result) -> Tuple[int, int, float, float]:
     return (st.st_dev, st.st_ino, st.st_mtime, float(st.st_size))
 
 def _is_file_locked(path: Path) -> bool:
-    """Retorna True si el archivo no tiene permisos de escritura."""
+    """Retorna True si el archivo no tiene permisos de escritura accesibles."""
     try:
         return not os.access(path, os.W_OK)
     except OSError:
@@ -131,7 +131,10 @@ def _is_file_accessible_for_copy(path: Path) -> bool:
 
 @retry_io
 def _sync_directory(directory: Path) -> None:
-    """Fuerza la sincronización de metadatos de directorio al almacenamiento físico."""
+    """
+    Fuerza la sincronización de metadatos de directorio al almacenamiento físico.
+    Esencial para garantizar que la estructura del sistema de archivos sea coherente tras cambios.
+    """
     if not isinstance(directory, Path) or not directory.is_dir() or not is_safe_to_modify(directory):
         return
     
@@ -156,7 +159,7 @@ def _sync_directory(directory: Path) -> None:
                 os.close(fd)
 
 def _is_path_canonical(path: Path) -> Path:
-    """Normaliza rutas para evitar técnicas de path traversal."""
+    """Normaliza rutas resolviendo symlinks y relativos para evitar técnicas de path traversal."""
     try:
         return path.resolve()
     except (OSError, RuntimeError):
@@ -174,7 +177,7 @@ def _check_for_reparse_points(path: Path) -> None:
         raise UnsafePathError("Ruta detectada como enlace simbólico.")
 
 def _check_path_for_junctions(path: Path) -> None:
-    """Auditoría ascendente para detectar si algún padre es reparse point."""
+    """Auditoría ascendente para detectar si algún componente padre es un reparse point."""
     curr = path
     for _ in range(16):
         _check_for_reparse_points(curr)
@@ -182,7 +185,7 @@ def _check_path_for_junctions(path: Path) -> None:
         curr = curr.parent
 
 def _get_win_attributes(path: Path) -> int:
-    """Wrapper para GetFileAttributesW con caché temporal."""
+    """Wrapper para GetFileAttributesW con caché temporal para optimizar llamadas al kernel."""
     if os.name != 'nt': return 0
     p_str: str = str(path)
     
@@ -198,7 +201,7 @@ def _get_win_attributes(path: Path) -> int:
         return -1
 
 def _win_has_system_attributes(path: Path) -> bool:
-    """Verifica si el archivo posee atributos de sistema, oculto o temporal."""
+    """Verifica si el archivo posee atributos críticos de sistema, oculto o temporal."""
     attrs = _get_win_attributes(path)
     if attrs == -1: return True
     
@@ -211,7 +214,7 @@ def _win_has_system_attributes(path: Path) -> bool:
     return bool(attrs & critical_flags)
 
 def _verify_source_fs_permissions(path: Path) -> None:
-    """Bloquea operaciones en rutas UNC y puntos de montaje riesgosos."""
+    """Bloquea operaciones en rutas UNC y puntos de montaje riesgosos por seguridad."""
     p_str: str = str(path)
     if p_str.startswith(r"\\") or p_str.startswith("//"):
         raise UnsafePathError("Operaciones en rutas UNC no permitidas.")
@@ -220,14 +223,14 @@ def _verify_source_fs_permissions(path: Path) -> None:
         raise UnsafePathError("Archivo protegido por atributos de sistema o temporal.")
 
 def _is_filesystem_read_only(path: Path) -> bool:
-    """Verifica si el sistema de archivos deniega la escritura."""
+    """Verifica si el sistema de archivos deniega la escritura mediante acceso de prueba."""
     if path is None: return True
     if not path.exists(): return False
     return not os.access(path, os.W_OK)
 
 @retry_io
 def _is_file_exclusive(path: Path) -> bool:
-    """Verifica si el archivo está libre de bloqueos mediante apertura exclusiva."""
+    """Verifica si el archivo está libre de bloqueos mediante intento de apertura exclusiva."""
     if path is None or not path.exists():
         return False
     
@@ -248,6 +251,7 @@ def _is_file_exclusive(path: Path) -> bool:
 
 @dataclass
 class QuarantineItem:
+    """Representa un archivo individual aislado en el sandbox con sus metadatos de seguridad."""
     item_id: str
     original_path: str
     stored_name: str
@@ -267,16 +271,16 @@ class QuarantineItem:
 
     @property
     def size_mb(self) -> float:
-        """Retorna el tamaño del ítem convertido a MB."""
+        """Retorna el tamaño del ítem convertido a megabytes para reportes."""
         return round(self.size_bytes / (1024 * 1024), 2)
 
     def to_dict(self) -> Dict[str, Any]:
-        """Serializa la instancia a diccionario."""
+        """Serializa la instancia a diccionario para su persistencia en JSON."""
         return asdict(self)
 
     @classmethod
     def from_dict(cls, data: Any) -> Optional[QuarantineItem]:
-        """Deserializa y valida campos del manifiesto."""
+        """Deserializa y valida que los campos requeridos existan en el manifiesto."""
         if not isinstance(data, dict): return None
         try:
             required = ("item_id", "original_path", "stored_name", "size_bytes", "reason", "quarantined_at")
@@ -301,7 +305,7 @@ class QuarantineItem:
             return None
 
     def _validate_integrity(self, stored_path: Path, st_stat: os.stat_result) -> bool:
-        """Verificación interna de consistencia de metadatos (TOCTOU)."""
+        """Verificación interna de consistencia de metadatos (previene ataques TOCTOU)."""
         try:
             if hasattr(os, 'getuid') and st_stat.st_uid != os.getuid(): return False
             if self.file_inode != 0 and st_stat.st_ino != self.file_inode: return False
@@ -312,7 +316,7 @@ class QuarantineItem:
         except (OSError, PermissionError): return False
 
     def verify_integrity(self, stored_path: Path) -> bool:
-        """Verificación completa de integridad hash + metadatos."""
+        """Verificación completa de integridad hash + metadatos del archivo en sandbox."""
         if stored_path is None or not stored_path.exists(): return False
         try:
             st = stored_path.stat()
@@ -322,7 +326,7 @@ class QuarantineItem:
         except (OSError, PermissionError): return False
 
 def _get_sha256(path: Path, st_stat: Optional[os.stat_result] = None) -> str:
-    """Cálculo de SHA256 con caché temporal para optimizar I/O."""
+    """Cálculo de SHA256 con caché temporal para optimizar operaciones de I/O recurrentes."""
     try:
         st = st_stat or path.stat()
         key = _get_cache_key(st)
@@ -336,7 +340,7 @@ def _get_sha256(path: Path, st_stat: Optional[os.stat_result] = None) -> str:
         return ""
 
 def _compute_file_hash(path: Path) -> str:
-    """Hash mediante stream eficiente del archivo."""
+    """Calcula el hash SHA256 mediante lectura de stream eficiente."""
     hasher = hashlib.sha256()
     try:
         with open(path, "rb") as f:
@@ -354,7 +358,7 @@ def _compute_file_hash(path: Path) -> str:
         return ""
 
 def _is_file_in_use_by_system(path: Path) -> bool:
-    """Verifica si el sistema operativo mantiene un bloqueo sobre el archivo."""
+    """Verifica si el sistema operativo mantiene un bloqueo activo sobre el archivo."""
     if path is None or not path.exists(): return False
     try:
         st = path.stat()
@@ -375,7 +379,7 @@ def _is_file_in_use_by_system(path: Path) -> bool:
         return True
 
 def _validate_unlink_constraints(path: Path, expected_hash: Optional[str], expected_inode: Inode) -> None:
-    """Seguridad previa a eliminación física (unlink)."""
+    """Seguridad previa a la eliminación física (unlink). Valida integridad y propiedad."""
     if path.name == MANIFEST_NAME: raise UnsafePathError("Protección: No se permite borrar el manifiesto.")
     ensure_safe_to_modify(path)
     if is_protected_path(path): raise UnsafePathError("Protección: ruta protegida bloqueada.")
@@ -409,7 +413,7 @@ def _validate_file_for_unlink(path: Path, expected_hash: Optional[str], expected
 
 @retry_io
 def _safe_unlink(path: Path, expected_hash: Optional[str] = None, expected_inode: Inode = 0, expected_device: DeviceId = 0) -> bool:
-    """Elimina archivo asegurando integridad previa y sincronización post-borrado."""
+    """Elimina archivo asegurando integridad previa y sincronización post-borrado en disco."""
     if not path or not path.exists(): return True
     if not path.is_file(): return False
     if not is_safe_to_modify(path): return False
@@ -425,7 +429,7 @@ def _safe_unlink(path: Path, expected_hash: Optional[str] = None, expected_inode
     return not path.exists()
 
 def _check_path_syntax_integrity(path: Path) -> None:
-    """Verifica caracteres prohibidos, ADS, y normalización Unicode."""
+    """Verifica sintaxis de la ruta: caracteres prohibidos, ADS, profundidad y normalización."""
     if path is None: raise UnsafePathError("Ruta nula.")
     path = _is_path_canonical(path)
     path_str: str = os.fspath(path)
@@ -440,11 +444,11 @@ def _check_path_syntax_integrity(path: Path) -> None:
     _check_path_for_junctions(path)
 
 def _sanitize_filename(filename: str) -> str:
-    """Limpia nombre de archivo para uso dentro del sandbox."""
+    """Limpia caracteres inválidos del nombre de archivo para uso dentro del sandbox."""
     return "".join(c for c in filename if c.isalnum() or c in "._-").lstrip(".")
 
 def _generate_safe_stored_name(original_path: Path, item_id: str) -> str:
-    """Crea un alias único para almacenamiento aislado."""
+    """Crea un alias único y seguro para almacenamiento aislado en el sandbox."""
     if not item_id: raise ValueError("ID requerido.")
     sanitized: str = _sanitize_filename(original_path.name)
     if not sanitized: sanitized = "unknown_file"
@@ -457,7 +461,7 @@ def _generate_safe_stored_name(original_path: Path, item_id: str) -> str:
     return candidate
 
 def _ensure_path_ownership(path: Path) -> None:
-    """Valida propiedad de usuario en el sandbox."""
+    """Valida propiedad de usuario en el sandbox (sistemas POSIX)."""
     if path is None or not path.exists(): raise UnsafePathError("Ruta nula.")
     if hasattr(os, 'getuid'):
         try:
@@ -465,7 +469,10 @@ def _ensure_path_ownership(path: Path) -> None:
         except OSError: raise UnsafePathError("No se pudo verificar propiedad.")
 
 def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
-    """Valida y prepara el directorio base de cuarentena."""
+    """
+    Valida y prepara el directorio base de cuarentena, aplicando restricciones estrictas.
+    Retorna el objeto Path del directorio creado/verificado.
+    """
     if not isinstance(base, (str, Path)) or not str(base).strip():
         raise ValueError("Directorio base vacío o tipo inválido.")
     
@@ -506,23 +513,23 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     return path
 
 def _manifest_path(base_dir: Path) -> Path:
-    """Retorna la ruta completa al archivo de manifiesto."""
+    """Retorna la ruta completa al archivo de manifiesto JSON dentro del sandbox."""
     return (base_dir / MANIFEST_NAME)
 
 def _is_within_quarantine_sandbox(path: Path, root: Path) -> bool:
-    """Verifica si la ruta está dentro del alcance del sandbox."""
+    """Verifica si la ruta está dentro del alcance del sandbox de cuarentena."""
     if path is None or root is None: return False
     return is_within_directory(_is_path_canonical(path), _is_path_canonical(root))
 
 def _check_device_consistency(source: Path, target_directory: Path) -> None:
-    """Asegura que el origen y destino residan en el mismo volumen físico."""
+    """Asegura que el origen y destino residan en el mismo volumen físico para permitir atomicidad."""
     if not isinstance(source, Path) or not isinstance(target_directory, Path):
         raise TypeError("Rutas deben ser pathlib.Path.")
     if _is_path_canonical(source).stat().st_dev != _is_path_canonical(target_directory).stat().st_dev:
         raise UnsafePathError("Operación entre volúmenes distintos no permitida.")
 
 def _check_isolation_safety_strict(source_abs: Path, target_abs: Path) -> None:
-    """Valida requisitos estrictos previo al aislamiento."""
+    """Valida requisitos estrictos previo al aislamiento de un archivo."""
     _check_for_reparse_points(source_abs)
     if not source_abs.is_file(): raise UnsafePathError("Solo archivos regulares.")
     if source_abs.stat().st_size == 0: raise UnsafePathError("Archivos vacíos no permitidos.")
@@ -534,7 +541,7 @@ def _check_isolation_safety_strict(source_abs: Path, target_abs: Path) -> None:
     _check_device_consistency(source_abs, target_abs)
 
 def _validate_isolation_request(source_path: Path, target_directory: Path) -> None:
-    """Valida prerrequisitos de seguridad antes de transferir archivos."""
+    """Valida prerrequisitos de seguridad antes de transferir archivos al sandbox."""
     _check_path_for_junctions(target_directory)
     if not target_directory.is_dir() or not is_safe_to_modify(target_directory): 
         raise UnsafePathError("Destino debe ser directorio seguro.")
@@ -559,7 +566,7 @@ def _validate_isolation_request(source_path: Path, target_directory: Path) -> No
     _check_isolation_safety_strict(source_path, resolved_target)
 
 def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = False) -> List[QuarantineItem]:
-    """Carga y valida el archivo de manifiesto."""
+    """Carga y valida el archivo de manifiesto JSON desde la base, usando caché de memoria."""
     try: 
         base_dir: Path = quarantine_dir(base)
     except (OSError, UnsafePathError, PermissionError): 
@@ -596,7 +603,7 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
 
 @retry_io
 def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
-    """Persiste manifiesto usando reemplazo atómico para evitar corrupción."""
+    """Persiste el manifiesto usando un archivo temporal y reemplazo atómico para evitar corrupción."""
     base_path: Path = quarantine_dir(base)
     if not is_safe_to_modify(base_path): raise UnsafePathError("Directorio inseguro.")
     target_path: Path = _manifest_path(base_path)
@@ -617,7 +624,6 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
         
     _sync_directory(base_path)
     
-    # Verificación post-persistencia: asegurar integridad del manifiesto recién guardado
     if not target_path.exists(): raise RuntimeError("Manifiesto no persistido correctamente.")
     
     st = target_path.stat()
@@ -625,7 +631,7 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
     return target_path
 
 def _ensure_disk_space(dest_dir: Path, required_size: int) -> None:
-    """Valida espacio disponible previo a cualquier operación de escritura."""
+    """Valida que exista suficiente espacio en disco previo a cualquier operación de escritura."""
     if not isinstance(required_size, int) or required_size < 0: raise ValueError("Tamaño inválido.")
     dest_dir = _is_path_canonical(dest_dir)
     if not dest_dir.exists(): raise FileNotFoundError(f"Inexistente: {dest_dir}")
@@ -647,7 +653,7 @@ def _ensure_disk_space(dest_dir: Path, required_size: int) -> None:
         raise OSError("Espacio insuficiente.")
 
 def _validate_file_transfer_preconditions(source: Path, destination: Path) -> None:
-    """Verifica condiciones de seguridad finales antes de completar copia."""
+    """Verifica condiciones de seguridad finales antes de completar la copia."""
     if is_protected_path(destination): raise UnsafePathError("Destino en ruta protegida.")
     if not is_safe_to_modify(destination.parent): raise UnsafePathError("Directorio destino inseguro.")
     _check_device_consistency(source, destination.parent)
@@ -660,7 +666,7 @@ def _validate_file_transfer_preconditions(source: Path, destination: Path) -> No
 
 @retry_io
 def _create_temp_file(source: Path, destination: Path) -> Path:
-    """Crea archivo temporal con permisos restringidos (600)."""
+    """Crea archivo temporal en el directorio destino con permisos restringidos (600)."""
     parent = destination.parent
     ensure_safe_to_modify(parent)
     fd, temp_path_str = tempfile.mkstemp(dir=parent, prefix=".tmp_", text=False)
@@ -676,14 +682,14 @@ def _create_temp_file(source: Path, destination: Path) -> Path:
     return temp_path
 
 def _verify_copied_data(source_stat: os.stat_result, dest_path: Path, source_hash: str) -> None:
-    """Validación bit a bit post-copia."""
+    """Validación bit a bit post-copia, verificando tamaño e integridad hash."""
     if dest_path.stat().st_size != source_stat.st_size: raise OSError("Tamaño mismatch.")
     final_hash: str = _get_sha256(dest_path)
     if not final_hash or final_hash != source_hash: raise OSError("Falla integridad: hash.")
 
 @retry_io
 def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_hash: str) -> None:
-    """Copia bloque a bloque forzando sync."""
+    """Copia archivo bloque a bloque, forzando la sincronización en disco."""
     st = source.stat()
     if not (st.st_mode & 0o100000): raise OSError("No es archivo regular.")
     _check_for_reparse_points(source)
@@ -706,7 +712,7 @@ def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_ha
     _verify_copied_data(st, temporary_isolation_path, source_hash)
 
 def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode, DeviceId, float]:
-    """Transfiere el archivo temporal al destino definitivo tras validar."""
+    """Transfiere el archivo temporal al destino definitivo tras validaciones de seguridad."""
     _check_path_syntax_integrity(dest_path)
     _validate_file_transfer_preconditions(source_path, dest_path)
     if not source_path.is_file(): raise UnsafePathError("Origen ya no es archivo.")
@@ -717,12 +723,10 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
     try:
         _perform_secure_copy(source_path, temp_path, source_hash)
         
-        # Validaciones finales atómicas pre-renombrado
         if dest_path.exists(): raise FileExistsError("Colisión destino.")
         if not is_safe_to_modify(dest_path.parent): raise UnsafePathError("Destino inseguro.")
         if temp_path.stat().st_nlink != 1: raise UnsafePathError("Integridad temporal.")
         
-        # Operación atómica de filesystem
         os.replace(temp_path, dest_path)
         _sync_directory(dest_path.parent)
         
@@ -737,10 +741,10 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
         raise RuntimeError(f"Transferencia fallida: {e}")
 
 class IsolationManager:
-    """Gestiona estados y atomicidad durante la transferencia al sandbox."""
+    """Gestiona estados de seguridad y atomicidad durante la transferencia al sandbox."""
     @staticmethod
     def validate_atomicity(source: Path, original_stat: os.stat_result, dest: Path) -> None:
-        """Verifica que el origen no ha sido alterado (TOCTOU)."""
+        """Verifica que el origen no ha sido alterado (TOCTOU) durante el proceso."""
         if source is None or not source.exists(): 
             raise FileNotFoundError("Origen borrado.")
         current_stat = source.lstat()
@@ -757,7 +761,7 @@ class IsolationManager:
         ensure_safe_to_modify(dest.parent)
 
 def _verify_post_isolation_integrity(dest_path: Path, expected_hash: str, expected_inode: Inode, expected_device: DeviceId) -> None:
-    """Valida integridad del archivo ya ubicado en el sandbox."""
+    """Valida la integridad final del archivo ya ubicado en el sandbox."""
     dest_stat = dest_path.stat()
     if dest_stat.st_nlink > 1:
         raise UnsafePathError("Integridad destino comprometida: enlace físico detectado.")
@@ -783,7 +787,7 @@ def _check_file_metadata_consistency(source: Path, original_size: int, base: Pat
     return stat_orig
 
 def _atomic_isolate_file(source: Path, destination: Path, original_size: int) -> Tuple[str, Inode, DeviceId, float]:
-    """Flujo completo para aislar archivos de forma atómica y segura."""
+    """Flujo completo para aislar archivos de forma atómica y segura en el sandbox."""
     if not isinstance(source, Path) or not isinstance(destination, Path):
         raise UnsafePathError("Rutas inválidas.")
     _check_path_syntax_integrity(destination)
@@ -812,7 +816,7 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
         raise RuntimeError(f"Falla atómica: {e}")
 
 def _register_quarantine_item(destination: Path, source_path: Path, file_hash: str, file_inode: Inode, device_id: DeviceId, mtime: float, reason: str, original_size: int, base: PathLike) -> QuarantineItem:
-    """Registra nuevo ítem en el manifiesto JSON."""
+    """Registra un nuevo ítem en el manifiesto JSON de la cuarentena."""
     if destination is None or not destination.exists(): raise RuntimeError("Archivo inexistente.")
     items_list: List[QuarantineItem] = load_manifest(base)
     dest_stat = destination.stat()
@@ -827,7 +831,7 @@ def _register_quarantine_item(destination: Path, source_path: Path, file_hash: s
     return quarantine_item
 
 def _validate_input_path(source: PathLike) -> Path:
-    """Auditoría de entrada y saneamiento de ruta origen."""
+    """Auditoría de entrada y saneamiento de ruta origen para aislamiento."""
     if source is None: raise ValueError("Origen nulo.")
     path_val = str(source).strip()
     if not path_val: raise ValueError("Origen vacío.")
@@ -847,7 +851,7 @@ def _validate_input_path(source: PathLike) -> Path:
     return p_source
 
 def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", base: PathLike = DEFAULT_QUARANTINE_DIR) -> QuarantineItem:
-    """Entrypoint principal: aísla un archivo en el sandbox."""
+    """Entrypoint principal: aísla un archivo en el sandbox y actualiza el manifiesto."""
     if not isinstance(source, (str, Path)):
         raise TypeError(f"Fuente inválida: {type(source)}")
     
@@ -903,12 +907,12 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
     return item
 
 def list_items(base: PathLike = DEFAULT_QUARANTINE_DIR) -> List[QuarantineItem]:
-    """Retorna ítems aislados, ordenados por fecha descendente."""
+    """Retorna lista de ítems aislados, ordenados por fecha descendente."""
     items = load_manifest(base)
     return sorted(items, key=lambda x: x.quarantined_at, reverse=True)
 
 def restore_item(item_id: str, base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
-    """Restaura ítem del sandbox tras verificar su integridad."""
+    """Restaura un ítem desde el sandbox a su ubicación original tras verificar integridad."""
     if not isinstance(item_id, str) or not item_id.strip():
         raise ValueError("ID inválido.")
     base_path: Path = quarantine_dir(base)
@@ -945,7 +949,7 @@ def restore_item(item_id: str, base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     return destination
 
 def purge_item(item_id: str, base: PathLike = DEFAULT_QUARANTINE_DIR) -> bool:
-    """Elimina permanentemente un ítem específico."""
+    """Elimina permanentemente un ítem específico del sistema."""
     if not isinstance(item_id, str) or not item_id.strip():
         raise ValueError("ID inválido.")
     try: 
@@ -966,7 +970,7 @@ def purge_item(item_id: str, base: PathLike = DEFAULT_QUARANTINE_DIR) -> bool:
     return False
 
 def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
-    """Validación helper para purgado masivo."""
+    """Helper para verificar si un ítem puede ser purgado masivamente."""
     if not file_path.exists():
         return True
     try:
@@ -975,10 +979,9 @@ def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
     except (OSError, PermissionError, UnsafePathError): return False
 
 def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
-    """Limpia cuarentena eliminando ítems registrados y temporales obsoletos."""
+    """Limpia la cuarentena eliminando ítems registrados y archivos temporales obsoletos."""
     try:
         root_path: Path = quarantine_dir(base)
-        # Validación de seguridad defensiva: confirmar que el directorio raíz es seguro antes de iterar
         if not is_safe_to_modify(root_path):
             return 0
         
@@ -1010,11 +1013,11 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
     except (OSError, PermissionError, UnsafePathError, RuntimeError): return 0
 
 def total_quarantined_bytes(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
-    """Calcula suma total de bytes en cuarentena."""
+    """Calcula la suma total de bytes actualmente ocupados en cuarentena."""
     return sum(item.size_bytes for item in load_manifest(base))
 
 def summarize(base: PathLike = DEFAULT_QUARANTINE_DIR) -> List[str]:
-    """Genera reporte legible de archivos en cuarentena."""
+    """Genera reporte legible de los archivos en cuarentena para interfaz de usuario."""
     items: List[QuarantineItem] = load_manifest(base)
     if not items: return ["La cuarentena está vacía."]
     total_mb: float = sum(i.size_mb for i in items)

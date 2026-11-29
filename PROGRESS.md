@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **194** (38.5% de aceptación)
+- Mejoras aceptadas: **193** (38.3% de aceptación)
 - Rechazadas por tests: 20
-- Rechazadas por guardia de seguridad: 69
+- Rechazadas por guardia de seguridad: 70
 - Sin cambios (nada sustancial que mejorar): 14
 - Sin respuesta de la IA (error o límite): 207
 
@@ -16,36 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 9 | 1 | 2 | 0 | 2 |
+| 2026-11-27 | 5 | 1 | 2 | 0 | 2 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 55 | 4 | 20 | 5 | 56 |
+| 2026-11-29 | 58 | 4 | 21 | 5 | 56 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **44**
+- legibilidad y documentación: **47**
 - manejo de errores y validación de entradas: **41**
 - seguridad defensiva: **40**
-- robustez ante casos límite: **36**
-- rendimiento: **33**
+- robustez ante casos límite: **35**
+- rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **21**
 - `healthscore.py`: **21**
+- `quarantine.py`: **20**
 - `safety.py`: **20**
-- `quarantine.py`: **19**
-- `assistant.py`: **17**
-- `settings.py`: **16**
-- `scanner.py`: **15**
+- `assistant.py`: **16**
 - `duplicates.py`: **15**
-- `organizer.py`: **13**
-- `startup.py`: **12**
+- `settings.py`: **15**
+- `organizer.py`: **14**
+- `scanner.py`: **14**
 - `branding.py`: **12**
-- `memory.py`: **8**
+- `startup.py`: **11**
+- `memory.py`: **9**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T08:18:36` **quarantine.py** (legibilidad y documentación): Se ha mejorado la legibilidad y mantenibilidad del módulo `quarantine.py` añadiendo docstrings descriptivos con las precondiciones y efectos secundarios de las funciones críticas, además de incluir `type hints` adicionales y clarificar la lógica de las constantes de configuración.
+- `2026-11-29T08:17:45` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `organizer.py` mediante la refactorización de `_process_directory`, extrayendo la lógica de filtrado de entradas a una función dedicada (`_should_process_entry`) para clarificar el flujo de trabajo y aplicando *type hinting* robusto en los bucles de iteración.
+- `2026-11-29T08:17:05` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación y la tipificación estricta mediante el uso de `Final` y `TypeAlias` (o alias documentados) para clarificar las unidades de medida, asegurando que cada función defina claramente su contrato de entrada y salida, facilitando el mantenimiento y la auditoría del código.
 - `2026-11-29T08:07:31` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación de los decoradores de seguridad y los esquemas de validación mediante docstrings claros, detallando no solo qué hace cada función, sino el propósito técnico de cada capa de protección en el pipeline.
 - `2026-11-29T08:07:20` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y el tipado de los métodos de gestión de archivos para clarificar la lógica de las estrategias de hashing y asegurar la consistencia del tipo de dato en los retornos de las funciones de filtrado.
 - `2026-11-29T08:06:53` **diskreport.py** (legibilidad y documentación): Se introdujeron type hints en `GlobalStats` y `FolderMetrics`, y se documentaron las clases y funciones complejas con docstrings que clarifican el propósito técnico y las restricciones de seguridad, mejorando la mantenibilidad sin alterar la lógica.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T07:46:14` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `quarantine_dir` añadiendo validaciones explícitas de tipo y manejo de errores mediante excepciones específicas, evitando el uso de `str(base).strip()` sin control y asegurando que las rutas resultantes sean siempre objetos `Path` validados antes de operar, cumpliendo con el enfoque de validación de entradas.
 - `2026-11-29T07:35:46` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `SystemMetrics` mediante la validación explícita de tipos en `__setattr__` y `_set_validated_field`, evitando que valores no numéricos pasen inadvertidos y asegurando que las métricas mantengan siempre una integridad numérica estricta antes de entrar al pipeline de cálculo.
 - `2026-11-29T07:27:44` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez del módulo `duplicates.py` reemplazando los chequeos implícitos propensos a fallos (`if not raw_path`) por validaciones explícitas de tipo y estado, y mejorando la resiliencia de la lógica de coleccionado (`_collect_candidates`) mediante la captura de excepciones específicas en las operaciones de entrada/salida para evitar interrupciones en el recorrido del disco.
-- `2026-11-29T07:27:36` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` reemplazando los chequeos implícitos de `os.scandir` por validaciones explícitas de estados de error, asegurando que el uso de `path.relative_to` no provoque excepciones no manejadas y que los límites de reporte se manejen siempre como enteros positivos.
-- `2026-11-29T07:25:35` **branding.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `save_logo_svg` y `_hex_to_rgb` implementando validaciones de entrada más estrictas y manejo de excepciones específicas para evitar estados inconsistentes en la UI.
-- `2026-11-29T06:04:50` **startup.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_extract_quoted_path` añadiendo una validación explícita mediante `_is_safe_path_structure` antes de procesar rutas extraídas de comandos, garantizando que ninguna cadena malformada o potencialmente peligrosa (links o rutas UNC) pueda ser aceptada como ejecutable válido.
