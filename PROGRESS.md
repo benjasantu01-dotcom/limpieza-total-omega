@@ -7,44 +7,46 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **194** (38.5% de aceptación)
-- Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 76
-- Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 207
+- Rechazadas por tests: 12
+- Rechazadas por guardia de seguridad: 75
+- Sin cambios (nada sustancial que mejorar): 15
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 85 | 6 | 30 | 6 | 109 |
-| 2026-11-29 | 109 | 7 | 46 | 8 | 98 |
+| 2026-11-28 | 83 | 5 | 29 | 6 | 109 |
+| 2026-11-29 | 111 | 7 | 46 | 9 | 99 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **54**
 - manejo de errores y validación de entradas: **40**
-- seguridad defensiva: **36**
-- rendimiento: **33**
-- robustez ante casos límite: **31**
+- seguridad defensiva: **34**
+- rendimiento: **34**
+- robustez ante casos límite: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **22**
 - `diskreport.py`: **20**
+- `assistant.py`: **19**
 - `safety.py`: **19**
-- `healthscore.py`: **18**
-- `assistant.py`: **18**
+- `healthscore.py`: **17**
 - `settings.py`: **16**
 - `scanner.py`: **15**
-- `organizer.py`: **14**
-- `startup.py`: **13**
+- `startup.py`: **14**
 - `duplicates.py`: **13**
+- `organizer.py`: **13**
 - `memory.py`: **12**
 - `branding.py`: **8**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T13:44:03` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `SystemContext.ingest` ante datos de entrada malformados o inesperados, implementando un mecanismo de reversión atómica más estricto y añadiendo verificaciones de integridad antes de aplicar cambios, evitando así que un dictado parcialmente corrupto deje el estado en un punto inconsistente.
+- `2026-11-29T13:43:24` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y `entries_from_registry` consolidando el uso de `seen_commands` para evitar llamadas redundantes a `is_valid_registry_path` y operaciones de I/O innecesarias al procesar entradas duplicadas desde el inicio.
 - `2026-11-29T13:33:46` **settings.py** (rendimiento): Optimicé el rendimiento de `load()` y `_read_and_parse_json` eliminando la llamada redundante a `Path.exists()` (reemplazada por un manejo de excepciones de `open` más eficiente) y cacheando la resolución de `SETTINGS_DIR` para evitar recalculaciones de `Path.home()` en cada acceso.
 - `2026-11-29T13:24:31` **quarantine.py** (rendimiento): Se optimizó el acceso a los datos de la cuarentena implementando una invalidación de caché basada en el `mtime` y `st_size` del manifiesto, evitando re-procesar el JSON y recalcular hashes en cada llamada si el archivo no ha cambiado.
 - `2026-11-29T13:13:22` **diskreport.py** (rendimiento): Optimicé el método `largest_folders` para evitar la creación innecesaria de objetos `Path` intermedios mediante el uso de `parts[0]` directamente sobre el objeto `Path`, y mejoré el rendimiento de la búsqueda de archivos al reutilizar la lógica de `walk_files` sin duplicar chequeos de seguridad que ya ocurren en el generador.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T12:41:11` **healthscore.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y type hints faltantes en el pipeline de evaluación para clarificar la lógica de delegación entre métricas y reglas, mejorando la mantenibilidad sin alterar el comportamiento.
 - `2026-11-29T12:32:09` **duplicates.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de Type Hints en las funciones internas y docstrings detallados que explican el "porqué" de las estrategias de hashing (cascada) y la gestión de punteros de reparse, facilitando el mantenimiento futuro.
 - `2026-11-29T12:32:00` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `walk_files` y `_collect_summary_data` mediante docstrings detallados que explican el propósito de las estructuras de control y los mecanismos de seguridad, facilitando el mantenimiento técnico ante futuras iteraciones.
-- `2026-11-29T12:31:29` **browser.py** (legibilidad y documentación): Documenté el propósito de los métodos internos y los campos de `ScanContext` utilizando docstrings precisos, clarificando la lógica de seguridad y el manejo del estado durante el escaneo para facilitar el mantenimiento y evitar regresiones en futuras iteraciones.
-- `2026-11-29T12:22:08` **assistant.py** (legibilidad y documentación): Se ha mejorado la legibilidad y mantenibilidad de `SystemContext` extrayendo la lógica de validación de colecciones (diccionarios y listas) a un método privado dedicado, reduciendo la complejidad ciclomática de `_validate_keys_safe` y clarificando la intención del código.

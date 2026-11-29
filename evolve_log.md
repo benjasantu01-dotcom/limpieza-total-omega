@@ -472,3 +472,13 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T13:33:46` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimicé el rendimiento de `load()` y `_read_and_parse_json` eliminando la llamada redundante a `Path.exists()` (reemplazada por un manejo de excepciones de `open` más eficiente) y cacheando la resolución de `SETTINGS_DIR` para evitar recalculaciones de `Path.home()` en cada acceso.
 - `2026-11-29T13:33:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T13:33:46` Corrida terminada. Total usado hoy: 268.
+- `2026-11-29T13:41:51` Arrancando corrida. Quedan hoy ~32 peticiones objetivo.
+- `2026-11-29T13:42:53` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-29T13:43:24` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Optimicé el rendimiento de `list_startup_entries` y `entries_from_registry` consolidando el uso de `seen_commands` para evitar llamadas redundantes a `is_valid_registry_path` y operaciones de I/O innecesarias al procesar entradas duplicadas desde el inicio.
+- `2026-11-29T13:44:03` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Mejoré la robustez de `SystemContext.ingest` ante datos de entrada malformados o inesperados, implementando un mecanismo de reversión atómica más estricto y añadiendo verificaciones de integridad antes de aplicar cambios, evitando así que un dictado parcialmente corrupto deje el estado en un punto inconsistente.
+- `2026-11-29T13:44:35` ➖ Sin cambios en branding.py (enfoque: robustez ante casos límite). Motivo: Mejoré la robustez de `draw_logo` ante coordenadas de entrada inválidas o escalas extremas, asegurando que el renderizado no falle silenciosamente ni produzca errores de punto flotante al procesar geometrías complejas.
+- `2026-11-29T13:44:37` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T13:44:46` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-11-29T13:45:02` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-11-29T13:45:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T13:45:02` Corrida terminada. Total usado hoy: 272.

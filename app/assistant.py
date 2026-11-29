@@ -623,13 +623,10 @@ class SystemContext:
         for k, v in updates.items():
             if k in _VALIDATORS:
                 expected_type = _VALIDATORS[k].type_hint
-                # Validación estricta: asegurar que valores para int sean enteros reales
-                if expected_type is int:
-                    if not isinstance(v, int):
-                         raise ValueError(f"Tipo incorrecto en: {k}, esperado int.")
-                elif expected_type is float:
-                    if not isinstance(v, (int, float)):
-                         raise ValueError(f"Tipo incorrecto en: {k}, esperado float.")
+                if expected_type is int and not isinstance(v, int):
+                    raise ValueError(f"Tipo incorrecto en: {k}, esperado int.")
+                elif expected_type is float and not isinstance(v, (int, float)):
+                    raise ValueError(f"Tipo incorrecto en: {k}, esperado float.")
             if not _check_metric_integrity(v):
                 raise ValueError(f"Integridad fallida en: {k}")
             if isinstance(v, str) and is_protected_path(v):
@@ -641,6 +638,7 @@ class SystemContext:
                 if isinstance(k, str) and _is_safe_key(k):
                     setattr(self, k, v)
             self.analyzed = True
+            # Limpiar caché de propiedades computadas para forzar recálculo
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:

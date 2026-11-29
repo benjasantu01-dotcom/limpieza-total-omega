@@ -566,14 +566,11 @@ def list_startup_entries() -> StartupEntries:
     results: StartupEntries = []
     
     for entry in entries_from_folders():
-        if entry._norm_key not in seen_cmds:
-            seen_cmds.add(entry._norm_key)
-            results.append(entry)
+        seen_cmds.add(entry._norm_key)
+        results.append(entry)
             
     for entry in entries_from_registry(seen_commands=seen_cmds):
-        if entry._norm_key not in seen_cmds:
-            seen_cmds.add(entry._norm_key)
-            results.append(entry)
+        results.append(entry)
             
     _FULL_SCAN_CACHE = results
     return _FULL_SCAN_CACHE
