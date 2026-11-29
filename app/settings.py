@@ -102,6 +102,7 @@ __all__ = [
     "assistant_enabled", "describe",
 ]
 
+@lru_cache(maxsize=1)
 def _get_default_settings_dir() -> Path:
     """Obtiene la ruta predeterminada de configuración, fallback a CWD si falla home."""
     try:
@@ -417,20 +418,16 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
     """
     for attempt in range(3):
         try:
-            if not file_path.exists(): return None
-            st_initial = file_path.stat()
-            if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
-            
+            # Optimizamos evitando file_path.exists() (IO redundante)
             with open(file_path, "rb") as f:
-                st_check = os.fstat(f.fileno())
-                # Verificación TOCTOU: confirmar que no cambió el archivo entre stat y open
-                if st_check.st_ino != st_initial.st_ino or st_check.st_size != st_initial.st_size: return None
+                st_initial = os.fstat(f.fileno())
+                if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
                 
                 content = f.read()
                 data = json.loads(content.decode("utf-8"))
                 
                 if not _validate_structure(data): return None
-                return data, st_check
+                return data, st_initial
         except (json.JSONDecodeError, UnicodeDecodeError, MemoryError, IOError, OSError, PermissionError):
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
@@ -464,8 +461,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     """Carga configuraciones con caché eficiente, validando metadatos de archivo."""
     primary_path = settings_path(custom_base)
     try:
-        if not primary_path.exists(): return dict(DEFAULTS) # type: ignore
-        
+        # Usamos try-except para verificar existencia implícitamente
         st = primary_path.stat()
         key_id = str(primary_path.absolute())
         

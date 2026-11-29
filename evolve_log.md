@@ -464,3 +464,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-11-29T13:24:31` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Se optimizó el acceso a los datos de la cuarentena implementando una invalidación de caché basada en el `mtime` y `st_size` del manifiesto, evitando re-procesar el JSON y recalcular hashes en cada llamada si el archivo no ha cambiado.
 - `2026-11-29T13:24:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-29T13:24:31` Corrida terminada. Total usado hoy: 264.
+- `2026-11-29T13:31:35` Arrancando corrida. Quedan hoy ~36 peticiones objetivo.
+- `2026-11-29T13:31:55` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 100): unterminated string literal (detected at line 100)
+- `2026-11-29T13:32:07` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-29T13:33:04` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 1400): invalid syntax
+- `2026-11-29T13:33:30` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._is_relevant_extension
+- `2026-11-29T13:33:46` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimicé el rendimiento de `load()` y `_read_and_parse_json` eliminando la llamada redundante a `Path.exists()` (reemplazada por un manejo de excepciones de `open` más eficiente) y cacheando la resolución de `SETTINGS_DIR` para evitar recalculaciones de `Path.home()` en cada acceso.
+- `2026-11-29T13:33:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-29T13:33:46` Corrida terminada. Total usado hoy: 268.
