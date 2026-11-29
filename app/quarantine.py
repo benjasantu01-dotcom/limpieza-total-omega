@@ -410,12 +410,16 @@ def _validate_file_for_unlink(path: Path, expected_hash: Optional[str], expected
 @retry_io
 def _safe_unlink(path: Path, expected_hash: Optional[str] = None, expected_inode: Inode = 0, expected_device: DeviceId = 0) -> bool:
     """Elimina archivo asegurando integridad previa y sincronización post-borrado."""
-    if not path or not path.exists() or not path.is_file(): return True
+    if not path or not path.exists(): return True
+    if not path.is_file(): return False
     if not is_safe_to_modify(path): return False
     _check_for_reparse_points(path)
     _validate_file_for_unlink(path, expected_hash, expected_inode, expected_device)
     parent: Path = path.parent
-    path.unlink()
+    try:
+        path.unlink()
+    except (FileNotFoundError, OSError):
+        return not path.exists()
     if parent.exists():
         _sync_directory(parent)
     return not path.exists()
@@ -957,6 +961,8 @@ def purge_item(item_id: str, base: PathLike = DEFAULT_QUARANTINE_DIR) -> bool:
 
 def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
     """Validación helper para purgado masivo."""
+    if not file_path.exists():
+        return True
     try:
         _validate_file_for_unlink(file_path, item.sha256, item.file_inode, item.device_id)
         return _safe_unlink(file_path, expected_hash=item.sha256, expected_inode=item.file_inode, expected_device=item.device_id)

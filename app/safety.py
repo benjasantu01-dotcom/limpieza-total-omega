@@ -173,6 +173,15 @@ class SafetyGuard:
             self._descriptor_cache = SecurityDescriptor.from_path(self.path_str)
         return self._descriptor_cache
 
+def _is_file_accessible_with_retry(path_str: str, require_write: bool = False, retries: int = 2) -> bool:
+    """Comprueba accesibilidad con backoff simple para bloqueos transitorios."""
+    for i in range(retries + 1):
+        if _is_file_accessible(path_str, require_write):
+            return True
+        if i < retries:
+            time.sleep(0.05 * (2 ** i))
+    return False
+
 @lru_cache(maxsize=1024)
 def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
     """Comprueba si el sistema de archivos permite abrir el archivo solicitado."""
@@ -354,7 +363,7 @@ class SecurityDescriptor(NamedTuple):
             risk_flags = (Win32Attr.HIDDEN | Win32Attr.SYSTEM | Win32Attr.OFFLINE | 
                           Win32Attr.TEMPORARY | Win32Attr.REPARSE_POINT)
             is_protected = bool(attrs & risk_flags) or _is_file_owned_by_system(clean_path)
-            is_in_use = is_protected or not _is_file_accessible(clean_path)
+            is_in_use = is_protected or not _is_file_accessible_with_retry(clean_path)
             
             return cls(
                 attrs=attrs,
@@ -1174,7 +1183,7 @@ def _validate_security_descriptor_attributes(sd: SecurityDescriptor) -> None:
     if sd.is_reparse:
         raise UnsafePathError("Protección: Redirección no autorizada.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
     if sd.has_flag(Win32Attr.SPARSE_FILE):
-        raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationErrorCode.INTEGRITY)
+        raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
 
 def _check_container_permissions(target_path: Path) -> None:
     """Verifica que el directorio contenedor sea escribible."""
@@ -1197,7 +1206,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
@@ -1226,7 +1235,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
         if _get_from_cache(f"sec_{file_id}") == "fail":
             raise UnsafePathError("Acceso bloqueado: ruta insegura.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY)
         
-        if not _is_file_accessible(ctx.path_str, require_write=True):
+        if not _is_file_accessible_with_retry(ctx.path_str, require_write=True):
             raise UnsafePathError("Archivo bloqueado por otro proceso.", SafetyValidationErrorCode.FILE_IN_USE, SafetyValidationCategory.INTEGRITY)
         
         if _is_volume_shadow_copy(ctx.path_str):

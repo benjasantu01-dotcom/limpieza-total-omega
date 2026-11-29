@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Mejoras aceptadas: **193** (38.3% de aceptación)
 - Rechazadas por tests: 20
-- Rechazadas por guardia de seguridad: 68
+- Rechazadas por guardia de seguridad: 69
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 209
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-27 | 30 | 3 | 10 | 4 | 39 |
+| 2026-11-27 | 30 | 3 | 10 | 4 | 35 |
 | 2026-11-28 | 130 | 15 | 47 | 9 | 149 |
-| 2026-11-29 | 30 | 2 | 11 | 4 | 21 |
+| 2026-11-29 | 33 | 2 | 12 | 4 | 21 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **47**
 - manejo de errores y validación de entradas: **42**
 - rendimiento: **36**
+- robustez ante casos límite: **35**
 - seguridad defensiva: **33**
-- robustez ante casos límite: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **20**
+- `safety.py`: **21**
 - `diskreport.py`: **20**
 - `healthscore.py`: **20**
-- `quarantine.py`: **18**
+- `quarantine.py`: **19**
 - `assistant.py`: **17**
+- `scanner.py`: **15**
 - `duplicates.py`: **14**
 - `organizer.py`: **14**
-- `scanner.py`: **14**
 - `settings.py`: **14**
 - `branding.py`: **12**
 - `startup.py`: **12**
@@ -46,6 +46,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-29T03:03:35` **scanner.py** (robustez ante casos límite): Se ha mejorado `_get_canonical_path` para prevenir la resolución de rutas UNC mediante una verificación estricta de prefijos y se ha añadido un manejo robusto de rutas con caracteres nulos (`\0`) que podrían causar comportamientos inesperados en las APIs de C subyacentes, reforzando la resiliencia ante entradas mal formadas.
+- `2026-11-29T03:03:15` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante estados inconsistentes de archivos mediante la implementación de `_is_file_accessible_with_retry`, que maneja el error de "archivo en uso" mediante un breve *backoff* exponencial, mitigando bloqueos transitorios por procesos de indexación o antivirus que acceden al archivo justo antes que nosotros.
+- `2026-11-29T03:01:57` **quarantine.py** (robustez ante casos límite): Mejora la robustez de `_safe_unlink` y `_is_item_purgable` añadiendo un manejo de excepciones explícito y una verificación de existencia previa al borrado para evitar condiciones de carrera (Race Conditions) y errores de sistema cuando el archivo ya ha sido eliminado por procesos externos o limpieza manual.
 - `2026-11-29T02:53:29` **organizer.py** (robustez ante casos límite): Se introdujo una validación de profundidad y de existencia de atributos para las rutas de destino en `_can_move_file` y `stage_for_review`, además de asegurar que la carpeta de revisión no sea un punto de reanálisis (Junction), mejorando la robustez frente a intentos de inyección de rutas externas o malformadas.
 - `2026-11-29T02:53:09` **memory.py** (robustez ante casos límite): Se reforzó la robustez de `trim_working_set` y las interacciones con la API mediante la verificación explícita de `EmptyWorkingSet` en `psapi` antes de su invocación, evitando posibles `AttributeError` o bloqueos si la función no está expuesta en la versión de Windows, y se estandarizó la limpieza del handle.
 - `2026-11-29T02:51:37` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `SystemMetrics` ante asignaciones de atributos inesperados y el manejo de inicialización, asegurando que cualquier intento de inyectar datos inválidos sea capturado y validado mediante la lógica de `__setattr__`.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T02:10:45` **duplicates.py** (rendimiento): Se optimizó el rendimiento del escaneo al sustituir la llamada recursiva a `os.path.getsize` (que requiere abrir/acceder al archivo) por la información ya disponible en el objeto `DirEntry` del iterador `os.scandir`, evitando llamadas innecesarias al sistema de archivos para cada archivo encontrado.
 - `2026-11-29T02:01:48` **diskreport.py** (rendimiento): Se optimizó el proceso de recolección de estadísticas evitando el cálculo redundante de `path.relative_to(root)` en cada iteración dentro de `largest_folders` y mejorando la eficiencia de `walk_files` al reducir llamadas repetitivas a `Path()` dentro del bucle.
 - `2026-11-29T01:51:58` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a los métodos privados y clarificando las responsabilidades de las clases `_SettingsManager` y `_Validators` para facilitar el mantenimiento y la auditoría del código.
-- `2026-11-29T01:51:29` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de las heurísticas mediante docstrings estructurados (que clarifican el "porqué" de cada detección) y se ha extraído la lógica de decisión de `Scanner.process_entry` a un método privado `_should_process_file` para separar la responsabilidad de filtrado de la de navegación.
-- `2026-11-29T01:50:59` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings de estilo Google a las funciones críticas de validación de seguridad para clarificar el flujo de control y las precondiciones de integridad.
-- `2026-11-29T01:41:32` **quarantine.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_write_temp_to_final` para extraer la lógica de escritura y validación en pasos más claros, añadiendo además type hints faltantes y docstrings explicativos sobre el flujo de protección contra condiciones de carrera (TOCTOU).

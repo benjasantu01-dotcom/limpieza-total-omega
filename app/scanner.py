@@ -105,8 +105,10 @@ def _cached_is_protected(path_str: str) -> bool:
         return True
 
 def _get_canonical_path(path_str: str) -> str:
-    """Normaliza una ruta a su forma absoluta y verifica que no exceda los límites del SO, rechazando entradas maliciosas."""
-    if not isinstance(path_str, str) or not path_str or "\0" in path_str:
+    """Normaliza una ruta a su forma absoluta, validando que no sea UNC, no contenga null bytes y respete límites de longitud."""
+    if not isinstance(path_str, str) or not path_str:
+        return ""
+    if "\0" in path_str:
         return ""
     try:
         if UNC_PATH_RE.match(path_str):
