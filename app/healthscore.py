@@ -49,6 +49,7 @@ _BLOCKED_TERMS: Final[frozenset[str]] = frozenset([
 _MAX_MSG_LEN: Final[int] = 128
 
 # Límites físicos para validar la integridad de las métricas recibidas (Inmutables)
+# Se definen rangos aceptables para evitar que datos corruptos degraden el cálculo del score.
 _METRIC_LIMITS: Final[MappingProxyType[str, Tuple[float, float]]] = MappingProxyType({
     "junk_mb": (0.0, 1048576.0),
     "duplicate_mb": (0.0, 1048576.0),
@@ -76,7 +77,11 @@ def _is_finite_numeric(val: Any) -> bool:
     return math.isfinite(float(val))
 
 def _validate_numeric(value: Any, default: float, min_val: float, max_val: float) -> float:
-    """Aplica límites físicos: Recorta valores fuera de rango para evitar desbordes en el cálculo."""
+    """
+    Aplica límites físicos: Recorta valores fuera de rango.
+    Esta función previene que valores extremos causen comportamientos inesperados 
+    en las funciones de normalización.
+    """
     try:
         val = float(value) if value is not None else default
         if not math.isfinite(val): return default
@@ -99,10 +104,8 @@ def _is_potentially_unsafe(text: str) -> bool:
 
 def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
     """
-    Interceptor de salida para funciones de scoring.
-    Garantiza que cualquier error matemático (división por cero) o valor fuera de 
-    rango se transforme en una puntuación neutra (0.0), protegiendo la integridad 
-    del cálculo del score total.
+    Interceptor para funciones de scoring. Garantiza que errores matemáticos 
+    (división por cero, NaN) resulten en un score neutro (0.0) en lugar de fallar.
     """
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> float:
@@ -115,9 +118,8 @@ def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
 
 def _guard_metric_access(func: Callable[[Any, str, Any], Any]) -> Callable[[Any, str, Any], Any]:
     """
-    Interceptor de acceso a datos.
-    Previene la consulta de atributos arbitrarios en SystemMetrics, limitando el 
-    acceso estrictamente a las métricas definidas en _ALL_METRICS.
+    Interceptor de acceso a datos. Limita el acceso a los atributos 
+    definidos en _ALL_METRICS para evitar consultas a atributos internos.
     """
     @wraps(func)
     def wrapper(instance: Any, field_name: str, default: Any = 0.0) -> Any:
@@ -134,10 +136,10 @@ def _is_sensitive_input(data: Any) -> bool:
 
 def _sanitize_msg(msg: str | Any) -> str:
     """
-    Limpieza profunda de mensajes.
+    Limpieza profunda de mensajes para la interfaz:
     1. Normaliza caracteres (NFKC).
     2. Aplica filtro de inyección (caracteres de control).
-    3. Trunca al límite de seguridad y filtra términos sensibles.
+    3. Trunca y filtra términos sensibles para evitar fugas de datos.
     """
     if not isinstance(msg, str): return ""
     if len(msg) > (_MAX_MSG_LEN * 2) or _is_potentially_unsafe(msg): return ""
@@ -170,14 +172,14 @@ class Grade(Enum):
         return cls._get_letter(float(score))
 
 class RecommendationRule(NamedTuple):
-    """Regla lógica que emite una recomendación según el estado de las métricas."""
+    """Regla lógica: decide si emitir una recomendación según el umbral de una métrica."""
     area: MetricKey
     threshold: float
     msg_factory: Callable[[SystemMetrics], str]
     is_triggered: Callable[[SystemMetrics, NormalizedRatio], bool]
 
 class PipelineEntry(NamedTuple):
-    """Define un nodo de procesamiento: cómo puntuar un área y qué reglas aplicar."""
+    """Define un nodo de procesamiento: qué área procesa y cómo la evalúa."""
     area: MetricKey
     weight: int
     scorer: Scorer
@@ -203,7 +205,7 @@ WEIGHTS: Final[MappingProxyType[str, int]] = MappingProxyType({
 # --- Scorers: Normalización de métricas ---
 
 def create_linear_scorer(limit: float, inverse: bool = True) -> Callable[[float], NormalizedRatio]:
-    """Factory: genera una función que mapea una magnitud a un ratio [0, 1]."""
+    """Factory: genera un scorer lineal que convierte magnitudes en un ratio [0, 1]."""
     safe_limit = float(limit) if limit > 1e-6 else 1.0
     
     @lru_cache(maxsize=32)
@@ -282,9 +284,8 @@ class SystemMetrics:
     """
     Contenedor inmutable (estructuralmente) de telemetría del sistema.
     
-    Almacena datos crudos del sistema y asegura su integridad mediante 
-    validaciones en __post_init__ y __setattr__. Cada instancia actúa 
-    como la fuente única de verdad para las funciones del Pipeline.
+    Almacena datos crudos y asegura su integridad mediante validaciones estrictas
+    en cada asignación. Es la única fuente de datos para el motor de scoring.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -297,14 +298,13 @@ class SystemMetrics:
     _is_valid: bool = field(init=False, default=True)
 
     def __post_init__(self) -> None: 
-        # Inicializa campos asegurando que cada uno pase el filtro de límites físicos
         for f in _ALL_METRICS:
             val = getattr(self, f, 0.0)
             self._set_validated_field(f, val)
         self.validate()
 
     def _set_validated_field(self, name: str, value: Any) -> None:
-        """Fuerza el recorte de valores dentro de los rangos físicos configurados."""
+        """Aplica límites físicos al asignar un campo."""
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
         clean_val = _validate_numeric(value, 0.0, *limits)
         super().__setattr__(name, clean_val)
@@ -321,16 +321,16 @@ class SystemMetrics:
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
-        """Lectura protegida que retorna valor si existe, o el default."""
+        """Retorna el valor de una métrica si es válida, caso contrario el default."""
         return getattr(self, field_name, default)
 
     def get_clamped_metric(self, field_name: str) -> float:
-        """Recupera la métrica asegurando el rango físico correcto."""
+        """Recupera la métrica garantizando que esté dentro del rango físico configurado."""
         limits = _METRIC_LIMITS.get(field_name, (0.0, 0.0))
         return _validate_numeric(self.safe_get(field_name, 0.0), 0.0, *limits)
 
     def validate(self) -> None:
-        """Marca internamente si la instancia contiene datos numéricos válidos."""
+        """Valida que todos los campos críticos sean números finitos."""
         valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
         super().__setattr__("_is_valid", valid)
 
@@ -340,7 +340,7 @@ class SystemMetrics:
 
 @dataclass
 class HealthResult:
-    """Resultado final consolidado tras ejecutar el Pipeline de salud."""
+    """Resultado final del Pipeline: score (0-100), nota, desglose y recomendaciones."""
     score: int = 0
     grade: str = "F"
     breakdown: Dict[MetricKey, ScoreContribution] = field(default_factory=dict)
@@ -352,10 +352,7 @@ class HealthResult:
 def grade_for_score(score: float | int) -> str: return Grade.from_score(score)
 
 def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEntry, ScoreContribution, RecommendationList]]:
-    """
-    Generador eficiente que procesa cada nodo del pipeline bajo demanda,
-    con validaciones de tipo para asegurar robustez en el procesamiento.
-    """
+    """Generador secuencial que ejecuta cada nodo del pipeline y calcula contribuciones."""
     for entry in PIPELINE_DEFINITIONS:
         try:
             ratio: NormalizedRatio = entry.scorer(metrics)
@@ -372,7 +369,10 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
             continue
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
-    """Motor principal: coordina la ejecución secuencial del Pipeline optimizada."""
+    """
+    Coordina la ejecución completa del Pipeline.
+    Calcula el puntaje final basado en la suma ponderada de cada área evaluada.
+    """
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
@@ -399,13 +399,13 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
 
 @lru_cache(maxsize=128)
 def _render_bar(points: int, max_val: int) -> str:
-    """Genera representación visual simple para los reportes de salud."""
+    """Crea una representación visual (barra de caracteres) de la puntuación."""
     if max_val <= 0: return ""
     progress = max(0, min(points, max_val))
     return "#" * progress + "." * (max_val - progress)
 
 def summarize(result: HealthResult | None) -> List[str]:
-    """Formatea el resultado en una lista de strings lista para impresión o UI."""
+    """Formatea el resultado de HealthResult para visualización en la UI."""
     if result is None or not isinstance(result, HealthResult):
         return ["Error: Informe no disponible."]
     
