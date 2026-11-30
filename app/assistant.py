@@ -133,6 +133,15 @@ def _check_metric_integrity(val: Any) -> bool:
     """Verifica si el valor es un número real, finito y no un booleano."""
     return isinstance(val, (int, float)) and not isinstance(val, bool) and not _is_nan_or_inf(val)
 
+def _sanitize_config_value(val: Any, min_val: float = 0.0) -> float:
+    """Asegura que un valor sea numérico, finito y al menos igual al mínimo."""
+    if not _check_metric_integrity(val): return min_val
+    try:
+        fval = float(val)
+        return max(min_val, fval)
+    except (ValueError, TypeError):
+        return min_val
+
 def _is_safe_numeric_context(val: Any) -> bool:
     """Valida rango de seguridad para prevenir desbordamientos numéricos y valores prohibidos."""
     if not _check_metric_integrity(val): return False
@@ -539,7 +548,7 @@ class SystemContext:
             validated = _is_valid_numeric_update(val, spec)
             if validated is None: return None
             
-            return int(validated) if spec.type_hint is int else validated
+            return int(validated) if spec.type_hint is int else _sanitize_config_value(validated)
         except (KeyError, AttributeError, TypeError):
             return None
 

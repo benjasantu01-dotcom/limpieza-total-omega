@@ -1347,3 +1347,12 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T05:22:50` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._parse_as_type
 - `2026-11-30T05:22:50` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T05:22:50` Corrida terminada. Total usado hoy: 128.
+- `2026-11-30T05:29:33` Arrancando corrida. Quedan hoy ~172 peticiones objetivo.
+- `2026-11-30T05:29:59` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T05:30:33` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
+- `2026-11-30T05:30:54` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T05:31:39` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Mejoré la robustez de `SystemContext` ante posibles valores inconsistentes en la configuración mediante un método de limpieza (`_sanitize_config_value`) y asegurando que las métricas flotantes no sean negativas antes de ser persistidas, evitando así que una configuración corrupta o una lectura errónea de datos externos inyecten estados ilógicos en el motor de razonamiento.
+- `2026-11-30T05:32:08` ➖ Sin cambios en branding.py (enfoque: robustez ante casos límite). Motivo: Se introdujo una validación robusta de rutas en `save_logo_svg` utilizando `is_safe_to_modify` antes de cualquier operación de escritura, previniendo errores de sistema al intentar crear directorios o archivos en rutas protegidas.
+- `2026-11-30T05:32:20` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T05:32:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T05:32:20` Corrida terminada. Total usado hoy: 132.
