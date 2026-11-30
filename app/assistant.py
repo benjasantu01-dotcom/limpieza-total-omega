@@ -171,12 +171,11 @@ def _get_safe_attr(obj: Any, name: str, default: Any = None) -> Any:
     try:
         if not hasattr(obj, name): return default
         val: Any = getattr(obj, name, default)
-        if isinstance(val, (Path, type, Callable)): return default
-        if isinstance(val, (int, float, str, bool)) and not isinstance(val, bool):
-            if isinstance(val, str) and is_protected_path(val):
-                return default
-            return val
-        return default
+        # Reforzamos el chequeo de tipos permitidos para evitar inyección de estructuras
+        if not isinstance(val, (int, float, str)): return default
+        if isinstance(val, str) and is_protected_path(val):
+            return default
+        return val
     except (AttributeError, Exception):
         return default
 
@@ -618,6 +617,7 @@ class SystemContext:
             raise ValueError("Contexto: actualización vacía.")
             
         for k, v in updates.items():
+            # Verificación estricta de tipos de entrada para prevenir inyección
             if k in _VALIDATORS:
                 expected_type = _VALIDATORS[k].type_hint
                 if expected_type is int and not isinstance(v, int):
@@ -633,6 +633,9 @@ class SystemContext:
         try:
             for k, v in updates.items():
                 if isinstance(k, str) and _is_safe_key(k):
+                    # Solo permitir que se inyecten escalares seguros
+                    if not isinstance(v, (int, float, str, bool)):
+                        continue
                     setattr(self, k, v)
             self.analyzed = True
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):

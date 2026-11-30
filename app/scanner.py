@@ -267,6 +267,9 @@ class Scanner:
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
         try:
+            # Validación adicional: asegurar que la ruta no sea protegida antes de continuar
+            if _cached_is_protected(norm_path):
+                return
             st = entry.stat(follow_symlinks=False)
             node_id = (st.st_dev, st.st_ino)
             if depth >= SCAN_LIMITS.max_recursion_depth or node_id in visited:
