@@ -248,7 +248,7 @@ def score_duplicates(duplicate_mb: float | int) -> NormalizedRatio: return _DUP_
 @lru_cache(maxsize=16)
 def score_startup(startup_count: int | float) -> NormalizedRatio: return _STARTUP_SCORER(float(startup_count))
 
-# --- Implementación del Pipeline ---
+# --- Adaptadores de Pipeline ---
 
 def _msg_security(m: SystemMetrics) -> str: return _sanitize_msg(f"Riesgos de seguridad detectados: {m.safe_get('suspicious_count')}.")
 def _msg_disk(m: SystemMetrics) -> str: return _sanitize_msg(f"Espacio libre en disco bajo: {m.safe_get('disk_free_percent', 100.0):.1f} porciento.")
@@ -261,20 +261,20 @@ def _check_low(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_TH
 def _check_med(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_MED
 def _check_high(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_HIGH
 
-def _pipe_security(m: SystemMetrics) -> NormalizedRatio: return score_security(m.safe_get('suspicious_count'), m.safe_get('suspicious_warnings'))
-def _pipe_disk(m: SystemMetrics) -> NormalizedRatio: return score_disk(m.safe_get('disk_free_percent', 100.0))
-def _pipe_memory(m: SystemMetrics) -> NormalizedRatio: return score_memory(m.safe_get('memory_available_percent', 100.0))
-def _pipe_junk(m: SystemMetrics) -> NormalizedRatio: return score_junk(m.safe_get('junk_mb', 0.0))
-def _pipe_duplicates(m: SystemMetrics) -> NormalizedRatio: return score_duplicates(m.safe_get('duplicate_mb', 0.0))
-def _pipe_startup(m: SystemMetrics) -> NormalizedRatio: return score_startup(m.safe_get('startup_count', 0))
+def _adapt_security(m: SystemMetrics) -> NormalizedRatio: return score_security(m.safe_get('suspicious_count'), m.safe_get('suspicious_warnings'))
+def _adapt_disk(m: SystemMetrics) -> NormalizedRatio: return score_disk(m.safe_get('disk_free_percent', 100.0))
+def _adapt_memory(m: SystemMetrics) -> NormalizedRatio: return score_memory(m.safe_get('memory_available_percent', 100.0))
+def _adapt_junk(m: SystemMetrics) -> NormalizedRatio: return score_junk(m.safe_get('junk_mb', 0.0))
+def _adapt_duplicates(m: SystemMetrics) -> NormalizedRatio: return score_duplicates(m.safe_get('duplicate_mb', 0.0))
+def _adapt_startup(m: SystemMetrics) -> NormalizedRatio: return score_startup(m.safe_get('startup_count', 0))
 
 PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
-    PipelineEntry("seguridad", 30, _pipe_security, (RecommendationRule("seguridad", WARN_THRESHOLD_HIGH, _msg_security, _check_high),), "Seguridad  "),
-    PipelineEntry("disco", 20, _pipe_disk, (RecommendationRule("disco", WARN_THRESHOLD_LOW, _msg_disk, _check_low),), "Disco      "),
-    PipelineEntry("memoria", 18, _pipe_memory, (RecommendationRule("memoria", WARN_THRESHOLD_LOW, _msg_memory, _check_low),), "Memoria    "),
-    PipelineEntry("basura", 14, _pipe_junk, (RecommendationRule("basura", WARN_THRESHOLD_MED, _msg_junk, _check_med),), "Basura     "),
-    PipelineEntry("duplicados", 10, _pipe_duplicates, (RecommendationRule("duplicados", WARN_THRESHOLD_MED, _msg_duplicates, _check_med),), "Duplicados "),
-    PipelineEntry("arranque", 8, _pipe_startup, (RecommendationRule("arranque", WARN_THRESHOLD_LOW, _msg_startup, _check_low),), "Arranque   "),
+    PipelineEntry("seguridad", 30, _adapt_security, (RecommendationRule("seguridad", WARN_THRESHOLD_HIGH, _msg_security, _check_high),), "Seguridad  "),
+    PipelineEntry("disco", 20, _adapt_disk, (RecommendationRule("disco", WARN_THRESHOLD_LOW, _msg_disk, _check_low),), "Disco      "),
+    PipelineEntry("memoria", 18, _adapt_memory, (RecommendationRule("memoria", WARN_THRESHOLD_LOW, _msg_memory, _check_low),), "Memoria    "),
+    PipelineEntry("basura", 14, _adapt_junk, (RecommendationRule("basura", WARN_THRESHOLD_MED, _msg_junk, _check_med),), "Basura     "),
+    PipelineEntry("duplicados", 10, _adapt_duplicates, (RecommendationRule("duplicados", WARN_THRESHOLD_MED, _msg_duplicates, _check_med),), "Duplicados "),
+    PipelineEntry("arranque", 8, _adapt_startup, (RecommendationRule("arranque", WARN_THRESHOLD_LOW, _msg_startup, _check_low),), "Arranque   "),
 )
 
 _NORMALIZATION_BASE: Final[int] = sum(p.weight for p in PIPELINE_DEFINITIONS if p.weight > 0) or 1
