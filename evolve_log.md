@@ -1015,3 +1015,9 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-11-30T14:42:28` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
 - `2026-11-30T14:42:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T14:42:28` Corrida terminada. Total usado hoy: 348.
+- `2026-11-30T14:50:16` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-30T14:51:05` ➖ Sin cambios en quarantine.py (enfoque: robustez ante casos límite). Motivo: Mejoré la robustez de `quarantine_file` ante condiciones de carrera (TOCTOU) y fallos en sistemas con alta carga de I/O, moviendo la validación del directorio base y el chequeo de espacio al principio de la operación y asegurando que las excepciones en `_atomic_isolate_file` dejen el estado del sistema limpio mediante un bloque `finally` o validación post-fallo.
+- `2026-11-30T14:51:35` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-11-30T14:51:35` Tope duro de presupuesto alcanzado en medio de la corrida. Freno.
+- `2026-11-30T14:51:35` Rotación — metrics: 2 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T14:51:35` Corrida terminada. Total usado hoy: 350.
