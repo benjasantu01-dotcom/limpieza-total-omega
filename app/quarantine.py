@@ -742,7 +742,8 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
     try:
         _perform_secure_copy(source_path, temp_path, source_hash)
         
-        if dest_path.exists(): raise FileExistsError("Colisión destino.")
+        # Re-verificar colisión después de copiar (TOCTOU)
+        if dest_path.exists(): raise FileExistsError("Colisión destino detectada durante el commit.")
         if not is_safe_to_modify(dest_path.parent): raise UnsafePathError("Destino inseguro.")
         if temp_path.lstat().st_nlink != 1: raise UnsafePathError("Integridad temporal.")
         

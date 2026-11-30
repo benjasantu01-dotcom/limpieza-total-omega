@@ -918,3 +918,11 @@ assert not True
 - `2026-11-30T01:17:03` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Mejoré la robustez de `trim_working_set` y las operaciones con `psapi` validando explícitamente la integridad de los *handles* y la disponibilidad de las funciones de la API antes de su ejecución, evitando errores de segmentación o llamadas nulas en casos donde el sistema operativo no proporcione los símbolos de las funciones (ej. entornos restringidos o versiones de Windows con APIs bloqueadas).
 - `2026-11-30T01:17:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T01:17:03` Corrida terminada. Total usado hoy: 32.
+- `2026-11-30T01:24:54` Arrancando corrida. Quedan hoy ~268 peticiones objetivo.
+- `2026-11-30T01:24:58` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T01:25:26` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-11-30T01:26:13` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se reforzó `_atomic_isolate_file` para prevenir una condición de carrera (TOCTOU) crítica al verificar la existencia del archivo de destino y la consistencia del sistema de archivos mediante una re-validación tras la creación del archivo temporal, asegurando que el estado del sistema no haya cambiado durante la operación de copia.
+- `2026-11-30T01:26:31` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 108): unterminated string literal (detected at line 108)
+- `2026-11-30T01:27:14` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 1398): invalid syntax
+- `2026-11-30T01:27:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T01:27:14` Corrida terminada. Total usado hoy: 36.
