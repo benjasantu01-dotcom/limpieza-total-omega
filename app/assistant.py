@@ -640,16 +640,18 @@ class SystemContext:
                 if not spec.is_valid_type(v): raise TypeError(f"Tipo inválido para {k}")
             if isinstance(v, str) and is_protected_path(v): raise ValueError(f"Ruta protegida en {k}")
 
+        # Guardado del estado previo para reversión atómica
         original_state = {k: getattr(self, k) for k in updates if hasattr(self, k)}
         try:
             for k, v in updates.items():
                 if isinstance(k, str) and _is_safe_key(k):
                     setattr(self, k, v)
             self.analyzed = True
+            # Limpieza forzada de caches para forzar recálculo
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
-            # Reversión atómica en caso de error
+            # Reversión ante cualquier error en la mutación
             for k, v in original_state.items(): setattr(self, k, v)
             logging.error(f"Falla en _apply_updates, estado revertido: {e}")
             raise

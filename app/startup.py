@@ -163,8 +163,11 @@ class StartupEntry:
         return result
 
     def _is_file_accessible(self, path: Path) -> bool:
-        """Verifica existencia y legibilidad sin abrir el archivo ni provocar bloqueos de sistema."""
+        """Verifica existencia, legibilidad y localicidad de la ruta."""
         try:
+            # Proteccion ante rutas UNC o remotas no seguras para escaneo local
+            if not path.is_absolute() or str(path).startswith(r"\\"):
+                return False
             st = path.stat()
             return (
                 not path.is_symlink() and
@@ -197,6 +200,7 @@ class StartupEntry:
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
             
+            # Verificación adicional para asegurar que la resolución no sea a una ruta de red
             if resolved.parts and resolved.parts[0].startswith(r"\\"):
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False

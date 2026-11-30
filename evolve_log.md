@@ -612,3 +612,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T10:27:21` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Se mejoró la resiliencia en la lectura y escritura del archivo de configuración añadiendo una normalización de la ruta `SETTINGS_DIR` para prevenir colisiones por diferencias de codificación o formatos de ruta (uso de `resolve()` y `expanduser()`), además de asegurar que `_MANAGER` maneje correctamente rutas inexistentes antes de realizar operaciones de disco.
 - `2026-11-30T10:27:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T10:27:21` Corrida terminada. Total usado hoy: 248.
+- `2026-11-30T10:35:22` Arrancando corrida. Quedan hoy ~52 peticiones objetivo.
+- `2026-11-30T10:35:56` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Se ha añadido un chequeo de integridad en `_is_file_accessible` para detectar rutas de red (UNC) y dispositivos, garantizando que solo se procesen archivos locales mediante `is_absolute()` y la ausencia de prefijos UNC, protegiendo al motor de escaneo ante la potencial lentitud o errores de conexión en unidades mapeadas.
+- `2026-11-30T10:36:40` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se reforzó la seguridad de `SystemContext` en la ingestión de datos: ahora `ingest` y `_apply_updates` garantizan una reversión atómica ante cualquier falla o valor no autorizado, evitando dejar el objeto en un estado inconsistente o parcialmente modificado.
+- `2026-11-30T10:37:12` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-11-30T10:37:23` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T10:37:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T10:37:23` Corrida terminada. Total usado hoy: 252.

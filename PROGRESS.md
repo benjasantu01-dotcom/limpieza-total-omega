@@ -6,30 +6,30 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Mejoras aceptadas: **194** (38.5% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 85
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 198
+- Sin respuesta de la IA (error o límite): 195
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 102 | 5 | 38 | 7 | 104 |
-| 2026-11-30 | 90 | 6 | 47 | 11 | 94 |
+| 2026-11-29 | 102 | 5 | 38 | 7 | 100 |
+| 2026-11-30 | 92 | 6 | 48 | 11 | 95 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
 - manejo de errores y validación de entradas: **36**
 - rendimiento: **36**
-- robustez ante casos límite: **35**
-- seguridad defensiva: **34**
+- robustez ante casos límite: **36**
+- seguridad defensiva: **35**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **20**
+- `assistant.py`: **21**
 - `quarantine.py`: **18**
 - `diskreport.py`: **17**
 - `duplicates.py`: **17**
@@ -38,13 +38,15 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **15**
 - `safety.py`: **15**
 - `scanner.py`: **15**
-- `startup.py`: **14**
+- `startup.py`: **15**
 - `organizer.py`: **12**
 - `branding.py`: **10**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T10:36:40` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de `SystemContext` en la ingestión de datos: ahora `ingest` y `_apply_updates` garantizan una reversión atómica ante cualquier falla o valor no autorizado, evitando dejar el objeto en un estado inconsistente o parcialmente modificado.
+- `2026-11-30T10:35:56` **startup.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_is_file_accessible` para detectar rutas de red (UNC) y dispositivos, garantizando que solo se procesen archivos locales mediante `is_absolute()` y la ausencia de prefijos UNC, protegiendo al motor de escaneo ante la potencial lentitud o errores de conexión en unidades mapeadas.
 - `2026-11-30T10:27:21` **settings.py** (robustez ante casos límite): Se mejoró la resiliencia en la lectura y escritura del archivo de configuración añadiendo una normalización de la ruta `SETTINGS_DIR` para prevenir colisiones por diferencias de codificación o formatos de ruta (uso de `resolve()` y `expanduser()`), además de asegurar que `_MANAGER` maneje correctamente rutas inexistentes antes de realizar operaciones de disco.
 - `2026-11-30T10:26:33` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante rutas inexistentes en el pipeline de validación (`_execute_safety_pipeline`), evitando que la excepción `FileNotFoundError` o errores de acceso al intentar realizar un `stat()` o `resolve()` sobre componentes inexistentes aborten el escaneo, permitiendo que el filtro valide correctamente rutas que aún no existen pero que podrían ser creadas.
 - `2026-11-30T10:17:44` **quarantine.py** (robustez ante casos límite): Se introdujo una validación de redundancia de inodos en `_atomic_isolate_file` para evitar que un mismo archivo sea aislado múltiples veces bajo distintos IDs, protegiendo la integridad del manifiesto y evitando colisiones durante la futura restauración.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T09:36:22` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` reemplazando la enumeración de procesos completa dentro del bucle principal por una operación de filtrado eficiente al inicio, evitando llamadas redundantemente costosas a `GetModuleBaseNameW` al posponerla solo para procesos validados.
 - `2026-11-30T09:34:49` **healthscore.py** (rendimiento): Se optimizó el acceso a las métricas del sistema mediante la eliminación de llamadas redundantes a `safe_get` en las funciones de adaptador y la regla de cuarentena dentro de `compute_score`, reemplazándolas por acceso directo a los atributos tras la validación inicial de inmutabilidad del objeto `SystemMetrics`.
 - `2026-11-30T09:24:42` **branding.py** (rendimiento): Se optimizó el cálculo de la variable `poly` en `draw_logo` eliminando la creación iterativa de una tupla mediante una comprensión de generador dentro de un loop, utilizando una operación vectorial más eficiente con `zip` y `itertools.cycle` para evitar el módulo (`%`) en cada iteración.
-- `2026-11-30T09:14:29` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación y la legibilidad de la clase `Scanner` y sus métodos auxiliares mediante docstrings más precisos y la aclaración de las responsabilidades de cada método de filtrado, garantizando que la lógica de seguridad sea evidente para futuros desarrolladores.
-- `2026-11-30T09:06:06` **safety.py** (legibilidad y documentación): He mejorado la legibilidad del pipeline de seguridad añadiendo *docstrings* técnicos en las funciones críticas de validación y estructurando la lógica de `_execute_safety_pipeline` para que sea más evidente el orden de las comprobaciones (sintaxis -> alto nivel -> estructural -> permisos), facilitando su mantenimiento futuro.
