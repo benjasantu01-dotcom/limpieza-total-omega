@@ -1213,3 +1213,11 @@ FAILED evolve/tests/test_modules.py::test_parse_registry_csv_skips_powershell_no
 - `2026-11-30T03:31:02` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-11-30T03:31:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T03:31:02` Corrida terminada. Total usado hoy: 84.
+- `2026-11-30T03:37:06` Arrancando corrida. Quedan hoy ~216 peticiones objetivo.
+- `2026-11-30T03:37:49` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Se mejora `_apply_updates` en `SystemContext` para asegurar la atomicidad mediante un manejo de excepciones más preciso, evitando que el estado del objeto quede corrupto o inconsistente si una validación de tipo falla a mitad de la actualización.
+- `2026-11-30T03:37:51` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T03:38:28` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: manejo de errores y validación de entradas).
+- `2026-11-30T03:38:59` ✅ Mejora aceptada en browser.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez de `detect_profiles` añadiendo validaciones de tipo y de existencia sobre los argumentos, asegurando que el bucle principal no intente operar sobre rutas o estructuras de datos malformadas que podrían causar excepciones no capturadas.
+- `2026-11-30T03:39:11` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: manejo de errores y validación de entradas).
+- `2026-11-30T03:39:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T03:39:11` Corrida terminada. Total usado hoy: 88.

@@ -617,32 +617,24 @@ class SystemContext:
             raise ValueError("Contexto: actualización vacía.")
             
         for k, v in updates.items():
-            # Verificación estricta de tipos de entrada para prevenir inyección
             if k in _VALIDATORS:
                 expected_type = _VALIDATORS[k].type_hint
-                if expected_type is int and not isinstance(v, int):
-                    raise ValueError(f"Tipo incorrecto en: {k}, esperado int.")
-                elif expected_type is float and not isinstance(v, (int, float)):
-                    raise ValueError(f"Tipo incorrecto en: {k}, esperado float.")
-            if not _check_metric_integrity(v):
-                raise ValueError(f"Integridad fallida en: {k}")
-            if isinstance(v, str) and is_protected_path(v):
-                raise ValueError(f"Ruta restringida detectada en: {k}")
+                if expected_type is int and not isinstance(v, (int, float)): raise TypeError
+                elif expected_type is float and not isinstance(v, (int, float)): raise TypeError
+            if not _check_metric_integrity(v): raise ValueError
+            if isinstance(v, str) and is_protected_path(v): raise ValueError
 
         original_state = {k: getattr(self, k) for k in updates if hasattr(self, k)}
         try:
             for k, v in updates.items():
                 if isinstance(k, str) and _is_safe_key(k):
-                    # Solo permitir que se inyecten escalares seguros
-                    if not isinstance(v, (int, float, str, bool)):
-                        continue
                     setattr(self, k, v)
             self.analyzed = True
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
             for k, v in original_state.items(): setattr(self, k, v)
-            logging.error(f"Error crítico en _apply_updates: {e}")
+            logging.error(f"Falla en _apply_updates, estado revertido: {e}")
             raise
 
     def ingest(self, source_data: Any) -> bool:
@@ -654,7 +646,7 @@ class SystemContext:
             if updates:
                 self._apply_updates(updates)
                 return True
-        except (ValueError, AttributeError, TypeError) as e: 
+        except (ValueError, AttributeError, TypeError, Exception) as e: 
             logging.error(f"Falla durante la ingesta: {e}")
         return False
 

@@ -378,15 +378,14 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
     raw_bases = list(bases) if isinstance(bases, (list, tuple)) else base_directories()
     
     browser_map = cache_paths if isinstance(cache_paths, dict) else BROWSER_CACHE_PATHS
-    if not raw_bases: return []
+    if not raw_bases or not isinstance(browser_map, dict): return []
         
     found: List[BrowserCache] = []
     kernel = _get_kernel32()
     
     for base in raw_bases:
-        if not isinstance(base, Path): continue
+        if not isinstance(base, Path) or not base.exists(): continue
         try:
-            if not base.exists(): continue
             base_norm = str(base.resolve())
         except (OSError, RuntimeError):
             continue
@@ -395,7 +394,7 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
         scanner = DirectoryScanner(ctx)
         
         for browser_key, relative_path in browser_map.items():
-            if not _is_valid_rel_path(relative_path): continue
+            if not isinstance(browser_key, str) or not _is_valid_rel_path(relative_path): continue
             
             try:
                 target = base.joinpath(*relative_path.split("\\"))
@@ -406,7 +405,7 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
                 
                 scan_res = scanner.get_size(str(target))
                 if scan_res.success and scan_res.bytes_found > 0:
-                    found.append(BrowserCache(str(browser_key), target, scan_res.bytes_found))
+                    found.append(BrowserCache(browser_key, target, scan_res.bytes_found))
             except (OSError, TypeError, ValueError, PermissionError):
                 continue
     
