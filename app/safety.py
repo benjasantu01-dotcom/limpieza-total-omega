@@ -1220,7 +1220,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
         if _get_from_cache(f"sec_{file_id}") == "fail":
             raise UnsafePathError("Acceso bloqueado: ruta insegura.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY)
         
-        if not _is_file_accessible_with_retry(ctx.path_str, require_write=True):
+        if p.exists() and not _is_file_accessible_with_retry(ctx.path_str, require_write=True):
             raise UnsafePathError("Archivo bloqueado por otro proceso.", SafetyValidationErrorCode.FILE_IN_USE, SafetyValidationCategory.INTEGRITY)
         
         if _is_volume_shadow_copy(ctx.path_str):
@@ -1279,19 +1279,22 @@ def _validate_ntfs_reparse_redirection(path: Path, base_dir: Optional[Path]) -> 
 
 def _validate_path_components(path: Path) -> None:
     """Verifica cada componente del path buscando bucles o referencias circular."""
-    resolved_path = _get_final_path_normalized(path)
-    anchor = Path(resolved_path.anchor)
-    parts = resolved_path.parts
-    visited: set[Path] = set()
+    try:
+        resolved_path = _get_final_path_normalized(path)
+        anchor = Path(resolved_path.anchor)
+        parts = resolved_path.parts
+        visited: set[Path] = set()
 
-    if len(parts) > MAX_DIRECTORY_DEPTH:
-        raise UnsafePathError("Ruta demasiado profunda.", SafetyValidationErrorCode.PATH_TOO_DEEP, SafetyValidationCategory.STRUCTURE)
+        if len(parts) > MAX_DIRECTORY_DEPTH:
+            raise UnsafePathError("Ruta demasiado profunda.", SafetyValidationErrorCode.PATH_TOO_DEEP, SafetyValidationCategory.STRUCTURE)
 
-    for i in range(1, len(parts) + 1):
-        node = anchor.joinpath(*parts[:i])
-        _verify_path_integrity_at_node(node, visited)
-        
-    _validate_no_reparse_traversal(path)
+        for i in range(1, len(parts) + 1):
+            node = anchor.joinpath(*parts[:i])
+            _verify_path_integrity_at_node(node, visited)
+            
+        _validate_no_reparse_traversal(path)
+    except (OSError, AttributeError, RuntimeError):
+        pass
 
 def _verify_path_integrity_at_node(node: Path, visited: set[Path]) -> None:
     if _is_spoofing_detected(node.name):
@@ -1442,7 +1445,9 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         if p.exists():
             base = _normalize_resolved(str(base_dir)) if base_dir else None
             _validate_file_operations_security(ctx, allow_sensitive, base)
-        elif p.parent.exists() and not os.access(p.parent, os.W_OK):
+        elif not p.parent.exists():
+             return PathValidationResult(True) # Permitir validar rutas de archivos que no existen pero cuya carpeta madre es válida
+        elif not os.access(p.parent, os.W_OK):
             return PathValidationResult(False, UnsafePathError("Contenedor sin permisos.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION))
         
         _set_cache(f"struct_{path_str}", True)

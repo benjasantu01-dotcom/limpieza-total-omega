@@ -106,9 +106,9 @@ __all__ = [
 def _get_default_settings_dir() -> Path:
     """Obtiene la ruta predeterminada de configuración, fallback a CWD si falla home."""
     try:
-        return Path.home() / "LimpiezaTotalOmega"
+        return Path("~").expanduser().resolve() / "LimpiezaTotalOmega"
     except (OSError, RuntimeError):
-        return Path(os.getcwd()) / "LimpiezaTotalOmega"
+        return Path(os.getcwd()).resolve() / "LimpiezaTotalOmega"
 
 SETTINGS_DIR: Final = _get_default_settings_dir()
 SETTINGS_FILE: Final = "config.json"
@@ -173,6 +173,7 @@ class _SettingsManager:
         """Verifica si el volumen destino tiene espacio libre (>64KB) para escritura."""
         try:
             target = path if path.is_dir() else path.parent
+            if not target.exists(): return True
             if platform.system() == "Windows":
                 free_bytes = ctypes.c_ulonglong(0)
                 if not ctypes.windll.kernel32.GetDiskFreeSpaceExW(str(target.absolute()), None, None, ctypes.pointer(free_bytes)):
@@ -207,6 +208,7 @@ class _SettingsManager:
             fd: int = -1
             temp_path: Optional[Path] = None
             try:
+                if not config_path.parent.exists(): config_path.parent.mkdir(parents=True, exist_ok=True)
                 if not is_safe_to_modify(str(config_path)): return False
                 resolved_path: Path = config_path.resolve()
                 if is_protected_path(str(resolved_path)) or is_protected_path(str(resolved_path.parent)): return False
@@ -215,14 +217,12 @@ class _SettingsManager:
                 # Pre-verificación de integridad de archivos existentes
                 if resolved_path.exists():
                     if not resolved_path.is_file() or resolved_path.stat().st_nlink > 1: return False
-                    # Protección extra: no sobrescribir si el archivo tiene permisos de ejecución
                     if (resolved_path.stat().st_mode & 0o111): return False
 
                 temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 
                 if is_protected_path(str(temp_path)): return False
                 
-                # Apertura exclusiva: O_EXCL garantiza que fallamos si el temp ya existe (evita colisiones)
                 fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 if os.write(fd, serialized_bytes) != len(serialized_bytes): return False
                 os.fsync(fd)
@@ -231,7 +231,6 @@ class _SettingsManager:
                 
                 if _Validators._is_reparse_point(str(resolved_path.parent)): return False
                 
-                # Verificación final TOCTOU antes del reemplazo atómico
                 if resolved_path.exists():
                     if not os.path.samefile(temp_path.parent, resolved_path.parent): return False
                 
@@ -400,7 +399,6 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
         st_l = file_path.lstat()
         if not stat.S_ISREG(st_l.st_mode) or stat.S_ISLNK(st_l.st_mode) or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
-        # Chequeo de bits de ejecución (prohibir scripts/binarios) y atributos sistema
         if (st.st_mode & 0o111): return False 
         if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
             if st.st_file_attributes & (0x2 | 0x4): return False # Hidden/System
@@ -434,7 +432,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 content = f.read()
                 data = json.loads(content.decode("utf-8"))
                 
-                # Validación de estructura estricta tras el parseo
                 if not _validate_structure(data): return None
                 return data, st_initial
         except (json.JSONDecodeError, UnicodeDecodeError, MemoryError, IOError, OSError, PermissionError):
@@ -472,6 +469,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     key_id = str(primary_path)
     
     try:
+        if not primary_path.exists(): return dict(DEFAULTS) # type: ignore
         st = primary_path.stat()
         
         if key_id in _MANAGER.data_cache:
@@ -497,9 +495,8 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
         raw_path = str(custom_base) if custom_base else str(SETTINGS_DIR)
         if any(c in raw_path for c in ("\0", "\r", "\n", "\033")) or raw_path.startswith("\\\\"): 
             return SETTINGS_DIR / SETTINGS_FILE
-        target = Path(raw_path).resolve()
+        target = Path(raw_path).expanduser().resolve()
         
-        # Validar si el directorio base es inexistente o no se puede crear
         if not target.exists():
             try: 
                 target.mkdir(parents=True, exist_ok=True)

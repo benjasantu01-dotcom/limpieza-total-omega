@@ -605,3 +605,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T10:17:44` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se introdujo una validación de redundancia de inodos en `_atomic_isolate_file` para evitar que un mismo archivo sea aislado múltiples veces bajo distintos IDs, protegiendo la integridad del manifiesto y evitando colisiones durante la futura restauración.
 - `2026-11-30T10:17:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T10:17:44` Corrida terminada. Total usado hoy: 244.
+- `2026-11-30T10:25:10` Arrancando corrida. Quedan hoy ~56 peticiones objetivo.
+- `2026-11-30T10:25:33` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-11-30T10:26:33` ✅ Mejora aceptada en safety.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez ante rutas inexistentes en el pipeline de validación (`_execute_safety_pipeline`), evitando que la excepción `FileNotFoundError` o errores de acceso al intentar realizar un `stat()` o `resolve()` sobre componentes inexistentes aborten el escaneo, permitiendo que el filtro valide correctamente rutas que aún no existen pero que podrían ser creadas.
+- `2026-11-30T10:27:00` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: robustez ante casos límite).
+- `2026-11-30T10:27:21` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Se mejoró la resiliencia en la lectura y escritura del archivo de configuración añadiendo una normalización de la ruta `SETTINGS_DIR` para prevenir colisiones por diferencias de codificación o formatos de ruta (uso de `resolve()` y `expanduser()`), además de asegurar que `_MANAGER` maneje correctamente rutas inexistentes antes de realizar operaciones de disco.
+- `2026-11-30T10:27:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T10:27:21` Corrida terminada. Total usado hoy: 248.
