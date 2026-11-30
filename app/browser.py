@@ -130,7 +130,10 @@ class DirectoryScanner:
             return False
 
     def _handle_directory(self, entry: os.DirEntry, depth: int) -> int:
-        """Recurre a subdirectorios, asegurando que cada nodo cumpla con las políticas de `safety.py`."""
+        """
+        Recurre a subdirectorios, asegurando que cada nodo cumpla con las políticas 
+        de `safety.py` y no contenga puntos de unión.
+        """
         try:
             if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
                 return 0
@@ -147,7 +150,7 @@ class DirectoryScanner:
     def _handle_file(self, entry: os.DirEntry) -> int:
         """
         Obtiene el tamaño de un archivo individual evitando conteos duplicados 
-        mediante el chequeo de (device, inode).
+        mediante la comparación de identificadores únicos del dispositivo/inodo.
         """
         try:
             if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
@@ -341,7 +344,10 @@ def directory_size(path: Optional[OSPath]) -> int:
         return 0
 
 def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
-    """Validación exhaustiva de ruta para evitar escapes de sandbox y proteger componentes."""
+    """
+    Validación exhaustiva de ruta para evitar escapes de sandbox, proteger 
+    componentes críticos del SO y descartar enlaces simbólicos o junctions.
+    """
     if not isinstance(target, Path): return False
     try:
         resolved_target = target.resolve()

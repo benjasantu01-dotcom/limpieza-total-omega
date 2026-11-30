@@ -51,7 +51,9 @@ RESERVED_NAMES: Final[tuple[str, ...]] = (
     'LPT6', 'LPT7', 'LPT8', 'LPT9'
 )
 
+# Identificador único de archivo/directorio: (dispositivo, número de inodo)
 Inode: TypeAlias = tuple[int, int]
+# Tupla para el heap de archivos: (tamaño en bytes, ruta absoluta)
 FileRecord: TypeAlias = tuple[int, Path]
 
 
@@ -66,7 +68,10 @@ def _bytes_to_mb(size_bytes: int | float | None) -> float:
 
 
 def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
-    """Obtiene metadatos de archivo verificando permisos y seguridad."""
+    """
+    Obtiene metadatos de archivo. Verifica que la ruta no sea protegida
+    antes de invocar lstat para evitar bloqueos por permisos de sistema.
+    """
     try:
         p = Path(path).resolve()
         if is_protected_path(p) or not p.exists():
@@ -77,7 +82,11 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
 
 
 def _is_reparse_point(entry: os.DirEntry) -> bool:
-    """Detecta puntos de reparse (junctions/symlinks) en sistemas NT."""
+    """
+    Detecta puntos de reparse (junctions, mount points) en sistemas NT.
+    El atributo REPARSE_POINT_ATTRIBUTE indica que el sistema operativo
+    redirige el acceso a otra ubicación.
+    """
     if os.name != 'nt':
         return False
     try:
@@ -87,7 +96,7 @@ def _is_reparse_point(entry: os.DirEntry) -> bool:
 
 
 def _get_extension(path: Path) -> str:
-    """Retorna la extensión del archivo en minúsculas."""
+    """Retorna la extensión del archivo en minúsculas, manejando casos sin extensión."""
     return path.suffix.lower() or "(sin extensión)"
 
 
@@ -107,7 +116,10 @@ class ExtStats:
 
 
 class GlobalStats:
-    """Estado global durante el escaneo recursivo de directorios."""
+    """
+    Estado acumulado durante el escaneo recursivo. Mantiene el conteo
+    total de archivos y el desglose estadístico por extensión.
+    """
     def __init__(self) -> None:
         self.total_bytes: int = 0
         self.total_files: int = 0
@@ -122,7 +134,7 @@ class GlobalStats:
 
 
 class FolderMetrics:
-    """Métricas acumuladas para una subcarpeta."""
+    """Métricas acumuladas para una subcarpeta específica."""
     __slots__ = ('size', 'file_count')
     
     def __init__(self) -> None:
@@ -137,12 +149,12 @@ class FolderMetrics:
 
     @property
     def size_mb(self) -> float:
-        """Retorna el tamaño en MB."""
+        """Retorna el tamaño acumulado convertido a Megabytes."""
         return _bytes_to_mb(self.size)
 
 
 class SummaryData(NamedTuple):
-    """Estructura de datos con el resumen del análisis de disco."""
+    """Contenedor de resultados del recorrido de escaneo."""
     total_bytes: int
     total_files: int
     ext_stats: Dict[str, ExtStats]
@@ -150,7 +162,7 @@ class SummaryData(NamedTuple):
 
 
 def _validate_limit(limit: Any) -> int:
-    """Asegura que el límite sea un entero positivo."""
+    """Garantiza que el valor del límite de resultados sea un entero no negativo."""
     try:
         if limit is None: return 0
         return max(0, int(limit))
@@ -159,12 +171,15 @@ def _validate_limit(limit: Any) -> int:
 
 
 def _is_unc_path(p: Path) -> bool:
-    """Verifica si la ruta corresponde a un recurso de red (UNC)."""
+    """Verifica si la ruta corresponde a un recurso de red (Universal Naming Convention)."""
     return str(p).startswith(os.sep * 2)
 
 
 def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
-    """Valida y resuelve la ruta raíz del análisis."""
+    """
+    Normaliza, expande y valida la ruta raíz del análisis.
+    Rechaza rutas UNC, rutas inexistentes o protegidas por el sistema.
+    """
     if not directory:
         return None
     try:
@@ -182,7 +197,10 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
 
 
 def _is_excluded_path(name: str | None) -> bool:
-    """Filtra nombres de archivos reservados o peligrosos."""
+    """
+    Valida si un nombre de archivo o directorio debe excluirse del escaneo
+    por cumplir reglas de nombres reservados, caracteres peligrosos o longitud inválida.
+    """
     if not name or len(name) > 255:
         return True
     base_name = name.split('.')[0].upper()
@@ -194,7 +212,7 @@ def _is_excluded_path(name: str | None) -> bool:
     return any(c in name for c in SUSPICIOUS_CHARS)
             
 def _get_local_windows_drives() -> List[str]:
-    """Obtiene las letras de unidades disponibles en Windows."""
+    """Obtiene una lista de letras de unidad (ej: 'C:\\') disponibles en Windows."""
     import string
     drives: List[str] = []
     for letter in string.ascii_uppercase:
@@ -249,11 +267,15 @@ class DriveUsage:
 
     @property
     def is_almost_full(self) -> bool:
+        """Determina si la unidad tiene menos del 10% de espacio disponible."""
         return self.total > 0 and (self.free / self.total) < 0.10
 
 
 def format_size(num: Union[int, float, None]) -> str:
-    """Formatea bytes a una representación legible (KB, MB, GB, TB)."""
+    """
+    Convierte bytes a una cadena legible (KB, MB, GB, TB).
+    Usa base 1024 para cálculos de capacidad de almacenamiento.
+    """
     if not isinstance(num, (int, float)) or num < 0:
         return "0 B"
     try:
@@ -269,7 +291,7 @@ def format_size(num: Union[int, float, None]) -> str:
 
 
 def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
-    """Calcula el uso de disco de un punto de montaje específico."""
+    """Obtiene el uso de espacio en una unidad o punto de montaje específico."""
     try:
         if not mount: return None
         p = Path(mount).resolve()
@@ -282,16 +304,15 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
 
 
 def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]:
-    """Lista el uso de todas las unidades detectadas."""
+    """Lista el uso de todas las unidades detectadas o especificadas."""
     targets = mounts if mounts is not None else (_get_local_windows_drives() if os.name == "nt" else ["/"])
     return [d for m in targets if (d := drive_usage(m)) is not None]
 
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """
-    Recorre el sistema de archivos de forma recursiva e iterativa.
-    
-    Previene bucles mediante `visited_inodes` y aplica filtros de seguridad.
+    Recorre el sistema de archivos de forma iterativa usando un stack.
+    Previene ciclos mediante el seguimiento de inodos (dev, ino).
     """
     root_path = _validate_root(directory)
     if not root_path: return
@@ -339,7 +360,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 
 def largest_files(directory: Union[str, os.PathLike, None], limit: int = 20, skip_protected: bool = True) -> List[FileEntry]:
-    """Obtiene los archivos más grandes de un directorio."""
+    """Genera una lista ordenada de los archivos más pesados en el directorio."""
     root = _validate_root(directory)
     if not root: return []
     data = _collect_summary_data(root, skip_protected, limit=_validate_limit(limit))
@@ -347,7 +368,7 @@ def largest_files(directory: Union[str, os.PathLike, None], limit: int = 20, ski
 
 
 def usage_by_extension(directory: Union[str, os.PathLike, None], limit: int = 15, skip_protected: bool = True) -> List[ExtensionUsage]:
-    """Genera estadísticas agrupadas por extensión de archivo."""
+    """Calcula el uso acumulado de espacio segmentado por tipo de extensión."""
     root = _validate_root(directory)
     if not root: return []
     data = _collect_summary_data(root, skip_protected, limit=0)
@@ -356,7 +377,10 @@ def usage_by_extension(directory: Union[str, os.PathLike, None], limit: int = 15
 
 
 def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, skip_protected: bool = True) -> List[FolderUsage]:
-    """Identifica las subcarpetas que ocupan mayor espacio."""
+    """
+    Identifica las subcarpetas de primer nivel que ocupan más espacio.
+    Agrega recursivamente el peso de los archivos contenidos en cada una.
+    """
     root = _validate_root(directory)
     if not root: return []
     
@@ -376,7 +400,7 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
 
 
 def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Tuple[int, int]:
-    """Calcula el peso total y la cantidad de archivos."""
+    """Calcula el tamaño total en bytes y el número total de archivos escaneados."""
     root = _validate_root(directory)
     if not root: return (0, 0)
     data = _collect_summary_data(root, skip_protected, limit=0)
@@ -385,9 +409,8 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
     """
-    Agrega métricas globales mediante un recorrido de árbol único.
-    
-    Usa un min-heap para mantener los N archivos más grandes encontrados.
+    Realiza un recorrido de árbol único para generar métricas globales.
+    Usa un min-heap para mantener los archivos más grandes de forma eficiente.
     """
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
@@ -404,7 +427,10 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
 
 
 def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> List[str]:
-    """Genera un reporte legible en texto del uso de disco."""
+    """
+    Genera un informe textual resumen del análisis de disco.
+    Formatea las métricas recopiladas en un reporte legible para el usuario.
+    """
     root = _validate_root(directory)
     if root is None: return ["Error: Ruta raíz inaccesible o no válida."]
     

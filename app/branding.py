@@ -34,7 +34,7 @@ MAX_SCALE_FACTOR: Final[float] = 10.0
 DEFAULT_SVG_SIZE: Final[int] = 128
 
 class ShieldGeometry(NamedTuple):
-    """Define las coordenadas relativas del escudo para asegurar consistencia en el renderizado."""
+    """Define coordenadas y factores de escala para asegurar consistencia en el renderizado."""
     width: float = 128.0
     center_x: float = 64.0
     center_y: float = 56.0
@@ -48,6 +48,9 @@ class ShieldGeometry(NamedTuple):
     tri_x4: float = 92.0
     tri_y4: float = 52.0
     stroke_width: float = 8.0
+    stripe_thickness_scale: float = 92.0
+    stripe_count_factor: float = 28.0
+    base_y_offset: float = 18.0
 
 GEOM: Final[ShieldGeometry] = ShieldGeometry()
 
@@ -353,10 +356,6 @@ _ASCII_LOGO: Final[str] = (
 
 def logo_ascii() -> str: return _ASCII_LOGO
 
-STRIPE_THICKNESS_SCALE: Final[float] = 92.0
-STRIPE_COUNT_FACTOR: Final[float] = 28.0
-STRIPE_BASE_Y_OFFSET: Final[float] = 18.0
-
 _STRIPE_PARAMS_CACHE: dict[Tuple[float, int], Tuple[StripeParams, ...]] = {}
 
 def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
@@ -365,7 +364,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     cache_key = (scale, n)
     if cache_key in _STRIPE_PARAMS_CACHE: return _STRIPE_PARAMS_CACHE[cache_key]
     
-    total_thickness = STRIPE_THICKNESS_SCALE * scale
+    total_thickness = GEOM.stripe_thickness_scale * scale
     step = total_thickness / n
     def _gen_params():
         for i in range(n):
@@ -391,9 +390,9 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     """Renderiza bandas internas mediante rectángulos que siguen un degradado cromático."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     try:
-        n = max(6, int(STRIPE_COUNT_FACTOR * scale))
+        n = max(6, int(GEOM.stripe_count_factor * scale))
         params = _get_stripe_params(scale, n)
-        base_y = y + STRIPE_BASE_Y_OFFSET * scale
+        base_y = y + GEOM.base_y_offset * scale
         center_x = x + GEOM.center_x * scale
         for seg in get_gradient_segments(n):
             y_start = base_y + params[seg.start_index][1]
