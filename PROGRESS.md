@@ -7,35 +7,35 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **201** (39.9% de aceptación)
-- Rechazadas por tests: 13
+- Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 75
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 199
+- Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 12 | 2 | 3 | 0 | 21 |
+| 2026-11-28 | 11 | 1 | 2 | 0 | 20 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 46 | 3 | 18 | 5 | 44 |
+| 2026-11-30 | 47 | 3 | 19 | 5 | 46 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **53**
 - seguridad defensiva: **44**
 - manejo de errores y validación de entradas: **37**
-- robustez ante casos límite: **36**
-- rendimiento: **31**
+- robustez ante casos límite: **35**
+- rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **21**
-- `quarantine.py`: **20**
 - `settings.py`: **19**
 - `diskreport.py`: **19**
+- `quarantine.py`: **19**
 - `scanner.py`: **18**
-- `duplicates.py`: **16**
+- `duplicates.py`: **17**
 - `startup.py`: **15**
 - `safety.py`: **15**
 - `healthscore.py`: **14**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T05:00:34` **duplicates.py** (rendimiento): Se implementó un mecanismo de pre-filtrado mediante el uso de `os.stat` antes de llamar a `is_file_locked` en `group_by_size`, evitando llamadas costosas y redundantes a `open()` en archivos que no cumplen los criterios iniciales.
 - `2026-11-30T04:50:40` **branding.py** (rendimiento): Optimicé el cálculo de coordenadas de los polígonos del escudo reemplazando la generación recursiva de tuplas por una operación vectorial directa, reduciendo la presión sobre el recolector de basura y mejorando el rendimiento en renderizados frecuentes.
 - `2026-11-30T04:50:20` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` y el acceso a criterios de salud mediante la eliminación de la recreación de tuplas en el loop principal, utilizando el mapa `_CRITERIOS_MAP_IMMUTABLE` precalculado para evitar iteraciones innecesarias y mejorar la velocidad de respuesta al consultar el estado del sistema.
 - `2026-11-30T04:49:41` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `StartupEntry` añadiendo docstrings descriptivos a los métodos internos y clarificando las responsabilidades de los filtros de seguridad, facilitando el mantenimiento y auditoría del código.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T04:18:35` **branding.py** (legibilidad y documentación): Documenté con docstrings detalladas las funciones internas de renderizado y transformé constantes mágicas relacionadas con el escalado del logo en miembros de una clase `ShieldGeometry` para mejorar la mantenibilidad y claridad del código.
 - `2026-11-30T04:09:37` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo type hints faltantes en funciones clave y documentando explícitamente los contratos de seguridad de los decoradores `_ensure_query_is_safe` y `_ensure_handler_is_safe`, facilitando la auditoría del flujo de datos.
 - `2026-11-30T04:09:11` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` y `_process_folder_entry` para manejar explícitamente valores nulos (`None`) o inesperados provenientes del sistema, evitando excepciones no controladas durante el procesamiento de datos del registro y directorios.
-- `2026-11-30T04:08:11` **scanner.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `process_entry` y `scan_file` reemplazando los bloques `except` genéricos por capturas específicas, y validando la existencia de la ruta mediante `os.path.exists` antes de instanciar `Path` para evitar errores de sistema en casos de race conditions (archivos eliminados durante el escaneo).

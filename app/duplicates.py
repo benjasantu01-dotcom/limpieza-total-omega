@@ -81,7 +81,6 @@ def is_system_or_hidden(path: Path) -> bool:
 def is_file_locked(path: Path) -> bool:
     """Determina si un archivo está bloqueado mediante una prueba de apertura exclusiva."""
     try:
-        if not path.is_file(): return True
         with open(path, 'rb') as f:
             return f.read(0) is None
     except (PermissionError, OSError, FileNotFoundError, ValueError):
@@ -161,14 +160,13 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     for raw_path in paths:
         if raw_path is None: continue
         path_obj = Path(raw_path)
-        if _is_valid_candidate(path_obj) and not is_file_locked(path_obj):
-            try:
-                if path_obj.is_file() and not path_obj.is_symlink():
-                    file_size: int = path_obj.stat().st_size
-                    if file_size > 0:
-                        groups_by_size[file_size].append(path_obj)
-            except (OSError, PermissionError):
-                continue
+        try:
+            if path_obj.is_file() and not path_obj.is_symlink():
+                st = path_obj.stat()
+                if st.st_size > 0 and _is_valid_candidate(path_obj) and not is_file_locked(path_obj):
+                    groups_by_size[st.st_size].append(path_obj)
+        except (OSError, PermissionError):
+            continue
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:

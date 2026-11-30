@@ -1324,3 +1324,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T04:50:40` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Optimicé el cálculo de coordenadas de los polígonos del escudo reemplazando la generación recursiva de tuplas por una operación vectorial directa, reduciendo la presión sobre el recolector de basura y mejorando el rendimiento en renderizados frecuentes.
 - `2026-11-30T04:50:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T04:50:40` Corrida terminada. Total usado hoy: 116.
+- `2026-11-30T04:58:49` Arrancando corrida. Quedan hoy ~184 peticiones objetivo.
+- `2026-11-30T04:59:16` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T04:59:43` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: rendimiento).
+- `2026-11-30T05:00:34` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Se implementó un mecanismo de pre-filtrado mediante el uso de `os.stat` antes de llamar a `is_file_locked` en `group_by_size`, evitando llamadas costosas y redundantes a `open()` en archivos que no cumplen los criterios iniciales.
+- `2026-11-30T05:00:43` Gemini no devolvió un bloque de archivo válido para healthscore.py (enfoque: rendimiento).
+- `2026-11-30T05:00:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T05:00:43` Corrida terminada. Total usado hoy: 120.
