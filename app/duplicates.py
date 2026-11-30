@@ -200,7 +200,6 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat()
                             if st.st_size >= min_size:
-                                # Identificación única por dispositivo e inodo para evitar duplicados en el FS
                                 inode = (getattr(st, 'st_dev', 0), getattr(st, 'st_ino', entry.path))
                                 if inode not in visited_files:
                                     p = Path(entry.path)
@@ -234,7 +233,6 @@ def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
     """Selecciona la estrategia de hashing óptima según el tamaño del archivo."""
     if size <= 0 or not paths: return []
-    # Si el archivo es menor o igual al tamaño del buffer parcial, calculamos hash completo directamente.
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
         if size <= PARTIAL_READ_BYTES 

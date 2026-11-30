@@ -8,36 +8,36 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **196** (38.9% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 76
+- Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 204
+- Sin respuesta de la IA (error o límite): 203
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 47 | 4 | 18 | 4 | 69 |
+| 2026-11-28 | 45 | 4 | 17 | 4 | 68 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 6 | 0 | 4 | 1 | 1 |
+| 2026-11-30 | 8 | 0 | 6 | 1 | 1 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **52**
 - seguridad defensiva: **41**
 - manejo de errores y validación de entradas: **39**
-- robustez ante casos límite: **36**
-- rendimiento: **28**
+- robustez ante casos límite: **34**
+- rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **21**
-- `quarantine.py`: **20**
+- `diskreport.py`: **22**
+- `quarantine.py`: **19**
 - `assistant.py`: **19**
-- `safety.py`: **17**
 - `settings.py`: **17**
 - `healthscore.py`: **16**
+- `safety.py`: **16**
+- `duplicates.py`: **16**
 - `scanner.py`: **15**
-- `duplicates.py`: **15**
 - `organizer.py`: **14**
 - `memory.py`: **13**
 - `startup.py`: **13**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T00:34:44` **duplicates.py** (rendimiento): Se optimizó el proceso de recolección de candidatos en `_collect_candidates` integrando el filtrado por `is_file()` y `stat().st_size` directamente dentro del iterador `os.scandir` para reducir el número de llamadas a sistema innecesarias por archivo.
+- `2026-11-30T00:34:19` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `largest_folders` evitando llamadas redundantes a `Path` y `resolve()` mediante el uso de `os.path.join` y `os.scandir` sobre objetos `DirEntry`, reduciendo significativamente la creación de objetos innecesarios y la latencia de I/O en árboles de directorios profundos.
 - `2026-11-30T00:25:30` **branding.py** (rendimiento): Se introdujo una cache local (`_STRIPE_PARAMS_CACHE`) y se mejoró la lógica de `_get_stripe_params` para evitar el cálculo innecesario de rangos y promedios en cada frame de dibujo, reduciendo drásticamente la carga de CPU durante el renderizado del logo.
 - `2026-11-30T00:24:59` **assistant.py** (rendimiento): Optimicé el rendimiento de la evaluación de problemas cambiando el bucle anidado `O(N*M)` por un acceso directo `O(1)` usando el mapa `_CRITERIOS_MAP_IMMUTABLE` ya precalculado, eliminando redundancias en `_compute_active_problems`.
 - `2026-11-30T00:15:22` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo type hints faltantes en las heurísticas y unificando el estilo de los docstrings para cumplir con las mejores prácticas de legibilidad y mantenimiento, facilitando así la auditoría de seguridad del código.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T16:56:45` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` extrayendo la lógica de validación de estructuras complejas hacia métodos más claros y específicos dentro de `SystemContext`, además de documentar los propósitos de los validadores recursivos para clarificar la protección contra inyecciones y DoS.
 - `2026-11-29T16:50:09` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que los datos del CSV sean cadenas de texto antes de intentar procesarlos, evitando así errores de tipo inesperados durante la iteración sobre el objeto `DictReader`.
 - `2026-11-29T16:49:29` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado `_read_and_parse_json` y `_coerce_and_verify` para incluir una validación estricta de tipos tras la deserialización JSON, asegurando que si un usuario manipula el archivo `config.json` insertando tipos incorrectos (ej. un string donde va un booleano), la función descarte esa entrada en lugar de procesar valores potencialmente inseguros.
-- `2026-11-29T16:36:31` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando excepciones específicas en la iteración de archivos y validando la integridad del destino, evitando que un fallo individual en un archivo bloquee la operación de procesamiento de toda la lista.
-- `2026-11-29T16:35:43` **memory.py** (manejo de errores y validación de entradas): Se reforzó la validación de entrada en `trim_working_set` y se centralizó el manejo de estados nulos en `_get_process_handle`, asegurando que cualquier PID inválido, nulo o de sistema sea filtrado correctamente antes de interactuar con la API.

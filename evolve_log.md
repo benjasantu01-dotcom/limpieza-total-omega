@@ -883,3 +883,10 @@ assert not True
 - `2026-11-30T00:25:42` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-11-30T00:25:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T00:25:42` Corrida terminada. Total usado hoy: 12.
+- `2026-11-30T00:33:50` Arrancando corrida. Quedan hoy ~288 peticiones objetivo.
+- `2026-11-30T00:34:19` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el rendimiento de `walk_files` y `largest_folders` evitando llamadas redundantes a `Path` y `resolve()` mediante el uso de `os.path.join` y `os.scandir` sobre objetos `DirEntry`, reduciendo significativamente la creación de objetos innecesarios y la latencia de I/O en árboles de directorios profundos.
+- `2026-11-30T00:34:44` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Se optimizó el proceso de recolección de candidatos en `_collect_candidates` integrando el filtrado por `is_file()` y `stat().st_size` directamente dentro del iterador `os.scandir` para reducir el número de llamadas a sistema innecesarias por archivo.
+- `2026-11-30T00:35:11` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: HealthResult.is_healthy, SystemMetrics.get_clamped_metric, create_linear_scorer, grade_for_score, score_disk, score_duplicates, score_junk, score_memory, score_security, score_startup
+- `2026-11-30T00:36:08` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T00:36:08` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T00:36:08` Corrida terminada. Total usado hoy: 16.

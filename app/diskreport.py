@@ -297,7 +297,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     if not root_path: return
     
     visited_inodes: set[Inode] = set()
-    stack: List[Path] = [root_path]
+    stack: List[str] = [str(root_path)]
     
     try:
         st = root_path.stat()
@@ -317,22 +317,21 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         if entry.is_symlink():
                             continue
 
-                        path = Path(entry.path)
-                        if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
-                            continue
-
                         if entry.is_dir(follow_symlinks=False):
                             if not _is_reparse_point(entry):
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
+                                    path = Path(entry.path)
+                                    if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
+                                        continue
                                     visited_inodes.add(inode)
-                                    stack.append(path)
+                                    stack.append(entry.path)
                         
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
-                            if isinstance(st.st_size, int) and st.st_size >= 0:
-                                yield path, st.st_size
+                            if st.st_size >= 0:
+                                yield Path(entry.path), st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):
