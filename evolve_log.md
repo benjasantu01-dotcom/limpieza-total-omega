@@ -1371,3 +1371,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T05:51:37` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
 - `2026-11-30T05:51:38` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T05:51:38` Corrida terminada. Total usado hoy: 140.
+- `2026-11-30T06:00:14` Arrancando corrida. Quedan hoy ~160 peticiones objetivo.
+- `2026-11-30T06:00:43` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: robustez ante casos límite): el archivo se encogió al 11% del original (posible pérdida de código)
+- `2026-11-30T06:01:09` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: robustez ante casos límite).
+- `2026-11-30T06:01:35` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: _Validators._parse_as_type
+- `2026-11-30T06:01:47` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
+- `2026-11-30T06:01:47` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T06:01:47` Corrida terminada. Total usado hoy: 144.
