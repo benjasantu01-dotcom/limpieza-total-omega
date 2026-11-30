@@ -1051,3 +1051,30 @@ FAILED evolve/tests/test_modules.py::test_parse_registry_csv_skips_powershell_no
 - `2026-11-30T02:29:59` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-11-30T02:29:59` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T02:29:59` Corrida terminada. Total usado hoy: 60.
+- `2026-11-30T02:36:02` Arrancando corrida. Quedan hoy ~240 peticiones objetivo.
+- `2026-11-30T02:36:04` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:36:04` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-11-30T02:36:24` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:36:24` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-11-30T02:36:54` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:36:54` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-11-30T02:37:09` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:37:09` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-11-30T02:37:30` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:37:30` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-11-30T02:38:00` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:38:00` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-11-30T02:38:15` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:38:15` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-11-30T02:38:35` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:38:35` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-11-30T02:39:05` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:39:05` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-11-30T02:39:20` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:39:20` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-11-30T02:39:40` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:39:40` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-11-30T02:40:10` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:40:10` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-11-30T02:40:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T02:40:10` Corrida terminada. Total usado hoy: 64.
