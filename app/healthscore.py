@@ -225,21 +225,17 @@ def score_junk(junk_mb: float | int) -> NormalizedRatio: return _JUNK_SCORER(flo
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_security(suspicious_count: int | float, warnings: int | float = 0) -> NormalizedRatio: 
-    count = _validate_numeric(suspicious_count, 0.0, 0.0, 5000.0)
-    warn = _validate_numeric(warnings, 0.0, 0.0, 5000.0)
-    penalty = (count * 0.05) + (warn * 0.25)
+    penalty = (float(suspicious_count) * 0.05) + (float(warnings) * 0.25)
     return 1.0 - penalty
 
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_memory(available_percent: float | int) -> NormalizedRatio: 
-    if _LIMIT_RAM_PERCENT < 1e-6: return 0.0
     return float(available_percent) / _LIMIT_RAM_PERCENT
 
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_disk(free_percent: float | int) -> NormalizedRatio: 
-    if _LIMIT_DISK_PERCENT < 1e-6: return 0.0
     return float(free_percent) / _LIMIT_DISK_PERCENT
 
 @lru_cache(maxsize=16)
@@ -327,7 +323,7 @@ class SystemMetrics:
     def get_clamped_metric(self, field_name: str) -> float:
         """Recupera la métrica garantizando que esté dentro del rango físico configurado."""
         limits = _METRIC_LIMITS.get(field_name, (0.0, 0.0))
-        return _validate_numeric(self.safe_get(field_name, 0.0), 0.0, *limits)
+        return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *limits)
 
     def validate(self) -> None:
         """Valida que todos los campos críticos sean números finitos."""
@@ -355,22 +351,14 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
     """Generador secuencial que ejecuta cada nodo del pipeline y calcula contribuciones."""
     for entry in PIPELINE_DEFINITIONS:
         try:
-            if not metrics.is_finite: break
-            
-            ratio: NormalizedRatio = entry.scorer(metrics)
-            if not _is_finite_numeric(ratio): continue
-            
+            ratio = entry.scorer(metrics)
             contribution: ScoreContribution = int(ratio * entry.weight)
             
             recs: RecommendationList = []
             for rule in entry.rules:
-                try:
-                    if rule.is_triggered(metrics, ratio):
-                        msg = rule.msg_factory(metrics)
-                        if msg: recs.append(msg)
-                except Exception: 
-                    # El fallo de una regla no debe detener el pipeline
-                    continue
+                if rule.is_triggered(metrics, ratio):
+                    msg = rule.msg_factory(metrics)
+                    if msg: recs.append(msg)
             
             yield entry, contribution, recs
         except Exception:

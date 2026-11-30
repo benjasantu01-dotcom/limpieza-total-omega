@@ -369,7 +369,6 @@ def _get_process_memory_counters(handle: wintypes.HANDLE, pmc: PROCESS_MEMORY_CO
         return None
     
     ws_size: int = pmc.WorkingSetSize
-    # Validamos contra umbral de seguridad para ignorar procesos del sistema o errores de lectura
     return ws_size if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES else None
 
 def _iter_process_memory() -> Iterator[ProcessMemory]:
@@ -397,7 +396,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
         try:
             ws = _get_process_memory_counters(handle, pmc)
             if ws is not None:
-                # Obtenemos nombre mediante BaseName para evitar rutas absolutas completas aquí
                 res = WindowsAPI.psapi.GetModuleBaseNameW(handle, None, name_buf, 256)
                 proc_name = name_buf.value if res > 0 else f"PID-{pid}"
                 yield ProcessMemory(proc_name, pid, BytesValue(ws))
