@@ -495,3 +495,11 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-11-30T08:05:03` ✅ Mejora aceptada en browser.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `DirectoryScanner._process_entry` al añadir una verificación explícita contra `None` para `entry.path` y `entry.name` antes de cualquier operación, garantizando que el escaneo no falle ante entradas malformadas del sistema de archivos.
 - `2026-11-30T08:05:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T08:05:03` Corrida terminada. Total usado hoy: 192.
+- `2026-11-30T08:12:40` Arrancando corrida. Quedan hoy ~108 peticiones objetivo.
+- `2026-11-30T08:12:43` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T08:13:14` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de las funciones públicas de `diskreport.py` añadiendo chequeos de `None` y validación de tipos ante entradas inesperadas, además de integrar `is_safe_to_modify` para asegurar que las operaciones de consulta de rutas respeten la integridad del sistema antes de procesarlas.
+- `2026-11-30T08:13:39` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
+- `2026-11-30T08:14:06` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez del manejo de métricas en `SystemMetrics` mediante la implementación de una validación explícita de `None` en `__post_init__` y `_set_validated_field`, previniendo errores de comparación si los datos de entrada son inesperados, y refinando la seguridad del acceso a atributos.
+- `2026-11-30T08:15:04` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T08:15:04` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T08:15:04` Corrida terminada. Total usado hoy: 196.

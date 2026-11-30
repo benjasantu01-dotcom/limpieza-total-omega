@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 81
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 205
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 128 | 7 | 50 | 8 | 119 |
-| 2026-11-30 | 63 | 5 | 31 | 7 | 86 |
+| 2026-11-29 | 125 | 7 | 49 | 8 | 119 |
+| 2026-11-30 | 65 | 5 | 32 | 7 | 87 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **47**
+- legibilidad y documentación: **44**
 - seguridad defensiva: **41**
 - robustez ante casos límite: **37**
 - rendimiento: **36**
-- manejo de errores y validación de entradas: **30**
+- manejo de errores y validación de entradas: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **21**
-- `quarantine.py`: **20**
-- `scanner.py`: **17**
-- `diskreport.py`: **17**
-- `safety.py`: **16**
+- `quarantine.py`: **19**
+- `diskreport.py`: **18**
 - `settings.py`: **16**
 - `duplicates.py`: **16**
+- `scanner.py`: **16**
+- `safety.py`: **15**
+- `healthscore.py`: **14**
 - `startup.py`: **14**
 - `memory.py`: **14**
-- `healthscore.py`: **13**
 - `organizer.py`: **11**
 - `branding.py`: **9**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T08:14:06` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del manejo de métricas en `SystemMetrics` mediante la implementación de una validación explícita de `None` en `__post_init__` y `_set_validated_field`, previniendo errores de comparación si los datos de entrada son inesperados, y refinando la seguridad del acceso a atributos.
+- `2026-11-30T08:13:14` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones públicas de `diskreport.py` añadiendo chequeos de `None` y validación de tipos ante entradas inesperadas, además de integrar `is_safe_to_modify` para asegurar que las operaciones de consulta de rutas respeten la integridad del sistema antes de procesarlas.
 - `2026-11-30T08:05:03` **browser.py** (manejo de errores y validación de entradas): Mejoré la robustez de `DirectoryScanner._process_entry` al añadir una verificación explícita contra `None` para `entry.path` y `entry.name` antes de cualquier operación, garantizando que el escaneo no falle ante entradas malformadas del sistema de archivos.
 - `2026-11-30T08:04:18` **assistant.py** (manejo de errores y validación de entradas): Se mejoró la robustez de `_apply_updates` en `SystemContext` implementando una validación previa completa del estado antes de la asignación, garantizando que si una métrica falla, el estado original se preserve intacto sin dejar la instancia en un estado intermedio inconsistente.
 - `2026-11-30T06:41:29` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `scanner.py` implementando una validación estricta de "path traversal" en `process_entry` y `scan_directory` para asegurar que, bajo ninguna circunstancia, el escaneo pueda seguir un vínculo simbólico o unión que escape del `base_root` original, comparando explícitamente las rutas normalizadas.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T05:40:35` **duplicates.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_collect_candidates` para manejar la posibilidad de que un archivo sea borrado por otro proceso entre la etapa de listado y la de lectura, mejorando la robustez ante la concurrencia.
 - `2026-11-30T05:31:39` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `SystemContext` ante posibles valores inconsistentes en la configuración mediante un método de limpieza (`_sanitize_config_value`) y asegurando que las métricas flotantes no sean negativas antes de ser persistidas, evitando así que una configuración corrupta o una lectura errónea de datos externos inyecten estados ilógicos en el motor de razonamiento.
 - `2026-11-30T05:22:36` **scanner.py** (rendimiento): Optimicé el método `_is_relevant_extension` en la clase `Scanner` eliminando la llamada a `lower()` y la iteración implícita que realizaba `endswith(tuple)`, aprovechando que las extensiones ya están normalizadas en el set `SUSPICIOUS_ALL_EXTS` y convirtiendo la búsqueda a una operación de tiempo constante (`O(1)`) mediante el uso del conjunto `_relevant_exts`.
-- `2026-11-30T05:21:56` **safety.py** (rendimiento): Se implementó un mecanismo de caché con pre-validación rápida en `is_protected_path` para evitar llamadas redundantes a `Path.resolve()` y `GetFileAttributesW` en bucles de escaneo intensivo, mejorando significativamente el rendimiento de las consultas frecuentes sobre rutas del sistema.
-- `2026-11-30T05:11:37` **quarantine.py** (rendimiento): Se implementó un mecanismo de caché para `_is_file_exclusive` mediante un diccionario temporal, reduciendo drásticamente las llamadas costosas al kernel (`CreateFileW`) y bloqueos de I/O en operaciones que consultan repetidamente el estado de archivos en el sandbox.
