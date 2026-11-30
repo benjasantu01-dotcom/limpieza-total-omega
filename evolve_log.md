@@ -1008,3 +1008,10 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-11-30T14:32:50` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se mejoró la robustez de `_collect_candidates` ante casos límite mediante la validación explícita de `p.exists()` antes de procesar cada entrada del `os.scandir`, evitando errores `FileNotFoundError` si un archivo desaparece durante el escaneo (condición de carrera frecuente en discos dinámicos).
 - `2026-11-30T14:32:50` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T14:32:50` Corrida terminada. Total usado hoy: 344.
+- `2026-11-30T14:39:59` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-30T14:40:38` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de acceso mediante una validación de tipo más estricta, asegurando que si los datos provienen de fuentes externas (como un archivo JSON de configuración o un sensor mal formado), el objeto no termine con tipos incorrectos (ej. `None` o `str` en lugar de `float`) que romperían las operaciones aritméticas en el pipeline.
+- `2026-11-30T14:41:43` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T14:42:17` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `_iter_process_memory` para asegurar que el cierre del handle ocurra incluso ante excepciones inesperadas durante la inspección de procesos, evitando fugas de recursos del sistema.
+- `2026-11-30T14:42:28` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-11-30T14:42:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T14:42:28` Corrida terminada. Total usado hoy: 348.

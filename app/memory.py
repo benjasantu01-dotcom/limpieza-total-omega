@@ -399,6 +399,8 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
                 res = WindowsAPI.psapi.GetModuleBaseNameW(handle, None, name_buf, 256)
                 proc_name = name_buf.value if res > 0 else f"PID-{pid}"
                 yield ProcessMemory(proc_name, pid, BytesValue(ws))
+        except Exception:
+            pass
         finally:
             WindowsAPI.kernel32.CloseHandle(handle)
 

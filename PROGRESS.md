@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **180** (35.7% de aceptación)
+- Mejoras aceptadas: **178** (35.3% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 86
+- Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 207
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 59 | 3 | 20 | 6 | 72 |
-| 2026-11-30 | 121 | 8 | 66 | 14 | 135 |
+| 2026-11-29 | 55 | 3 | 20 | 6 | 72 |
+| 2026-11-30 | 123 | 8 | 67 | 14 | 136 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
 - manejo de errores y validación de entradas: **37**
-- seguridad defensiva: **36**
 - rendimiento: **33**
-- robustez ante casos límite: **29**
+- seguridad defensiva: **32**
+- robustez ante casos límite: **31**
 
 ## Mejoras aceptadas por archivo
 
@@ -33,18 +33,20 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **17**
 - `quarantine.py`: **17**
 - `duplicates.py`: **17**
-- `safety.py`: **15**
-- `settings.py`: **15**
-- `healthscore.py`: **15**
-- `memory.py`: **15**
-- `scanner.py`: **14**
-- `startup.py`: **12**
+- `healthscore.py`: **16**
+- `memory.py`: **16**
+- `safety.py`: **14**
+- `settings.py`: **14**
+- `scanner.py`: **13**
+- `startup.py`: **11**
 - `branding.py`: **10**
 - `organizer.py`: **8**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T14:42:17` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `_iter_process_memory` para asegurar que el cierre del handle ocurra incluso ante excepciones inesperadas durante la inspección de procesos, evitando fugas de recursos del sistema.
+- `2026-11-30T14:40:38` **healthscore.py** (robustez ante casos límite): Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de acceso mediante una validación de tipo más estricta, asegurando que si los datos provienen de fuentes externas (como un archivo JSON de configuración o un sensor mal formado), el objeto no termine con tipos incorrectos (ej. `None` o `str` en lugar de `float`) que romperían las operaciones aritméticas en el pipeline.
 - `2026-11-30T14:32:50` **duplicates.py** (robustez ante casos límite): Se mejoró la robustez de `_collect_candidates` ante casos límite mediante la validación explícita de `p.exists()` antes de procesar cada entrada del `os.scandir`, evitando errores `FileNotFoundError` si un archivo desaparece durante el escaneo (condición de carrera frecuente en discos dinámicos).
 - `2026-11-30T14:32:41` **diskreport.py** (robustez ante casos límite): Se ha añadido un chequeo de existencia previo al realizar `lstat` en el bucle principal de `walk_files` para evitar `FileNotFoundError` ante condiciones de carrera (archivos borrados por otros procesos durante el escaneo) y se normalizaron los manejos de excepciones para asegurar que el recorrido no se interrumpa ante nombres de archivo inválidos o bloqueados.
 - `2026-11-30T14:30:23` **branding.py** (robustez ante casos límite): Se introdujo una validación defensiva en `draw_logo` y `draw_shield_stripes` para prevenir posibles errores de renderizado cuando los cálculos geométricos resultan en valores no finitos o desbordamientos durante el procesamiento de escalas extremas, asegurando la robustez de la UI.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T13:20:13` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo docstrings descriptivos con parámetros y retornos en funciones clave y se ha encapsulado el cálculo de inodos en una función privada `_get_file_inode` para mejorar la legibilidad y mantenibilidad del flujo de recolección.
 - `2026-11-30T13:18:56` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `diskreport.py` documentando los contratos de las funciones auxiliares de escaneo y aclarando el flujo de datos mediante type hints consistentes, permitiendo una comprensión más rápida de la lógica de seguridad y recursión.
 - `2026-11-30T13:09:23` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_build_payload` para separar la construcción lógica del JSON de la serialización y codificación, facilitando su validación y testeo.
-- `2026-11-30T13:08:39` **startup.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el contenido de las celdas en `parse_registry_csv`, evitando que valores nulos o tipos inesperados propaguen errores durante la iteración y garantizando que solo procesamos datos íntegros desde el registro.
-- `2026-11-30T13:00:17` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_coerce_and_verify` y `_read_and_parse_json` añadiendo validaciones específicas para detectar valores nulos o tipos incorrectos en la estructura del archivo, evitando que una carga corrupta o maliciosa se propague silenciosamente al resto de la aplicación.

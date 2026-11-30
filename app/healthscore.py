@@ -279,9 +279,6 @@ _NORMALIZATION_BASE: Final[int] = sum(p.weight for p in PIPELINE_DEFINITIONS if 
 class SystemMetrics:
     """
     Contenedor inmutable (estructuralmente) de telemetría del sistema.
-    
-    Almacena datos crudos y asegura su integridad mediante validaciones estrictas
-    en cada asignación. Es la única fuente de datos para el motor de scoring.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -296,13 +293,13 @@ class SystemMetrics:
     def __post_init__(self) -> None: 
         for f in _ALL_METRICS:
             val = getattr(self, f, 0.0)
-            self._set_validated_field(f, val if val is not None else 0.0)
+            self._set_validated_field(f, val)
         self.validate()
 
     def _set_validated_field(self, name: str, value: Any) -> None:
         """Aplica límites físicos al asignar un campo."""
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
-        clean_val = _validate_numeric(value if value is not None else 0.0, 0.0, *limits)
+        clean_val = _validate_numeric(value, 0.0, *limits)
         super().__setattr__(name, clean_val)
 
     def __setattr__(self, name: str, value: Any) -> None:
