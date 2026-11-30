@@ -821,6 +821,10 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
     resolved_dest = _is_path_canonical(destination)
     if is_within_directory(resolved_source, resolved_dest.parent) or is_within_directory(source, destination.parent):
         raise UnsafePathError("Colisión rutas.")
+    
+    # Defensa: evitar que la carpeta destino sea un punto de reparse
+    _check_for_reparse_points(destination.parent)
+    
     ensure_safe_to_modify(destination.parent)
     try:
         stat_orig = _check_file_metadata_consistency(source, original_size, destination.parent.parent)

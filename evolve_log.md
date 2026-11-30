@@ -947,3 +947,12 @@ assert not True
 - `2026-11-30T01:57:31` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
 - `2026-11-30T01:57:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T01:57:31` Corrida terminada. Total usado hoy: 48.
+- `2026-11-30T02:05:30` Arrancando corrida. Quedan hoy ~252 peticiones objetivo.
+- `2026-11-30T02:06:14` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_atomic_isolate_file` añadiendo una validación explícita para evitar que `destination.parent` pueda ser un punto de reparse, cerrando un potencial vector de escape del sandbox.
+- `2026-11-30T02:07:14` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-30T02:07:36` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-11-30T02:07:36` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T02:08:35` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se introdujo una comprobación de seguridad para detectar específicamente archivos que se encuentran dentro de las carpetas de perfil de usuario (`LOCALAPPDATA` y `APPDATA`), marcándolos como protegidos mediante el código `USER_PROFILE_PROTECTION` dentro del `SafetyGuard` y las reglas de validación, evitando modificaciones accidentales en archivos de configuración de navegadores o aplicaciones.
+- `2026-11-30T02:08:47` ✅ Mejora aceptada en scanner.py (enfoque: seguridad defensiva). Se ha mejorado la robustez defensiva de `scanner.py` implementando una validación explícita para evitar la manipulación de puntos de reanálisis (reparse points) mediante una verificación de atributos Win32 más estricta antes de invocar cualquier lógica de escaneo, centralizando la lógica de seguridad en `is_safe_entry`.
+- `2026-11-30T02:08:47` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T02:08:47` Corrida terminada. Total usado hoy: 52.

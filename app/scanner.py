@@ -267,8 +267,7 @@ class Scanner:
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
         try:
-            # Validación adicional: asegurar que la ruta no sea protegida antes de continuar
-            if _cached_is_protected(norm_path):
+            if not self._is_safe_entry(entry, norm_path):
                 return
             st = entry.stat(follow_symlinks=False)
             node_id = (st.st_dev, st.st_ino)
@@ -287,7 +286,7 @@ class Scanner:
             if not entry or self._has_invalid_name(entry.name): return
             if entry.is_dir(follow_symlinks=False):
                 norm_path = _get_canonical_path(entry.path)
-                if norm_path and self._is_safe_entry(entry, norm_path):
+                if norm_path:
                     self._handle_directory(entry, stack, depth, visited, norm_path)
             elif self._is_relevant_extension(entry.name):
                 norm_path = _get_canonical_path(entry.path)
@@ -297,7 +296,6 @@ class Scanner:
             return
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
-        path_str = entry.path
         stats = _safe_stat(entry)
         if not _is_valid_stat(stats): 
             return
