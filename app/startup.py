@@ -404,7 +404,7 @@ def startup_folders() -> List[Path]:
 
 def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
     """Procesa una entrada de directorio como posible programa de inicio."""
-    if entry.path in _PROCESS_CACHE: return None
+    if not entry or entry.path in _PROCESS_CACHE: return None
     
     try:
         if not entry.is_file() or entry.path in _EXISTS_CACHE:
@@ -425,7 +425,6 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
         _PROCESS_CACHE[entry.path] = True
         return StartupEntry(name=path_obj.stem, command=entry.path, source="carpeta")
     except (OSError, PermissionError, ValueError, TypeError, AttributeError):
-        _PROCESS_CACHE[entry.path] = False
         return None
 
 
@@ -525,11 +524,11 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
                 raw_name = row.get("Name")
                 raw_cmd = row.get("Value")
                 
-                # Validación estricta de tipos antes de proceder
-                if not isinstance(raw_name, str) or not isinstance(raw_cmd, str):
+                # Validación estricta contra valores nulos o tipos incorrectos
+                if raw_name is None or raw_cmd is None:
                     continue
                 
-                clean_name, clean_cmd = raw_name.strip(), raw_cmd.strip()
+                clean_name, clean_cmd = str(raw_name).strip(), str(raw_cmd).strip()
                 if clean_name and clean_cmd and _is_registry_entry_safe(clean_name, clean_cmd, seen):
                     seen.add(clean_cmd)
                     parsed_entries.append(StartupEntry(name=clean_name, command=clean_cmd, source=source))

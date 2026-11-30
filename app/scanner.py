@@ -315,7 +315,7 @@ def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) ->
     if not _is_safe_by_attributes(path): return []
     
     try:
-        if not path.is_file(): return []
+        if not path.exists() or not path.is_file(): return []
         stats = entry.stat(follow_symlinks=False) if entry else path.stat()
     except (OSError, PermissionError, FileNotFoundError, TypeError, ValueError): 
         return []
@@ -337,8 +337,8 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
     abs_path_str = _get_canonical_path(str(directory))
     if not abs_path_str or _cached_is_protected(abs_path_str): return []
     try:
-        st = os.stat(abs_path_str)
         if not os.path.isdir(abs_path_str): return []
+        st = os.stat(abs_path_str)
         scanner: Scanner = Scanner(base_root=Path(abs_path_str))
         stack: TraversalStack = [(abs_path_str, 0)]
         visited: VisitedNodes = {(st.st_dev, st.st_ino)}

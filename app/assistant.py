@@ -180,7 +180,10 @@ def _get_safe_attr(obj: Any, name: str, default: Any = None) -> Any:
         return default
 
 def _ensure_query_is_safe(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
-    """Decorador: bloquea consultas si contienen inyecciones antes de pasar por el handler."""
+    """
+    Decorador: bloquea consultas si contienen inyecciones antes de pasar por el handler.
+    Garantiza que ningún carácter de control o shell injection llegue a la lógica del asistente.
+    """
     @wraps(func)
     def wrapper(ctx: SystemContext, q: str) -> Answer:
         if not _ensure_safe_text(q):
@@ -189,7 +192,10 @@ def _ensure_query_is_safe(func: Callable[[SystemContext, str], Answer]) -> Calla
     return wrapper
 
 def _ensure_handler_is_safe(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
-    """Decorador: requiere contexto analizado y manejo seguro de excepciones para evitar filtraciones."""
+    """
+    Decorador: requiere contexto analizado y manejo seguro de excepciones para evitar filtraciones.
+    Asegura que el asistente no procese estados inválidos o corruptos.
+    """
     @wraps(func)
     def wrapper(ctx: SystemContext, q: str) -> Answer:
         if not isinstance(ctx, SystemContext): 
