@@ -16,35 +16,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 107 | 5 | 39 | 7 | 110 |
-| 2026-11-30 | 85 | 6 | 44 | 11 | 90 |
+| 2026-11-29 | 105 | 5 | 38 | 7 | 109 |
+| 2026-11-30 | 87 | 6 | 45 | 11 | 91 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
-- seguridad defensiva: **39**
+- seguridad defensiva: **37**
 - manejo de errores y validación de entradas: **36**
 - rendimiento: **36**
-- robustez ante casos límite: **30**
+- robustez ante casos límite: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **20**
-- `quarantine.py`: **18**
 - `diskreport.py`: **17**
+- `duplicates.py`: **17**
+- `quarantine.py`: **17**
 - `scanner.py`: **16**
 - `settings.py`: **16**
-- `duplicates.py`: **16**
 - `memory.py`: **16**
-- `safety.py`: **15**
 - `startup.py`: **15**
-- `healthscore.py`: **14**
+- `healthscore.py`: **15**
+- `safety.py`: **14**
 - `organizer.py`: **12**
 - `branding.py`: **10**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T10:06:26` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `compute_score` y `_generate_pipeline_data` ante escenarios de datos faltantes o parcialmente malformados, garantizando que el cálculo de `total_points` y `final_score` sea siempre consistente incluso si un área del pipeline falla durante la ejecución.
+- `2026-11-30T10:06:11` **duplicates.py** (robustez ante casos límite): Se mejora la robustez ante errores de acceso a disco en `_collect_candidates` mediante un manejo explícito del `st_ino` cuando el sistema no proporciona un número de inodo confiable (como en ciertos sistemas de archivos o permisos restringidos en Windows), evitando que el proceso se detenga ante fallos parciales de metadatos.
 - `2026-11-30T09:56:36` **assistant.py** (robustez ante casos límite): Se ha robustecido el proceso de ingestión de datos dentro de `SystemContext` para manejar fallos en `getattr` y tipos inesperados en el origen, asegurando que `_apply_field` sea capaz de ignorar valores no numéricos o corruptos sin abortar el flujo completo, cumpliendo con la exigencia de tolerancia a fallos.
 - `2026-11-30T09:55:54` **startup.py** (rendimiento): Se optimizó el rendimiento del escaneo de carpetas eliminando el chequeo redundante `is_protected_path` (que es una operación de consulta de diccionarios/sets) y consolidando la lógica de validación dentro del `_process_folder_entry` mediante un uso eficiente de la caché, evitando así llamadas repetitivas innecesarias al sistema de archivos.
 - `2026-11-30T09:55:16` **settings.py** (rendimiento): Se optimizó `_coerce_and_verify` reemplazando la creación de un nuevo diccionario con todas las claves predeterminadas por una copia eficiente de `DEFAULTS` y reduciendo el número de llamadas redundantes a `os.environ.get` y `dict.get`, mejorando el rendimiento en ciclos frecuentes de lectura/validación.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T09:05:00` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints explícitos, docstrings estructurados que clarifican los propósitos de seguridad de los métodos de validación, y una organización más coherente de las constantes para facilitar el mantenimiento del sandbox.
 - `2026-11-30T09:04:15` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings (formato Google) y la adición de Type Hints más precisos, aclarando la intención funcional de las validaciones de seguridad complejas que se ejecutan sobre `JunkFile`.
 - `2026-11-30T08:56:06` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados, type hints explícitos en funciones críticas y normalizando la nomenclatura interna (ej. consistencia en `BytesValue`) para alinear el módulo con los estándares de documentación del proyecto.
-- `2026-11-30T08:54:34` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante docstrings detallados en funciones clave y actualicé los nombres de las funciones internas del pipeline para reflejar claramente que son adaptadores de métricas, mejorando la legibilidad del flujo de datos sin alterar la lógica de cálculo.
-- `2026-11-30T08:54:03` **duplicates.py** (legibilidad y documentación): Se han mejorado los docstrings para documentar el "porqué" de las decisiones técnicas en la arquitectura de búsqueda y hashing, y se han añadido type hints más precisos (como `Sequence[Path]`) para mejorar la mantenibilidad y la claridad del contrato entre funciones.

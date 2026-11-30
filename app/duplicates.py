@@ -203,7 +203,10 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat()
                             if st.st_size >= min_size and not is_file_locked(p):
-                                inode = (getattr(st, 'st_dev', 0), getattr(st, 'st_ino', entry.path))
+                                # Manejo robusto de inodos: fallback a path si los atributos fallan
+                                dev = getattr(st, 'st_dev', 0)
+                                ino = getattr(st, 'st_ino', hash(str(p)))
+                                inode = (dev, ino)
                                 if inode not in visited_files:
                                     visited_files.add(inode)
                                     size_map[st.st_size].append(p)

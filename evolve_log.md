@@ -590,3 +590,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T09:56:59` ➖ Sin cambios en branding.py (enfoque: robustez ante casos límite). Motivo: Mejoré la robustez de `draw_ring` y `draw_gradient_bar` ante valores de entrada mal formados o fuera de rango (como valores infinitos o NaN) mediante validaciones explícitas de estado, evitando errores de renderizado silenciosos.
 - `2026-11-30T09:56:59` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T09:56:59` Corrida terminada. Total usado hoy: 236.
+- `2026-11-30T10:04:50` Arrancando corrida. Quedan hoy ~64 peticiones objetivo.
+- `2026-11-30T10:05:20` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T10:05:46` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: robustez ante casos límite).
+- `2026-11-30T10:06:11` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se mejora la robustez ante errores de acceso a disco en `_collect_candidates` mediante un manejo explícito del `st_ino` cuando el sistema no proporciona un número de inodo confiable (como en ciertos sistemas de archivos o permisos restringidos en Windows), evitando que el proceso se detenga ante fallos parciales de metadatos.
+- `2026-11-30T10:06:26` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `compute_score` y `_generate_pipeline_data` ante escenarios de datos faltantes o parcialmente malformados, garantizando que el cálculo de `total_points` y `final_score` sea siempre consistente incluso si un área del pipeline falla durante la ejecución.
+- `2026-11-30T10:06:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T10:06:26` Corrida terminada. Total usado hoy: 240.

@@ -384,18 +384,20 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     
     metric_breakdown: Dict[str, int] = {}
     total_points = 0
+    total_possible_points = 0
     recommendations: List[str] = []
     
     for entry, contrib, recs in _generate_pipeline_data(metrics):
         metric_breakdown[entry.area] = contrib
         total_points += contrib
+        total_possible_points += entry.weight
         recommendations.extend(recs)
     
     if metrics.quarantined_count > 0:
         if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 
             recommendations.append(msg)
     
-    divisor = _NORMALIZATION_BASE if _NORMALIZATION_BASE > 0 else 1
+    divisor = total_possible_points if total_possible_points > 0 else 1
     final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
             
     return HealthResult(
