@@ -998,3 +998,13 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-11-30T14:23:37` ➖ Sin cambios en assistant.py (enfoque: robustez ante casos límite). Motivo: Se introdujo una validación robusta contra `None` y tipos inesperados en los handlers del motor local, evitando fallos ante estados de memoria o disco potencialmente nulos durante el procesamiento.
 - `2026-11-30T14:23:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T14:23:37` Corrida terminada. Total usado hoy: 340.
+- `2026-11-30T14:29:50` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-30T14:30:23` ✅ Mejora aceptada en branding.py (enfoque: robustez ante casos límite). Se introdujo una validación defensiva en `draw_logo` y `draw_shield_stripes` para prevenir posibles errores de renderizado cuando los cálculos geométricos resultan en valores no finitos o desbordamientos durante el procesamiento de escalas extremas, asegurando la robustez de la UI.
+- `2026-11-30T14:31:23` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-30T14:32:02` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T14:32:04` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T14:32:08` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-11-30T14:32:41` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se ha añadido un chequeo de existencia previo al realizar `lstat` en el bucle principal de `walk_files` para evitar `FileNotFoundError` ante condiciones de carrera (archivos borrados por otros procesos durante el escaneo) y se normalizaron los manejos de excepciones para asegurar que el recorrido no se interrumpa ante nombres de archivo inválidos o bloqueados.
+- `2026-11-30T14:32:50` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se mejoró la robustez de `_collect_candidates` ante casos límite mediante la validación explícita de `p.exists()` antes de procesar cada entrada del `os.scandir`, evitando errores `FileNotFoundError` si un archivo desaparece durante el escaneo (condición de carrera frecuente en discos dinámicos).
+- `2026-11-30T14:32:50` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T14:32:50` Corrida terminada. Total usado hoy: 344.

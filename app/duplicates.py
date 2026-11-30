@@ -210,6 +210,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                 for entry in it:
                     p = Path(entry.path)
                     try:
+                        if not p.exists(): continue
                         if entry.is_dir(follow_symlinks=False):
                             if _safe_path_check(p):
                                 queue.append((p, depth + 1))

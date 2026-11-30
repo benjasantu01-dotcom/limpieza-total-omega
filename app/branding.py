@@ -396,9 +396,11 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     try:
         n = max(6, int(GEOM.stripe_count_factor * scale))
         params = _get_stripe_params(scale, n)
+        if not params: return
         base_y = y + GEOM.base_y_offset * scale
         center_x = x + GEOM.center_x * scale
         for seg in get_gradient_segments(n):
+            if seg.end_index > len(params): continue
             y_start = base_y + params[seg.start_index][1]
             y_end = base_y + params[seg.end_index - 1][2]
             avg_thick = sum(params[i][0] for i in range(seg.start_index, seg.end_index)) / (seg.end_index - seg.start_index)
@@ -442,7 +444,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
         
         scale = max(MIN_SCALE_FACTOR, min(MAX_SCALE_FACTOR, s_val / GEOM.width))
         poly_base = _get_scaled_poly(scale)
-        if not poly_base: return
+        if not poly_base or not all(math.isfinite(v) for v in poly_base): return
         
         # Optimización: uso de zip para traslación de coordenadas sin iterador externo
         poly = tuple(c + (x_val if i % 2 == 0 else y_val) for i, c in enumerate(poly_base))

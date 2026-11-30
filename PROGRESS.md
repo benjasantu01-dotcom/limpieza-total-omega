@@ -6,8 +6,8 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **179** (35.5% de aceptación)
-- Rechazadas por tests: 12
+- Mejoras aceptadas: **180** (35.7% de aceptación)
+- Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 207
@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 61 | 4 | 21 | 6 | 72 |
-| 2026-11-30 | 118 | 8 | 65 | 14 | 135 |
+| 2026-11-29 | 59 | 3 | 20 | 6 | 72 |
+| 2026-11-30 | 121 | 8 | 66 | 14 | 135 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
-- seguridad defensiva: **38**
 - manejo de errores y validación de entradas: **37**
+- seguridad defensiva: **36**
 - rendimiento: **33**
-- robustez ante casos límite: **26**
+- robustez ante casos límite: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **19**
-- `quarantine.py`: **18**
-- `diskreport.py`: **16**
-- `duplicates.py`: **16**
+- `diskreport.py`: **17**
+- `quarantine.py`: **17**
+- `duplicates.py`: **17**
 - `safety.py`: **15**
 - `settings.py`: **15**
 - `healthscore.py`: **15**
 - `memory.py`: **15**
 - `scanner.py`: **14**
 - `startup.py`: **12**
-- `organizer.py`: **9**
-- `branding.py`: **9**
+- `branding.py`: **10**
+- `organizer.py`: **8**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T14:32:50` **duplicates.py** (robustez ante casos límite): Se mejoró la robustez de `_collect_candidates` ante casos límite mediante la validación explícita de `p.exists()` antes de procesar cada entrada del `os.scandir`, evitando errores `FileNotFoundError` si un archivo desaparece durante el escaneo (condición de carrera frecuente en discos dinámicos).
+- `2026-11-30T14:32:41` **diskreport.py** (robustez ante casos límite): Se ha añadido un chequeo de existencia previo al realizar `lstat` en el bucle principal de `walk_files` para evitar `FileNotFoundError` ante condiciones de carrera (archivos borrados por otros procesos durante el escaneo) y se normalizaron los manejos de excepciones para asegurar que el recorrido no se interrumpa ante nombres de archivo inválidos o bloqueados.
+- `2026-11-30T14:30:23` **branding.py** (robustez ante casos límite): Se introdujo una validación defensiva en `draw_logo` y `draw_shield_stripes` para prevenir posibles errores de renderizado cuando los cálculos geométricos resultan en valores no finitos o desbordamientos durante el procesamiento de escalas extremas, asegurando la robustez de la UI.
 - `2026-11-30T14:12:34` **safety.py** (rendimiento): Se ha optimizado `_get_file_id` y `_get_file_attrs` sustituyendo llamadas redundantes a `os.path.exists` y realizando el pre-chequeo de dispositivos solo cuando es estrictamente necesario, reduciendo el número de syscalls durante las validaciones masivas de rutas.
 - `2026-11-30T14:01:52` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` mediante el uso de `ctypes.create_unicode_buffer` una sola vez fuera del bucle y minimizando la conversión de tipos en las iteraciones, reduciendo la presión sobre el recolector de basura durante el escaneo de procesos.
 - `2026-11-30T14:00:15` **healthscore.py** (rendimiento): Optimicé el rendimiento del pipeline eliminando llamadas redundantes a `is_finite_numeric` y reemplazando `getattr` por acceso directo a atributos en `SystemMetrics` dentro de los adaptadores y funciones de cálculo, aprovechando que la clase ya garantiza la validez de los datos mediante `__post_init__` y `__setattr__`.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T13:09:23` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_build_payload` para separar la construcción lógica del JSON de la serialización y codificación, facilitando su validación y testeo.
 - `2026-11-30T13:08:39` **startup.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el contenido de las celdas en `parse_registry_csv`, evitando que valores nulos o tipos inesperados propaguen errores durante la iteración y garantizando que solo procesamos datos íntegros desde el registro.
 - `2026-11-30T13:00:17` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_coerce_and_verify` y `_read_and_parse_json` añadiendo validaciones específicas para detectar valores nulos o tipos incorrectos en la estructura del archivo, evitando que una carga corrupta o maliciosa se propague silenciosamente al resto de la aplicación.
-- `2026-11-30T12:59:45` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas de seguridad en `scanner.py` mediante la validación proactiva de parámetros críticos (como `path.name`) en las funciones de escaneo, evitando `AttributeError` o comportamientos inesperados ante rutas malformadas.
-- `2026-11-30T12:59:16` **safety.py** (manejo de errores y validación de entradas): Se introdujo un manejo robusto de excepciones dentro de `_execute_safety_pipeline` capturando específicamente `PermissionError` y `OSError` al realizar operaciones de E/S, evitando que fallos transitorios en el sistema de archivos (como bloqueos de lectura momentáneos) aborten toda la validación sin un mensaje diagnóstico claro.
-- `2026-11-30T12:50:38` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado `quarantine_dir` para capturar excepciones específicas (`PermissionError`, `OSError`) al realizar operaciones de `mkdir` y `unlink` de temporales, sustituyendo capturas genéricas y reforzando la integridad del bucle de limpieza con validación de tipo, previniendo así posibles bloqueos de la aplicación por fallos de I/O no controlados.
