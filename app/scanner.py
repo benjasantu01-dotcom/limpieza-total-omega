@@ -214,17 +214,21 @@ def check_double_extension(path: Path, entry: Optional[os.DirEntry] = None, now_
 
 def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
     """Identifica binarios que utilizan nombres de procesos críticos del sistema (ej: svchost.exe) fuera de directorios protegidos como System32."""
-    if path.name.lower() in SYSTEM_LOOKALIKES:
+    if path.name and path.name.lower() in SYSTEM_LOOKALIKES:
         if SYSTEM32_LOWER not in str(path).lower():
             return Suspicion(path, "Nombre de proceso del sistema fuera de ubicación legítima", "warning")
     return None
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
     """Evalúa ejecutables descargados recientemente en carpetas volátiles, usando una ventana de tiempo definida en SCAN_LIMITS."""
-    if stats is not None and _is_valid_stat(stats) and path.parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
-        age_seconds = now_ts - float(stats.st_mtime)
-        if age_seconds < (SCAN_LIMITS.recent_file_window_hours * 3600):
-            return Suspicion(path, "Ejecutable reciente en carpeta volátil", "info")
+    if stats is not None and _is_valid_stat(stats):
+        try:
+            if path.parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
+                age_seconds = now_ts - float(stats.st_mtime)
+                if age_seconds < (SCAN_LIMITS.recent_file_window_hours * 3600):
+                    return Suspicion(path, "Ejecutable reciente en carpeta volátil", "info")
+        except (AttributeError, TypeError, ValueError):
+            pass
     return None
 
 ALL_CHECKS: Final[Sequence[SuspicionCheck]] = (
