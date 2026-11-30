@@ -444,6 +444,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             return None
     return None
 
+@type_check
 def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     """
     Normaliza un diccionario de entrada contra el esquema definido en DEFAULTS.
@@ -484,6 +485,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
         if result is not None:
             data, st_meta = result
             settings = _coerce_and_verify(data)
+            if settings is None: return dict(DEFAULTS) # type: ignore
             if len(_MANAGER.data_cache) >= _MANAGER.max_cache_size:
                 _MANAGER.data_cache.popitem(last=False)
             _MANAGER.data_cache[key_id] = (MappingProxyType(settings), st_meta.st_mtime, st_meta.st_size, st_meta.st_ino)
@@ -519,6 +521,7 @@ def save(values: Any, custom_base: PathLike | None = None) -> Optional[Path]:
     config_path = settings_path(custom_base)
     try:
         cleaned_settings = _coerce_and_verify(values)
+        if cleaned_settings is None: return None
         serialized = json.dumps(cleaned_settings, indent=2, ensure_ascii=False)
         if _MANAGER.perform_atomic_write(config_path, serialized):
             return config_path

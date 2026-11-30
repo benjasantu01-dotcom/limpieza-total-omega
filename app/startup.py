@@ -517,11 +517,11 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             return []
         
         for row in reader:
-            if not isinstance(row, dict): 
+            if not isinstance(row, dict) or "Name" not in row or "Value" not in row:
                 continue
             try:
-                raw_name = row.get("Name")
-                raw_cmd = row.get("Value")
+                raw_name = row["Name"]
+                raw_cmd = row["Value"]
                 
                 if raw_name is None or raw_cmd is None:
                     continue

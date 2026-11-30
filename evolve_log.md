@@ -510,3 +510,25 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-11-30T08:24:46` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 107): unterminated string literal (detected at line 107)
 - `2026-11-30T08:24:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T08:24:46` Corrida terminada. Total usado hoy: 200.
+- `2026-11-30T08:33:12` Arrancando corrida. Quedan hoy ~100 peticiones objetivo.
+- `2026-11-30T08:34:08` Tests FALLARON:
+```
+  where <functools._lru_cache_wrapper object at 0x73aa1b48a400> = safety.is_within_directory
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - safety.UnsafePathError: [STRUCTURE] [GENERIC] Acceso prohibido.
+FAILED evolve/tests/test_safety.py::test_quarantine_records_the_original_path_for_restoring - safety.UnsafePathError: [STRUCTURE] [GENERIC] Acceso prohibido.
+FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_where_it_was - safety.UnsafePathError: [STRUCTURE] [GENERIC] Acceso prohibido.
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - safety.UnsafePathError: [STRUCTURE] [GENERIC] Acceso prohibido.
+FAILED evolve/tests/test_safety.py::test_purge_item_cannot_delete_outside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Acceso prohibido.
+FAILED evolve/tests/test_safety.py::test_purge_all_only_deletes_inside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Acceso prohibido.
+FAILED evolve/tests/test_safety.py::test_quarantine_two_files_with_the_same_name_do_not_collide - safety.UnsafePathError: [STRUCTURE] [GENERIC] Acceso prohibido.
+FAILED evolve/tests/test_safety.py::test_quarantine_missing_file_raises_clearly - safety.UnsafePathError: [STRUCTURE] [GENERIC] Acceso prohibido.
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - safety.UnsafePathError: [STRUCTURE] [GENERIC] Acceso prohibido.
+64 failed, 235 passed in 1.52s
+
+```
+- `2026-11-30T08:34:08` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez del manejo de errores en `_get_file_attrs` y `_get_volume_serial` mediante la centralización del manejo de `SetErrorMode` y capturas de excepciones más específicas, evitando que el estado global de `SetErrorMode` quede corrompido ante fallos durante el acceso al disco.
+- `2026-11-30T08:34:32` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: Scanner._should_process_file
+- `2026-11-30T08:35:04` ✅ Mejora aceptada en settings.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `settings.py` integrando una validación centralizada en `_coerce_and_verify` que utiliza el `type_check` decorado para prevenir errores de tipo durante la normalización, evitando que datos malformados pero técnicamente "correctos" según su tipo básico (ej: un string vacío en un campo numérico) causen inconsistencias.
+- `2026-11-30T08:35:17` ✅ Mejora aceptada en startup.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que el diccionario `row` contenga las claves esperadas antes de procesarlas, evitando posibles `KeyError` o valores `None` que podrían corromper la lógica de filtrado posterior.
+- `2026-11-30T08:35:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T08:35:17` Corrida terminada. Total usado hoy: 204.
