@@ -956,3 +956,71 @@ assert not True
 - `2026-11-30T02:08:47` ✅ Mejora aceptada en scanner.py (enfoque: seguridad defensiva). Se ha mejorado la robustez defensiva de `scanner.py` implementando una validación explícita para evitar la manipulación de puntos de reanálisis (reparse points) mediante una verificación de atributos Win32 más estricta antes de invocar cualquier lógica de escaneo, centralizando la lógica de seguridad en `is_safe_entry`.
 - `2026-11-30T02:08:47` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T02:08:47` Corrida terminada. Total usado hoy: 52.
+- `2026-11-30T02:15:41` Arrancando corrida. Quedan hoy ~248 peticiones objetivo.
+- `2026-11-30T02:16:17` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Se añadió una capa de protección adicional en `_read_and_parse_json` y `perform_atomic_write` para verificar que el archivo de configuración, aunque esté dentro de una carpeta permitida, no tenga permisos de ejecución (bit `x` en Unix) o atributos ocultos/sistema sospechosos en Windows, previniendo la carga o sobrescritura de archivos que no sean exclusivamente de datos.
+- `2026-11-30T02:16:51` Tests FALLARON:
+```
+'MiApp'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'MiApp',
+E         -     'Otra',
+E         - ]
+
+evolve/tests/test_modules.py:645: AssertionError
+________________ test_parse_registry_csv_skips_powershell_noise ________________
+
+    def test_parse_registry_csv_skips_powershell_noise():
+        csv = '"Name","Value"\n"PSPath","algo"\n"Real","C:\\\\r.exe"\n'
+>       assert [e.name for e in startup.parse_registry_csv(csv)] == ["Real"]
+E       AssertionError: assert [] == ['Real']
+E         
+E         Right contains one more item: 'Real'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'Real',
+E         - ]
+
+evolve/tests/test_modules.py:651: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_parse_registry_csv_reads_entries - AssertionError: assert [] == ['MiApp', 'Otra']
+  
+  Right contains 2 more items, first extra item: 'MiApp'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'MiApp',
+  -     'Otra',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_registry_csv_skips_powershell_noise - AssertionError: assert [] == ['Real']
+  
+  Right contains one more item: 'Real'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'Real',
+  - ]
+2 failed, 297 passed in 1.72s
+
+```
+- `2026-11-30T02:16:51` ❌ Mejora descartada en startup.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad de `_is_valid_registry_path` y `_is_registry_entry_safe` implementando una validación explícita mediante `is_safe_to_modify` para asegurar que las rutas extraídas del registro no apunten a ubicaciones protegidas antes de ser procesadas, evitando así el procesamiento de entradas maliciosas o de sistema.
+- `2026-11-30T02:16:51` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:16:51` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-11-30T02:17:11` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:17:11` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-11-30T02:17:41` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:17:41` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-11-30T02:17:56` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:17:56` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-11-30T02:18:16` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:18:16` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-11-30T02:18:46` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T02:18:46` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-11-30T02:18:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T02:18:46` Corrida terminada. Total usado hoy: 56.

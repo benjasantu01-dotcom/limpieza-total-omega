@@ -214,6 +214,8 @@ class _SettingsManager:
                 # Pre-verificación de integridad
                 if resolved_path.exists():
                     if not resolved_path.is_file() or resolved_path.stat().st_nlink > 1: return False
+                    # Protección extra: no sobrescribir si el archivo actual tiene permisos ejecutables
+                    if (resolved_path.stat().st_mode & 0o111): return False
 
                 temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 
@@ -396,9 +398,10 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
         st_l = file_path.lstat()
         if not stat.S_ISREG(st_l.st_mode) or stat.S_ISLNK(st_l.st_mode) or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
-        if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
-            if st.st_file_attributes & 0x4: return False
+        # Chequeo de bits de ejecución (prohibir scripts/binarios) y atributos sistema
         if (st.st_mode & 0o111): return False 
+        if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
+            if st.st_file_attributes & (0x2 | 0x4): return False # Hidden/System
         if is_protected_path(resolved_str) or is_protected_path(str(file_path.parent)): return False
         if _Validators._is_reparse_point(str(file_path)): return False
         if platform.system() != "Windows":
