@@ -462,6 +462,9 @@ def trim_working_set(pid: int | str) -> Tuple[bool, str]:
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
     
+    if not hasattr(WindowsAPI.psapi, "EmptyWorkingSet"):
+        return False, "Función EmptyWorkingSet no disponible en el sistema."
+    
     if pid is None: return False, "PID no definido."
     try:
         target_pid = int(pid)
@@ -471,13 +474,13 @@ def trim_working_set(pid: int | str) -> Tuple[bool, str]:
         return False, "Proceso no válido o protegido por el sistema."
     
     handle = _get_process_handle(target_pid, WinAccessMasks.TRIM_REQUIRED)
-    if not handle:
+    if not handle or handle is None:
         return False, "Acceso denegado, proceso no encontrado o ruta restringida."
     
     try:
-        if hasattr(WindowsAPI.psapi, "EmptyWorkingSet") and WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
+        if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"
-        return False, "El sistema operativo rechazó la solicitud o función no disponible."
+        return False, "El sistema operativo rechazó la solicitud de liberación."
     except Exception:
         return False, "Error interno al ejecutar la operación."
     finally:

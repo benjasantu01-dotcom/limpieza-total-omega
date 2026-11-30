@@ -911,3 +911,10 @@ assert not True
 - `2026-11-30T01:06:21` ➖ Sin cambios en diskreport.py (enfoque: robustez ante casos límite). Motivo: Se ha mejorado la resiliencia de `walk_files` y `_collect_summary_data` ante archivos bloqueados o con metadatos inaccesibles (ej. archivos en uso exclusivo por el sistema), añadiendo un manejo de excepciones más granular que evita que un error de acceso puntual interrumpa el escaneo completo de un directorio.
 - `2026-11-30T01:06:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T01:06:21` Corrida terminada. Total usado hoy: 28.
+- `2026-11-30T01:14:44` Arrancando corrida. Quedan hoy ~272 peticiones objetivo.
+- `2026-11-30T01:15:10` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez ante errores de acceso a disco en la función `_collect_candidates` integrando el uso de `path.resolve()` para evitar problemas con rutas cortas/largas y añadiendo una validación explícita para archivos vacíos o inaccesibles dentro del iterador `os.scandir` para prevenir excepciones durante la recolección.
+- `2026-11-30T01:15:38` Gemini no devolvió un bloque de archivo válido para healthscore.py (enfoque: robustez ante casos límite).
+- `2026-11-30T01:16:50` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T01:17:03` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Mejoré la robustez de `trim_working_set` y las operaciones con `psapi` validando explícitamente la integridad de los *handles* y la disponibilidad de las funciones de la API antes de su ejecución, evitando errores de segmentación o llamadas nulas en casos donde el sistema operativo no proporcione los símbolos de las funciones (ej. entornos restringidos o versiones de Windows con APIs bloqueadas).
+- `2026-11-30T01:17:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T01:17:03` Corrida terminada. Total usado hoy: 32.

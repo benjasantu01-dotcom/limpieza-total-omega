@@ -6,27 +6,27 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **199** (39.5% de aceptación)
+- Mejoras aceptadas: **200** (39.7% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 77
-- Sin cambios (nada sustancial que mejorar): 18
+- Sin cambios (nada sustancial que mejorar): 17
 - Sin respuesta de la IA (error o límite): 198
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 41 | 4 | 16 | 4 | 61 |
+| 2026-11-28 | 40 | 4 | 15 | 3 | 60 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 15 | 0 | 7 | 3 | 3 |
+| 2026-11-30 | 17 | 0 | 8 | 3 | 4 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **52**
 - manejo de errores y validación de entradas: **39**
-- seguridad defensiva: **37**
+- robustez ante casos límite: **37**
 - rendimiento: **36**
-- robustez ante casos límite: **35**
+- seguridad defensiva: **36**
 
 ## Mejoras aceptadas por archivo
 
@@ -34,11 +34,11 @@ Este archivo se regenera solo en cada corrida a partir de
 - `assistant.py`: **20**
 - `quarantine.py`: **19**
 - `settings.py`: **18**
-- `safety.py`: **17**
+- `duplicates.py`: **17**
+- `safety.py`: **16**
 - `scanner.py`: **16**
-- `duplicates.py`: **16**
 - `healthscore.py`: **15**
-- `memory.py`: **14**
+- `memory.py`: **15**
 - `startup.py`: **14**
 - `organizer.py`: **13**
 - `branding.py`: **10**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T01:17:03` **memory.py** (robustez ante casos límite): Mejoré la robustez de `trim_working_set` y las operaciones con `psapi` validando explícitamente la integridad de los *handles* y la disponibilidad de las funciones de la API antes de su ejecución, evitando errores de segmentación o llamadas nulas en casos donde el sistema operativo no proporcione los símbolos de las funciones (ej. entornos restringidos o versiones de Windows con APIs bloqueadas).
+- `2026-11-30T01:15:10` **duplicates.py** (robustez ante casos límite): Se ha mejorado la robustez ante errores de acceso a disco en la función `_collect_candidates` integrando el uso de `path.resolve()` para evitar problemas con rutas cortas/largas y añadiendo una validación explícita para archivos vacíos o inaccesibles dentro del iterador `os.scandir` para prevenir excepciones durante la recolección.
 - `2026-11-30T01:05:13` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del motor local ante valores nulos o inesperados durante el procesamiento de métricas en los handlers, evitando fallos de ejecución ante entradas que, aunque pasan las validaciones de tipo, podrían representar estados inconsistentes del sistema.
 - `2026-11-30T00:56:45` **startup.py** (rendimiento): Se optimizó el rendimiento del escaneo de carpetas eliminando el uso redundante de `is_safe_to_modify` dentro del bucle de `_process_folder_entry`, ya que `is_protected_path` junto con las verificaciones de sistema de archivos ya garantizan la seguridad, evitando múltiples llamadas a funciones de validación costosas sobre el mismo objeto.
 - `2026-11-30T00:56:28` **settings.py** (rendimiento): Se optimizó `load()` eliminando llamadas redundantes a `Path.absolute()` y evitando la re-instanciación de `Path` dentro del bucle de caché mediante el uso de la clave del diccionario como identificador único, reduciendo la carga de I/O en cada consulta de configuración.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T00:24:59` **assistant.py** (rendimiento): Optimicé el rendimiento de la evaluación de problemas cambiando el bucle anidado `O(N*M)` por un acceso directo `O(1)` usando el mapa `_CRITERIOS_MAP_IMMUTABLE` ya precalculado, eliminando redundancias en `_compute_active_problems`.
 - `2026-11-30T00:15:22` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo type hints faltantes en las heurísticas y unificando el estilo de los docstrings para cumplir con las mejores prácticas de legibilidad y mantenimiento, facilitando así la auditoría de seguridad del código.
 - `2026-11-30T00:14:48` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la refactorización de `is_protected_path` para utilizar una lógica de filtrado más clara, añadiendo Type Hints y Docstrings informativos que explican el propósito defensivo de cada chequeo.
-- `2026-11-30T00:05:57` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones clave, y simplificando la lógica de `_is_file_in_use_by_system` mediante una estructura de guardas más clara.
-- `2026-11-30T00:04:58` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación de la estructura `PROCESS_MEMORY_COUNTERS` para clarificar la procedencia de sus campos (Win32 API) y se han añadido type hints específicos en funciones clave de bajo nivel para mejorar la legibilidad y el análisis estático.

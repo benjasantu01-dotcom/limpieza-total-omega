@@ -111,11 +111,12 @@ def _safe_path_check(path: Path) -> bool:
     """
     if not isinstance(path, Path): return False
     try:
-        return (len(str(path)) < MAX_PATH_LENGTH and 
-                path.exists() and
-                is_safe_to_modify(path) and 
-                not is_protected_path(path) and 
-                not is_junction(path))
+        resolved_path = path.resolve()
+        return (len(str(resolved_path)) < MAX_PATH_LENGTH and 
+                resolved_path.exists() and
+                is_safe_to_modify(resolved_path) and 
+                not is_protected_path(resolved_path) and 
+                not is_junction(resolved_path))
     except Exception:
         return False
 
