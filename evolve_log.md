@@ -1228,3 +1228,62 @@ FAILED evolve/tests/test_modules.py::test_parse_registry_csv_skips_powershell_no
 - `2026-11-30T03:49:25` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: manejo de errores y validación de entradas).
 - `2026-11-30T03:49:25` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T03:49:25` Corrida terminada. Total usado hoy: 92.
+- `2026-11-30T03:57:30` Arrancando corrida. Quedan hoy ~208 peticiones objetivo.
+- `2026-11-30T03:58:00` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
+- `2026-11-30T03:58:47` Tests FALLARON:
+```
+th_syntax_integrity(destination)
+            if destination.exists(): raise FileExistsError(f"Ya existe: {destination}")
+            if is_protected_path(destination): raise UnsafePathError("Destino protegido.")
+    
+            parent: Path = destination.parent
+            if not parent.exists():
+                parent.mkdir(parents=True, exist_ok=True)
+            elif not parent.is_dir():
+                raise RuntimeError(f"No es carpeta: {parent}")
+    
+            ensure_safe_to_modify(parent)
+            _ensure_disk_space(parent, quarantine_item.size_bytes)
+            ensure_safe_to_modify(destination)
+    
+            os.replace(str(stored_file), str(destination))
+            for p in [parent, base_path]:
+                if p and p.exists(): _sync_directory(p)
+    
+            items = load_manifest(base, force_reload=True)
+            save_manifest([i for i in items if i.item_id != item_id], base)
+            return destination
+        except (OSError, PermissionError, UnsafePathError) as e:
+>           raise RuntimeError(f"Error crítico en restauración: {e}")
+E           RuntimeError: Error crítico en restauración: [STRUCTURE] [GENERIC] Destino protegido.
+
+app/quarantine.py:979: RuntimeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - RuntimeError: Error crítico en restauración: [STRUCTURE] [GENERIC] Destino protegido.
+1 failed, 298 passed in 1.58s
+
+```
+- `2026-11-30T03:58:47` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez de `purge_all` y `restore_item` al envolver sus operaciones de eliminación y restauración en bloques `try...except` más granulares y específicos, reemplazando capturas genéricas para asegurar que los fallos de I/O no silencien errores críticos de integridad o de permisos.
+- `2026-11-30T03:59:05` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 102): unterminated string literal (detected at line 102)
+- `2026-11-30T03:59:44` Tests FALLARON:
+```
+ left side, +: extra in left side)
+  + set()
+  - {
+  -     'ok.tmp',
+  -     'otro.log',
+  - }
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_records_the_original_path_for_restoring - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_where_it_was - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_purge_item_cannot_delete_outside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_purge_all_only_deletes_inside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_two_files_with_the_same_name_do_not_collide - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+34 failed, 265 passed in 2.00s
+
+```
+- `2026-11-30T03:59:44` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez del manejo de errores en `_get_file_attrs` y `_is_file_accessible` mediante el uso de bloques `try-except` más granulares y específicos, reemplazando capturas genéricas que podrían ocultar fallos de ejecución, y añadiendo validaciones de tipo explícitas para prevenir `AttributeError` en entornos con rutas mal formadas.
+- `2026-11-30T03:59:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T03:59:44` Corrida terminada. Total usado hoy: 96.
