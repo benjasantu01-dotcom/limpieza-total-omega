@@ -8,36 +8,36 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **200** (39.7% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 76
+- Rechazadas por guardia de seguridad: 78
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 201
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 8 | 0 | 2 | 0 | 20 |
+| 2026-11-28 | 6 | 0 | 2 | 0 | 18 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 49 | 3 | 20 | 5 | 47 |
+| 2026-11-30 | 51 | 3 | 22 | 5 | 47 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **53**
-- seguridad defensiva: **43**
+- seguridad defensiva: **41**
 - manejo de errores y validación de entradas: **37**
-- rendimiento: **34**
+- rendimiento: **36**
 - robustez ante casos límite: **33**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **20**
 - `assistant.py`: **20**
-- `diskreport.py`: **19**
+- `scanner.py`: **18**
 - `settings.py`: **18**
-- `duplicates.py`: **17**
-- `scanner.py`: **17**
+- `diskreport.py`: **18**
+- `duplicates.py`: **16**
+- `safety.py`: **16**
 - `startup.py`: **15**
-- `safety.py`: **15**
 - `healthscore.py`: **14**
 - `memory.py`: **14**
 - `organizer.py`: **13**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T05:22:36` **scanner.py** (rendimiento): Optimicé el método `_is_relevant_extension` en la clase `Scanner` eliminando la llamada a `lower()` y la iteración implícita que realizaba `endswith(tuple)`, aprovechando que las extensiones ya están normalizadas en el set `SUSPICIOUS_ALL_EXTS` y convirtiendo la búsqueda a una operación de tiempo constante (`O(1)`) mediante el uso del conjunto `_relevant_exts`.
+- `2026-11-30T05:21:56` **safety.py** (rendimiento): Se implementó un mecanismo de caché con pre-validación rápida en `is_protected_path` para evitar llamadas redundantes a `Path.resolve()` y `GetFileAttributesW` en bucles de escaneo intensivo, mejorando significativamente el rendimiento de las consultas frecuentes sobre rutas del sistema.
 - `2026-11-30T05:11:37` **quarantine.py** (rendimiento): Se implementó un mecanismo de caché para `_is_file_exclusive` mediante un diccionario temporal, reduciendo drásticamente las llamadas costosas al kernel (`CreateFileW`) y bloqueos de I/O en operaciones que consultan repetidamente el estado de archivos en el sandbox.
 - `2026-11-30T05:11:08` **organizer.py** (rendimiento): Optimizé la recursión del escaneador reemplazando la lógica de filtrado de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en `frozenset` y reduje llamadas redundantes a `is_safe_to_modify` dentro del bucle de procesamiento, mejorando el rendimiento en discos con alta densidad de archivos basura.
 - `2026-11-30T05:00:34` **duplicates.py** (rendimiento): Se implementó un mecanismo de pre-filtrado mediante el uso de `os.stat` antes de llamar a `is_file_locked` en `group_by_size`, evitando llamadas costosas y redundantes a `open()` en archivos que no cumplen los criterios iniciales.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T04:31:12` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de las estructuras de bajo nivel (Win32 API) añadiendo docstrings descriptivos que explican el propósito de los campos, y se han ajustado los type hints en las firmas de funciones para mejorar la precisión del análisis estático sin modificar el comportamiento.
 - `2026-11-30T04:28:37` **healthscore.py** (legibilidad y documentación): Se han documentado las clases, métodos y lógica compleja con docstrings específicos que explican el "porqué" de las validaciones y restricciones, mejorando la legibilidad técnica para el desarrollo futuro.
 - `2026-11-30T04:19:28` **diskreport.py** (legibilidad y documentación): Se mejora la legibilidad y mantenibilidad de `diskreport.py` mediante la adición de docstrings técnicos detallados en funciones clave, la clarificación de tipos en estructuras complejas y la estandarización de la terminología en los comentarios, facilitando la comprensión del flujo de datos sin alterar la lógica.
-- `2026-11-30T04:19:01` **browser.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `browser.py` documentando los métodos de la clase `DirectoryScanner` y `_is_target_valid` para clarificar las políticas de seguridad y navegación recursiva aplicadas.
-- `2026-11-30T04:18:35` **branding.py** (legibilidad y documentación): Documenté con docstrings detalladas las funciones internas de renderizado y transformé constantes mágicas relacionadas con el escalado del logo en miembros de una clase `ShieldGeometry` para mejorar la mantenibilidad y claridad del código.

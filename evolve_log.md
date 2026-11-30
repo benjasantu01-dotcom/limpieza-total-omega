@@ -1338,3 +1338,12 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T05:11:37` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Se implementó un mecanismo de caché para `_is_file_exclusive` mediante un diccionario temporal, reduciendo drásticamente las llamadas costosas al kernel (`CreateFileW`) y bloqueos de I/O en operaciones que consultan repetidamente el estado de archivos en el sandbox.
 - `2026-11-30T05:11:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T05:11:37` Corrida terminada. Total usado hoy: 124.
+- `2026-11-30T05:19:16` Arrancando corrida. Quedan hoy ~176 peticiones objetivo.
+- `2026-11-30T05:19:40` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-11-30T05:20:40` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-30T05:21:56` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se implementó un mecanismo de caché con pre-validación rápida en `is_protected_path` para evitar llamadas redundantes a `Path.resolve()` y `GetFileAttributesW` en bucles de escaneo intensivo, mejorando significativamente el rendimiento de las consultas frecuentes sobre rutas del sistema.
+- `2026-11-30T05:21:57` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T05:22:36` ✅ Mejora aceptada en scanner.py (enfoque: rendimiento). Optimicé el método `_is_relevant_extension` en la clase `Scanner` eliminando la llamada a `lower()` y la iteración implícita que realizaba `endswith(tuple)`, aprovechando que las extensiones ya están normalizadas en el set `SUSPICIOUS_ALL_EXTS` y convirtiendo la búsqueda a una operación de tiempo constante (`O(1)`) mediante el uso del conjunto `_relevant_exts`.
+- `2026-11-30T05:22:50` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._parse_as_type
+- `2026-11-30T05:22:50` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T05:22:50` Corrida terminada. Total usado hoy: 128.

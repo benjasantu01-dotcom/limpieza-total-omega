@@ -243,7 +243,6 @@ class Scanner:
         self.root_canonical: str = _get_canonical_path(str(base_root))
         self.now_ts: float = datetime.now().timestamp()
         self._relevant_exts: Final[frozenset[str]] = SUSPICIOUS_ALL_EXTS
-        self._relevant_exts_tuple: Final[Tuple[str, ...]] = tuple(SUSPICIOUS_ALL_EXTS)
 
     def _is_inside_base_root(self, entry_path: str) -> bool:
         """Verifica que el elemento escaneado permanezca bajo la jerarquía raíz definida."""
@@ -286,7 +285,8 @@ class Scanner:
 
     def _is_relevant_extension(self, name: str) -> bool:
         """Filtra los nombres de archivo para procesar únicamente los que coinciden con extensiones monitoreadas."""
-        return name.lower().endswith(self._relevant_exts_tuple)
+        _, ext = os.path.splitext(name)
+        return ext.lower() in self._relevant_exts
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
         """Procesa una entrada de directorio, delegando la acción si es carpeta o aplicando heurísticas si es archivo."""
