@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Mejoras aceptadas: **184** (36.5% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 78 | 4 | 31 | 6 | 77 |
-| 2026-11-30 | 107 | 6 | 54 | 12 | 129 |
+| 2026-11-29 | 75 | 4 | 30 | 6 | 77 |
+| 2026-11-30 | 109 | 6 | 55 | 12 | 130 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **41**
-- legibilidad y documentación: **39**
+- legibilidad y documentación: **40**
+- manejo de errores y validación de entradas: **37**
 - robustez ante casos límite: **36**
-- manejo de errores y validación de entradas: **36**
-- rendimiento: **33**
+- rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **20**
+- `assistant.py`: **21**
 - `quarantine.py`: **18**
 - `diskreport.py`: **17**
 - `duplicates.py`: **16**
 - `settings.py`: **16**
-- `healthscore.py`: **15**
-- `memory.py`: **15**
 - `safety.py`: **15**
+- `startup.py`: **14**
+- `memory.py`: **14**
 - `scanner.py`: **14**
-- `startup.py`: **13**
-- `organizer.py`: **11**
+- `healthscore.py`: **14**
+- `organizer.py`: **10**
 - `branding.py`: **8**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T13:09:23` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_build_payload` para separar la construcción lógica del JSON de la serialización y codificación, facilitando su validación y testeo.
+- `2026-11-30T13:08:39` **startup.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el contenido de las celdas en `parse_registry_csv`, evitando que valores nulos o tipos inesperados propaguen errores durante la iteración y garantizando que solo procesamos datos íntegros desde el registro.
 - `2026-11-30T13:00:17` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_coerce_and_verify` y `_read_and_parse_json` añadiendo validaciones específicas para detectar valores nulos o tipos incorrectos en la estructura del archivo, evitando que una carga corrupta o maliciosa se propague silenciosamente al resto de la aplicación.
 - `2026-11-30T12:59:45` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas de seguridad en `scanner.py` mediante la validación proactiva de parámetros críticos (como `path.name`) en las funciones de escaneo, evitando `AttributeError` o comportamientos inesperados ante rutas malformadas.
 - `2026-11-30T12:59:16` **safety.py** (manejo de errores y validación de entradas): Se introdujo un manejo robusto de excepciones dentro de `_execute_safety_pipeline` capturando específicamente `PermissionError` y `OSError` al realizar operaciones de E/S, evitando que fallos transitorios en el sistema de archivos (como bloqueos de lectura momentáneos) aborten toda la validación sin un mensaje diagnóstico claro.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T11:06:57` **safety.py** (seguridad defensiva): Se implementó un chequeo preventivo de `File Share Access` mediante `GetFileAttributesExW` para detectar archivos bloqueados por el sistema de forma más eficiente y temprana antes de intentar operaciones de apertura, reduciendo el riesgo de errores de acceso durante la fase de validación de seguridad.
 - `2026-11-30T10:57:21` **quarantine.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_file_exclusive` al implementar un chequeo más estricto del estado de bloqueo del archivo mediante el uso de flags de acceso exclusivo específicos para cada sistema operativo, evitando falsos positivos cuando el archivo está siendo bloqueado solo para lectura.
 - `2026-11-30T10:46:59` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad defensiva de `SystemMetrics` evitando la modificación directa de atributos inmutables mediante el uso de `__setattr__` con una validación estricta que impide intentos de escritura inesperados o malintencionados.
-- `2026-11-30T10:46:29` **duplicates.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_collect_candidates` integrando una validación estricta de rutas mediante `is_safe_to_modify` antes de convertir a `Path` o intentar acceder, evitando riesgos de inyección de rutas externas al bucle de escaneo.
-- `2026-11-30T10:46:03` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez del escaneo en `walk_files` y `drive_usage` centralizando la validación de seguridad para garantizar que nunca se accedan rutas que contengan caracteres de escape o secuencias de control potencialmente maliciosas antes de procesar sus metadatos.

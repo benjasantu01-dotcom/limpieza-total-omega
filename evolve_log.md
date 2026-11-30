@@ -870,3 +870,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T13:00:17` ✅ Mejora aceptada en settings.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_coerce_and_verify` y `_read_and_parse_json` añadiendo validaciones específicas para detectar valores nulos o tipos incorrectos en la estructura del archivo, evitando que una carga corrupta o maliciosa se propague silenciosamente al resto de la aplicación.
 - `2026-11-30T13:00:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T13:00:17` Corrida terminada. Total usado hoy: 308.
+- `2026-11-30T13:08:03` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-30T13:08:39` ✅ Mejora aceptada en startup.py (enfoque: manejo de errores y validación de entradas). Se introdujo una validación explícita para el contenido de las celdas en `parse_registry_csv`, evitando que valores nulos o tipos inesperados propaguen errores durante la iteración y garantizando que solo procesamos datos íntegros desde el registro.
+- `2026-11-30T13:09:23` ✅ Mejora aceptada en assistant.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_build_payload` para separar la construcción lógica del JSON de la serialización y codificación, facilitando su validación y testeo.
+- `2026-11-30T13:09:54` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: legibilidad y documentación).
+- `2026-11-30T13:10:04` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T13:10:04` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T13:10:04` Corrida terminada. Total usado hoy: 312.

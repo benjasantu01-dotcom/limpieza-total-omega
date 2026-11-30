@@ -866,15 +866,19 @@ def _parse_config(raw_cfg: Any) -> AssistantConfig:
     except (TypeError, ValueError, AttributeError):
         return default
 
+def _construct_payload_dict(question: str, context_text: str) -> dict[str, Any]:
+    """Genera el diccionario del payload para ser serializado."""
+    return {
+        "contents": [{"parts": [{"text": f"{SYSTEM_PROMPT}\n\nMétricas:\n{context_text}\n\nPregunta: {question}"}]}]
+    }
+
 def _build_payload(question: str, context_text: str) -> Optional[bytes]:
     """Construye el cuerpo JSON del request para el motor remoto validando su integridad."""
     if not context_text or not _ensure_safe_text(context_text): return None
     q = _sanitize_query(question)
     if not q or not _ensure_safe_text(q): return None
     
-    content_payload = {
-        "contents": [{"parts": [{"text": f"{SYSTEM_PROMPT}\n\nMétricas:\n{context_text}\n\nPregunta: {q}"}]}]
-    }
+    content_payload = _construct_payload_dict(q, context_text)
     
     if not _is_safe_payload_structure(content_payload): 
         logging.error("Estructura de payload de asistencia insegura.")
