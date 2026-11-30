@@ -250,11 +250,11 @@ def bar(percent: Union[float, int, None], width: int = 24, filled: str = "\u2588
 @lru_cache(maxsize=512)
 def _hex_to_rgb(value: ColorHex) -> RGBTuple:
     """Convierte un color #RRGGBB a una tupla de enteros (0-255). Retorna negro en fallo."""
-    if not isinstance(value, str) or not (len(value) == 7 and value.startswith("#")):
+    if not isinstance(value, str) or len(value) != 7 or not value.startswith("#"):
         return (0, 0, 0)
     try:
         return (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16))
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, IndexError):
         return (0, 0, 0)
 
 @lru_cache(maxsize=512)
@@ -271,36 +271,41 @@ def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
 @lru_cache(maxsize=256)
 def blend(start: ColorHex, end: ColorHex, ratio: float) -> ColorHex:
     """Realiza una interpolación lineal entre dos colores para transiciones suaves."""
-    r1, g1, b1 = _hex_to_rgb(start)
-    r2, g2, b2 = _hex_to_rgb(end)
-    r_val = max(0.0, min(1.0, float(ratio) if math.isfinite(ratio) else 0.0))
-    return _rgb_to_hex((
-        r1 + (r2 - r1) * r_val, 
-        g1 + (g2 - g1) * r_val, 
-        b1 + (b2 - b1) * r_val
-    ))
+    try:
+        r1, g1, b1 = _hex_to_rgb(start)
+        r2, g2, b2 = _hex_to_rgb(end)
+        r_val = max(0.0, min(1.0, float(ratio) if math.isfinite(ratio) else 0.0))
+        return _rgb_to_hex((
+            r1 + (r2 - r1) * r_val, 
+            g1 + (g2 - g1) * r_val, 
+            b1 + (b2 - b1) * r_val
+        ))
+    except (TypeError, ValueError):
+        return start
 
 @lru_cache(maxsize=128)
 def gradient_colors(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> Tuple[ColorHex, ...]:
     """Calcula una secuencia de colores interpolados sobre un rango de puntos clave."""
-    n = max(1, int(steps))
-    n_stops = len(stops)
-    if n_stops < 2: return (stops[0],) * n
-    rgb_stops = [_hex_to_rgb(s) for s in stops]
-    seg = n_stops - 1
-    
-    def get_color(i: int) -> ColorHex:
-        pos = (i * seg) / (n - 1) if n > 1 else 0
-        idx = min(int(pos), seg - 1)
-        progress = pos - idx
-        s_rgb, e_rgb = rgb_stops[idx], rgb_stops[idx + 1]
-        return _rgb_to_hex((
-            s_rgb[0] + (e_rgb[0] - s_rgb[0]) * progress, 
-            s_rgb[1] + (e_rgb[1] - s_rgb[1]) * progress, 
-            s_rgb[2] + (e_rgb[2] - s_rgb[2]) * progress
-        ))
-
-    return tuple(get_color(i) for i in range(n))
+    try:
+        n = max(1, int(steps))
+        n_stops = len(stops)
+        if n_stops < 2: return (stops[0],) * n
+        rgb_stops = [_hex_to_rgb(s) for s in stops]
+        seg = n_stops - 1
+        
+        def get_color(i: int) -> ColorHex:
+            pos = (i * seg) / (n - 1) if n > 1 else 0
+            idx = min(int(pos), seg - 1)
+            progress = pos - idx
+            s_rgb, e_rgb = rgb_stops[idx], rgb_stops[idx + 1]
+            return _rgb_to_hex((
+                s_rgb[0] + (e_rgb[0] - s_rgb[0]) * progress, 
+                s_rgb[1] + (e_rgb[1] - s_rgb[1]) * progress, 
+                s_rgb[2] + (e_rgb[2] - s_rgb[2]) * progress
+            ))
+        return tuple(get_color(i) for i in range(n))
+    except (TypeError, ValueError, IndexError):
+        return (stops[0],) * steps
 
 @lru_cache(maxsize=128)
 def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> Tuple[ColorSegment, ...]:
@@ -308,18 +313,17 @@ def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STO
     try:
         steps_int = max(1, int(steps))
         colors = gradient_colors(steps_int, stops)
-    except (TypeError, ValueError): return ()
-    
-    if not colors: return ()
-    def _gen():
-        start = 0
-        current = colors[0]
-        for i in range(1, len(colors)):
-            if colors[i] != current:
-                yield ColorSegment(current, start, i)
-                start, current = i, colors[i]
-        yield ColorSegment(current, start, len(colors))
-    return tuple(_gen())
+        if not colors: return ()
+        def _gen():
+            start = 0
+            current = colors[0]
+            for i in range(1, len(colors)):
+                if colors[i] != current:
+                    yield ColorSegment(current, start, i)
+                    start, current = i, colors[i]
+            yield ColorSegment(current, start, len(colors))
+        return tuple(_gen())
+    except (TypeError, ValueError, IndexError): return ()
 
 @lru_cache(maxsize=64)
 def _get_scaled_poly(scale: float) -> CoordinateSequence:

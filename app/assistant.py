@@ -536,19 +536,18 @@ class SystemContext:
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_attr(source, key)
             
-            # Tolerancia: ignorar valores incompatibles sin interrumpir
+            # Tolerancia: ignorar tipos no escalares o protegidos
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
             
-            # Conversión segura y validación profunda
-            try:
-                if isinstance(val, str):
-                    if is_protected_path(val): return None
-                    val = float(val)
-                validated = _is_valid_numeric_update(val, spec)
-            except (ValueError, TypeError):
-                return None
+            # Conversión segura y validación
+            if isinstance(val, str):
+                if is_protected_path(val): return None
+                try: val = float(val)
+                except (ValueError, TypeError): return None
             
+            validated = _is_valid_numeric_update(val, spec)
             if validated is None: return None
+            
             return int(validated) if spec.type_hint is int else _sanitize_config_value(validated)
         except (AttributeError, TypeError):
             return None
@@ -633,25 +632,23 @@ class SystemContext:
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
             
-        # Validación integral previa a la mutación
+        # Validación integral y tipado estricto
         for k, v in updates.items():
             if k in _VALIDATORS:
                 spec = _VALIDATORS[k]
                 if not spec.is_valid_type(v): raise TypeError(f"Tipo inválido para {k}")
             if isinstance(v, str) and is_protected_path(v): raise ValueError(f"Ruta protegida en {k}")
 
-        # Guardado del estado previo para reversión atómica
+        # Guardado del estado previo
         original_state = {k: getattr(self, k) for k in updates if hasattr(self, k)}
         try:
             for k, v in updates.items():
                 if isinstance(k, str) and _is_safe_key(k):
                     setattr(self, k, v)
             self.analyzed = True
-            # Limpieza forzada de caches para forzar recálculo
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
-            # Reversión ante cualquier error en la mutación
             for k, v in original_state.items(): setattr(self, k, v)
             logging.error(f"Falla en _apply_updates, estado revertido: {e}")
             raise

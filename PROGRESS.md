@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **188** (37.3% de aceptación)
+- Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 85
+- Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 204
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 90 | 4 | 34 | 6 | 78 |
-| 2026-11-30 | 98 | 6 | 51 | 11 | 126 |
+| 2026-11-29 | 87 | 4 | 33 | 6 | 78 |
+| 2026-11-30 | 100 | 6 | 51 | 11 | 128 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **48**
+- legibilidad y documentación: **45**
 - seguridad defensiva: **41**
 - rendimiento: **36**
 - robustez ante casos límite: **36**
-- manejo de errores y validación de entradas: **27**
+- manejo de errores y validación de entradas: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **20**
+- `assistant.py`: **21**
 - `quarantine.py`: **18**
-- `duplicates.py`: **17**
-- `memory.py`: **16**
 - `settings.py`: **16**
+- `duplicates.py`: **16**
 - `diskreport.py`: **16**
-- `healthscore.py`: **15**
 - `safety.py`: **15**
+- `memory.py`: **15**
 - `scanner.py`: **14**
 - `startup.py`: **14**
+- `healthscore.py`: **14**
 - `organizer.py`: **12**
-- `branding.py`: **8**
+- `branding.py`: **9**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T12:30:47` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones de conversión de color mediante la validación explícita de sus entradas, evitando el uso de índices fuera de rango y asegurando que las operaciones aritméticas reciban valores numéricos válidos.
+- `2026-11-30T12:30:30` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_apply_field` y `_apply_updates` incorporando validaciones de tipo explícitas y manejo de errores más específico para evitar que valores maliciosos o mal formados alteren el estado interno del `SystemContext`.
 - `2026-11-30T11:07:57` **settings.py** (seguridad defensiva): Se reforzó la seguridad de la lectura del archivo de configuración integrando una verificación de tamaño explícita antes de cargar el contenido en memoria y validando que el archivo no sea un enlace simbólico mediante `os.path.islink` adicional, previniendo ataques de tipo Time-of-Check to Time-of-Use (TOCTOU) y posibles lecturas de archivos arbitrarios.
 - `2026-11-30T11:06:57` **safety.py** (seguridad defensiva): Se implementó un chequeo preventivo de `File Share Access` mediante `GetFileAttributesExW` para detectar archivos bloqueados por el sistema de forma más eficiente y temprana antes de intentar operaciones de apertura, reduciendo el riesgo de errores de acceso durante la fase de validación de seguridad.
 - `2026-11-30T10:57:21` **quarantine.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_file_exclusive` al implementar un chequeo más estricto del estado de bloqueo del archivo mediante el uso de flags de acceso exclusivo específicos para cada sistema operativo, evitando falsos positivos cuando el archivo está siendo bloqueado solo para lectura.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T10:17:44` **quarantine.py** (robustez ante casos límite): Se introdujo una validación de redundancia de inodos en `_atomic_isolate_file` para evitar que un mismo archivo sea aislado múltiples veces bajo distintos IDs, protegiendo la integridad del manifiesto y evitando colisiones durante la futura restauración.
 - `2026-11-30T10:06:26` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `compute_score` y `_generate_pipeline_data` ante escenarios de datos faltantes o parcialmente malformados, garantizando que el cálculo de `total_points` y `final_score` sea siempre consistente incluso si un área del pipeline falla durante la ejecución.
 - `2026-11-30T10:06:11` **duplicates.py** (robustez ante casos límite): Se mejora la robustez ante errores de acceso a disco en `_collect_candidates` mediante un manejo explícito del `st_ino` cuando el sistema no proporciona un número de inodo confiable (como en ciertos sistemas de archivos o permisos restringidos en Windows), evitando que el proceso se detenga ante fallos parciales de metadatos.
-- `2026-11-30T09:56:36` **assistant.py** (robustez ante casos límite): Se ha robustecido el proceso de ingestión de datos dentro de `SystemContext` para manejar fallos en `getattr` y tipos inesperados en el origen, asegurando que `_apply_field` sea capaz de ignorar valores no numéricos o corruptos sin abortar el flujo completo, cumpliendo con la exigencia de tolerancia a fallos.
-- `2026-11-30T09:55:54` **startup.py** (rendimiento): Se optimizó el rendimiento del escaneo de carpetas eliminando el chequeo redundante `is_protected_path` (que es una operación de consulta de diccionarios/sets) y consolidando la lógica de validación dentro del `_process_folder_entry` mediante un uso eficiente de la caché, evitando así llamadas repetitivas innecesarias al sistema de archivos.
