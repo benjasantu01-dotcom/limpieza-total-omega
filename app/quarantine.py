@@ -169,7 +169,6 @@ def _is_path_canonical(path: Path) -> Path:
 def _check_for_reparse_points(path: Path) -> None:
     """Lanza UnsafePathError si la ruta apunta a un reparse point o enlace simbólico."""
     if path is None: raise UnsafePathError("Ruta nula en chequeo de reparse.")
-    # Usamos lstat para no seguir enlaces al verificar
     try:
         if os.path.islink(path):
              raise UnsafePathError("Ruta detectada como enlace simbólico.")
@@ -378,12 +377,10 @@ def _is_file_in_use_by_system(path: Path) -> bool:
         key = (st.st_dev, st.st_ino)
         now = time.monotonic()
         
-        # Uso de caché con TTL de 5s para evitar llamadas de sistema repetitivas
         cached = _INODE_USE_CACHE.get(key)
         if cached and (now - cached[1] < 5.0):
             return cached[0]
         
-        # Lógica de detección de bloqueos
         in_use = (
             not os.access(path, os.W_OK) or
             st.st_nlink > 1 or 
@@ -596,7 +593,6 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
     
     try:
         st = m_path.lstat()
-        # Invalidación de caché: compara mtime y tamaño del archivo
         if not force_reload and base_dir in _MANIFEST_CACHE:
             cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
             if cached_mtime == st.st_mtime and cached_size == st.st_size:
@@ -742,7 +738,6 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
     try:
         _perform_secure_copy(source_path, temp_path, source_hash)
         
-        # Re-verificar colisión después de copiar (TOCTOU)
         if dest_path.exists(): raise FileExistsError("Colisión destino detectada durante el commit.")
         if not is_safe_to_modify(dest_path.parent): raise UnsafePathError("Destino inseguro.")
         if temp_path.lstat().st_nlink != 1: raise UnsafePathError("Integridad temporal.")
@@ -822,7 +817,6 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
     if is_within_directory(resolved_source, resolved_dest.parent) or is_within_directory(source, destination.parent):
         raise UnsafePathError("Colisión rutas.")
     
-    # Defensa: evitar que la carpeta destino sea un punto de reparse
     _check_for_reparse_points(destination.parent)
     
     ensure_safe_to_modify(destination.parent)
@@ -1025,7 +1019,6 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
                         purgado_ids.add(item.item_id)
                 elif entry.name.startswith(".tmp_"):
                     try:
-                        # Seguridad: evitar seguir enlaces fuera del sandbox al limpiar temporales
                         if not entry.is_symlink() and not entry.is_dir():
                             if now - entry.stat().st_mtime > TEMP_FILE_TTL:
                                 os.unlink(entry.path)

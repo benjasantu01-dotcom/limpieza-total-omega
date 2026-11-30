@@ -201,26 +201,26 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
 # --- Suite de Heurísticas ---
 
 def check_empty_file(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta archivos con tamaño 0 bytes."""
+    """Evalúa si un archivo carece de contenido (0 bytes), lo cual puede ser indicativo de archivos dañados o maliciosos."""
     if stats is not None and _is_valid_stat(stats) and stats.st_size == 0:
         return Suspicion(path, "Archivo vacío detectado", "warning")
     return None
 
 def check_double_extension(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta archivos con doble extensión (ej: doc.pdf.exe)."""
+    """Detecta archivos mediante regex que presentan extensiones encadenadas (ej: .pdf.exe), una técnica clásica de engaño al usuario."""
     if path.name and DOUBLE_EXTENSION_RE.search(path.name):
         return Suspicion(path, "Doble extensión detectada", "warning")
     return None
 
 def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta binarios con nombres de procesos del sistema fuera de su ubicación legítima."""
+    """Identifica binarios que utilizan nombres de procesos críticos del sistema (ej: svchost.exe) fuera de directorios protegidos como System32."""
     if path.name.lower() in SYSTEM_LOOKALIKES:
         if SYSTEM32_LOWER not in str(path).lower():
             return Suspicion(path, "Nombre de proceso del sistema fuera de ubicación legítima", "warning")
     return None
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta ejecutables creados recientemente en carpetas volátiles."""
+    """Evalúa ejecutables descargados recientemente en carpetas volátiles, usando una ventana de tiempo definida en SCAN_LIMITS."""
     if stats is not None and _is_valid_stat(stats) and path.parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
         age_seconds = now_ts - float(stats.st_mtime)
         if age_seconds < (SCAN_LIMITS.recent_file_window_hours * 3600):
@@ -235,7 +235,7 @@ ALL_CHECKS: Final[Sequence[SuspicionCheck]] = (
 )
 
 class Scanner:
-    """Motor coordinador que gestiona el recorrido iterativo y la ejecución de heurísticas."""
+    """Motor coordinador encargado de recorrer el árbol de directorios y ejecutar heurísticas de forma segura."""
     def __init__(self, base_root: Path) -> None:
         self.results: ScanResult = []
         self.visited_paths: VisitedNodes = set()
@@ -246,26 +246,32 @@ class Scanner:
         self._relevant_exts_tuple: Final[Tuple[str, ...]] = tuple(SUSPICIOUS_ALL_EXTS)
 
     def _is_inside_base_root(self, entry_path: str) -> bool:
+        """Verifica que el elemento escaneado permanezca bajo la jerarquía raíz definida."""
         return entry_path.startswith(self.root_canonical)
 
     def _has_invalid_name(self, name: str) -> bool:
+        """Filtra archivos cuyos nombres contienen caracteres reservados, prohibidos o caracteres invisibles (RTL)."""
         if not name or any(c in name for c in INVALID_CHARS) or RTL_CHAR_RE.search(name):
             return True
         return name.split('.')[0].upper() in RESERVED_NAMES
 
     def _is_reparse_point(self, entry: os.DirEntry) -> bool:
+        """Determina si un objeto del sistema de archivos es un punto de reanálisis (Junction o Symlink)."""
         return bool(_get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask)
 
     def _is_safe_entry(self, entry: os.DirEntry, norm_path: str) -> bool:
+        """Valida que una entrada cumpla con las políticas de seguridad: no protegida, dentro del root y no es un reparse point."""
         if not norm_path or len(norm_path) > SCAN_LIMITS.path_length_limit: return False
         if _cached_is_protected(norm_path) or not self._is_inside_base_root(norm_path): return False
         if self._is_reparse_point(entry): return False
         return True
 
     def _should_process_file(self, entry: os.DirEntry, norm_path: str) -> bool:
+        """Determina si un archivo es candidato para aplicar las heurísticas basándose en su extensión y seguridad."""
         return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
+        """Gestiona la recursión del escaneo añadiendo directorios válidos a la pila de procesamiento."""
         try:
             if not self._is_safe_entry(entry, norm_path):
                 return
@@ -279,9 +285,11 @@ class Scanner:
             return
 
     def _is_relevant_extension(self, name: str) -> bool:
+        """Filtra los nombres de archivo para procesar únicamente los que coinciden con extensiones monitoreadas."""
         return name.lower().endswith(self._relevant_exts_tuple)
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
+        """Procesa una entrada de directorio, delegando la acción si es carpeta o aplicando heurísticas si es archivo."""
         try:
             if not entry or self._has_invalid_name(entry.name): return
             if entry.is_dir(follow_symlinks=False):
@@ -296,6 +304,7 @@ class Scanner:
             return
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
+        """Ejecuta secuencialmente todas las heurísticas registradas en ALL_CHECKS sobre un archivo."""
         stats = _safe_stat(entry)
         if not _is_valid_stat(stats): 
             return

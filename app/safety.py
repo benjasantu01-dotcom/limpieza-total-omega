@@ -1165,7 +1165,7 @@ def _validate_path_depth_and_root_access(target_path: Path) -> None:
         if not t_parts or (len(t_parts) == 1 and t_parts[0] == os.sep):
              raise UnsafePathError("Ruta raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.STRUCTURE)
         if len(t_parts) == 1 and target_path == Path(target_path.anchor):
-             raise UnsafePathError("Operación sobre raíz prohibida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.ROOT_ACCESS)
+             raise UnsafePathError("Operación sobre raíz prohibida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationErrorCode.ROOT_ACCESS)
         if len(t_parts) > MAX_DIRECTORY_DEPTH:
              raise UnsafePathError("Profundidad de directorio excesiva.", SafetyValidationErrorCode.PATH_TOO_DEEP, SafetyValidationCategory.STRUCTURE)
     except (AttributeError, TypeError, ValueError):
@@ -1406,6 +1406,16 @@ def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional
             
     return None
 
+def _check_initial_syntax(path_str: str) -> Optional[PathValidationResult]:
+    """Valida la sintaxis inicial de la ruta antes de realizar operaciones de IO."""
+    if path_str.startswith(("//", "\\\\")) and not _is_unc_path(path_str):
+        return PathValidationResult(False, UnsafePathError("Ruta mal formada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
+    if _has_invalid_chars(path_str):
+        return PathValidationResult(False, UnsafePathError("Caracteres prohibidos o secuencia de ofuscación detectada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
+    if _get_from_cache(f"struct_{path_str}"):
+        return PathValidationResult(True)
+    return None
+
 def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> PathValidationResult:
     """Pipeline principal de seguridad que coordina todas las validaciones."""
     try:
@@ -1414,12 +1424,8 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         
         path_str = str(path).strip()
         
-        if path_str.startswith(("//", "\\\\")) and not _is_unc_path(path_str):
-            return PathValidationResult(False, UnsafePathError("Ruta mal formada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
-        if _has_invalid_chars(path_str):
-            return PathValidationResult(False, UnsafePathError("Caracteres prohibidos o secuencia de ofuscación detectada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
-        if _get_from_cache(f"struct_{path_str}"):
-            return PathValidationResult(True)
+        initial_check = _check_initial_syntax(path_str)
+        if initial_check: return initial_check
         
         p = normalize(path_str)
         high_level = _validate_high_level_constraints(p, allow_sensitive)

@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **198** (39.3% de aceptación)
+- Mejoras aceptadas: **199** (39.5% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 75
+- Rechazadas por guardia de seguridad: 76
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 202
+- Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 16 | 2 | 4 | 0 | 24 |
+| 2026-11-28 | 14 | 2 | 4 | 0 | 22 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 39 | 3 | 17 | 5 | 44 |
+| 2026-11-30 | 42 | 3 | 18 | 5 | 44 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **48**
+- legibilidad y documentación: **51**
 - seguridad defensiva: **44**
-- robustez ante casos límite: **40**
+- robustez ante casos límite: **38**
 - manejo de errores y validación de entradas: **37**
 - rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **21**
-- `diskreport.py`: **20**
-- `quarantine.py`: **19**
+- `quarantine.py`: **20**
+- `assistant.py`: **20**
+- `diskreport.py`: **19**
+- `scanner.py`: **18**
 - `settings.py`: **18**
-- `scanner.py`: **17**
 - `duplicates.py`: **16**
 - `healthscore.py`: **15**
 - `memory.py`: **15**
+- `safety.py`: **15**
 - `startup.py`: **14**
-- `safety.py`: **14**
 - `organizer.py`: **12**
 - `branding.py`: **10**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T04:40:37` **scanner.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de heurística y métodos de la clase `Scanner`, aclarando los criterios de evaluación y el propósito de cada verificación, cumpliendo con los estándares de legibilidad para un proyecto senior.
+- `2026-11-30T04:40:24` **safety.py** (legibilidad y documentación): Mejora la legibilidad del pipeline de validación en `safety.py` mediante la refactorización de `_execute_safety_pipeline`, extrayendo la lógica de validación de estado inicial a un método privado más descriptivo, lo que reduce la carga cognitiva del flujo principal y facilita el mantenimiento futuro.
+- `2026-11-30T04:39:05` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `quarantine.py` mediante la adición de Type Hints en retornos de funciones (como `_is_filesystem_read_only` y `purge_all`), la expansión de docstrings en funciones críticas para clarificar el propósito de seguridad, y la normalización de la nomenclatura de parámetros para mejorar la mantenibilidad conforme a los estándares del proyecto.
 - `2026-11-30T04:31:12` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de las estructuras de bajo nivel (Win32 API) añadiendo docstrings descriptivos que explican el propósito de los campos, y se han ajustado los type hints en las firmas de funciones para mejorar la precisión del análisis estático sin modificar el comportamiento.
 - `2026-11-30T04:28:37` **healthscore.py** (legibilidad y documentación): Se han documentado las clases, métodos y lógica compleja con docstrings específicos que explican el "porqué" de las validaciones y restricciones, mejorando la legibilidad técnica para el desarrollo futuro.
 - `2026-11-30T04:19:28` **diskreport.py** (legibilidad y documentación): Se mejora la legibilidad y mantenibilidad de `diskreport.py` mediante la adición de docstrings técnicos detallados en funciones clave, la clarificación de tipos en estructuras complejas y la estandarización de la terminología en los comentarios, facilitando la comprensión del flujo de datos sin alterar la lógica.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T03:38:59` **browser.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `detect_profiles` añadiendo validaciones de tipo y de existencia sobre los argumentos, asegurando que el bucle principal no intente operar sobre rutas o estructuras de datos malformadas que podrían causar excepciones no capturadas.
 - `2026-11-30T03:37:49` **assistant.py** (manejo de errores y validación de entradas): Se mejora `_apply_updates` en `SystemContext` para asegurar la atomicidad mediante un manejo de excepciones más preciso, evitando que el estado del objeto quede corrupto o inconsistente si una validación de tipo falla a mitad de la actualización.
 - `2026-11-30T02:16:17` **settings.py** (seguridad defensiva): Se añadió una capa de protección adicional en `_read_and_parse_json` y `perform_atomic_write` para verificar que el archivo de configuración, aunque esté dentro de una carpeta permitida, no tenga permisos de ejecución (bit `x` en Unix) o atributos ocultos/sistema sospechosos en Windows, previniendo la carga o sobrescritura de archivos que no sean exclusivamente de datos.
-- `2026-11-30T02:08:47` **scanner.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `scanner.py` implementando una validación explícita para evitar la manipulación de puntos de reanálisis (reparse points) mediante una verificación de atributos Win32 más estricta antes de invocar cualquier lógica de escaneo, centralizando la lógica de seguridad en `is_safe_entry`.
-- `2026-11-30T02:08:35` **safety.py** (seguridad defensiva): Se introdujo una comprobación de seguridad para detectar específicamente archivos que se encuentran dentro de las carpetas de perfil de usuario (`LOCALAPPDATA` y `APPDATA`), marcándolos como protegidos mediante el código `USER_PROFILE_PROTECTION` dentro del `SafetyGuard` y las reglas de validación, evitando modificaciones accidentales en archivos de configuración de navegadores o aplicaciones.
-- `2026-11-30T02:06:14` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_atomic_isolate_file` añadiendo una validación explícita para evitar que `destination.parent` pueda ser un punto de reparse, cerrando un potencial vector de escape del sandbox.
