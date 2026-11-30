@@ -88,6 +88,12 @@ def is_file_locked(path: Path) -> bool:
     except (PermissionError, OSError, IOError, ValueError):
         return True
 
+def _get_file_inode(stat_result: os.stat_result, path: Path) -> Tuple[int, int]:
+    """Extrae una tupla única (dispositivo, inodo) para identificar físicamente un archivo."""
+    dev = getattr(stat_result, 'st_dev', 0)
+    ino = getattr(stat_result, 'st_ino', hash(str(path)))
+    return (dev, ino)
+
 @dataclass
 class DuplicateGroup:
     """Representa una colección de archivos idénticos basada en su firma hash."""
@@ -126,7 +132,10 @@ def _is_valid_candidate(path: Path) -> bool:
     return not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
-    """Calcula el SHA256 completo del archivo; utiliza caché para evitar re-lecturas redundantes."""
+    """
+    Calcula el SHA256 completo del archivo. 
+    Retorna el hash hex string o None si el archivo es inaccesible.
+    """
     if path in _full_hash_cache: return _full_hash_cache[path]
     if not path.exists() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -142,7 +151,10 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
         return None
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
-    """Calcula un hash SHA256 de los primeros 64KB para descarte rápido de falsos positivos."""
+    """
+    Calcula un hash SHA256 de los primeros N bytes para descarte rápido.
+    Retorna el hash hex string o None si el archivo es inaccesible.
+    """
     if path in _partial_cache: return _partial_cache[path]
     if not path.exists() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -173,7 +185,8 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
-    Recorre directorios mediante BFS buscando candidatos según tamaño.
+    Recorre directorios mediante BFS buscando candidatos según tamaño mínimo.
+    Retorna un diccionario mapeando tamaños de archivo a listas de rutas.
     """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
@@ -204,9 +217,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                             if _safe_path_check(p):
                                 st = entry.stat()
                                 if st.st_size >= min_size and not is_file_locked(p):
-                                    dev = getattr(st, 'st_dev', 0)
-                                    ino = getattr(st, 'st_ino', hash(str(p)))
-                                    inode = (dev, ino)
+                                    inode = _get_file_inode(st, p)
                                     if inode not in visited_files:
                                         visited_files.add(inode)
                                         size_map[st.st_size].append(p)

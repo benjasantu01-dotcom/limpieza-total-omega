@@ -6,23 +6,23 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **184** (36.5% de aceptación)
+- Mejoras aceptadas: **186** (36.9% de aceptación)
 - Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 85
+- Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 207
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 75 | 4 | 30 | 6 | 77 |
-| 2026-11-30 | 109 | 6 | 55 | 12 | 130 |
+| 2026-11-29 | 75 | 4 | 27 | 6 | 76 |
+| 2026-11-30 | 111 | 6 | 57 | 12 | 130 |
 
 ## Mejoras aceptadas por enfoque
 
+- legibilidad y documentación: **42**
 - seguridad defensiva: **41**
-- legibilidad y documentación: **40**
 - manejo de errores y validación de entradas: **37**
 - robustez ante casos límite: **36**
 - rendimiento: **30**
@@ -30,9 +30,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **21**
+- `diskreport.py`: **18**
 - `quarantine.py`: **18**
-- `diskreport.py`: **17**
-- `duplicates.py`: **16**
+- `duplicates.py`: **17**
 - `settings.py`: **16**
 - `safety.py`: **15**
 - `startup.py`: **14**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T13:20:13` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo docstrings descriptivos con parámetros y retornos en funciones clave y se ha encapsulado el cálculo de inodos en una función privada `_get_file_inode` para mejorar la legibilidad y mantenibilidad del flujo de recolección.
+- `2026-11-30T13:18:56` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `diskreport.py` documentando los contratos de las funciones auxiliares de escaneo y aclarando el flujo de datos mediante type hints consistentes, permitiendo una comprensión más rápida de la lógica de seguridad y recursión.
 - `2026-11-30T13:09:23` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_build_payload` para separar la construcción lógica del JSON de la serialización y codificación, facilitando su validación y testeo.
 - `2026-11-30T13:08:39` **startup.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el contenido de las celdas en `parse_registry_csv`, evitando que valores nulos o tipos inesperados propaguen errores durante la iteración y garantizando que solo procesamos datos íntegros desde el registro.
 - `2026-11-30T13:00:17` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_coerce_and_verify` y `_read_and_parse_json` añadiendo validaciones específicas para detectar valores nulos o tipos incorrectos en la estructura del archivo, evitando que una carga corrupta o maliciosa se propague silenciosamente al resto de la aplicación.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T12:30:30` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_apply_field` y `_apply_updates` incorporando validaciones de tipo explícitas y manejo de errores más específico para evitar que valores maliciosos o mal formados alteren el estado interno del `SystemContext`.
 - `2026-11-30T11:07:57` **settings.py** (seguridad defensiva): Se reforzó la seguridad de la lectura del archivo de configuración integrando una verificación de tamaño explícita antes de cargar el contenido en memoria y validando que el archivo no sea un enlace simbólico mediante `os.path.islink` adicional, previniendo ataques de tipo Time-of-Check to Time-of-Use (TOCTOU) y posibles lecturas de archivos arbitrarios.
 - `2026-11-30T11:06:57` **safety.py** (seguridad defensiva): Se implementó un chequeo preventivo de `File Share Access` mediante `GetFileAttributesExW` para detectar archivos bloqueados por el sistema de forma más eficiente y temprana antes de intentar operaciones de apertura, reduciendo el riesgo de errores de acceso durante la fase de validación de seguridad.
-- `2026-11-30T10:57:21` **quarantine.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_file_exclusive` al implementar un chequeo más estricto del estado de bloqueo del archivo mediante el uso de flags de acceso exclusivo específicos para cada sistema operativo, evitando falsos positivos cuando el archivo está siendo bloqueado solo para lectura.
-- `2026-11-30T10:46:59` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad defensiva de `SystemMetrics` evitando la modificación directa de atributos inmutables mediante el uso de `__setattr__` con una validación estricta que impide intentos de escritura inesperados o malintencionados.
