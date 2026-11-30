@@ -398,6 +398,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     
     for i in range(count):
         pid = int(pids[i])
+        # Validación temprana antes de abrir el handle
         if pid <= 0 or _is_system_process(pid): continue
         
         handle = _get_process_handle(pid, WinAccessMasks.QUERY_FULL)

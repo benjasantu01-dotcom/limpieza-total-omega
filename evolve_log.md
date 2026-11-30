@@ -890,3 +890,10 @@ assert not True
 - `2026-11-30T00:36:08` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
 - `2026-11-30T00:36:08` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T00:36:08` Corrida terminada. Total usado hoy: 16.
+- `2026-11-30T00:43:59` Arrancando corrida. Quedan hoy ~284 peticiones objetivo.
+- `2026-11-30T00:44:27` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimicé el iterador de procesos (`_iter_process_memory`) para evitar llamadas innecesarias a la API cuando el PID es inválido o crítico, y pre-calculé el tamaño del buffer de nombres de procesos fuera del bucle para reducir la carga de asignación de memoria.
+- `2026-11-30T00:44:52` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: rendimiento).
+- `2026-11-30T00:45:38` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimicé el rendimiento de `purge_all` reemplazando la lectura innecesaria de directorios mediante `os.scandir` por un set lookup, y mejoré la eficiencia de `_get_sha256` evitando llamadas redundantes a `time.monotonic()` cuando el caché ya es válido.
+- `2026-11-30T00:45:42` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 103): unterminated string literal (detected at line 103)
+- `2026-11-30T00:45:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T00:45:42` Corrida terminada. Total usado hoy: 20.

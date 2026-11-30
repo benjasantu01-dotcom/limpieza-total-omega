@@ -338,8 +338,10 @@ def _get_sha256(path: Path, st_stat: Optional[os.stat_result] = None) -> str:
         
         key = _get_cache_key(st)
         now = time.monotonic()
-        if key in _HASH_CACHE and (now - _HASH_CACHE[key][1] < CACHE_TTL):
-            return _HASH_CACHE[key][0]
+        if key in _HASH_CACHE:
+            cached_val, cached_time = _HASH_CACHE[key]
+            if now - cached_time < CACHE_TTL:
+                return cached_val
         
         h = _compute_file_hash(path)
         if h:
@@ -1011,16 +1013,16 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         
         with os.scandir(root_path) as it:
             for entry in it:
-                path_entry = Path(entry.path)
                 if entry.name in valid_items_map:
+                    path_entry = Path(entry.path)
                     item = valid_items_map[entry.name]
                     if _is_item_purgable(path_entry, item):
                         purgado_ids.add(item.item_id)
                 elif entry.name.startswith(".tmp_"):
                     try:
                         # Seguridad: evitar seguir enlaces fuera del sandbox al limpiar temporales
-                        if not path_entry.is_symlink() and not path_entry.is_dir():
-                            if now - entry.stat(follow_symlinks=False).st_mtime > TEMP_FILE_TTL:
+                        if not entry.is_symlink() and not entry.is_dir():
+                            if now - entry.stat().st_mtime > TEMP_FILE_TTL:
                                 os.unlink(entry.path)
                     except (OSError, PermissionError): pass
         
