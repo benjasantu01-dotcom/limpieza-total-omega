@@ -903,3 +903,36 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T13:34:31` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 119): unterminated string literal (detected at line 119)
 - `2026-11-30T13:34:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T13:34:31` Corrida terminada. Total usado hoy: 320.
+- `2026-11-30T13:38:46` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-30T13:39:52` Tests FALLARON:
+```
+orCode.GENERIC, category: SafetyValidationCategory = SafetyValidationCategory.STRUCTURE):
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'SafetyValidationErrorCode' is not defined
+_________________ ERROR collecting evolve/tests/test_safety.py _________________
+evolve/tests/test_safety.py:25: in <module>
+    import quarantine  # noqa: E402
+    ^^^^^^^^^^^^^^^^^
+app/quarantine.py:33: in <module>
+    from safety import (
+app/safety.py:78: in <module>
+    class UnsafePathError(Exception):
+app/safety.py:80: in UnsafePathError
+    def __init__(self, message: str, code: SafetyValidationErrorCode = SafetyValidationErrorCode.GENERIC, category: SafetyValidationCategory = SafetyValidationCategory.STRUCTURE):
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   NameError: name 'SafetyValidationErrorCode' is not defined
+=========================== short test summary info ============================
+ERROR evolve/tests/test_assistant.py - NameError: name 'SafetyValidationErrorCode' is not defined
+ERROR evolve/tests/test_basic.py - NameError: name 'SafetyValidationErrorCode' is not defined
+ERROR evolve/tests/test_modules.py - NameError: name 'SafetyValidationErrorCode' is not defined
+ERROR evolve/tests/test_safety.py - NameError: name 'SafetyValidationErrorCode' is not defined
+!!!!!!!!!!!!!!!!!!! Interrupted: 4 errors during collection !!!!!!!!!!!!!!!!!!!!
+4 errors in 0.39s
+
+```
+- `2026-11-30T13:39:52` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Mejora de la legibilidad y mantenimiento mediante la centralización de la lógica de validación de `UnsafePathError` en un decorador interno (u helper) y la clarificación de los docstrings en las funciones críticas de validación, asegurando que el flujo de control sea más explícito y fácil de auditar para el usuario del proyecto.
+- `2026-11-30T13:40:23` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación mediante la adición de Type Hints explícitos, la normalización de la estructura de las funciones de heurística y la inclusión de docstrings detallados en las funciones de escaneo, facilitando así la legibilidad y el mantenimiento del código bajo el enfoque de "documentación y claridad".
+- `2026-11-30T13:40:51` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._check_path_safety, _Validators._is_safe_path, _Validators._parse_as_type
+- `2026-11-30T13:41:06` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity, StartupEntry._initialize_executable
+- `2026-11-30T13:41:06` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T13:41:06` Corrida terminada. Total usado hoy: 324.

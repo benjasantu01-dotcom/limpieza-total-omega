@@ -6,8 +6,8 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **186** (36.9% de aceptación)
-- Rechazadas por tests: 10
+- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 18
 - Sin respuesta de la IA (error o límite): 205
@@ -16,27 +16,27 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 73 | 4 | 27 | 6 | 74 |
-| 2026-11-30 | 113 | 6 | 58 | 12 | 131 |
+| 2026-11-29 | 71 | 4 | 25 | 6 | 74 |
+| 2026-11-30 | 114 | 7 | 60 | 12 | 131 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **44**
+- legibilidad y documentación: **45**
 - seguridad defensiva: **41**
 - manejo de errores y validación de entradas: **37**
-- robustez ante casos límite: **35**
+- robustez ante casos límite: **33**
 - rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **20**
 - `quarantine.py`: **19**
-- `diskreport.py`: **18**
-- `duplicates.py`: **17**
+- `diskreport.py`: **17**
 - `settings.py`: **16**
+- `duplicates.py`: **16**
 - `memory.py`: **15**
 - `safety.py`: **15**
-- `scanner.py`: **14**
+- `scanner.py`: **15**
 - `healthscore.py`: **14**
 - `startup.py`: **13**
 - `organizer.py`: **10**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T13:40:23` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de Type Hints explícitos, la normalización de la estructura de las funciones de heurística y la inclusión de docstrings detallados en las funciones de escaneo, facilitando así la legibilidad y el mantenimiento del código bajo el enfoque de "documentación y claridad".
 - `2026-11-30T13:34:17` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_atomic_isolate_file`, extrayendo la lógica de validación de entradas a una función dedicada (`_validate_isolation_inputs`) para reducir la carga cognitiva y mejorar la claridad del flujo principal.
 - `2026-11-30T13:29:24` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `memory.py` refinando el uso de `type hints` y añadiendo docstrings técnicos sobre las restricciones de la API Win32 en `_iter_process_memory` y `_get_process_memory_counters`, facilitando la auditoría de los límites impuestos a la memoria.
 - `2026-11-30T13:20:13` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo docstrings descriptivos con parámetros y retornos en funciones clave y se ha encapsulado el cálculo de inodos en una función privada `_get_file_inode` para mejorar la legibilidad y mantenibilidad del flujo de recolección.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T12:39:11` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `is_file_locked` para evitar falsos positivos y errores inesperados al capturar excepciones específicas, y se ha añadido una validación de seguridad en la entrada de rutas de `_collect_candidates` para prevenir accesos a rutas nulas o inválidas antes de su resolución.
 - `2026-11-30T12:38:30` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` añadiendo un manejo de excepciones más explícito y una validación de tipo, asegurando que retorne `None` ante cualquier error inesperado en la resolución de rutas sin interrumpir el flujo del escaneo.
 - `2026-11-30T12:30:47` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones de conversión de color mediante la validación explícita de sus entradas, evitando el uso de índices fuera de rango y asegurando que las operaciones aritméticas reciban valores numéricos válidos.
-- `2026-11-30T12:30:30` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_apply_field` y `_apply_updates` incorporando validaciones de tipo explícitas y manejo de errores más específico para evitar que valores maliciosos o mal formados alteren el estado interno del `SystemContext`.

@@ -335,7 +335,12 @@ class Scanner:
                 continue
 
 def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) -> ScanResult:
-    """Escanea un archivo individual aplicando todas las heurísticas de seguridad disponibles."""
+    """
+    Escanea un archivo individual aplicando todas las heurísticas de seguridad disponibles.
+    
+    Retorna una lista de objetos 'Suspicion' hallados, filtrando errores silenciosamente
+    si el acceso al archivo está bloqueado o el archivo desapareció durante el proceso.
+    """
     path_str = str(path)
     if not _get_canonical_path(path_str) or not _is_readable(path_str): return []
     if not _is_safe_by_attributes(path): return []
@@ -361,8 +366,9 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
     """
     Realiza un recorrido recursivo controlado del sistema de archivos desde un directorio base.
     
-    Utiliza una pila para el recorrido y un set de nodos visitados para evitar bucles infinitos en 
-    sistemas con puntos de reanálisis cruzados, garantizando un escaneo seguro y completo.
+    Utiliza una estructura de pila (stack) para evitar desbordamientos de recursión y un set de 
+    nodos visitados (identificados por dispositivo e inodo) para prevenir bucles infinitos en 
+    sistemas con puntos de reanálisis cruzados, garantizando un escaneo seguro.
     """
     if directory is None: return []
     abs_path_str = _get_canonical_path(str(directory))
