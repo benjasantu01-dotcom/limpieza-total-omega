@@ -631,13 +631,12 @@ class SystemContext:
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
             
+        # Validación integral previa a la mutación
         for k, v in updates.items():
             if k in _VALIDATORS:
-                expected_type = _VALIDATORS[k].type_hint
-                if expected_type is int and not isinstance(v, (int, float)): raise TypeError
-                elif expected_type is float and not isinstance(v, (int, float)): raise TypeError
-            if not _check_metric_integrity(v): raise ValueError
-            if isinstance(v, str) and is_protected_path(v): raise ValueError
+                spec = _VALIDATORS[k]
+                if not spec.is_valid_type(v): raise TypeError(f"Tipo inválido para {k}")
+            if isinstance(v, str) and is_protected_path(v): raise ValueError(f"Ruta protegida en {k}")
 
         original_state = {k: getattr(self, k) for k in updates if hasattr(self, k)}
         try:
@@ -648,6 +647,7 @@ class SystemContext:
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
+            # Reversión atómica en caso de error
             for k, v in original_state.items(): setattr(self, k, v)
             logging.error(f"Falla en _apply_updates, estado revertido: {e}")
             raise

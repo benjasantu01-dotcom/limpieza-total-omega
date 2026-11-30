@@ -169,7 +169,7 @@ class DirectoryScanner:
         Gestiona el procesamiento de una entrada singular, discriminando entre 
         directorios y archivos para delegar a los manejadores específicos.
         """
-        if entry is None or not hasattr(entry, 'path') or not entry.path: 
+        if entry is None or not hasattr(entry, 'path') or not entry.path or not hasattr(entry, 'name'): 
             return total_bytes
         
         try:

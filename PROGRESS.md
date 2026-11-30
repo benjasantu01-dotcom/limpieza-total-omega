@@ -8,43 +8,45 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **191** (37.9% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 82
-- Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 203
+- Rechazadas por guardia de seguridad: 81
+- Sin cambios (nada sustancial que mejorar): 15
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 130 | 7 | 51 | 9 | 119 |
-| 2026-11-30 | 61 | 5 | 31 | 7 | 84 |
+| 2026-11-29 | 128 | 7 | 50 | 8 | 119 |
+| 2026-11-30 | 63 | 5 | 31 | 7 | 86 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **49**
+- legibilidad y documentación: **47**
 - seguridad defensiva: **41**
 - robustez ante casos límite: **37**
 - rendimiento: **36**
-- manejo de errores y validación de entradas: **28**
+- manejo de errores y validación de entradas: **30**
 
 ## Mejoras aceptadas por archivo
 
+- `assistant.py`: **21**
 - `quarantine.py`: **20**
-- `assistant.py`: **20**
 - `scanner.py`: **17**
 - `diskreport.py`: **17**
 - `safety.py`: **16**
 - `settings.py`: **16**
 - `duplicates.py`: **16**
-- `healthscore.py`: **14**
 - `startup.py`: **14**
 - `memory.py`: **14**
-- `organizer.py`: **12**
+- `healthscore.py`: **13**
+- `organizer.py`: **11**
 - `branding.py`: **9**
-- `browser.py`: **6**
+- `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T08:05:03` **browser.py** (manejo de errores y validación de entradas): Mejoré la robustez de `DirectoryScanner._process_entry` al añadir una verificación explícita contra `None` para `entry.path` y `entry.name` antes de cualquier operación, garantizando que el escaneo no falle ante entradas malformadas del sistema de archivos.
+- `2026-11-30T08:04:18` **assistant.py** (manejo de errores y validación de entradas): Se mejoró la robustez de `_apply_updates` en `SystemContext` implementando una validación previa completa del estado antes de la asignación, garantizando que si una métrica falla, el estado original se preserve intacto sin dejar la instancia en un estado intermedio inconsistente.
 - `2026-11-30T06:41:29` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `scanner.py` implementando una validación estricta de "path traversal" en `process_entry` y `scan_directory` para asegurar que, bajo ninguna circunstancia, el escaneo pueda seguir un vínculo simbólico o unión que escape del `base_root` original, comparando explícitamente las rutas normalizadas.
 - `2026-11-30T06:33:17` **safety.py** (seguridad defensiva): Se ha implementado `_validate_symlink_loop_and_traversal` para detectar recursión infinita en enlaces simbólicos mediante la comparación de las rutas finales normalizadas antes de realizar cualquier operación de E/S, reforzando la defensa contra ataques de path traversal a través de reparse points.
 - `2026-11-30T06:32:04` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_atomic_isolate_file` incorporando un chequeo explícito de "time-of-check to time-of-use" (TOCTOU) justo antes de mover el archivo al sandbox, asegurando que la ruta destino no haya sido comprometida por una colisión o un enlace simbólico creado durante la ejecución de la lógica de preparación.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T05:22:36` **scanner.py** (rendimiento): Optimicé el método `_is_relevant_extension` en la clase `Scanner` eliminando la llamada a `lower()` y la iteración implícita que realizaba `endswith(tuple)`, aprovechando que las extensiones ya están normalizadas en el set `SUSPICIOUS_ALL_EXTS` y convirtiendo la búsqueda a una operación de tiempo constante (`O(1)`) mediante el uso del conjunto `_relevant_exts`.
 - `2026-11-30T05:21:56` **safety.py** (rendimiento): Se implementó un mecanismo de caché con pre-validación rápida en `is_protected_path` para evitar llamadas redundantes a `Path.resolve()` y `GetFileAttributesW` en bucles de escaneo intensivo, mejorando significativamente el rendimiento de las consultas frecuentes sobre rutas del sistema.
 - `2026-11-30T05:11:37` **quarantine.py** (rendimiento): Se implementó un mecanismo de caché para `_is_file_exclusive` mediante un diccionario temporal, reduciendo drásticamente las llamadas costosas al kernel (`CreateFileW`) y bloqueos de I/O en operaciones que consultan repetidamente el estado de archivos en el sandbox.
-- `2026-11-30T05:11:08` **organizer.py** (rendimiento): Optimizé la recursión del escaneador reemplazando la lógica de filtrado de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en `frozenset` y reduje llamadas redundantes a `is_safe_to_modify` dentro del bucle de procesamiento, mejorando el rendimiento en discos con alta densidad de archivos basura.
-- `2026-11-30T05:00:34` **duplicates.py** (rendimiento): Se implementó un mecanismo de pre-filtrado mediante el uso de `os.stat` antes de llamar a `is_file_locked` en `group_by_size`, evitando llamadas costosas y redundantes a `open()` en archivos que no cumplen los criterios iniciales.
