@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Mejoras aceptadas: **189** (37.5% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 84
-- Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 202
+- Rechazadas por guardia de seguridad: 85
+- Sin cambios (nada sustancial que mejorar): 17
+- Sin respuesta de la IA (error o límite): 201
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 109 | 6 | 42 | 7 | 112 |
-| 2026-11-30 | 81 | 6 | 42 | 9 | 90 |
+| 2026-11-29 | 107 | 6 | 41 | 7 | 111 |
+| 2026-11-30 | 82 | 6 | 44 | 10 | 90 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
-- seguridad defensiva: **41**
+- seguridad defensiva: **39**
 - manejo de errores y validación de entradas: **36**
-- rendimiento: **33**
+- rendimiento: **34**
 - robustez ante casos límite: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **20**
-- `diskreport.py`: **18**
+- `assistant.py`: **19**
 - `quarantine.py`: **18**
+- `diskreport.py`: **17**
 - `scanner.py`: **16**
 - `duplicates.py`: **16**
 - `memory.py`: **16**
+- `safety.py`: **15**
 - `settings.py`: **15**
-- `safety.py`: **14**
 - `startup.py`: **14**
 - `healthscore.py`: **14**
 - `organizer.py`: **12**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T09:46:40` **safety.py** (rendimiento): Optimicé el rendimiento del módulo `safety.py` sustituyendo las llamadas frecuentes a `os.path.abspath` y `os.path.splitdrive` por manipulaciones directas de `pathlib.Path` y `ctypes`, reduciendo significativamente el overhead de llamadas al sistema y la presión sobre el caché en operaciones recurrentes.
 - `2026-11-30T09:36:33` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo de archivos reemplazando la creación repetida de objetos `Path` y múltiples llamadas a `lower()` dentro del bucle crítico de `_process_directory`, utilizando en su lugar operaciones directas sobre `entry.name` y pre-calculando el conjunto de extensiones, reduciendo significativamente la carga de CPU durante el recorrido de grandes volúmenes de directorios.
 - `2026-11-30T09:36:22` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` reemplazando la enumeración de procesos completa dentro del bucle principal por una operación de filtrado eficiente al inicio, evitando llamadas redundantemente costosas a `GetModuleBaseNameW` al posponerla solo para procesos validados.
 - `2026-11-30T09:34:49` **healthscore.py** (rendimiento): Se optimizó el acceso a las métricas del sistema mediante la eliminación de llamadas redundantes a `safe_get` en las funciones de adaptador y la regla de cuarentena dentro de `compute_score`, reemplazándolas por acceso directo a los atributos tras la validación inicial de inmutabilidad del objeto `SystemMetrics`.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T08:46:16` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación de los módulos de datos (`ExtStats`, `GlobalStats`, `FolderMetrics`, `FileEntry`, etc.) utilizando docstrings explicativos que aclaran el rol de cada clase, y se han refinado los tipos y comentarios en `walk_files` para mayor claridad sobre el manejo de estados durante la recursión.
 - `2026-11-30T08:35:17` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que el diccionario `row` contenga las claves esperadas antes de procesarlas, evitando posibles `KeyError` o valores `None` que podrían corromper la lógica de filtrado posterior.
 - `2026-11-30T08:35:04` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `settings.py` integrando una validación centralizada en `_coerce_and_verify` que utiliza el `type_check` decorado para prevenir errores de tipo durante la normalización, evitando que datos malformados pero técnicamente "correctos" según su tipo básico (ej: un string vacío en un campo numérico) causen inconsistencias.
-- `2026-11-30T08:23:58` **organizer.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las validaciones en `stage_for_review` y `delete_reviewed`, sustituyendo verificaciones implícitas y propensas a errores por chequeos explícitos de `is_safe_to_modify` y `is_protected_path` antes de cualquier operación de E/S, asegurando que la integridad del sistema sea prioritaria sobre el flujo de ejecución.

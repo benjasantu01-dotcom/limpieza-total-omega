@@ -408,7 +408,7 @@ DRIVE_REMOTE: Final[int] = 4
 DRIVE_CDROM: Final[int] = 5     
 DRIVE_RAMDISK: Final[int] = 6   
 
-@lru_cache(maxsize=2048)
+@lru_cache(maxsize=512)
 def _to_long_path(path_str: str) -> str:
     """Convierte rutas de Windows al formato de prefijo largo para evitar límites."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str):
@@ -417,13 +417,8 @@ def _to_long_path(path_str: str) -> str:
         if path_str.startswith(LONG_PATH_PREFIX):
             return path_str
         if path_str.startswith("\\\\"):
-            if path_str.startswith("\\\\?\\"): return path_str
-            return "\\\\?\\UNC" + path_str[1:]
-        try:
-            abs_path = os.path.abspath(path_str)
-            return LONG_PATH_PREFIX + abs_path
-        except (OSError, ValueError, TypeError):
-            return path_str
+            return "\\\\?\\UNC" + path_str[1:] if not path_str.startswith("\\\\?\\") else path_str
+        return LONG_PATH_PREFIX + os.fspath(Path(path_str).absolute())
     return path_str
 
 def _is_path_too_long(path_str: str) -> bool:
@@ -520,7 +515,7 @@ def _get_system_root_paths() -> tuple[str, ...]:
         env_val = os.environ.get(v)
         if env_val:
             try:
-                paths.add(str(Path(env_val)).lower())
+                paths.add(str(Path(env_val).resolve()).lower())
             except (OSError, RuntimeError):
                 continue
     return tuple(paths)
@@ -559,10 +554,10 @@ def _is_virtual_drive(path_str: str) -> bool:
     """Detecta si la ruta pertenece a una unidad virtualizada/mapeada."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     try:
-        drive = os.path.splitdrive(path_str)[0]
+        drive = Path(path_str).anchor
         if not drive: return False
         buf = ctypes.create_unicode_buffer(512)
-        res = ctypes.windll.kernel32.QueryDosDeviceW(drive, buf, 512)
+        res = ctypes.windll.kernel32.QueryDosDeviceW(drive.rstrip('\\'), buf, 512)
         if res > 0:
             device_path = buf.value
             return device_path.startswith("\\DosDevices\\") or device_path.startswith("\\??\\")
@@ -675,7 +670,8 @@ def _is_volume_readonly(path_str: Optional[str]) -> bool:
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     if _is_unc_path(path_str): return False
     try:
-        drive = os.path.splitdrive(path_str)[0] + "\\"
+        drive = Path(path_str).anchor
+        if not drive: return True
         serial = _get_volume_serial(drive)
         if not serial: return True
         flags = ctypes.c_ulong(0)
@@ -692,7 +688,7 @@ def _is_volume_readonly(path_str: Optional[str]) -> bool:
 @lru_cache(maxsize=32)
 def _is_volume_read_only_at_root(path_str: Optional[str]) -> bool:
     if os.name != 'nt' or not path_str or _has_invalid_chars(path_str): return False
-    return _is_volume_readonly(os.path.splitdrive(path_str)[0] + "\\")
+    return _is_volume_readonly(Path(path_str).anchor)
 
 @lru_cache(maxsize=32)
 def _is_volume_busy_or_invalid(path_str: Optional[str]) -> bool:
@@ -701,7 +697,7 @@ def _is_volume_busy_or_invalid(path_str: Optional[str]) -> bool:
     if _is_unc_path(path_str): return not _is_unc_path_accessible(path_str)
     
     kernel32 = ctypes.windll.kernel32
-    drive = os.path.splitdrive(path_str)[0] + "\\"
+    drive = Path(path_str).anchor
     old_error_mode = kernel32.SetErrorMode(0x0001 | 0x8000)
     try:
         if kernel32.GetVolumeInformationW(drive, None, 0, None, None, None, None, 0) == 0:
@@ -722,7 +718,7 @@ def _is_volume_removable_media(path_str: Optional[str]) -> bool:
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     if _is_unc_path(path_str): return False
     try:
-        return _get_drive_type(os.path.splitdrive(path_str)[0] + "\\") == DRIVE_REMOVABLE
+        return _get_drive_type(Path(path_str).anchor) == DRIVE_REMOVABLE
     except (AttributeError, OSError, ctypes.ArgumentError): pass
     return False
 
@@ -732,8 +728,7 @@ def _is_volume_compressed_or_encrypted(path_str: Optional[str]) -> bool:
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     if _is_unc_path(path_str): return False
     try:
-        root = os.path.splitdrive(path_str)[0] + "\\"
-        if not os.path.exists(root): return False
+        root = Path(path_str).anchor
         flags = ctypes.c_ulong(0)
         kernel32 = ctypes.windll.kernel32
         old_error_mode = kernel32.SetErrorMode(0x0001 | 0x8000)
@@ -976,10 +971,9 @@ def _normalize_resolved(path_str: str) -> Path:
         if os.name == 'nt' and parent.exists() and _is_system_directory_junction(str(parent)):
              raise UnsafePathError("Directorio padre es punto de unión.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.STRUCTURE)
         
-        # Uso de resolve(strict=False) para evitar syscalls innecesarias cuando no existe
         return p.resolve(strict=False)
     except (OSError, RuntimeError, PermissionError, ValueError, TypeError, AttributeError):
-        return Path(path_str).absolute()
+        return p.absolute()
 
 @lru_cache(maxsize=512)
 def normalize(path: PathLike) -> Path:
@@ -1186,7 +1180,7 @@ def _check_container_permissions(target_path: Path) -> None:
             if parent == Path(parent.anchor) or os.path.ismount(parent):
                 raise UnsafePathError("Protección: Operar en raíz o punto de montaje prohibido.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.PERMISSION)
             if not os.access(parent, os.W_OK):
-                raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+                raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     except (OSError, PermissionError, AttributeError):
         pass
 
@@ -1203,7 +1197,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     
     try:
         if hasattr(sys, 'executable') and sys.executable:
-            app_path = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(os.getcwd()).resolve()
+            app_path = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path.cwd()
             if ctx.path.resolve().is_relative_to(app_path):
                 raise UnsafePathError("Protección: No se puede modificar la aplicación.", SafetyValidationErrorCode.APP_DIRECTORY_VIOLATION, SafetyValidationCategory.PERMISSION)
     except (ValueError, TypeError, AttributeError, RuntimeError, OSError):
@@ -1264,7 +1258,7 @@ def _validate_boundary_conditions(target_path: Path, root_directory: Optional[Pa
         raise UnsafePathError("Ruta en directorio del sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.PERMISSION)
     
     try:
-        app_root = _normalize_resolved(os.getcwd())
+        app_root = _normalize_resolved(str(Path.cwd()))
         if target_path == app_root or app_root in target_path.parents:
             raise UnsafePathError("Modificación de App denegada.", SafetyValidationErrorCode.OUT_OF_BOUNDS, SafetyValidationCategory.PERMISSION)
     except (OSError, RuntimeError, ValueError, AttributeError): pass
