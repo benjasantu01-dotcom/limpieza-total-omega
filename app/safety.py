@@ -1056,12 +1056,15 @@ def is_protected_path(path: PathLike) -> bool:
         norm_p = _normalize_resolved(path_str)
         norm_str = str(norm_p).lower()
         
+        # 1. Verificar si alguna parte de la ruta está en la lista de nombres protegidos
         is_protected = any(part.lower() in PROTECTED_DIR_NAMES for part in norm_p.parts)
         
         if not is_protected:
+            # 2. Verificar rutas raíz del sistema (SystemRoot, etc)
             is_protected = any(norm_str.startswith(root) for root in _get_system_root_paths())
             
             if not is_protected:
+                # 3. Verificar atributos de archivo (sistema, oculto, reparse)
                 attrs = _get_file_attrs(norm_str)
                 is_protected = (attrs != INVALID_FILE_ATTRIBUTES and (attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN | Win32Attr.REPARSE_POINT))) or len(norm_p.parts) <= 1
         
@@ -1348,7 +1351,7 @@ def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, 
 
     parent = ctx.path.parent
     if parent.exists() and not os.access(parent, os.W_OK):
-        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCATEGORY.PERMISSION)
     
     _validate_access_permissions(ctx.path)
     

@@ -201,26 +201,26 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
 # --- Suite de Heurísticas ---
 
 def check_empty_file(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta archivos con tamaño 0 bytes, usados frecuentemente como marcadores maliciosos."""
+    """Heurística: Detecta archivos con tamaño 0 bytes."""
     if stats is not None and _is_valid_stat(stats) and stats.st_size == 0:
         return Suspicion(path, "Archivo vacío detectado", "warning")
     return None
 
 def check_double_extension(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Identifica archivos que intentan ocultar extensiones ejecutables (ej: doc.pdf.exe)."""
+    """Heurística: Detecta archivos con doble extensión (ej: doc.pdf.exe)."""
     if path.name and DOUBLE_EXTENSION_RE.search(path.name):
         return Suspicion(path, "Doble extensión detectada", "warning")
     return None
 
 def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta binarios con nombres de procesos críticos de sistema fuera de System32."""
+    """Heurística: Detecta binarios con nombres de procesos del sistema fuera de su ubicación legítima."""
     if path.name.lower() in SYSTEM_LOOKALIKES:
         if SYSTEM32_LOWER not in str(path).lower():
             return Suspicion(path, "Nombre de proceso del sistema fuera de ubicación legítima", "warning")
     return None
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Alerta sobre la presencia de ejecutables recién creados en carpetas volátiles."""
+    """Heurística: Detecta ejecutables creados recientemente en carpetas volátiles."""
     if stats is not None and _is_valid_stat(stats) and path.parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
         age_seconds = now_ts - float(stats.st_mtime)
         if age_seconds < (SCAN_LIMITS.recent_file_window_hours * 3600):
@@ -318,12 +318,10 @@ class Scanner:
 def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) -> ScanResult:
     """Escanea un archivo único aplicando todas las heurísticas disponibles."""
     path_str = str(path)
-    # Validar integridad estructural y longitud de ruta antes de I/O
     if not _get_canonical_path(path_str) or not _is_readable(path_str): return []
     if not _is_safe_by_attributes(path): return []
     
     try:
-        # Confirmar que sigue siendo un archivo (evitar race conditions)
         if not path.is_file(): return []
         stats = entry.stat(follow_symlinks=False) if entry else path.stat()
     except (OSError, PermissionError, FileNotFoundError, TypeError, ValueError): 
@@ -341,7 +339,7 @@ def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) ->
     return results
 
 def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
-    """Realiza un recorrido recursivo controlado mediante una pila para evitar desbordamientos de stack."""
+    """Realiza un recorrido recursivo controlado mediante una pila."""
     if directory is None: return []
     abs_path_str = _get_canonical_path(str(directory))
     if not abs_path_str or _cached_is_protected(abs_path_str): return []
@@ -364,10 +362,7 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
     except (OSError, RuntimeError, ValueError, TypeError): return []
 
 def run_windows_defender_quick_scan() -> str:
-    """
-    Interactúa con PowerShell para verificar el estado de la seguridad de Windows.
-    El método asegura que el escaneo solo se lance si el firewall/defender están activos.
-    """
+    """Interactúa con PowerShell para verificar el estado de la seguridad de Windows."""
     try:
         status = subprocess.run(
             ["powershell", "-Command", "Get-MpComputerStatus | Select-Object -ExpandProperty RealTimeProtectionEnabled"],
