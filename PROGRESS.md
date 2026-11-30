@@ -6,36 +6,36 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **194** (38.5% de aceptación)
+- Mejoras aceptadas: **197** (39.1% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 86
+- Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 195
+- Sin respuesta de la IA (error o límite): 191
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 102 | 5 | 38 | 7 | 100 |
-| 2026-11-30 | 92 | 6 | 48 | 11 | 95 |
+| 2026-11-29 | 102 | 5 | 38 | 7 | 96 |
+| 2026-11-30 | 95 | 6 | 49 | 11 | 95 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
+- seguridad defensiva: **38**
 - manejo de errores y validación de entradas: **36**
 - rendimiento: **36**
 - robustez ante casos límite: **36**
-- seguridad defensiva: **35**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **21**
+- `diskreport.py`: **18**
+- `duplicates.py`: **18**
 - `quarantine.py`: **18**
-- `diskreport.py`: **17**
-- `duplicates.py`: **17**
+- `healthscore.py`: **16**
 - `settings.py`: **16**
 - `memory.py`: **16**
-- `healthscore.py`: **15**
 - `safety.py`: **15**
 - `scanner.py`: **15**
 - `startup.py`: **15**
@@ -45,6 +45,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T10:46:59` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad defensiva de `SystemMetrics` evitando la modificación directa de atributos inmutables mediante el uso de `__setattr__` con una validación estricta que impide intentos de escritura inesperados o malintencionados.
+- `2026-11-30T10:46:29` **duplicates.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_collect_candidates` integrando una validación estricta de rutas mediante `is_safe_to_modify` antes de convertir a `Path` o intentar acceder, evitando riesgos de inyección de rutas externas al bucle de escaneo.
+- `2026-11-30T10:46:03` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez del escaneo en `walk_files` y `drive_usage` centralizando la validación de seguridad para garantizar que nunca se accedan rutas que contengan caracteres de escape o secuencias de control potencialmente maliciosas antes de procesar sus metadatos.
 - `2026-11-30T10:36:40` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de `SystemContext` en la ingestión de datos: ahora `ingest` y `_apply_updates` garantizan una reversión atómica ante cualquier falla o valor no autorizado, evitando dejar el objeto en un estado inconsistente o parcialmente modificado.
 - `2026-11-30T10:35:56` **startup.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_is_file_accessible` para detectar rutas de red (UNC) y dispositivos, garantizando que solo se procesen archivos locales mediante `is_absolute()` y la ausencia de prefijos UNC, protegiendo al motor de escaneo ante la potencial lentitud o errores de conexión en unidades mapeadas.
 - `2026-11-30T10:27:21` **settings.py** (robustez ante casos límite): Se mejoró la resiliencia en la lectura y escritura del archivo de configuración añadiendo una normalización de la ruta `SETTINGS_DIR` para prevenir colisiones por diferencias de codificación o formatos de ruta (uso de `resolve()` y `expanduser()`), además de asegurar que `_MANAGER` maneje correctamente rutas inexistentes antes de realizar operaciones de disco.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T09:55:16` **settings.py** (rendimiento): Se optimizó `_coerce_and_verify` reemplazando la creación de un nuevo diccionario con todas las claves predeterminadas por una copia eficiente de `DEFAULTS` y reduciendo el número de llamadas redundantes a `os.environ.get` y `dict.get`, mejorando el rendimiento en ciclos frecuentes de lectura/validación.
 - `2026-11-30T09:46:40` **safety.py** (rendimiento): Optimicé el rendimiento del módulo `safety.py` sustituyendo las llamadas frecuentes a `os.path.abspath` y `os.path.splitdrive` por manipulaciones directas de `pathlib.Path` y `ctypes`, reduciendo significativamente el overhead de llamadas al sistema y la presión sobre el caché en operaciones recurrentes.
 - `2026-11-30T09:36:33` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo de archivos reemplazando la creación repetida de objetos `Path` y múltiples llamadas a `lower()` dentro del bucle crítico de `_process_directory`, utilizando en su lugar operaciones directas sobre `entry.name` y pre-calculando el conjunto de extensiones, reduciendo significativamente la carga de CPU durante el recorrido de grandes volúmenes de directorios.
-- `2026-11-30T09:36:22` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` reemplazando la enumeración de procesos completa dentro del bucle principal por una operación de filtrado eficiente al inicio, evitando llamadas redundantemente costosas a `GetModuleBaseNameW` al posponerla solo para procesos validados.
-- `2026-11-30T09:34:49` **healthscore.py** (rendimiento): Se optimizó el acceso a las métricas del sistema mediante la eliminación de llamadas redundantes a `safe_get` en las funciones de adaptador y la regla de cuarentena dentro de `compute_score`, reemplazándolas por acceso directo a los atributos tras la validación inicial de inmutabilidad del objeto `SystemMetrics`.
-- `2026-11-30T09:24:42` **branding.py** (rendimiento): Se optimizó el cálculo de la variable `poly` en `draw_logo` eliminando la creación iterativa de una tupla mediante una comprensión de generador dentro de un loop, utilizando una operación vectorial más eficiente con `zip` y `itertools.cycle` para evitar el módulo (`%`) en cada iteración.

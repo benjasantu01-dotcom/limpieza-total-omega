@@ -317,7 +317,7 @@ class SystemMetrics:
         elif name.startswith("_"):
             super().__setattr__(name, value)
         else:
-            return
+            raise AttributeError(f"Campo no permitido para modificación: {name}")
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 

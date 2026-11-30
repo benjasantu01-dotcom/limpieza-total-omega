@@ -619,3 +619,11 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T10:37:23` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-11-30T10:37:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T10:37:23` Corrida terminada. Total usado hoy: 252.
+- `2026-11-30T10:45:33` Arrancando corrida. Quedan hoy ~48 peticiones objetivo.
+- `2026-11-30T10:46:03` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se ha mejorado la robustez del escaneo en `walk_files` y `drive_usage` centralizando la validación de seguridad para garantizar que nunca se accedan rutas que contengan caracteres de escape o secuencias de control potencialmente maliciosas antes de procesar sus metadatos.
+- `2026-11-30T10:46:29` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_collect_candidates` integrando una validación estricta de rutas mediante `is_safe_to_modify` antes de convertir a `Path` o intentar acceder, evitando riesgos de inyección de rutas externas al bucle de escaneo.
+- `2026-11-30T10:46:59` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva de `SystemMetrics` evitando la modificación directa de atributos inmutables mediante el uso de `__setattr__` con una validación estricta que impide intentos de escritura inesperados o malintencionados.
+- `2026-11-30T10:47:59` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-30T10:48:58` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T10:48:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T10:48:58` Corrida terminada. Total usado hoy: 256.

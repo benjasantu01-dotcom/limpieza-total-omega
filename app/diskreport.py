@@ -212,8 +212,8 @@ def _is_excluded_path(name: str | None) -> bool:
     base_name = name.split('.')[0].upper()
     if base_name in RESERVED_NAMES:
         return True
-    invalid_chars = set('<>:"|?*')
-    if any(c in invalid_chars or ord(c) < 32 for c in name):
+    # Validación estricta de caracteres
+    if any(ord(c) < 32 or c in '<>:"|?*' for c in name):
         return True
     return any(c in name for c in SUSPICIOUS_CHARS)
             
@@ -330,7 +330,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     root_path = _validate_root(directory)
     if not root_path: return
     
-    # visited_inodes evita procesar la misma carpeta dos veces en caso de enlaces circulares
     visited_inodes: set[Inode] = set()
     stack: List[str] = [str(root_path)]
     

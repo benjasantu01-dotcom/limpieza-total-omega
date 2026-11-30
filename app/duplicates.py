@@ -172,8 +172,6 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
     Recorre directorios mediante BFS buscando candidatos según tamaño.
-    Usa una estructura InodeMap (tupla dispositivo/inodo) para evitar procesar 
-    múltiples entradas de directorio que apuntan al mismo archivo físico.
     """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
@@ -196,14 +194,13 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_dir) as it:
                 for entry in it:
                     p = Path(entry.path)
-                    if not _is_valid_candidate(p): continue
+                    if not _safe_path_check(p): continue
                     try:
                         if entry.is_dir(follow_symlinks=False):
                             queue.append((p, depth + 1))
-                        elif entry.is_file(follow_symlinks=False):
+                        elif entry.is_file(follow_symlinks=False) and not is_system_or_hidden(p):
                             st = entry.stat()
                             if st.st_size >= min_size and not is_file_locked(p):
-                                # Manejo robusto de inodos: fallback a path si los atributos fallan
                                 dev = getattr(st, 'st_dev', 0)
                                 ino = getattr(st, 'st_ino', hash(str(p)))
                                 inode = (dev, ino)
