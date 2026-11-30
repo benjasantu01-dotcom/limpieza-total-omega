@@ -101,7 +101,10 @@ def _get_extension(path: Path) -> str:
 
 
 class ExtStats:
-    """Acumulador de métricas para un tipo de archivo (extensión)."""
+    """
+    Acumulador estadístico para un tipo de archivo.
+    Mantiene el peso total en bytes y el conteo de ocurrencias de una extensión.
+    """
     __slots__ = ('total_bytes', 'count')
     
     def __init__(self) -> None:
@@ -117,8 +120,8 @@ class ExtStats:
 
 class GlobalStats:
     """
-    Estado acumulado durante el escaneo recursivo. Mantiene el conteo
-    total de archivos y el desglose estadístico por extensión.
+    Estado global durante el escaneo recursivo. 
+    Centraliza las métricas de volumen, cantidad de archivos y desglose por extensión.
     """
     def __init__(self) -> None:
         self.total_bytes: int = 0
@@ -126,7 +129,7 @@ class GlobalStats:
         self.ext_stats: Dict[str, ExtStats] = defaultdict(ExtStats)
 
     def register_file(self, size: int, ext: str) -> None:
-        """Registra un archivo procesado en las estadísticas globales."""
+        """Registra un archivo procesado actualizando contadores globales y locales."""
         if isinstance(size, int) and size >= 0:
             self.total_bytes += size
             self.total_files += 1
@@ -134,7 +137,10 @@ class GlobalStats:
 
 
 class FolderMetrics:
-    """Métricas acumuladas para una subcarpeta específica."""
+    """
+    Métricas de capacidad para una carpeta.
+    Útil para comparar el peso de subdirectorios directos en la raíz analizada.
+    """
     __slots__ = ('size', 'file_count')
     
     def __init__(self) -> None:
@@ -154,7 +160,7 @@ class FolderMetrics:
 
 
 class SummaryData(NamedTuple):
-    """Contenedor de resultados del recorrido de escaneo."""
+    """Contenedor inmutable que agrupa los resultados finales de un escaneo."""
     total_bytes: int
     total_files: int
     ext_stats: Dict[str, ExtStats]
@@ -224,6 +230,7 @@ def _get_local_windows_drives() -> List[str]:
 
 @dataclass(frozen=True)
 class FileEntry:
+    """Representación de un archivo individual con su ruta y tamaño."""
     path: Path
     size_bytes: int
 
@@ -234,6 +241,7 @@ class FileEntry:
 
 @dataclass(frozen=True)
 class ExtensionUsage:
+    """Reporte de uso total de espacio para una extensión específica."""
     extension: str
     size_bytes: int
     count: int
@@ -245,6 +253,7 @@ class ExtensionUsage:
 
 @dataclass(frozen=True)
 class FolderUsage:
+    """Reporte de uso total de espacio para una subcarpeta."""
     path: Path
     size_bytes: int
     file_count: int
@@ -256,6 +265,7 @@ class FolderUsage:
 
 @dataclass(frozen=True)
 class DriveUsage:
+    """Métricas de capacidad de almacenamiento en una unidad de disco."""
     mount: str
     total: int
     used: int
@@ -312,12 +322,15 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """
-    Recorre el sistema de archivos de forma iterativa usando un stack.
-    Previene ciclos mediante el seguimiento de inodos (dev, ino).
+    Recorre el sistema de archivos de forma iterativa usando un stack (DFS).
+    
+    Previene ciclos y seguimientos infinitos mediante el rastreo de inodos
+    (device ID + inode number) y la exclusión de puntos de reparse (Junctions).
     """
     root_path = _validate_root(directory)
     if not root_path: return
     
+    # visited_inodes evita procesar la misma carpeta dos veces en caso de enlaces circulares
     visited_inodes: set[Inode] = set()
     stack: List[str] = [str(root_path)]
     

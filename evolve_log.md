@@ -532,3 +532,11 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T08:35:17` ✅ Mejora aceptada en startup.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que el diccionario `row` contenga las claves esperadas antes de procesarlas, evitando posibles `KeyError` o valores `None` que podrían corromper la lógica de filtrado posterior.
 - `2026-11-30T08:35:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T08:35:17` Corrida terminada. Total usado hoy: 204.
+- `2026-11-30T08:43:22` Arrancando corrida. Quedan hoy ~96 peticiones objetivo.
+- `2026-11-30T08:43:49` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: legibilidad y documentación): el archivo se encogió al 36% del original (posible pérdida de código)
+- `2026-11-30T08:44:49` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-11-30T08:45:25` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: legibilidad y documentación).
+- `2026-11-30T08:45:50` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T08:46:16` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación de los módulos de datos (`ExtStats`, `GlobalStats`, `FolderMetrics`, `FileEntry`, etc.) utilizando docstrings explicativos que aclaran el rol de cada clase, y se han refinado los tipos y comentarios en `walk_files` para mayor claridad sobre el manejo de estados durante la recursión.
+- `2026-11-30T08:46:16` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T08:46:16` Corrida terminada. Total usado hoy: 208.

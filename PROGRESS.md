@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Mejoras aceptadas: **189** (37.5% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 81
+- Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 15
 - Sin respuesta de la IA (error o límite): 205
 
@@ -16,22 +16,22 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 121 | 7 | 47 | 7 | 118 |
-| 2026-11-30 | 69 | 6 | 34 | 8 | 87 |
+| 2026-11-29 | 119 | 7 | 46 | 7 | 117 |
+| 2026-11-30 | 70 | 6 | 36 | 8 | 88 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **43**
+- legibilidad y documentación: **44**
 - seguridad defensiva: **41**
 - robustez ante casos límite: **37**
 - manejo de errores y validación de entradas: **36**
-- rendimiento: **33**
+- rendimiento: **31**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **21**
-- `quarantine.py`: **19**
-- `diskreport.py`: **17**
+- `quarantine.py`: **18**
+- `diskreport.py`: **18**
 - `scanner.py`: **16**
 - `settings.py`: **16**
 - `safety.py`: **15**
@@ -39,12 +39,13 @@ Este archivo se regenera solo en cada corrida a partir de
 - `memory.py`: **15**
 - `duplicates.py`: **15**
 - `healthscore.py`: **13**
-- `organizer.py`: **12**
+- `organizer.py`: **11**
 - `branding.py`: **9**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T08:46:16` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación de los módulos de datos (`ExtStats`, `GlobalStats`, `FolderMetrics`, `FileEntry`, etc.) utilizando docstrings explicativos que aclaran el rol de cada clase, y se han refinado los tipos y comentarios en `walk_files` para mayor claridad sobre el manejo de estados durante la recursión.
 - `2026-11-30T08:35:17` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que el diccionario `row` contenga las claves esperadas antes de procesarlas, evitando posibles `KeyError` o valores `None` que podrían corromper la lógica de filtrado posterior.
 - `2026-11-30T08:35:04` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `settings.py` integrando una validación centralizada en `_coerce_and_verify` que utiliza el `type_check` decorado para prevenir errores de tipo durante la normalización, evitando que datos malformados pero técnicamente "correctos" según su tipo básico (ej: un string vacío en un campo numérico) causen inconsistencias.
 - `2026-11-30T08:23:58` **organizer.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las validaciones en `stage_for_review` y `delete_reviewed`, sustituyendo verificaciones implícitas y propensas a errores por chequeos explícitos de `is_safe_to_modify` y `is_protected_path` antes de cualquier operación de E/S, asegurando que la integridad del sistema sea prioritaria sobre el flujo de ejecución.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T06:23:03` **memory.py** (seguridad defensiva): Mejoré la seguridad en `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` sobre la ruta del ejecutable antes de intentar cualquier operación, asegurando que el proceso no resida en directorios sensibles del sistema ni en ubicaciones restringidas, alineado con el enfoque de seguridad defensiva.
 - `2026-11-30T06:21:06` **duplicates.py** (seguridad defensiva): Mejoré la seguridad defensiva al reemplazar el acceso directo a `stat()` por una validación estricta con `_is_valid_candidate` dentro de `group_by_size` y `_collect_candidates`, asegurando que no se acceda a archivos protegidos o bloqueados antes de obtener sus metadatos.
 - `2026-11-30T06:12:21` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_stat` y `drive_usage` centralizando la validación mediante el uso de `path.resolve()` antes de cualquier interacción con el sistema de archivos, asegurando que las rutas simbólicas o de acceso sean validadas contra `is_protected_path` de forma consistente y atómica.
-- `2026-11-30T05:51:28` **quarantine.py** (robustez ante casos límite): Se introdujo `_get_canonical_path` con manejo de errores robusto para consolidar la normalización de rutas, evitando el uso inconsistente de `.resolve()` (que puede fallar ante rutas inaccesibles o bloqueadas) y mejorando la seguridad frente a estados de carrera o rutas corruptas en el sistema de archivos.
