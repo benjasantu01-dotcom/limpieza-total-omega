@@ -627,3 +627,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T10:48:58` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
 - `2026-11-30T10:48:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T10:48:58` Corrida terminada. Total usado hoy: 256.
+- `2026-11-30T10:55:43` Arrancando corrida. Quedan hoy ~44 peticiones objetivo.
+- `2026-11-30T10:56:12` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: seguridad defensiva).
+- `2026-11-30T10:56:37` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
+- `2026-11-30T10:57:21` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha mejorado la robustez de `_is_file_exclusive` al implementar un chequeo más estricto del estado de bloqueo del archivo mediante el uso de flags de acceso exclusivo específicos para cada sistema operativo, evitando falsos positivos cuando el archivo está siendo bloqueado solo para lectura.
+- `2026-11-30T10:57:24` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-11-30T10:57:24` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T10:57:24` Corrida terminada. Total usado hoy: 260.
