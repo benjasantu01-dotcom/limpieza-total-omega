@@ -357,10 +357,14 @@ STRIPE_THICKNESS_SCALE: Final[float] = 92.0
 STRIPE_COUNT_FACTOR: Final[float] = 28.0
 STRIPE_BASE_Y_OFFSET: Final[float] = 18.0
 
-@lru_cache(maxsize=16)
+_STRIPE_PARAMS_CACHE: dict[Tuple[float, int], Tuple[StripeParams, ...]] = {}
+
 def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     """Calcula parámetros (grosor, y_start, y_end) para cada banda interna según el factor de escala."""
     if not math.isfinite(scale) or scale <= 0 or n < 1: return ()
+    cache_key = (scale, n)
+    if cache_key in _STRIPE_PARAMS_CACHE: return _STRIPE_PARAMS_CACHE[cache_key]
+    
     total_thickness = STRIPE_THICKNESS_SCALE * scale
     step = total_thickness / n
     def _gen_params():
@@ -368,7 +372,10 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
             rel = i / (n - 1) if n > 1 else 0
             thick = total_thickness * (1.0 if rel < 0.55 else 1.0 - ((rel - 0.55) * 1.9))
             yield (max(0.1, thick), i * step, (i + 1) * step)
-    return tuple(_gen_params())
+            
+    res = tuple(_gen_params())
+    _STRIPE_PARAMS_CACHE[cache_key] = res
+    return res
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Dibuja un resplandor radial suave (círculo difuminado) detrás del cuerpo del escudo."""

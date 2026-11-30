@@ -876,3 +876,10 @@ assert not True
 - `2026-11-30T00:15:36` ➖ Sin cambios en settings.py (enfoque: legibilidad y documentación). Motivo: Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la estandarización de las anotaciones de tipo para clarificar el flujo de validación y persistencia de datos.
 - `2026-11-30T00:15:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T00:15:36` Corrida terminada. Total usado hoy: 8.
+- `2026-11-30T00:23:41` Arrancando corrida. Quedan hoy ~292 peticiones objetivo.
+- `2026-11-30T00:24:17` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
+- `2026-11-30T00:24:59` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Optimicé el rendimiento de la evaluación de problemas cambiando el bucle anidado `O(N*M)` por un acceso directo `O(1)` usando el mapa `_CRITERIOS_MAP_IMMUTABLE` ya precalculado, eliminando redundancias en `_compute_active_problems`.
+- `2026-11-30T00:25:30` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Se introdujo una cache local (`_STRIPE_PARAMS_CACHE`) y se mejoró la lógica de `_get_stripe_params` para evitar el cálculo innecesario de rangos y promedios en cada frame de dibujo, reduciendo drásticamente la carga de CPU durante el renderizado del logo.
+- `2026-11-30T00:25:42` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T00:25:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T00:25:42` Corrida terminada. Total usado hoy: 12.
