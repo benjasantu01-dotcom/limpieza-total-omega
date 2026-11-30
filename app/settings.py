@@ -190,13 +190,14 @@ class _SettingsManager:
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
         """
-        Persiste los datos mediante escritura atómica: escribe en archivo temporal,
-        valida, sincroniza a disco con fsync y realiza reemplazo POSIX/Windows.
-        Garantiza que el archivo de configuración nunca quede parcial o corrupto.
+        Persiste datos mediante una secuencia de escritura atómica:
+        1. Crea un archivo temporal exclusivo para evitar bloqueos.
+        2. Escribe y fuerza el volcado a disco (fsync).
+        3. Reemplaza el original (swap) para asegurar integridad total.
         """
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         try:
-            serialized_bytes = serialized.encode("utf-8")
+            serialized_bytes: bytes = serialized.encode("utf-8")
         except UnicodeEncodeError:
             return False
 
@@ -207,20 +208,21 @@ class _SettingsManager:
             temp_path: Optional[Path] = None
             try:
                 if not is_safe_to_modify(str(config_path)): return False
-                resolved_path = config_path.resolve()
+                resolved_path: Path = config_path.resolve()
                 if is_protected_path(str(resolved_path)) or is_protected_path(str(resolved_path.parent)): return False
                 if not resolved_path.parent.is_dir() or not self._has_free_space(resolved_path.parent): return False
                 
-                # Pre-verificación de integridad
+                # Pre-verificación de integridad de archivos existentes
                 if resolved_path.exists():
                     if not resolved_path.is_file() or resolved_path.stat().st_nlink > 1: return False
-                    # Protección extra: no sobrescribir si el archivo actual tiene permisos ejecutables
+                    # Protección extra: no sobrescribir si el archivo tiene permisos de ejecución
                     if (resolved_path.stat().st_mode & 0o111): return False
 
                 temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 
                 if is_protected_path(str(temp_path)): return False
                 
+                # Apertura exclusiva: O_EXCL garantiza que fallamos si el temp ya existe (evita colisiones)
                 fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 if os.write(fd, serialized_bytes) != len(serialized_bytes): return False
                 os.fsync(fd)
@@ -229,7 +231,7 @@ class _SettingsManager:
                 
                 if _Validators._is_reparse_point(str(resolved_path.parent)): return False
                 
-                # Verificación final de identidad TOCTOU antes del swap
+                # Verificación final TOCTOU antes del reemplazo atómico
                 if resolved_path.exists():
                     if not os.path.samefile(temp_path.parent, resolved_path.parent): return False
                 

@@ -428,10 +428,6 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
         )
     except (AttributeError, TypeError, ValueError): pass
 
-def _offset_coordinates(coords: CoordinateSequence, x: float, y: float) -> CoordinateSequence:
-    """Aplica un desplazamiento (offset) (x, y) a una secuencia de coordenadas (x, y, x, y...)."""
-    return tuple(val + (x if i % 2 == 0 else y) for i, val in enumerate(coords))
-
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:
     """Renderiza el logotipo principal (escudo) aplicando transformaciones de escala y traslación."""
     if canvas is None: return
@@ -444,7 +440,8 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
         poly_base = _get_scaled_poly(scale)
         if not poly_base: return
         
-        poly = _offset_coordinates(poly_base, x_val, y_val)
+        # Optimización: cálculo vectorial directo para el desplazamiento de coordenadas
+        poly = tuple(poly_base[i] + (x_val if i % 2 == 0 else y_val) for i in range(len(poly_base)))
         _draw_shield_glow(canvas, x_val, y_val, scale)
         canvas.create_polygon(*poly, fill=GRADIENT_STOPS[1], outline="")
         _draw_shield_stripes(canvas, x_val, y_val, scale)

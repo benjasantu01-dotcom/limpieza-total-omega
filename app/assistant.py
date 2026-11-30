@@ -434,9 +434,8 @@ def _is_metric_within_bounds(val: float, spec: MetricSpec) -> bool:
 def _evaluate_active_problems(metrics_items: Tuple[Tuple[str, float], ...]) -> ProblemList:
     """Evalúa el estado de salud basado en métricas utilizando acceso O(1) vía mapa de criterios."""
     problems = []
-    # Usamos el mapa precalculado para evitar iterar sobre todos los criterios posibles
     for key, val in metrics_items:
-        for criterion in _CRITERIOS_MAP_IMMUTABLE.get(key, ()):
+        for criterion in _CRITERIOS_MAP_IMMUTABLE[key]:
             if (msg := criterion.format_if_triggered(val)) is not None:
                 problems.append(msg)
     return tuple(problems)
@@ -477,8 +476,9 @@ class SystemContext:
         Calcula qué criterios de salud están activados basándose en el estado actual.
         """
         snap = self.metrics_snapshot
-        # Pasamos solo las métricas presentes para optimizar la llamada al lru_cache
-        return _evaluate_active_problems(tuple((k, snap.get(k, 0.0)) for k in snap if k in _KEYS_WITH_CRITERIA))
+        # Filtramos solo las que tienen criterios definidos para optimizar el hashing de lru_cache
+        items = tuple((k, snap[k]) for k in snap if k in _KEYS_WITH_CRITERIA)
+        return _evaluate_active_problems(items)
 
     @property
     def active_problems(self) -> ProblemList:
