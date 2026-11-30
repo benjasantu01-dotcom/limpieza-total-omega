@@ -235,7 +235,12 @@ ALL_CHECKS: Final[Sequence[SuspicionCheck]] = (
 )
 
 class Scanner:
-    """Motor coordinador encargado de recorrer el árbol de directorios y ejecutar heurísticas de forma segura."""
+    """
+    Motor coordinador encargado de recorrer el árbol de directorios y aplicar heurísticas de seguridad.
+    
+    Coordina la navegación recursiva mediante un stack, manteniendo un registro de nodos visitados
+    para evitar ciclos y aplicando filtros de seguridad (`_is_safe_entry`) en cada paso.
+    """
     def __init__(self, base_root: Path) -> None:
         self.results: ScanResult = []
         self.visited_paths: VisitedNodes = set()
@@ -245,33 +250,41 @@ class Scanner:
         self._relevant_exts: Final[frozenset[str]] = SUSPICIOUS_ALL_EXTS
 
     def _is_inside_base_root(self, entry_path: str) -> bool:
-        """Verifica que el elemento escaneado permanezca bajo la jerarquía raíz definida."""
+        """Verifica que el elemento escaneado permanezca bajo la jerarquía raíz definida, evitando escapes fuera del scope."""
         norm_entry = _get_canonical_path(entry_path)
         return bool(norm_entry and norm_entry.startswith(self.root_canonical))
 
     def _has_invalid_name(self, name: str) -> bool:
-        """Filtra archivos cuyos nombres contienen caracteres reservados, prohibidos o caracteres invisibles (RTL)."""
+        """Valida que el nombre del archivo no contenga caracteres reservados o secuencias de ofuscación (RTL)."""
         if not name or any(c in name for c in INVALID_CHARS) or RTL_CHAR_RE.search(name):
             return True
         return name.split('.')[0].upper() in RESERVED_NAMES
 
     def _is_reparse_point(self, entry: os.DirEntry) -> bool:
-        """Determina si un objeto del sistema de archivos es un punto de reanálisis (Junction o Symlink)."""
+        """Determina si una entrada es un punto de reanálisis (Junction o Symlink) utilizando atributos de sistema."""
         return bool(_get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask)
 
     def _is_safe_entry(self, entry: os.DirEntry, norm_path: str) -> bool:
-        """Valida que una entrada cumpla con las políticas de seguridad: no protegida, dentro del root y no es un reparse point."""
+        """
+        Valida que una entrada sea segura para ser procesada.
+        
+        Asegura que:
+        1. La ruta cumpla con los límites de longitud (MAX_PATH).
+        2. No pertenezca a directorios protegidos.
+        3. Se mantenga dentro del árbol base de escaneo.
+        4. No sea un punto de reanálisis que pueda causar recursión infinita o escapes.
+        """
         if not norm_path or len(norm_path) > SCAN_LIMITS.path_length_limit: return False
         if _cached_is_protected(norm_path) or not self._is_inside_base_root(norm_path): return False
         if self._is_reparse_point(entry): return False
         return True
 
     def _should_process_file(self, entry: os.DirEntry, norm_path: str) -> bool:
-        """Determina si un archivo es candidato para aplicar las heurísticas basándose en su extensión y seguridad."""
+        """Filtro final para determinar si un archivo debe ser analizado por las heurísticas."""
         return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
-        """Gestiona la recursión del escaneo añadiendo directorios válidos a la pila de procesamiento."""
+        """Gestiona el descenso en la estructura de directorios, aplicando límites de profundidad y detección de ciclos."""
         try:
             if not self._is_safe_entry(entry, norm_path):
                 return
@@ -285,12 +298,12 @@ class Scanner:
             return
 
     def _is_relevant_extension(self, name: str) -> bool:
-        """Filtra los nombres de archivo para procesar únicamente los que coinciden con extensiones monitoreadas."""
+        """Filtra nombres de archivo según la extensión para optimizar el rendimiento hacia archivos de interés."""
         _, ext = os.path.splitext(name)
         return ext.lower() in self._relevant_exts
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
-        """Procesa una entrada de directorio, delegando la acción si es carpeta o aplicando heurísticas si es archivo."""
+        """Procesa una entrada del sistema de archivos, delegando a manejo de directorio o heurísticas de archivo."""
         try:
             if not entry or self._has_invalid_name(entry.name): return
             norm_path = _get_canonical_path(entry.path)
@@ -304,7 +317,7 @@ class Scanner:
             return
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
-        """Ejecuta secuencialmente todas las heurísticas registradas en ALL_CHECKS sobre un archivo."""
+        """Ejecuta en cadena todas las heurísticas registradas en `ALL_CHECKS` sobre un archivo candidato."""
         stats = _safe_stat(entry)
         if not _is_valid_stat(stats): 
             return
@@ -318,7 +331,7 @@ class Scanner:
                 continue
 
 def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) -> ScanResult:
-    """Escanea un archivo único aplicando todas las heurísticas disponibles."""
+    """Escanea un archivo individual aplicando todas las heurísticas de seguridad disponibles."""
     path_str = str(path)
     if not _get_canonical_path(path_str) or not _is_readable(path_str): return []
     if not _is_safe_by_attributes(path): return []
@@ -341,7 +354,12 @@ def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) ->
     return results
 
 def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
-    """Realiza un recorrido recursivo controlado mediante una pila."""
+    """
+    Realiza un recorrido recursivo controlado del sistema de archivos desde un directorio base.
+    
+    Utiliza una pila para el recorrido y un set de nodos visitados para evitar bucles infinitos en 
+    sistemas con puntos de reanálisis cruzados, garantizando un escaneo seguro y completo.
+    """
     if directory is None: return []
     abs_path_str = _get_canonical_path(str(directory))
     if not abs_path_str or _cached_is_protected(abs_path_str): return []
