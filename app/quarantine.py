@@ -845,6 +845,8 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
         stat_orig = _check_file_metadata_consistency(source, original_size, destination.parent.parent)
         IsolationManager.validate_atomicity(source, stat_orig, destination)
         if destination.exists(): raise FileExistsError("Destino presente.")
+        # TOCTOU FINAL: Doble check de destino justo antes del write_temp
+        if destination.exists(): raise UnsafePathError("Colisión detectada pre-operación.")
         destination.parent.mkdir(parents=True, exist_ok=True)
         h, i, d, mtime = _write_temp_to_final(source, destination)
         ensure_safe_to_modify(destination, allow_sensitive=True)

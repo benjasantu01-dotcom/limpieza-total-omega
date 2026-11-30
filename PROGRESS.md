@@ -6,24 +6,23 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **201** (39.9% de aceptación)
+- Mejoras aceptadas: **203** (40.3% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 84
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 189
+- Sin respuesta de la IA (error o límite): 186
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 0 | 0 | 0 | 0 | 2 |
-| 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 58 | 4 | 30 | 7 | 53 |
+| 2026-11-29 | 143 | 8 | 54 | 11 | 132 |
+| 2026-11-30 | 60 | 4 | 31 | 7 | 54 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **53**
-- seguridad defensiva: **38**
+- seguridad defensiva: **40**
 - manejo de errores y validación de entradas: **37**
 - robustez ante casos límite: **37**
 - rendimiento: **36**
@@ -31,12 +30,12 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **21**
-- `quarantine.py`: **20**
+- `quarantine.py`: **21**
 - `diskreport.py`: **19**
 - `duplicates.py`: **18**
+- `safety.py`: **17**
 - `scanner.py`: **17**
 - `settings.py`: **17**
-- `safety.py`: **16**
 - `healthscore.py`: **14**
 - `startup.py`: **14**
 - `memory.py`: **14**
@@ -46,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T06:33:17` **safety.py** (seguridad defensiva): Se ha implementado `_validate_symlink_loop_and_traversal` para detectar recursión infinita en enlaces simbólicos mediante la comparación de las rutas finales normalizadas antes de realizar cualquier operación de E/S, reforzando la defensa contra ataques de path traversal a través de reparse points.
+- `2026-11-30T06:32:04` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_atomic_isolate_file` incorporando un chequeo explícito de "time-of-check to time-of-use" (TOCTOU) justo antes de mover el archivo al sandbox, asegurando que la ruta destino no haya sido comprometida por una colisión o un enlace simbólico creado durante la ejecución de la lógica de preparación.
 - `2026-11-30T06:23:03` **memory.py** (seguridad defensiva): Mejoré la seguridad en `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` sobre la ruta del ejecutable antes de intentar cualquier operación, asegurando que el proceso no resida en directorios sensibles del sistema ni en ubicaciones restringidas, alineado con el enfoque de seguridad defensiva.
 - `2026-11-30T06:21:06` **duplicates.py** (seguridad defensiva): Mejoré la seguridad defensiva al reemplazar el acceso directo a `stat()` por una validación estricta con `_is_valid_candidate` dentro de `group_by_size` y `_collect_candidates`, asegurando que no se acceda a archivos protegidos o bloqueados antes de obtener sus metadatos.
 - `2026-11-30T06:12:21` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_stat` y `drive_usage` centralizando la validación mediante el uso de `path.resolve()` antes de cualquier interacción con el sistema de archivos, asegurando que las rutas simbólicas o de acceso sean validadas contra `is_protected_path` de forma consistente y atómica.
@@ -59,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T05:11:08` **organizer.py** (rendimiento): Optimizé la recursión del escaneador reemplazando la lógica de filtrado de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en `frozenset` y reduje llamadas redundantes a `is_safe_to_modify` dentro del bucle de procesamiento, mejorando el rendimiento en discos con alta densidad de archivos basura.
 - `2026-11-30T05:00:34` **duplicates.py** (rendimiento): Se implementó un mecanismo de pre-filtrado mediante el uso de `os.stat` antes de llamar a `is_file_locked` en `group_by_size`, evitando llamadas costosas y redundantes a `open()` en archivos que no cumplen los criterios iniciales.
 - `2026-11-30T04:50:40` **branding.py** (rendimiento): Optimicé el cálculo de coordenadas de los polígonos del escudo reemplazando la generación recursiva de tuplas por una operación vectorial directa, reduciendo la presión sobre el recolector de basura y mejorando el rendimiento en renderizados frecuentes.
-- `2026-11-30T04:50:20` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` y el acceso a criterios de salud mediante la eliminación de la recreación de tuplas en el loop principal, utilizando el mapa `_CRITERIOS_MAP_IMMUTABLE` precalculado para evitar iteraciones innecesarias y mejorar la velocidad de respuesta al consultar el estado del sistema.
-- `2026-11-30T04:49:41` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `StartupEntry` añadiendo docstrings descriptivos a los métodos internos y clarificando las responsabilidades de los filtros de seguridad, facilitando el mantenimiento y auditoría del código.

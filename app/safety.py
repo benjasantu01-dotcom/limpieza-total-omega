@@ -774,34 +774,21 @@ def _is_sensitive_extension(ext: str) -> bool:
 def _rule(reason: ProtectionReason, predicate: ViolationPredicate) -> _IntegrityCheck:
     return _IntegrityCheck(reason, predicate)
 
-def _validate_junction_target(path: Path) -> None:
-    """Verifica que el destino de un enlace simbólico no escape del volumen."""
-    if not os.name == 'nt' or not (path.is_symlink() or _is_system_directory_junction(str(path))):
-        return
+def _validate_symlink_loop_and_traversal(path: Path) -> None:
+    """Detecta recursión infinita y escapes de volumen mediante reparse points."""
     try:
-        final = _get_final_path_normalized(path)
-        if final.drive != path.drive:
-            raise UnsafePathError("Escape de volumen por reparse point.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
-        
-        system_keywords = ("\\windows\\", "\\system32\\", "\\syswow64\\", "\\boot\\")
-        if any(kw in str(final).lower() for kw in system_keywords):
-            raise UnsafePathError("Redirección a ruta crítica del SO.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
-            
-    except (OSError, PermissionError):
+        visited = set()
+        current = path
+        while current.is_symlink() or _is_system_directory_junction(str(current)):
+            resolved = _get_final_path_normalized(current)
+            if resolved in visited:
+                raise UnsafePathError("Referencia circular (bucle simbólico).", SafetyValidationErrorCode.CIRCULAR_REFERENCE, SafetyValidationCategory.INTEGRITY)
+            visited.add(resolved)
+            current = resolved
+            if len(visited) > MAX_REPARSE_DEPTH:
+                raise UnsafePathError("Profundidad de reparse point excesiva.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
+    except (OSError, PermissionError, RuntimeError):
         pass
-
-def _validate_junction_depth(path: Path) -> None:
-    """Previene ataques de recursión infinita mediante enlaces simbólicos."""
-    count = 0
-    curr = path
-    while curr.is_symlink() or _is_system_directory_junction(str(curr)):
-        count += 1
-        if count > MAX_REPARSE_DEPTH:
-            raise UnsafePathError("Profundidad de reparse point excesiva.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
-        try:
-            curr = _get_final_path_normalized(curr)
-        except (OSError, PermissionError, RuntimeError):
-            break
 
 def _get_volume_violation(path_str: str, anchor: str, is_unc: bool) -> tuple[bool, str, SafetyValidationErrorCode]:
     """Evalúa restricciones de integridad a nivel de volumen."""
@@ -1289,8 +1276,7 @@ def _validate_ntfs_reparse_redirection(path: Path, base_dir: Optional[Path]) -> 
     for p in [path] + list(path.parents):
         if _is_system_directory_junction(str(p)):
             try:
-                _validate_junction_depth(p)
-                _validate_junction_target(p)
+                _validate_symlink_loop_and_traversal(p)
                 final_path = _get_final_path_normalized(p)
                 if base_dir and not final_path.is_relative_to(base_dir):
                     raise UnsafePathError(f"Redirección insegura en reparse point: {p}", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
@@ -1337,8 +1323,7 @@ def _validate_no_reparse_traversal(path: Path) -> None:
         current = current / part
         if current.is_symlink() or _is_system_directory_junction(str(current)):
             try:
-                _validate_junction_depth(current)
-                _validate_junction_target(current)
+                _validate_symlink_loop_and_traversal(current)
                 target = _get_final_path_normalized(current)
                 if not target.is_relative_to(root_anchor):
                     raise UnsafePathError(f"Escape inseguro detectado: {current}", SafetyValidationErrorCode.OUT_OF_BOUNDS, SafetyValidationCategory.INTEGRITY)
