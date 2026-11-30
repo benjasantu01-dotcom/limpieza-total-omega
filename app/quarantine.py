@@ -815,10 +815,8 @@ def _check_file_metadata_consistency(source: Path, original_size: int, base: Pat
         raise RuntimeError("Colisión de inodo: el archivo ya está en cuarentena.")
     return stat_orig
 
-def _atomic_isolate_file(source: Path, destination: Path, original_size: int) -> Tuple[str, Inode, DeviceId, float]:
-    """Orquestador para el aislamiento atómico de archivos."""
-    if not isinstance(source, Path) or not isinstance(destination, Path):
-        raise UnsafePathError("Rutas inválidas.")
+def _validate_isolation_inputs(source: Path, destination: Path, original_size: int) -> None:
+    """Realiza validaciones preliminares antes de iniciar el proceso de aislamiento."""
     _check_path_syntax_integrity(destination)
     _check_path_syntax_integrity(source)
     if not source.exists(): raise FileNotFoundError("Origen no existe.")
@@ -830,7 +828,12 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
     resolved_dest = _is_path_canonical(destination)
     if is_within_directory(resolved_source, resolved_dest.parent) or is_within_directory(source, destination.parent):
         raise UnsafePathError("Colisión rutas.")
-    
+
+def _atomic_isolate_file(source: Path, destination: Path, original_size: int) -> Tuple[str, Inode, DeviceId, float]:
+    """Orquestador para el aislamiento atómico de archivos."""
+    if not isinstance(source, Path) or not isinstance(destination, Path):
+        raise UnsafePathError("Rutas inválidas.")
+    _validate_isolation_inputs(source, destination, original_size)
     _check_for_reparse_points(destination.parent)
     
     ensure_safe_to_modify(destination.parent)

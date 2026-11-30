@@ -8,43 +8,45 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **186** (36.9% de aceptación)
 - Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 84
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 75 | 4 | 27 | 6 | 76 |
-| 2026-11-30 | 111 | 6 | 57 | 12 | 130 |
+| 2026-11-29 | 73 | 4 | 27 | 6 | 74 |
+| 2026-11-30 | 113 | 6 | 58 | 12 | 131 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **42**
+- legibilidad y documentación: **44**
 - seguridad defensiva: **41**
 - manejo de errores y validación de entradas: **37**
-- robustez ante casos límite: **36**
-- rendimiento: **30**
+- robustez ante casos límite: **35**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **21**
+- `assistant.py`: **20**
+- `quarantine.py`: **19**
 - `diskreport.py`: **18**
-- `quarantine.py`: **18**
 - `duplicates.py`: **17**
 - `settings.py`: **16**
+- `memory.py`: **15**
 - `safety.py`: **15**
-- `startup.py`: **14**
-- `memory.py`: **14**
 - `scanner.py`: **14**
 - `healthscore.py`: **14**
+- `startup.py`: **13**
 - `organizer.py`: **10**
 - `branding.py`: **8**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T13:34:17` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_atomic_isolate_file`, extrayendo la lógica de validación de entradas a una función dedicada (`_validate_isolation_inputs`) para reducir la carga cognitiva y mejorar la claridad del flujo principal.
+- `2026-11-30T13:29:24` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `memory.py` refinando el uso de `type hints` y añadiendo docstrings técnicos sobre las restricciones de la API Win32 en `_iter_process_memory` y `_get_process_memory_counters`, facilitando la auditoría de los límites impuestos a la memoria.
 - `2026-11-30T13:20:13` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo docstrings descriptivos con parámetros y retornos en funciones clave y se ha encapsulado el cálculo de inodos en una función privada `_get_file_inode` para mejorar la legibilidad y mantenibilidad del flujo de recolección.
 - `2026-11-30T13:18:56` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `diskreport.py` documentando los contratos de las funciones auxiliares de escaneo y aclarando el flujo de datos mediante type hints consistentes, permitiendo una comprensión más rápida de la lógica de seguridad y recursión.
 - `2026-11-30T13:09:23` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_build_payload` para separar la construcción lógica del JSON de la serialización y codificación, facilitando su validación y testeo.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T12:38:30` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` añadiendo un manejo de excepciones más explícito y una validación de tipo, asegurando que retorne `None` ante cualquier error inesperado en la resolución de rutas sin interrumpir el flujo del escaneo.
 - `2026-11-30T12:30:47` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones de conversión de color mediante la validación explícita de sus entradas, evitando el uso de índices fuera de rango y asegurando que las operaciones aritméticas reciban valores numéricos válidos.
 - `2026-11-30T12:30:30` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_apply_field` y `_apply_updates` incorporando validaciones de tipo explícitas y manejo de errores más específico para evitar que valores maliciosos o mal formados alteren el estado interno del `SystemContext`.
-- `2026-11-30T11:07:57` **settings.py** (seguridad defensiva): Se reforzó la seguridad de la lectura del archivo de configuración integrando una verificación de tamaño explícita antes de cargar el contenido en memoria y validando que el archivo no sea un enlace simbólico mediante `os.path.islink` adicional, previniendo ataques de tipo Time-of-Check to Time-of-Use (TOCTOU) y posibles lecturas de archivos arbitrarios.
-- `2026-11-30T11:06:57` **safety.py** (seguridad defensiva): Se implementó un chequeo preventivo de `File Share Access` mediante `GetFileAttributesExW` para detectar archivos bloqueados por el sistema de forma más eficiente y temprana antes de intentar operaciones de apertura, reduciendo el riesgo de errores de acceso durante la fase de validación de seguridad.
