@@ -597,3 +597,11 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T10:06:26` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `compute_score` y `_generate_pipeline_data` ante escenarios de datos faltantes o parcialmente malformados, garantizando que el cálculo de `total_points` y `final_score` sea siempre consistente incluso si un área del pipeline falla durante la ejecución.
 - `2026-11-30T10:06:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T10:06:26` Corrida terminada. Total usado hoy: 240.
+- `2026-11-30T10:15:00` Arrancando corrida. Quedan hoy ~60 peticiones objetivo.
+- `2026-11-30T10:15:02` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T10:16:15` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T10:16:44` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
+- `2026-11-30T10:17:14` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-11-30T10:17:44` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se introdujo una validación de redundancia de inodos en `_atomic_isolate_file` para evitar que un mismo archivo sea aislado múltiples veces bajo distintos IDs, protegiendo la integridad del manifiesto y evitando colisiones durante la futura restauración.
+- `2026-11-30T10:17:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T10:17:44` Corrida terminada. Total usado hoy: 244.

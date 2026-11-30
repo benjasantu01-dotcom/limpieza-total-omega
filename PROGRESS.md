@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 83
+- Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 200
+- Sin respuesta de la IA (error o límite): 201
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 105 | 5 | 38 | 7 | 109 |
-| 2026-11-30 | 87 | 6 | 45 | 11 | 91 |
+| 2026-11-29 | 102 | 5 | 38 | 7 | 108 |
+| 2026-11-30 | 88 | 6 | 46 | 11 | 93 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
-- seguridad defensiva: **37**
 - manejo de errores y validación de entradas: **36**
 - rendimiento: **36**
-- robustez ante casos límite: **32**
+- seguridad defensiva: **34**
+- robustez ante casos límite: **33**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **20**
+- `quarantine.py`: **18**
 - `diskreport.py`: **17**
 - `duplicates.py`: **17**
-- `quarantine.py`: **17**
-- `scanner.py`: **16**
-- `settings.py`: **16**
 - `memory.py`: **16**
-- `startup.py`: **15**
 - `healthscore.py`: **15**
+- `scanner.py`: **15**
+- `settings.py`: **15**
 - `safety.py`: **14**
+- `startup.py`: **14**
 - `organizer.py`: **12**
 - `branding.py`: **10**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T10:17:44` **quarantine.py** (robustez ante casos límite): Se introdujo una validación de redundancia de inodos en `_atomic_isolate_file` para evitar que un mismo archivo sea aislado múltiples veces bajo distintos IDs, protegiendo la integridad del manifiesto y evitando colisiones durante la futura restauración.
 - `2026-11-30T10:06:26` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `compute_score` y `_generate_pipeline_data` ante escenarios de datos faltantes o parcialmente malformados, garantizando que el cálculo de `total_points` y `final_score` sea siempre consistente incluso si un área del pipeline falla durante la ejecución.
 - `2026-11-30T10:06:11` **duplicates.py** (robustez ante casos límite): Se mejora la robustez ante errores de acceso a disco en `_collect_candidates` mediante un manejo explícito del `st_ino` cuando el sistema no proporciona un número de inodo confiable (como en ciertos sistemas de archivos o permisos restringidos en Windows), evitando que el proceso se detenga ante fallos parciales de metadatos.
 - `2026-11-30T09:56:36` **assistant.py** (robustez ante casos límite): Se ha robustecido el proceso de ingestión de datos dentro de `SystemContext` para manejar fallos en `getattr` y tipos inesperados en el origen, asegurando que `_apply_field` sea capaz de ignorar valores no numéricos o corruptos sin abortar el flujo completo, cumpliendo con la exigencia de tolerancia a fallos.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T09:06:06` **safety.py** (legibilidad y documentación): He mejorado la legibilidad del pipeline de seguridad añadiendo *docstrings* técnicos en las funciones críticas de validación y estructurando la lógica de `_execute_safety_pipeline` para que sea más evidente el orden de las comprobaciones (sintaxis -> alto nivel -> estructural -> permisos), facilitando su mantenimiento futuro.
 - `2026-11-30T09:05:00` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints explícitos, docstrings estructurados que clarifican los propósitos de seguridad de los métodos de validación, y una organización más coherente de las constantes para facilitar el mantenimiento del sandbox.
 - `2026-11-30T09:04:15` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings (formato Google) y la adición de Type Hints más precisos, aclarando la intención funcional de las validaciones de seguridad complejas que se ejecutan sobre `JunkFile`.
-- `2026-11-30T08:56:06` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados, type hints explícitos en funciones críticas y normalizando la nomenclatura interna (ej. consistencia en `BytesValue`) para alinear el módulo con los estándares de documentación del proyecto.

@@ -806,7 +806,7 @@ def _check_file_metadata_consistency(source: Path, original_size: int, base: Pat
         raise RuntimeError("Integridad comprometida (TOCTOU).")
     existing_items = load_manifest(base)
     if any(i.file_inode == stat_orig.st_ino and i.device_id == stat_orig.st_dev for i in existing_items): 
-        raise RuntimeError("Colisión de inodo.")
+        raise RuntimeError("Colisión de inodo: el archivo ya está en cuarentena.")
     return stat_orig
 
 def _atomic_isolate_file(source: Path, destination: Path, original_size: int) -> Tuple[str, Inode, DeviceId, float]:
@@ -832,7 +832,6 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
         stat_orig = _check_file_metadata_consistency(source, original_size, destination.parent.parent)
         IsolationManager.validate_atomicity(source, stat_orig, destination)
         if destination.exists(): raise FileExistsError("Destino presente.")
-        if destination.exists(): raise UnsafePathError("Colisión detectada pre-operación.")
         destination.parent.mkdir(parents=True, exist_ok=True)
         h, i, d, mtime = _write_temp_to_final(source, destination)
         ensure_safe_to_modify(destination, allow_sensitive=True)
