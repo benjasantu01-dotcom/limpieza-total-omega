@@ -81,9 +81,11 @@ def is_system_or_hidden(path: Path) -> bool:
 def is_file_locked(path: Path) -> bool:
     """Determina si un archivo está bloqueado intentando una apertura exclusiva de lectura."""
     try:
+        if not path.exists(): return True
         with open(path, 'rb') as f:
-            return f.read(0) is None
-    except (PermissionError, OSError, FileNotFoundError, ValueError):
+            f.seek(0, os.SEEK_END)
+            return False
+    except (PermissionError, OSError, IOError, ValueError):
         return True
 
 @dataclass
@@ -181,7 +183,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
         if d:
             try:
                 p = Path(d).resolve()
-                if _safe_path_check(p):
+                if p.is_dir() and _safe_path_check(p):
                     queue.append((p, 0))
             except (TypeError, ValueError, OSError):
                 continue
@@ -194,19 +196,20 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_dir) as it:
                 for entry in it:
                     p = Path(entry.path)
-                    if not _safe_path_check(p): continue
                     try:
                         if entry.is_dir(follow_symlinks=False):
-                            queue.append((p, depth + 1))
+                            if _safe_path_check(p):
+                                queue.append((p, depth + 1))
                         elif entry.is_file(follow_symlinks=False) and not is_system_or_hidden(p):
-                            st = entry.stat()
-                            if st.st_size >= min_size and not is_file_locked(p):
-                                dev = getattr(st, 'st_dev', 0)
-                                ino = getattr(st, 'st_ino', hash(str(p)))
-                                inode = (dev, ino)
-                                if inode not in visited_files:
-                                    visited_files.add(inode)
-                                    size_map[st.st_size].append(p)
+                            if _safe_path_check(p):
+                                st = entry.stat()
+                                if st.st_size >= min_size and not is_file_locked(p):
+                                    dev = getattr(st, 'st_dev', 0)
+                                    ino = getattr(st, 'st_ino', hash(str(p)))
+                                    inode = (dev, ino)
+                                    if inode not in visited_files:
+                                        visited_files.add(inode)
+                                        size_map[st.st_size].append(p)
                     except (OSError, PermissionError): 
                         continue
         except (OSError, PermissionError):

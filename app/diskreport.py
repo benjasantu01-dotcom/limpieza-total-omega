@@ -72,12 +72,14 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
     Obtiene metadatos de archivo. Verifica que la ruta no sea protegida
     antes de invocar lstat para evitar bloqueos por permisos de sistema.
     """
+    if path is None:
+        return None
     try:
         p = Path(path).resolve()
         if not is_safe_to_modify(p) or is_protected_path(p) or not p.exists():
             return None
         return p.lstat()
-    except (OSError, PermissionError, FileNotFoundError, TypeError):
+    except (OSError, PermissionError, FileNotFoundError, TypeError, RuntimeError):
         return None
 
 

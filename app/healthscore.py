@@ -368,7 +368,9 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
                     if rule.is_triggered(metrics, ratio):
                         msg = rule.msg_factory(metrics)
                         if msg: recs.append(msg)
-                except Exception: continue
+                except Exception: 
+                    # El fallo de una regla no debe detener el pipeline
+                    continue
             
             yield entry, contribution, recs
         except Exception:
@@ -414,7 +416,7 @@ def _render_bar(points: int, max_val: int) -> str:
 
 def summarize(result: HealthResult | None) -> List[str]:
     """Formatea el resultado de HealthResult para visualización en la UI."""
-    if result is None or not isinstance(result, HealthResult):
+    if not isinstance(result, HealthResult):
         return ["Error: Informe no disponible."]
     
     lines = [f"Salud del sistema: {result.score}/100  (nota {result.grade})", "", "Desglose por área:"]
