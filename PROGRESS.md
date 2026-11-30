@@ -8,25 +8,25 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **198** (39.3% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 78
-- Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 199
+- Rechazadas por guardia de seguridad: 77
+- Sin cambios (nada sustancial que mejorar): 16
+- Sin respuesta de la IA (error o límite): 201
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 25 | 3 | 10 | 2 | 26 |
+| 2026-11-28 | 24 | 3 | 8 | 1 | 26 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 30 | 1 | 14 | 4 | 39 |
+| 2026-11-30 | 31 | 1 | 15 | 4 | 41 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **44**
 - seguridad defensiva: **44**
+- legibilidad y documentación: **43**
 - robustez ante casos límite: **40**
 - rendimiento: **36**
-- manejo de errores y validación de entradas: **34**
+- manejo de errores y validación de entradas: **35**
 
 ## Mejoras aceptadas por archivo
 
@@ -36,16 +36,17 @@ Este archivo se regenera solo en cada corrida a partir de
 - `settings.py`: **19**
 - `duplicates.py`: **17**
 - `scanner.py`: **17**
-- `safety.py`: **16**
+- `safety.py`: **15**
 - `startup.py`: **14**
+- `healthscore.py`: **14**
 - `memory.py`: **14**
-- `healthscore.py`: **13**
 - `organizer.py`: **12**
 - `branding.py`: **9**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T03:48:10` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del motor al prevenir errores de acceso a atributos no definidos en `SystemMetrics` y asegurar que `_validate_numeric` no falle ante entradas malformadas, mejorando la integridad del cálculo de salud.
 - `2026-11-30T03:38:59` **browser.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `detect_profiles` añadiendo validaciones de tipo y de existencia sobre los argumentos, asegurando que el bucle principal no intente operar sobre rutas o estructuras de datos malformadas que podrían causar excepciones no capturadas.
 - `2026-11-30T03:37:49` **assistant.py** (manejo de errores y validación de entradas): Se mejora `_apply_updates` en `SystemContext` para asegurar la atomicidad mediante un manejo de excepciones más preciso, evitando que el estado del objeto quede corrupto o inconsistente si una validación de tipo falla a mitad de la actualización.
 - `2026-11-30T02:16:17` **settings.py** (seguridad defensiva): Se añadió una capa de protección adicional en `_read_and_parse_json` y `perform_atomic_write` para verificar que el archivo de configuración, aunque esté dentro de una carpeta permitida, no tenga permisos de ejecución (bit `x` en Unix) o atributos ocultos/sistema sospechosos en Windows, previniendo la carga o sobrescritura de archivos que no sean exclusivamente de datos.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T01:35:30` **scanner.py** (robustez ante casos límite): Se ha añadido un chequeo de `is_protected_path` (a través de `_cached_is_protected`) en la lógica de resolución de directorios dentro de `Scanner._handle_directory`, garantizando que, ante cualquier race condition durante el escaneo, no se añadan al stack de recorrido rutas que hayan pasado a estar protegidas o sean inválidas.
 - `2026-11-30T01:26:13` **quarantine.py** (robustez ante casos límite): Se reforzó `_atomic_isolate_file` para prevenir una condición de carrera (TOCTOU) crítica al verificar la existencia del archivo de destino y la consistencia del sistema de archivos mediante una re-validación tras la creación del archivo temporal, asegurando que el estado del sistema no haya cambiado durante la operación de copia.
 - `2026-11-30T01:17:03` **memory.py** (robustez ante casos límite): Mejoré la robustez de `trim_working_set` y las operaciones con `psapi` validando explícitamente la integridad de los *handles* y la disponibilidad de las funciones de la API antes de su ejecución, evitando errores de segmentación o llamadas nulas en casos donde el sistema operativo no proporcione los símbolos de las funciones (ej. entornos restringidos o versiones de Windows con APIs bloqueadas).
-- `2026-11-30T01:15:10` **duplicates.py** (robustez ante casos límite): Se ha mejorado la robustez ante errores de acceso a disco en la función `_collect_candidates` integrando el uso de `path.resolve()` para evitar problemas con rutas cortas/largas y añadiendo una validación explícita para archivos vacíos o inaccesibles dentro del iterador `os.scandir` para prevenir excepciones durante la recolección.

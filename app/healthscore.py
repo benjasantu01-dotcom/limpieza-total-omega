@@ -78,10 +78,10 @@ def _is_finite_numeric(val: Any) -> bool:
 def _validate_numeric(value: Any, default: float, min_val: float, max_val: float) -> float:
     """Aplica límites físicos: Recorta valores fuera de rango para evitar desbordes en el cálculo."""
     try:
-        if value is None or not _is_finite_numeric(value): 
-            return default
+        val = float(value) if value is not None else default
+        if not math.isfinite(val): return default
         low, high = (min_val, max_val) if min_val <= max_val else (max_val, min_val)
-        return float(max(low, min(high, float(value))))
+        return float(max(low, min(high, val)))
     except (ValueError, TypeError):
         return default
 
@@ -121,7 +121,7 @@ def _guard_metric_access(func: Callable[[Any, str, Any], Any]) -> Callable[[Any,
     """
     @wraps(func)
     def wrapper(instance: Any, field_name: str, default: Any = 0.0) -> Any:
-        if field_name not in _ALL_METRICS:
+        if not isinstance(field_name, str) or field_name not in _ALL_METRICS:
             return default
         return func(instance, field_name, default)
     return wrapper
@@ -305,8 +305,6 @@ class SystemMetrics:
 
     def _set_validated_field(self, name: str, value: Any) -> None:
         """Fuerza el recorte de valores dentro de los rangos físicos configurados."""
-        if not _is_finite_numeric(value):
-            value = 0.0
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
         clean_val = _validate_numeric(value, 0.0, *limits)
         super().__setattr__(name, clean_val)
@@ -324,8 +322,7 @@ class SystemMetrics:
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
         """Lectura protegida que retorna valor si existe, o el default."""
-        val = getattr(self, field_name, None)
-        return val if _is_finite_numeric(val) else default
+        return getattr(self, field_name, default)
 
     def get_clamped_metric(self, field_name: str) -> float:
         """Recupera la métrica asegurando el rango físico correcto."""
