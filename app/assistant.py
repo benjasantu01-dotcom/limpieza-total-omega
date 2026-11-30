@@ -535,21 +535,22 @@ class SystemContext:
         """Extrae y normaliza un campo específico usando la especificación definida."""
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_attr(source, key)
-            if not isinstance(val, (int, float, str)) or isinstance(val, bool): return None
             
-            if isinstance(val, str):
-                if is_protected_path(val): return None
-                try: val = float(val)
-                except ValueError: return None
+            # Tolerancia: ignorar valores incompatibles sin interrumpir
+            if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
             
-            if isinstance(val, (list, dict)) and _is_input_too_deep_or_complex(val): return None
-            if isinstance(val, (int, float)) and _is_nan_or_inf(val): return None
-
-            validated = _is_valid_numeric_update(val, spec)
+            # Conversión segura y validación profunda
+            try:
+                if isinstance(val, str):
+                    if is_protected_path(val): return None
+                    val = float(val)
+                validated = _is_valid_numeric_update(val, spec)
+            except (ValueError, TypeError):
+                return None
+            
             if validated is None: return None
-            
             return int(validated) if spec.type_hint is int else _sanitize_config_value(validated)
-        except (KeyError, AttributeError, TypeError):
+        except (AttributeError, TypeError):
             return None
 
     def _clean_grade(self, val: Any) -> str:
@@ -604,10 +605,11 @@ class SystemContext:
         if not isinstance(source, (Mapping, object)): return {}
         if isinstance(source, Mapping) and not self._validate_keys_safe(source): return {}
         
-        updates = {
-            key: val for key, spec in _VALIDATORS.items()
-            if (val := self._apply_field(source, key, spec)) is not None and _check_metric_integrity(val)
-        }
+        updates = {}
+        for key, spec in _VALIDATORS.items():
+            val = self._apply_field(source, key, spec)
+            if val is not None and _check_metric_integrity(val):
+                updates[key] = val
         
         if grade := self._extract_grade(source):
             updates["grade"] = grade

@@ -456,13 +456,11 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
-        # Validación estricta de tipo contra el esquema por defecto antes de normalizar
-        if val is not None and isinstance(val, type(DEFAULTS[key_enum.value])):
+        if val is not None and isinstance(val, _DEFAULT_TYPES[key_enum.value]):
             validated = _VALIDATOR_MAP[key_enum].func(key_enum, val)
             if validated is not None: 
                 coerced[key_enum.value] = validated
     
-    # Invariante de seguridad: El asistente no se activa si no hay credenciales
     if coerced["asistente_activado"] and not (coerced["asistente_clave_api"] or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False
         

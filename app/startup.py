@@ -415,9 +415,10 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             _PROCESS_CACHE[entry.path] = False
             return None
             
+        # Evitamos re-chequear is_protected_path aquí: la lógica de validación interna de
+        # StartupEntry ya lo hace de forma cacheada y centralizada mediante _validate_file_access
         path_obj = _safe_path_factory(entry.path)
-        if not path_obj or is_protected_path(path_obj):
-            _EXCLUDED_PATH_CACHE.add(entry.path)
+        if not path_obj:
             _PROCESS_CACHE[entry.path] = False
             return None
             

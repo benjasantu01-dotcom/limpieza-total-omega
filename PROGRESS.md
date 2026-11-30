@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
-- Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 85
-- Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 201
+- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Rechazadas por tests: 11
+- Rechazadas por guardia de seguridad: 83
+- Sin cambios (nada sustancial que mejorar): 18
+- Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 107 | 6 | 41 | 7 | 111 |
-| 2026-11-30 | 82 | 6 | 44 | 10 | 90 |
+| 2026-11-29 | 107 | 5 | 39 | 7 | 110 |
+| 2026-11-30 | 85 | 6 | 44 | 11 | 90 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
 - seguridad defensiva: **39**
 - manejo de errores y validación de entradas: **36**
-- rendimiento: **34**
-- robustez ante casos límite: **29**
+- rendimiento: **36**
+- robustez ante casos límite: **30**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **19**
+- `assistant.py`: **20**
 - `quarantine.py`: **18**
 - `diskreport.py`: **17**
 - `scanner.py`: **16**
+- `settings.py`: **16**
 - `duplicates.py`: **16**
 - `memory.py`: **16**
 - `safety.py`: **15**
-- `settings.py`: **15**
-- `startup.py`: **14**
+- `startup.py`: **15**
 - `healthscore.py`: **14**
 - `organizer.py`: **12**
 - `branding.py`: **10**
@@ -45,6 +45,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T09:56:36` **assistant.py** (robustez ante casos límite): Se ha robustecido el proceso de ingestión de datos dentro de `SystemContext` para manejar fallos en `getattr` y tipos inesperados en el origen, asegurando que `_apply_field` sea capaz de ignorar valores no numéricos o corruptos sin abortar el flujo completo, cumpliendo con la exigencia de tolerancia a fallos.
+- `2026-11-30T09:55:54` **startup.py** (rendimiento): Se optimizó el rendimiento del escaneo de carpetas eliminando el chequeo redundante `is_protected_path` (que es una operación de consulta de diccionarios/sets) y consolidando la lógica de validación dentro del `_process_folder_entry` mediante un uso eficiente de la caché, evitando así llamadas repetitivas innecesarias al sistema de archivos.
+- `2026-11-30T09:55:16` **settings.py** (rendimiento): Se optimizó `_coerce_and_verify` reemplazando la creación de un nuevo diccionario con todas las claves predeterminadas por una copia eficiente de `DEFAULTS` y reduciendo el número de llamadas redundantes a `os.environ.get` y `dict.get`, mejorando el rendimiento en ciclos frecuentes de lectura/validación.
 - `2026-11-30T09:46:40` **safety.py** (rendimiento): Optimicé el rendimiento del módulo `safety.py` sustituyendo las llamadas frecuentes a `os.path.abspath` y `os.path.splitdrive` por manipulaciones directas de `pathlib.Path` y `ctypes`, reduciendo significativamente el overhead de llamadas al sistema y la presión sobre el caché en operaciones recurrentes.
 - `2026-11-30T09:36:33` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo de archivos reemplazando la creación repetida de objetos `Path` y múltiples llamadas a `lower()` dentro del bucle crítico de `_process_directory`, utilizando en su lugar operaciones directas sobre `entry.name` y pre-calculando el conjunto de extensiones, reduciendo significativamente la carga de CPU durante el recorrido de grandes volúmenes de directorios.
 - `2026-11-30T09:36:22` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` reemplazando la enumeración de procesos completa dentro del bucle principal por una operación de filtrado eficiente al inicio, evitando llamadas redundantemente costosas a `GetModuleBaseNameW` al posponerla solo para procesos validados.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T08:56:06` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados, type hints explícitos en funciones críticas y normalizando la nomenclatura interna (ej. consistencia en `BytesValue`) para alinear el módulo con los estándares de documentación del proyecto.
 - `2026-11-30T08:54:34` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante docstrings detallados en funciones clave y actualicé los nombres de las funciones internas del pipeline para reflejar claramente que son adaptadores de métricas, mejorando la legibilidad del flujo de datos sin alterar la lógica de cálculo.
 - `2026-11-30T08:54:03` **duplicates.py** (legibilidad y documentación): Se han mejorado los docstrings para documentar el "porqué" de las decisiones técnicas en la arquitectura de búsqueda y hashing, y se han añadido type hints más precisos (como `Sequence[Path]`) para mejorar la mantenibilidad y la claridad del contrato entre funciones.
-- `2026-11-30T08:46:16` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación de los módulos de datos (`ExtStats`, `GlobalStats`, `FolderMetrics`, `FileEntry`, etc.) utilizando docstrings explicativos que aclaran el rol de cada clase, y se han refinado los tipos y comentarios en `walk_files` para mayor claridad sobre el manejo de estados durante la recursión.
-- `2026-11-30T08:35:17` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que el diccionario `row` contenga las claves esperadas antes de procesarlas, evitando posibles `KeyError` o valores `None` que podrían corromper la lógica de filtrado posterior.
-- `2026-11-30T08:35:04` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `settings.py` integrando una validación centralizada en `_coerce_and_verify` que utiliza el `type_check` decorado para prevenir errores de tipo durante la normalización, evitando que datos malformados pero técnicamente "correctos" según su tipo básico (ej: un string vacío en un campo numérico) causen inconsistencias.
