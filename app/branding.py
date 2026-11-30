@@ -12,7 +12,6 @@ from typing import Any, Final, TypeAlias, Literal, Mapping, Tuple, List, Optiona
 from enum import Enum, auto
 from types import MappingProxyType
 from functools import lru_cache
-from itertools import cycle
 from safety import ensure_safe_to_modify, is_safe_to_modify, is_protected_path, filter_safe_paths
 import math
 
@@ -445,9 +444,8 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
         poly_base = _get_scaled_poly(scale)
         if not poly_base: return
         
-        # Optimización: uso de cycle para aplicar traslaciones X e Y alternadas
-        offsets = cycle((x_val, y_val))
-        poly = tuple(val + next(offsets) for val in poly_base)
+        # Optimización: uso de zip para traslación de coordenadas sin iterador externo
+        poly = tuple(c + (x_val if i % 2 == 0 else y_val) for i, c in enumerate(poly_base))
         _draw_shield_glow(canvas, x_val, y_val, scale)
         canvas.create_polygon(*poly, fill=GRADIENT_STOPS[1], outline="")
         _draw_shield_stripes(canvas, x_val, y_val, scale)
