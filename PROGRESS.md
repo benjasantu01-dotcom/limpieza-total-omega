@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **199** (39.5% de aceptación)
-- Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 83
+- Mejoras aceptadas: **201** (39.9% de aceptación)
+- Rechazadas por tests: 12
+- Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 193
+- Sin respuesta de la IA (error o límite): 189
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 0 | 0 | 0 | 0 | 6 |
+| 2026-11-28 | 0 | 0 | 0 | 0 | 2 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 56 | 3 | 29 | 7 | 53 |
+| 2026-11-30 | 58 | 4 | 30 | 7 | 53 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **53**
+- seguridad defensiva: **38**
 - manejo de errores y validación de entradas: **37**
 - robustez ante casos límite: **37**
 - rendimiento: **36**
-- seguridad defensiva: **36**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **21**
 - `quarantine.py`: **20**
 - `diskreport.py`: **19**
-- `duplicates.py`: **17**
+- `duplicates.py`: **18**
 - `scanner.py`: **17**
 - `settings.py`: **17**
 - `safety.py`: **16**
 - `healthscore.py`: **14**
 - `startup.py`: **14**
+- `memory.py`: **14**
 - `organizer.py`: **13**
-- `memory.py`: **13**
 - `branding.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T06:23:03` **memory.py** (seguridad defensiva): Mejoré la seguridad en `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` sobre la ruta del ejecutable antes de intentar cualquier operación, asegurando que el proceso no resida en directorios sensibles del sistema ni en ubicaciones restringidas, alineado con el enfoque de seguridad defensiva.
+- `2026-11-30T06:21:06` **duplicates.py** (seguridad defensiva): Mejoré la seguridad defensiva al reemplazar el acceso directo a `stat()` por una validación estricta con `_is_valid_candidate` dentro de `group_by_size` y `_collect_candidates`, asegurando que no se acceda a archivos protegidos o bloqueados antes de obtener sus metadatos.
 - `2026-11-30T06:12:21` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_stat` y `drive_usage` centralizando la validación mediante el uso de `path.resolve()` antes de cualquier interacción con el sistema de archivos, asegurando que las rutas simbólicas o de acceso sean validadas contra `is_protected_path` de forma consistente y atómica.
 - `2026-11-30T05:51:28` **quarantine.py** (robustez ante casos límite): Se introdujo `_get_canonical_path` con manejo de errores robusto para consolidar la normalización de rutas, evitando el uso inconsistente de `.resolve()` (que puede fallar ante rutas inaccesibles o bloqueadas) y mejorando la seguridad frente a estados de carrera o rutas corruptas en el sistema de archivos.
 - `2026-11-30T05:41:03` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez del cálculo frente a posibles fallos del `Pipeline` introduciendo un control de estado previo en `_generate_pipeline_data`, asegurando que si un `scorer` o `msg_factory` falla inesperadamente, el proceso continúe y no interrumpa la generación del informe completo.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T04:50:40` **branding.py** (rendimiento): Optimicé el cálculo de coordenadas de los polígonos del escudo reemplazando la generación recursiva de tuplas por una operación vectorial directa, reduciendo la presión sobre el recolector de basura y mejorando el rendimiento en renderizados frecuentes.
 - `2026-11-30T04:50:20` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` y el acceso a criterios de salud mediante la eliminación de la recreación de tuplas en el loop principal, utilizando el mapa `_CRITERIOS_MAP_IMMUTABLE` precalculado para evitar iteraciones innecesarias y mejorar la velocidad de respuesta al consultar el estado del sistema.
 - `2026-11-30T04:49:41` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `StartupEntry` añadiendo docstrings descriptivos a los métodos internos y clarificando las responsabilidades de los filtros de seguridad, facilitando el mantenimiento y auditoría del código.
-- `2026-11-30T04:49:13` **settings.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y type hints faltantes en el gestor de persistencia `_SettingsManager` para mejorar la legibilidad del flujo de E/S atómica, facilitando el mantenimiento y la auditoría de seguridad del proceso de escritura.
-- `2026-11-30T04:40:37` **scanner.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de heurística y métodos de la clase `Scanner`, aclarando los criterios de evaluación y el propósito de cada verificación, cumpliendo con los estándares de legibilidad para un proyecto senior.

@@ -160,13 +160,13 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     for raw_path in paths:
         if raw_path is None: continue
         path_obj = Path(raw_path)
-        try:
-            if path_obj.is_file() and not path_obj.is_symlink():
+        if _is_valid_candidate(path_obj) and path_obj.is_file() and not path_obj.is_symlink():
+            try:
                 st = path_obj.stat()
-                if st.st_size > 0 and _is_valid_candidate(path_obj) and not is_file_locked(path_obj):
+                if st.st_size > 0 and not is_file_locked(path_obj):
                     groups_by_size[st.st_size].append(path_obj)
-        except (OSError, PermissionError):
-            continue
+            except (OSError, PermissionError):
+                continue
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
@@ -181,30 +181,31 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     for d in directories:
         if d:
             try:
-                queue.append((Path(d).resolve(), 0))
+                p = Path(d).resolve()
+                if _safe_path_check(p):
+                    queue.append((p, 0))
             except (TypeError, ValueError, OSError):
                 continue
     
     while queue:
         current_dir, depth = queue.popleft()
-        if depth > MAX_RECURSION_DEPTH or not _safe_path_check(current_dir):
-            continue
+        if depth > MAX_RECURSION_DEPTH: continue
             
         try:
             with os.scandir(current_dir) as it:
                 for entry in it:
+                    p = Path(entry.path)
+                    if not _is_valid_candidate(p): continue
                     try:
                         if entry.is_dir(follow_symlinks=False):
-                            queue.append((Path(entry.path), depth + 1))
+                            queue.append((p, depth + 1))
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat()
-                            if st.st_size >= min_size:
+                            if st.st_size >= min_size and not is_file_locked(p):
                                 inode = (getattr(st, 'st_dev', 0), getattr(st, 'st_ino', entry.path))
                                 if inode not in visited_files:
-                                    p = Path(entry.path)
-                                    if _is_valid_candidate(p):
-                                        visited_files.add(inode)
-                                        size_map[st.st_size].append(p)
+                                    visited_files.add(inode)
+                                    size_map[st.st_size].append(p)
                     except (OSError, PermissionError): 
                         continue
         except (OSError, PermissionError):

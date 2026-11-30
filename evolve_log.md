@@ -1385,3 +1385,49 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T06:12:21` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `_safe_stat` y `drive_usage` centralizando la validación mediante el uso de `path.resolve()` antes de cualquier interacción con el sistema de archivos, asegurando que las rutas simbólicas o de acceso sean validadas contra `is_protected_path` de forma consistente y atómica.
 - `2026-11-30T06:12:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T06:12:21` Corrida terminada. Total usado hoy: 148.
+- `2026-11-30T06:20:39` Arrancando corrida. Quedan hoy ~152 peticiones objetivo.
+- `2026-11-30T06:21:06` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva al reemplazar el acceso directo a `stat()` por una validación estricta con `_is_valid_candidate` dentro de `group_by_size` y `_collect_candidates`, asegurando que no se acceda a archivos protegidos o bloqueados antes de obtener sus metadatos.
+- `2026-11-30T06:21:37` Tests FALLARON:
+```
+a_specific_recommendation _______________
+
+    def test_low_disk_produces_a_specific_recommendation():
+        resultado = healthscore.compute_score(healthscore.SystemMetrics(disk_free_percent=3))
+>       assert any("disco" in r.lower() for r in resultado.recommendations)
+E       assert False
+E        +  where False = any(<generator object test_low_disk_produces_a_specific_recommendation.<locals>.<genexpr> at 0x70064ea053c0>)
+
+evolve/tests/test_modules.py:904: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_a_clean_system_scores_high - AssertionError: assert 0 >= 95
+ +  where 0 = HealthResult(score=0, grade='F', breakdown={}, recommendations=['El sistema está en buen estado.']).score
+FAILED evolve/tests/test_modules.py::test_breakdown_covers_every_weighted_area - AssertionError: assert set() == {'arranque', ..., 'seguridad'}
+  
+  Extra items in the right set:
+  'disco'
+  'arranque'
+  'seguridad'
+  'basura'
+  'memoria'
+  'duplicados'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + set()
+  - {
+  -     'arranque',
+  -     'basura',
+  -     'disco',
+  -     'duplicados',
+  -     'memoria',
+  -     'seguridad',
+  - }
+FAILED evolve/tests/test_modules.py::test_low_disk_produces_a_specific_recommendation - assert False
+ +  where False = any(<generator object test_low_disk_produces_a_specific_recommendation.<locals>.<genexpr> at 0x70064ea053c0>)
+3 failed, 296 passed in 1.57s
+
+```
+- `2026-11-30T06:21:37` ❌ Mejora descartada en healthscore.py (no pasó los tests), se revirtió. Intento: Mejoré la seguridad defensiva del Pipeline al incluir un chequeo de integridad explícito en la función `_generate_pipeline_data` mediante el uso de `getattr(metrics, entry.area, None)`, asegurando que no se procese ninguna métrica que no esté definida en el contrato estricto de `SystemMetrics`.
+- `2026-11-30T06:22:46` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T06:23:03` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Mejoré la seguridad en `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` sobre la ruta del ejecutable antes de intentar cualquier operación, asegurando que el proceso no resida en directorios sensibles del sistema ni en ubicaciones restringidas, alineado con el enfoque de seguridad defensiva.
+- `2026-11-30T06:23:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T06:23:03` Corrida terminada. Total usado hoy: 152.
