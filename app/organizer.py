@@ -103,6 +103,7 @@ def list_available_drives() -> List[str]:
 
 @dataclass
 class JunkFile:
+    """Representa un archivo candidato a limpieza, incluyendo metadatos de seguridad."""
     path: Path
     size_bytes: int
     modified: datetime
@@ -116,18 +117,20 @@ class JunkFile:
 
     @property
     def size_mb(self) -> float:
+        """Devuelve el tamaño del archivo convertido a Megabytes."""
         return round(self.size_bytes / BYTES_IN_MB, 2)
 
     @property
     def is_junk_extension(self) -> bool:
+        """Verifica si la extensión del archivo está en la lista negra."""
         return self.path.suffix.lower() in JUNK_EXTENSIONS
 
 def is_valid_junk_extension(filename: str) -> bool:
-    """Valida si el archivo posee una extensión categorizada como basura."""
+    """Valida si un nombre de archivo tiene una extensión categorizada como basura."""
     return Path(filename).suffix.lower() in JUNK_EXTENSIONS
 
 def _get_win_attributes(entry: Union[os.DirEntry, Path]) -> int:
-    """Obtiene atributos Win32; utiliza `follow_symlinks=False` para evitar seguir accesos directos/junctions."""
+    """Obtiene atributos Win32; usa `follow_symlinks=False` para evitar seguir junctions."""
     try:
         if isinstance(entry, os.DirEntry):
             return entry.stat(follow_symlinks=False).st_file_attributes
@@ -149,7 +152,7 @@ def _is_unc_path(path: Path) -> bool:
     return path_str.startswith(("\\\\", "//"))
 
 def _generate_unique_target(target: Path) -> Path:
-    """Añade un sufijo numérico incremental para evitar colisiones en la carpeta de cuarentena."""
+    """Genera una ruta única añadiendo un sufijo incremental ante colisiones de nombre."""
     base_target = target
     counter = 1
     while target.exists() and counter <= 999:
@@ -158,11 +161,11 @@ def _generate_unique_target(target: Path) -> Path:
     return target
 
 def _is_allowed_directory(name: str) -> bool:
-    """Filtra nombres de carpetas críticos para proteger la integridad del sistema operativo."""
+    """Verifica si el nombre de una carpeta no está en la lista de bloqueo del sistema."""
     return name.lower() not in SYSTEM_FOLDER_BLOCKLIST
 
 def _try_open_win_file(path: Path) -> bool:
-    """Intenta abrir un archivo con acceso nulo para determinar si otro proceso tiene un lock exclusivo."""
+    """Intenta abrir un handle de archivo en Windows para comprobar si está bloqueado por otro proceso."""
     path_str = str(path)
     if len(path_str) >= LIMITS.MAX_PATH_LENGTH: return False
     try:
@@ -176,7 +179,7 @@ def _try_open_win_file(path: Path) -> bool:
         return False
 
 def _is_file_locked(path: Path) -> bool:
-    """Determina si un archivo está bloqueado por el SO (Windows) o una aplicación (POSIX)."""
+    """Verifica si el archivo está en uso mediante el sistema operativo correspondiente."""
     try:
         if not path.exists(): return True
         if os.name == 'nt': return not _try_open_win_file(path)
@@ -185,7 +188,7 @@ def _is_file_locked(path: Path) -> bool:
         return True
 
 def _is_recursive_violation(src: Path, dest: Path) -> bool:
-    """Previene que el escaneo intente operar recursivamente sobre su propia carpeta destino."""
+    """Detecta si la ruta de destino es padre de la fuente o la misma, evitando ciclos."""
     try:
         src_res = src.resolve(strict=False)
         dest_res = dest.resolve(strict=False)
@@ -194,16 +197,16 @@ def _is_recursive_violation(src: Path, dest: Path) -> bool:
         return True
 
 def _has_forbidden_chars(path: Path) -> bool:
-    """Valida que la ruta sea compatible con las restricciones de caracteres del sistema de archivos."""
+    """Verifica la presencia de caracteres no permitidos en la ruta del sistema de archivos."""
     path_str = str(path).lower()
     return any(c in path_str for c in ["<", ">", "|", "\0"])
 
 def _is_system_hidden(entry: Union[os.DirEntry, Path]) -> bool:
-    """Verifica si el elemento tiene atributos marcados como 'Oculto' o 'Sistema'."""
+    """Determina si un elemento está oculto o marcado como sistema."""
     return bool(_get_win_attributes(entry) & LIMITS.ATTRS.MASK_PROTECTED)
 
 def _validate_file_identity(junk_file: JunkFile, source_path: Path) -> bool:
-    """Verifica mediante ID de inodo y dispositivo que el archivo no haya sido reemplazado tras el escaneo."""
+    """Compara metadatos de inodo/dispositivo para asegurar que el archivo no cambió."""
     try:
         stat = source_path.lstat()
         return (junk_file._inode_id == stat.st_ino) and (junk_file._device_id == stat.st_dev)
@@ -211,7 +214,7 @@ def _validate_file_identity(junk_file: JunkFile, source_path: Path) -> bool:
         return False
 
 def _can_write_to_destination(dest_real: Path, size: int) -> bool:
-    """Valida disponibilidad de espacio en disco (mínimo definido en LIMITS) antes de mover archivos."""
+    """Valida disponibilidad de espacio en disco (mínimo definido en LIMITS) antes de mover."""
     try:
         target_dir = dest_real if dest_real.is_dir() else dest_real.parent
         if not target_dir.exists() or not os.access(target_dir, os.W_OK): return False
@@ -225,10 +228,7 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
     except (OSError, AttributeError, TypeError, OverflowError): return False
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
-    """
-    Ejecuta un conjunto completo de verificaciones de integridad antes de una operación de movimiento.
-    Verifica seguridad de rutas, bloqueos de sistema, integridad de archivos (inodo) y espacio en disco.
-    """
+    """Realiza chequeos exhaustivos (seguridad, bloqueos, integridad) previos a mover."""
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
         if not (src.exists() and dst.exists() and dst.is_dir()): return False
@@ -241,20 +241,20 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
         if _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES: return False
         if not (os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)): return False
         
-        # Validación de bloqueos y espacio: Asegura que el archivo no esté en uso y haya espacio
+        # Validación de bloqueos y espacio: Asegura integridad operativa
         return not _is_file_locked(src) and _can_write_to_destination(dst, junk_file.size_bytes)
     except (OSError, AttributeError, ValueError, PermissionError):
         return False
 
 def _should_scan_directory(entry: os.DirEntry) -> bool:
-    """Determina si un directorio es candidato para ser escaneado basándose en políticas de sistema."""
+    """Determina si una entrada de directorio debe ser procesada según políticas del sistema."""
     try:
         if len(entry.path) >= LIMITS.MAX_PATH_LENGTH: return False
         return _is_allowed_directory(entry.name) and not _is_junction(entry) and not _is_system_hidden(entry)
     except (OSError, PermissionError): return False
 
 def _should_process_entry(entry: os.DirEntry) -> bool:
-    """Decisión centralizada para filtrar qué archivos o carpetas incluir en el escaneo."""
+    """Filtrado centralizado para incluir o excluir entradas en el escaneo recursivo."""
     try:
         if entry.is_dir(follow_symlinks=False):
             return _should_scan_directory(entry)
@@ -264,8 +264,8 @@ def _should_process_entry(entry: os.DirEntry) -> bool:
 
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
     """
-    Recursión controlada que recorre el árbol de directorios buscando archivos basura.
-    Utiliza un set de `visited` para evitar ciclos (junctions/links) basados en inodos.
+    Recorre el sistema de archivos de forma recursiva buscando archivos basura.
+    Utiliza un set de inodos para evitar ciclos en el grafo de directorios.
     """
     if depth > LIMITS.MAX_SCAN_DEPTH: return
     try:
@@ -284,7 +284,6 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
                     else:
                         name_l = entry.name.lower()
-                        # Optimización: búsqueda en frozenset, chequeo de atributos una sola vez
                         if Path(name_l).suffix in JUNK_EXTENSIONS:
                             stats = entry.stat(follow_symlinks=False)
                             if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not _is_system_hidden(entry):
@@ -296,7 +295,7 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
     except (PermissionError, OSError, RuntimeError): pass
 
 def scan_for_junk(directories: Optional[Iterable[PathLike]] = None) -> List[JunkFile]:
-    """Escaneo inicial de rutas configuradas para identificar candidatos de limpieza."""
+    """Inicia el proceso de escaneo sobre los directorios configurados."""
     junk_candidates: List[JunkFile] = []
     visited: Set[tuple[int, int]] = set()
     scan_list = directories if directories is not None else DEFAULT_SCAN_DIRS
@@ -304,23 +303,21 @@ def scan_for_junk(directories: Optional[Iterable[PathLike]] = None) -> List[Junk
         if not d: continue
         try:
             p = Path(d).expanduser().resolve(strict=False)
-            # Validación única antes de entrar al proceso recursivo pesado
             if len(str(p)) < LIMITS.MAX_PATH_LENGTH and p.exists() and p.is_dir() and not _is_unc_path(p) and not is_protected_path(p):
                 _process_directory(str(p), junk_candidates, 0, visited)
         except (OSError, RuntimeError): continue
     return junk_candidates
 
 def sort_junk(files: Sequence[JunkFile], by: SortField = "size", ascending: bool = True) -> List[JunkFile]:
-    """Ordena los archivos detectados basándose en los registros de configuración (size/date)."""
+    """Ordena los archivos detectados según el criterio especificado (size o date)."""
     config = SORT_REGISTRY.get(by.lower(), SORT_REGISTRY["size"])
     return sorted(files, key=config.key_func, reverse=not bool(ascending))
 
 def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> Optional[Path]:
-    """Mueve archivos validados a una carpeta de cuarentena para revisión final antes de la eliminación."""
+    """Mueve archivos seguros a la zona de cuarentena antes de la eliminación final."""
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
         if not dest_base.exists(): dest_base.mkdir(parents=True, exist_ok=True)
-        # Verificación estricta: debe ser directorio, seguro y no una ruta UNC o punto de reanálisis
         if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base): return None
         if len(str(dest_base)) >= LIMITS.MAX_PATH_LENGTH: return None
         
@@ -338,24 +335,22 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
     except (OSError, RuntimeError, TypeError, ValueError): return None
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
-    """Calcula y sanitiza el nombre destino para garantizar nombres únicos en la carpeta de revisión."""
+    """Calcula la ruta de destino validando que no existan ataques de Path Traversal."""
     try:
         timestamp = int(junk_file.modified.timestamp())
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"
         target = (dest_base / safe_name).resolve(strict=False)
         
-        # Validar que la ruta resuelta esté contenida estrictamente en la base (evitar traversal)
         if not str(target).startswith(str(dest_base)):
             return None
         
-        # Validar existencia de directorio padre y límites de caracteres
         if not target.parent.exists() or len(str(target)) >= LIMITS.MAX_PATH_LENGTH or _has_forbidden_chars(target):
             return None
         return _generate_unique_target(target)
     except (OSError, AttributeError, ValueError, OverflowError): return None
 
 def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> int:
-    """Realiza el borrado físico de archivos confirmados por el usuario desde la carpeta de revisión."""
+    """Borra físicamente archivos en la carpeta de revisión confirmados por el usuario."""
     try:
         dest = Path(review_dir).expanduser().resolve(strict=False)
         if not dest.exists() or not dest.is_dir(): return 0

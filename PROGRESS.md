@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
+- Mejoras aceptadas: **192** (38.1% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 81
+- Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 204
+- Sin respuesta de la IA (error o límite): 202
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 118 | 7 | 44 | 7 | 116 |
-| 2026-11-30 | 73 | 6 | 37 | 8 | 88 |
+| 2026-11-29 | 116 | 7 | 44 | 7 | 114 |
+| 2026-11-30 | 76 | 6 | 38 | 8 | 88 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **47**
+- legibilidad y documentación: **50**
 - seguridad defensiva: **41**
-- robustez ante casos límite: **37**
+- robustez ante casos límite: **36**
 - manejo de errores y validación de entradas: **36**
-- rendimiento: **30**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **21**
-- `quarantine.py`: **18**
+- `assistant.py`: **20**
+- `quarantine.py`: **19**
 - `diskreport.py`: **18**
 - `memory.py`: **16**
 - `scanner.py`: **16**
 - `settings.py`: **16**
 - `duplicates.py`: **16**
-- `startup.py`: **15**
+- `safety.py`: **15**
 - `healthscore.py`: **14**
-- `safety.py`: **14**
-- `organizer.py`: **11**
+- `startup.py`: **14**
+- `organizer.py`: **12**
 - `branding.py`: **9**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T09:06:06` **safety.py** (legibilidad y documentación): He mejorado la legibilidad del pipeline de seguridad añadiendo *docstrings* técnicos en las funciones críticas de validación y estructurando la lógica de `_execute_safety_pipeline` para que sea más evidente el orden de las comprobaciones (sintaxis -> alto nivel -> estructural -> permisos), facilitando su mantenimiento futuro.
+- `2026-11-30T09:05:00` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints explícitos, docstrings estructurados que clarifican los propósitos de seguridad de los métodos de validación, y una organización más coherente de las constantes para facilitar el mantenimiento del sandbox.
+- `2026-11-30T09:04:15` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings (formato Google) y la adición de Type Hints más precisos, aclarando la intención funcional de las validaciones de seguridad complejas que se ejecutan sobre `JunkFile`.
 - `2026-11-30T08:56:06` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados, type hints explícitos en funciones críticas y normalizando la nomenclatura interna (ej. consistencia en `BytesValue`) para alinear el módulo con los estándares de documentación del proyecto.
 - `2026-11-30T08:54:34` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante docstrings detallados en funciones clave y actualicé los nombres de las funciones internas del pipeline para reflejar claramente que son adaptadores de métricas, mejorando la legibilidad del flujo de datos sin alterar la lógica de cálculo.
 - `2026-11-30T08:54:03` **duplicates.py** (legibilidad y documentación): Se han mejorado los docstrings para documentar el "porqué" de las decisiones técnicas en la arquitectura de búsqueda y hashing, y se han añadido type hints más precisos (como `Sequence[Path]`) para mejorar la mantenibilidad y la claridad del contrato entre funciones.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T08:13:14` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones públicas de `diskreport.py` añadiendo chequeos de `None` y validación de tipos ante entradas inesperadas, además de integrar `is_safe_to_modify` para asegurar que las operaciones de consulta de rutas respeten la integridad del sistema antes de procesarlas.
 - `2026-11-30T08:05:03` **browser.py** (manejo de errores y validación de entradas): Mejoré la robustez de `DirectoryScanner._process_entry` al añadir una verificación explícita contra `None` para `entry.path` y `entry.name` antes de cualquier operación, garantizando que el escaneo no falle ante entradas malformadas del sistema de archivos.
 - `2026-11-30T08:04:18` **assistant.py** (manejo de errores y validación de entradas): Se mejoró la robustez de `_apply_updates` en `SystemContext` implementando una validación previa completa del estado antes de la asignación, garantizando que si una métrica falla, el estado original se preserve intacto sin dejar la instancia en un estado intermedio inconsistente.
-- `2026-11-30T06:41:29` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `scanner.py` implementando una validación estricta de "path traversal" en `process_entry` y `scan_directory` para asegurar que, bajo ninguna circunstancia, el escaneo pueda seguir un vínculo simbólico o unión que escape del `base_root` original, comparando explícitamente las rutas normalizadas.
-- `2026-11-30T06:33:17` **safety.py** (seguridad defensiva): Se ha implementado `_validate_symlink_loop_and_traversal` para detectar recursión infinita en enlaces simbólicos mediante la comparación de las rutas finales normalizadas antes de realizar cualquier operación de E/S, reforzando la defensa contra ataques de path traversal a través de reparse points.
-- `2026-11-30T06:32:04` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_atomic_isolate_file` incorporando un chequeo explícito de "time-of-check to time-of-use" (TOCTOU) justo antes de mover el archivo al sandbox, asegurando que la ruta destino no haya sido comprometida por una colisión o un enlace simbólico creado durante la ejecución de la lógica de preparación.

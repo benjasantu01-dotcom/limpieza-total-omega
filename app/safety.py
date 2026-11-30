@@ -1170,11 +1170,11 @@ def _validate_security_descriptor_attributes(sd: SecurityDescriptor) -> None:
     if sd.is_protected_system and not is_running_as_admin():
         raise UnsafePathError("Protección: Acceso denegado a archivo de sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationErrorCode.PERMISSION)
     if sd.has_flag(Win32Attr.OFFLINE):
-        raise UnsafePathError("Protección: Archivo offline.", SafetyValidationErrorCode.OFFLINE_FILE, SafetyValidationCategory.INTEGRITY)
+        raise UnsafePathError("Protección: Archivo offline.", SafetyValidationErrorCode.OFFLINE_FILE, SafetyValidationErrorCode.INTEGRITY)
     if sd.is_reparse:
-        raise UnsafePathError("Protección: Redirección no autorizada.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
+        raise UnsafePathError("Protección: Redirección no autorizada.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationErrorCode.INTEGRITY)
     if sd.has_flag(Win32Attr.SPARSE_FILE):
-        raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
+        raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationErrorCode.INTEGRITY)
 
 def _check_container_permissions(target_path: Path) -> None:
     """Verifica que el directorio contenedor sea escribible."""
@@ -1406,20 +1406,30 @@ def _check_initial_syntax(path_str: str) -> Optional[PathValidationResult]:
     return None
 
 def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> PathValidationResult:
-    """Pipeline principal de seguridad que coordina todas las validaciones."""
+    """
+    Pipeline principal de seguridad:
+    1. Valida sintaxis básica y normaliza ruta.
+    2. Aplica restricciones de alto nivel (root, sistema).
+    3. Verifica integridad estructural y profundidad.
+    4. Valida precondiciones y permisos del contenedor.
+    5. Ejecuta auditoría de integridad si el archivo existe.
+    """
     try:
         if path is None:
             return PathValidationResult(False, UnsafePathError("Ruta nula.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE))
         
         path_str = str(path).strip()
         
+        # 1. Validación de sintaxis
         initial_check = _check_initial_syntax(path_str)
         if initial_check: return initial_check
         
+        # 2. Normalización y restricciones de alto nivel
         p = normalize(path_str)
         high_level = _validate_high_level_constraints(p, allow_sensitive)
         if high_level: return high_level
         
+        # 3. Validación estructural
         ctx = PathContext(p, str(p), SafetyGuard(p))
         if _is_kernel_managed(ctx.path_str):
             return PathValidationResult(False, UnsafePathError("Archivo crítico del sistema.", SafetyValidationErrorCode.KERNEL_LOCKED_FILE, SafetyValidationCategory.PERMISSION))
@@ -1431,8 +1441,10 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         if os.name == 'nt' and _is_system_directory_junction(ctx.path_str):
             return PathValidationResult(False, UnsafePathError("Reparseo no permitido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY))
         
+        # 4. Precondiciones y permisos
         _validate_preconditions(ctx)
         
+        # 5. Integridad de archivos existentes
         if p.exists():
             base = _normalize_resolved(str(base_dir)) if base_dir else None
             _validate_file_operations_security(ctx, allow_sensitive, base)
