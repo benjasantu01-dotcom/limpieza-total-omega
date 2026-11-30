@@ -1022,3 +1022,4 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-11-30T14:51:35` Rotación — metrics: 2 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T14:51:35` Corrida terminada. Total usado hoy: 350.
 - `2026-11-30T15:00:29` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-11-30T15:10:43` Presupuesto diario agotado (350 usados). Corte hasta mañana.
