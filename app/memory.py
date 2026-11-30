@@ -347,29 +347,27 @@ def read_snapshot() -> MemorySnapshot:
     """Punto de entrada principal para consultar el estado global de RAM."""
     return _get_cached_snapshot(int(time.time() / 5))
 
-def _get_process_handle(pid: int, access_mask: int) -> wintypes.HANDLE:
+@_handle_api_errors(default=None)
+def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]:
     """Abre un handle con los permisos adecuados para leer info del proceso."""
     if WindowsAPI.kernel32 is None or pid <= 0 or _is_system_process(pid): 
-        return wintypes.HANDLE(None)
+        return None
     
-    handle_val = WindowsAPI.kernel32.OpenProcess(access_mask, False, pid)
-    if not handle_val: return wintypes.HANDLE(None)
+    handle_ptr = WindowsAPI.kernel32.OpenProcess(access_mask, False, pid)
+    if not handle_ptr:
+        return None
     
-    handle = wintypes.HANDLE(handle_val)
-    try:
-        exit_code = wintypes.DWORD(0)
-        if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0 or exit_code.value != STILL_ACTIVE_EXIT_CODE:
-            WindowsAPI.kernel32.CloseHandle(handle)
-            return wintypes.HANDLE(None)
-        return handle
-    except Exception:
+    handle = wintypes.HANDLE(handle_ptr)
+    exit_code = wintypes.DWORD(0)
+    if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0 or exit_code.value != STILL_ACTIVE_EXIT_CODE:
         WindowsAPI.kernel32.CloseHandle(handle)
-        return wintypes.HANDLE(None)
+        return None
+    return handle
 
 @_handle_api_errors(default=None)
 def _get_process_memory_counters(handle: wintypes.HANDLE, pmc: PROCESS_MEMORY_COUNTERS) -> Optional[int]:
     """Consulta la API `GetProcessMemoryInfo` para obtener métricas reales de RAM."""
-    if not handle or handle is None or WindowsAPI.psapi is None:
+    if not handle or WindowsAPI.psapi is None:
         return None
     
     pmc.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
@@ -476,7 +474,6 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     try:
         path_buf = ctypes.create_unicode_buffer(1024)
         if WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, 1024) > 0:
-            # Seguridad: validamos que la ruta del ejecutable no sea sensible antes de tocarlo
             if not _is_path_safe(path_buf.value):
                 return False, "Operación denegada por política de seguridad de rutas."
 
