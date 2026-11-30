@@ -364,7 +364,10 @@ def _compute_file_hash(path: Path) -> str:
         return ""
 
 def _is_file_in_use_by_system(path: Path) -> bool:
-    """Verifica bloqueos del sistema mediante análisis de inodo y exclusividad."""
+    """
+    Verifica si un archivo está bloqueado por el sistema mediante inodo y exclusividad.
+    Retorna True si el archivo está en uso o inaccesible para operaciones seguras.
+    """
     if path is None or not path.exists(): return False
     try:
         st = path.lstat()
@@ -373,16 +376,18 @@ def _is_file_in_use_by_system(path: Path) -> bool:
         key = (st.st_dev, st.st_ino)
         now = time.monotonic()
         
-        # Uso de caché con TTL de 5s para evitar llamadas de sistema repetitivas en escaneos masivos
+        # Uso de caché con TTL de 5s para evitar llamadas de sistema repetitivas
         cached = _INODE_USE_CACHE.get(key)
         if cached and (now - cached[1] < 5.0):
             return cached[0]
         
-        in_use = False
-        if not os.access(path, os.W_OK):
-            in_use = True
-        elif st.st_nlink > 1 or _win_has_system_attributes(path) or not _is_file_exclusive(path):
-            in_use = True
+        # Lógica de detección de bloqueos
+        in_use = (
+            not os.access(path, os.W_OK) or
+            st.st_nlink > 1 or 
+            _win_has_system_attributes(path) or 
+            not _is_file_exclusive(path)
+        )
         
         _INODE_USE_CACHE[key] = (in_use, now)
         return in_use

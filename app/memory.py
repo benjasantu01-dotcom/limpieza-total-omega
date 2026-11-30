@@ -140,17 +140,20 @@ class MEMORYSTATUSEX(ctypes.Structure):
     ]
 
 class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
-    """Estructura PSAPI para la consulta detallada de memoria de un proceso."""
+    """
+    Estructura PSAPI para la consulta detallada de memoria de un proceso.
+    Campos definidos según la documentación de Microsoft 'PROCESS_MEMORY_COUNTERS'.
+    """
     _fields_: List[Tuple[str, Any]] = [
         ("cb", wintypes.DWORD),
         ("PageFaultCount", wintypes.DWORD),
         ("PeakWorkingSetSize", ctypes.c_size_t),
-        ("WorkingSetSize", ctypes.c_size_t),
+        ("WorkingSetSize", ctypes.c_size_t),        # Tamaño actual de RAM física en uso
         ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
         ("QuotaPagedPoolUsage", ctypes.c_size_t),
         ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
         ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
-        ("PagefileUsage", ctypes.c_size_t),
+        ("PagefileUsage", ctypes.c_size_t),         # Uso del archivo de paginación
         ("PeakPagefileUsage", ctypes.c_size_t),
     ]
 
@@ -375,7 +378,7 @@ def _get_process_memory_counters(handle: wintypes.HANDLE, pmc: PROCESS_MEMORY_CO
     if not WindowsAPI.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb):
         return None
     
-    ws_size = pmc.WorkingSetSize
+    ws_size: int = pmc.WorkingSetSize
     return ws_size if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES else None
 
 def _iter_process_memory() -> Iterator[ProcessMemory]:

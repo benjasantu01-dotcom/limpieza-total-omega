@@ -862,3 +862,10 @@ assert not True
 - `2026-11-29T23:32:48` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-11-29T23:42:56` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-11-29T23:53:06` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-11-30T00:03:24` Arrancando corrida. Quedan hoy ~300 peticiones objetivo.
+- `2026-11-30T00:04:29` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T00:04:58` ✅ Mejora aceptada en memory.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación de la estructura `PROCESS_MEMORY_COUNTERS` para clarificar la procedencia de sus campos (Win32 API) y se han añadido type hints específicos en funciones clave de bajo nivel para mejorar la legibilidad y el análisis estático.
+- `2026-11-30T00:05:23` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: legibilidad y documentación).
+- `2026-11-30T00:05:57` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones clave, y simplificando la lógica de `_is_file_in_use_by_system` mediante una estructura de guardas más clara.
+- `2026-11-30T00:05:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T00:05:57` Corrida terminada. Total usado hoy: 4.

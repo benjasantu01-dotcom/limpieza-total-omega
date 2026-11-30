@@ -5,46 +5,49 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Resumen general
 
-- Iteraciones totales: **502**
-- Mejoras aceptadas: **195** (38.8% de aceptación)
+- Iteraciones totales: **504**
+- Mejoras aceptadas: **195** (38.7% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 74
+- Rechazadas por guardia de seguridad: 75
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 52 | 4 | 20 | 4 | 72 |
+| 2026-11-28 | 50 | 4 | 20 | 4 | 72 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
+| 2026-11-30 | 2 | 0 | 1 | 0 | 1 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **48**
+- legibilidad y documentación: **50**
 - seguridad defensiva: **41**
-- robustez ante casos límite: **40**
+- robustez ante casos límite: **39**
 - manejo de errores y validación de entradas: **39**
-- rendimiento: **27**
+- rendimiento: **26**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **22**
-- `assistant.py`: **19**
-- `quarantine.py`: **19**
+- `quarantine.py`: **20**
+- `assistant.py`: **18**
 - `healthscore.py`: **17**
 - `settings.py`: **17**
 - `safety.py`: **16**
 - `organizer.py`: **15**
 - `duplicates.py`: **15**
-- `startup.py`: **14**
 - `scanner.py`: **14**
-- `memory.py`: **12**
+- `memory.py`: **13**
+- `startup.py`: **13**
 - `branding.py`: **9**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T00:05:57` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones clave, y simplificando la lógica de `_is_file_in_use_by_system` mediante una estructura de guardas más clara.
+- `2026-11-30T00:04:58` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación de la estructura `PROCESS_MEMORY_COUNTERS` para clarificar la procedencia de sus campos (Win32 API) y se han añadido type hints específicos en funciones clave de bajo nivel para mejorar la legibilidad y el análisis estático.
 - `2026-11-29T17:06:23` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y el mantenimiento del módulo mediante la introducción de Type Hints más precisos, la documentación de la lógica de "Estrategia en cascada" y la clarificación de los criterios de filtrado en el proceso de recolección de archivos.
 - `2026-11-29T16:58:14` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `diskreport.py` mediante la adición de Type Hints detallados, la unificación de la documentación bajo el estándar de Google Style, y la aclaración de las responsabilidades de los acumuladores `ExtStats` y `FolderMetrics`.
 - `2026-11-29T16:57:45` **browser.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `browser.py` mediante la adición de docstrings técnicos detallados en `DirectoryScanner` y la clarificación de tipos en las funciones de escaneo, facilitando la comprensión del flujo de seguridad sin alterar la lógica.
@@ -58,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-29T16:26:10` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_collect_candidates` integrando un manejo explícito de errores y validación de tipos para evitar excepciones inesperadas al procesar rutas, asegurando que `None` o rutas mal formadas no interrumpan el flujo de escaneo.
 - `2026-11-29T16:25:35` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_collect_summary_data` y `summarize` reemplazando capturas de excepciones genéricas (`Exception`) por bloques que aseguran que el estado acumulado hasta el fallo se procese correctamente, y agregué validación de entrada en la función `_bytes_to_mb` para prevenir comportamientos inesperados en cálculos de UI.
 - `2026-11-29T16:17:14` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `AssistantConfig` y `SystemContext` agregando validaciones de tipo explícitas y manejo de excepciones en la serialización/deserialización, asegurando que valores inesperados no propaguen errores de ejecución.
-- `2026-11-29T14:55:00` **startup.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `entries_from_registry` introduciendo una lista blanca estricta (`VALID_RUN_KEYS`) para validar las claves del registro antes de pasarlas a PowerShell, evitando el riesgo de inyección de comandos mediante rutas malformadas o maliciosas.
-- `2026-11-29T14:54:30` **settings.py** (seguridad defensiva): Se endureció la seguridad de `settings.py` al aplicar una validación de ruta estricta en `_Validators.path` y `_Validators._is_safe_path` para prevenir la inyección de rutas mediante caracteres de control o secuencias maliciosas, reforzando la integridad antes de cualquier operación de I/O.
