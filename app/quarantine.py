@@ -524,15 +524,20 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     else:
         try:
             path.mkdir(parents=True, exist_ok=True)
-        except OSError as e:
+        except (OSError, PermissionError) as e:
             raise RuntimeError(f"Fallo crítico al crear: {e}")
             
     try:
         now = time.time()
         for f in path.glob(".tmp_*"):
-            if now - f.lstat().st_mtime > TEMP_FILE_TTL:
-                f.unlink()
-    except OSError: pass
+            try:
+                if now - f.lstat().st_mtime > TEMP_FILE_TTL:
+                    f.unlink()
+            except (OSError, PermissionError): 
+                pass
+    except (OSError, PermissionError): 
+        pass
+        
     _ensure_path_ownership(path)
     return path
 

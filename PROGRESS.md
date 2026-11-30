@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
+- Mejoras aceptadas: **184** (36.5% de aceptación)
 - Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 84
-- Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 206
+- Rechazadas por guardia de seguridad: 85
+- Sin cambios (nada sustancial que mejorar): 18
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 84 | 4 | 32 | 6 | 78 |
-| 2026-11-30 | 103 | 6 | 52 | 11 | 128 |
+| 2026-11-29 | 80 | 4 | 32 | 6 | 78 |
+| 2026-11-30 | 104 | 6 | 53 | 12 | 129 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **42**
 - seguridad defensiva: **41**
-- rendimiento: **36**
+- legibilidad y documentación: **39**
 - robustez ante casos límite: **36**
-- manejo de errores y validación de entradas: **32**
+- rendimiento: **35**
+- manejo de errores y validación de entradas: **33**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **21**
+- `assistant.py`: **20**
+- `quarantine.py`: **18**
 - `duplicates.py`: **17**
 - `diskreport.py`: **17**
-- `quarantine.py`: **17**
-- `settings.py`: **16**
 - `healthscore.py`: **15**
 - `memory.py`: **15**
-- `scanner.py`: **14**
-- `startup.py`: **14**
+- `settings.py`: **15**
 - `safety.py`: **14**
+- `startup.py`: **13**
+- `scanner.py`: **13**
 - `organizer.py`: **11**
 - `branding.py`: **9**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T12:50:38` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado `quarantine_dir` para capturar excepciones específicas (`PermissionError`, `OSError`) al realizar operaciones de `mkdir` y `unlink` de temporales, sustituyendo capturas genéricas y reforzando la integridad del bucle de limpieza con validación de tipo, previniendo así posibles bloqueos de la aplicación por fallos de I/O no controlados.
 - `2026-11-30T12:40:03` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del manejo de errores en el Pipeline mediante la captura explícita de excepciones en el `msg_factory` y el uso de un validador de tipo más estricto en la entrada del `compute_score`, asegurando que el motor no falle ante datos malformados pero permitiendo que el flujo continúe.
 - `2026-11-30T12:39:11` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `is_file_locked` para evitar falsos positivos y errores inesperados al capturar excepciones específicas, y se ha añadido una validación de seguridad en la entrada de rutas de `_collect_candidates` para prevenir accesos a rutas nulas o inválidas antes de su resolución.
 - `2026-11-30T12:38:30` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` añadiendo un manejo de excepciones más explícito y una validación de tipo, asegurando que retorne `None` ante cualquier error inesperado en la resolución de rutas sin interrumpir el flujo del escaneo.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T10:36:40` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de `SystemContext` en la ingestión de datos: ahora `ingest` y `_apply_updates` garantizan una reversión atómica ante cualquier falla o valor no autorizado, evitando dejar el objeto en un estado inconsistente o parcialmente modificado.
 - `2026-11-30T10:35:56` **startup.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_is_file_accessible` para detectar rutas de red (UNC) y dispositivos, garantizando que solo se procesen archivos locales mediante `is_absolute()` y la ausencia de prefijos UNC, protegiendo al motor de escaneo ante la potencial lentitud o errores de conexión en unidades mapeadas.
 - `2026-11-30T10:27:21` **settings.py** (robustez ante casos límite): Se mejoró la resiliencia en la lectura y escritura del archivo de configuración añadiendo una normalización de la ruta `SETTINGS_DIR` para prevenir colisiones por diferencias de codificación o formatos de ruta (uso de `resolve()` y `expanduser()`), además de asegurar que `_MANAGER` maneje correctamente rutas inexistentes antes de realizar operaciones de disco.
-- `2026-11-30T10:26:33` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante rutas inexistentes en el pipeline de validación (`_execute_safety_pipeline`), evitando que la excepción `FileNotFoundError` o errores de acceso al intentar realizar un `stat()` o `resolve()` sobre componentes inexistentes aborten el escaneo, permitiendo que el filtro valide correctamente rutas que aún no existen pero que podrían ser creadas.
