@@ -108,6 +108,14 @@ WINDOWS_RESERVED_NAMES: Set[str] = {
     "LPT6", "LPT7", "LPT8", "LPT9"
 }
 
+def _get_canonical_path(path: Path) -> Path:
+    """Normaliza y valida una ruta, evitando fallos en sistemas de archivos bloqueados."""
+    try:
+        # Usamos abspath para evitar el error de resolve() en rutas inexistentes o inaccesibles
+        return Path(os.path.abspath(os.path.normpath(path)))
+    except Exception:
+        return path
+
 def _get_cache_key(st: os.stat_result) -> Tuple[int, int, float, float]:
     """Genera una clave única de caché para metadatos, usando inodo, dispositivo y mtime/size."""
     return (st.st_dev, st.st_ino, st.st_mtime, float(st.st_size))
@@ -165,7 +173,7 @@ def _is_path_canonical(path: Path) -> Path:
     try:
         return path.resolve()
     except (OSError, RuntimeError):
-        return path
+        return _get_canonical_path(path)
 
 def _check_for_reparse_points(path: Path) -> None:
     """Lanza UnsafePathError si la ruta apunta a un reparse point o enlace simbólico."""

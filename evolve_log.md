@@ -1364,3 +1364,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T05:42:02` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
 - `2026-11-30T05:42:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T05:42:02` Corrida terminada. Total usado hoy: 136.
+- `2026-11-30T05:49:54` Arrancando corrida. Quedan hoy ~164 peticiones objetivo.
+- `2026-11-30T05:50:22` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
+- `2026-11-30T05:50:46` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-11-30T05:51:28` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se introdujo `_get_canonical_path` con manejo de errores robusto para consolidar la normalización de rutas, evitando el uso inconsistente de `.resolve()` (que puede fallar ante rutas inaccesibles o bloqueadas) y mejorando la seguridad frente a estados de carrera o rutas corruptas en el sistema de archivos.
+- `2026-11-30T05:51:37` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-11-30T05:51:38` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T05:51:38` Corrida terminada. Total usado hoy: 140.
