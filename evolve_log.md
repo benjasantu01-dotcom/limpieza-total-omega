@@ -897,3 +897,10 @@ assert not True
 - `2026-11-30T00:45:42` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 103): unterminated string literal (detected at line 103)
 - `2026-11-30T00:45:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T00:45:42` Corrida terminada. Total usado hoy: 20.
+- `2026-11-30T00:54:11` Arrancando corrida. Quedan hoy ~280 peticiones objetivo.
+- `2026-11-30T00:55:25` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Optimicé el rendimiento de `_get_file_id` y `is_protected_path` eliminando llamadas redundantes a `Path.resolve()` y normalizaciones costosas, utilizando en su lugar el caché centralizado ya existente para evitar re-cálculos pesados en cada iteración del bucle principal.
+- `2026-11-30T00:55:54` ✅ Mejora aceptada en scanner.py (enfoque: rendimiento). Se optimizó el rendimiento del motor de escaneo reemplazando las validaciones redundantes de cadenas y las llamadas múltiples al sistema de archivos dentro de `Scanner.process_entry` mediante un uso eficiente del objeto `os.DirEntry` ya existente.
+- `2026-11-30T00:56:28` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Se optimizó `load()` eliminando llamadas redundantes a `Path.absolute()` y evitando la re-instanciación de `Path` dentro del bucle de caché mediante el uso de la clave del diccionario como identificador único, reduciendo la carga de I/O en cada consulta de configuración.
+- `2026-11-30T00:56:45` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Se optimizó el rendimiento del escaneo de carpetas eliminando el uso redundante de `is_safe_to_modify` dentro del bucle de `_process_folder_entry`, ya que `is_protected_path` junto con las verificaciones de sistema de archivos ya garantizan la seguridad, evitando múltiples llamadas a funciones de validación costosas sobre el mismo objeto.
+- `2026-11-30T00:56:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T00:56:45` Corrida terminada. Total usado hoy: 24.

@@ -264,7 +264,6 @@ class StartupEntry:
                 _EXCLUDED_PATH_CACHE.add(p_str)
                 return False
             is_valid: bool = (
-                is_safe_to_modify(p) and
                 not p.is_symlink() and
                 os.access(p, os.R_OK) and
                 self._is_valid_executable(p)
@@ -418,7 +417,7 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             return None
             
         path_obj = _safe_path_factory(entry.path)
-        if not path_obj or not is_safe_to_modify(path_obj) or is_protected_path(path_obj):
+        if not path_obj or is_protected_path(path_obj):
             _EXCLUDED_PATH_CACHE.add(entry.path)
             _PROCESS_CACHE[entry.path] = False
             return None

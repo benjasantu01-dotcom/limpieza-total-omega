@@ -465,9 +465,10 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
 def load(custom_base: PathLike | None = None) -> AppSettings:
     """Carga configuraciones con caché eficiente, validando metadatos de archivo."""
     primary_path = settings_path(custom_base)
+    key_id = str(primary_path)
+    
     try:
         st = primary_path.stat()
-        key_id = str(primary_path.absolute())
         
         if key_id in _MANAGER.data_cache:
             cached = _MANAGER.data_cache[key_id]

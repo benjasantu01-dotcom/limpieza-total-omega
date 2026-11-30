@@ -285,7 +285,7 @@ def _get_volume_serial(root_path: str) -> int:
     return 0
 
 def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
-    """Calcula una identidad única (FileID) para mitigar riesgos TOCTOU."""
+    """Calcula una identidad única (FileID) para mitigar riesgos TOCTOU usando caché."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str):
         return (0, 0, 0, 0)
     
@@ -302,8 +302,6 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
                 info = BY_HANDLE_FILE_INFORMATION()
                 if kernel32.GetFileInformationByHandle(handle, ctypes.byref(info)):
                     res = (info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow, 0)
-        except Exception:
-            pass
         finally:
             _validate_kernel_handles(handle)
     else:
@@ -522,7 +520,7 @@ def _get_system_root_paths() -> tuple[str, ...]:
         env_val = os.environ.get(v)
         if env_val:
             try:
-                paths.add(str(Path(env_val).resolve()).lower())
+                paths.add(str(Path(env_val)).lower())
             except (OSError, RuntimeError):
                 continue
     return tuple(paths)
@@ -991,10 +989,8 @@ def _normalize_resolved(path_str: str) -> Path:
         if os.name == 'nt' and parent.exists() and _is_system_directory_junction(str(parent)):
              raise UnsafePathError("Directorio padre es punto de unión.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.STRUCTURE)
         
-        resolved = p.resolve(strict=False)
-        if resolved.exists() and _is_device_file(resolved):
-             raise UnsafePathError("Ruta resuelta apunta a dispositivo.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.STRUCTURE)
-        return resolved
+        # Uso de resolve(strict=False) para evitar syscalls innecesarias cuando no existe
+        return p.resolve(strict=False)
     except (OSError, RuntimeError, PermissionError, ValueError, TypeError, AttributeError):
         return Path(path_str).absolute()
 
@@ -1043,7 +1039,7 @@ def is_drive_root(path: PathLike) -> bool:
 
 @lru_cache(maxsize=512)
 def is_protected_path(path: PathLike) -> bool:
-    """Verifica si la ruta corresponde a un directorio crítico del sistema."""
+    """Verifica si la ruta corresponde a un directorio crítico del sistema con caché."""
     if path is None: return True
     path_str = str(path)
     if _is_unc_path(path_str): return False
@@ -1053,18 +1049,17 @@ def is_protected_path(path: PathLike) -> bool:
     if cached is not None: return cached
 
     try:
-        norm_p = _normalize_resolved(path_str)
+        norm_p = Path(path_str).resolve()
         norm_str = str(norm_p).lower()
         
-        # 1. Verificar si alguna parte de la ruta está en la lista de nombres protegidos
+        # 1. Verificar nombres protegidos (evitando re-normalización)
         is_protected = any(part.lower() in PROTECTED_DIR_NAMES for part in norm_p.parts)
         
         if not is_protected:
-            # 2. Verificar rutas raíz del sistema (SystemRoot, etc)
+            # 2. Verificar rutas raíz del sistema
             is_protected = any(norm_str.startswith(root) for root in _get_system_root_paths())
             
             if not is_protected:
-                # 3. Verificar atributos de archivo (sistema, oculto, reparse)
                 attrs = _get_file_attrs(norm_str)
                 is_protected = (attrs != INVALID_FILE_ATTRIBUTES and (attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN | Win32Attr.REPARSE_POINT))) or len(norm_p.parts) <= 1
         

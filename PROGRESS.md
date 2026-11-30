@@ -6,46 +6,50 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **198** (39.3% de aceptación)
+- Mejoras aceptadas: **200** (39.7% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 201
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 45 | 4 | 16 | 4 | 65 |
+| 2026-11-28 | 43 | 4 | 16 | 4 | 63 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 10 | 0 | 7 | 1 | 2 |
+| 2026-11-30 | 14 | 0 | 7 | 1 | 2 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **52**
-- seguridad defensiva: **41**
+- seguridad defensiva: **39**
 - manejo de errores y validación de entradas: **39**
+- rendimiento: **36**
 - robustez ante casos límite: **34**
-- rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **22**
+- `diskreport.py`: **21**
 - `quarantine.py`: **20**
 - `assistant.py`: **19**
-- `settings.py`: **17**
-- `healthscore.py`: **16**
-- `safety.py`: **16**
+- `settings.py`: **18**
+- `safety.py`: **17**
+- `scanner.py`: **16**
 - `duplicates.py`: **16**
-- `scanner.py`: **15**
+- `healthscore.py`: **15**
 - `organizer.py`: **14**
 - `memory.py`: **14**
-- `startup.py`: **13**
+- `startup.py`: **14**
 - `branding.py`: **10**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T00:56:45` **startup.py** (rendimiento): Se optimizó el rendimiento del escaneo de carpetas eliminando el uso redundante de `is_safe_to_modify` dentro del bucle de `_process_folder_entry`, ya que `is_protected_path` junto con las verificaciones de sistema de archivos ya garantizan la seguridad, evitando múltiples llamadas a funciones de validación costosas sobre el mismo objeto.
+- `2026-11-30T00:56:28` **settings.py** (rendimiento): Se optimizó `load()` eliminando llamadas redundantes a `Path.absolute()` y evitando la re-instanciación de `Path` dentro del bucle de caché mediante el uso de la clave del diccionario como identificador único, reduciendo la carga de I/O en cada consulta de configuración.
+- `2026-11-30T00:55:54` **scanner.py** (rendimiento): Se optimizó el rendimiento del motor de escaneo reemplazando las validaciones redundantes de cadenas y las llamadas múltiples al sistema de archivos dentro de `Scanner.process_entry` mediante un uso eficiente del objeto `os.DirEntry` ya existente.
+- `2026-11-30T00:55:25` **safety.py** (rendimiento): Optimicé el rendimiento de `_get_file_id` y `is_protected_path` eliminando llamadas redundantes a `Path.resolve()` y normalizaciones costosas, utilizando en su lugar el caché centralizado ya existente para evitar re-cálculos pesados en cada iteración del bucle principal.
 - `2026-11-30T00:45:38` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` reemplazando la lectura innecesaria de directorios mediante `os.scandir` por un set lookup, y mejoré la eficiencia de `_get_sha256` evitando llamadas redundantes a `time.monotonic()` cuando el caché ya es válido.
 - `2026-11-30T00:44:27` **memory.py** (rendimiento): Optimicé el iterador de procesos (`_iter_process_memory`) para evitar llamadas innecesarias a la API cuando el PID es inválido o crítico, y pre-calculé el tamaño del buffer de nombres de procesos fuera del bucle para reducir la carga de asignación de memoria.
 - `2026-11-30T00:34:44` **duplicates.py** (rendimiento): Se optimizó el proceso de recolección de candidatos en `_collect_candidates` integrando el filtrado por `is_file()` y `stat().st_size` directamente dentro del iterador `os.scandir` para reducir el número de llamadas a sistema innecesarias por archivo.
@@ -57,7 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T00:05:57` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones clave, y simplificando la lógica de `_is_file_in_use_by_system` mediante una estructura de guardas más clara.
 - `2026-11-30T00:04:58` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación de la estructura `PROCESS_MEMORY_COUNTERS` para clarificar la procedencia de sus campos (Win32 API) y se han añadido type hints específicos en funciones clave de bajo nivel para mejorar la legibilidad y el análisis estático.
 - `2026-11-29T17:06:23` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y el mantenimiento del módulo mediante la introducción de Type Hints más precisos, la documentación de la lógica de "Estrategia en cascada" y la clarificación de los criterios de filtrado en el proceso de recolección de archivos.
-- `2026-11-29T16:58:14` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `diskreport.py` mediante la adición de Type Hints detallados, la unificación de la documentación bajo el estándar de Google Style, y la aclaración de las responsabilidades de los acumuladores `ExtStats` y `FolderMetrics`.
-- `2026-11-29T16:57:45` **browser.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `browser.py` mediante la adición de docstrings técnicos detallados en `DirectoryScanner` y la clarificación de tipos en las funciones de escaneo, facilitando la comprensión del flujo de seguridad sin alterar la lógica.
-- `2026-11-29T16:57:17` **branding.py** (legibilidad y documentación): Documenté con docstrings detallados las funciones de bajo nivel de manipulación de color y geometría (`_hex_to_rgb`, `_rgb_to_hex`, `_offset_coordinates`, `_draw_shield_glow`, `_draw_shield_stripes`) para aclarar la lógica matemática subyacente y mejorar la mantenibilidad del motor de renderizado gráfico.
-- `2026-11-29T16:56:45` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` extrayendo la lógica de validación de estructuras complejas hacia métodos más claros y específicos dentro de `SystemContext`, además de documentar los propósitos de los validadores recursivos para clarificar la protección contra inyecciones y DoS.

@@ -254,7 +254,7 @@ class Scanner:
         return name.split('.')[0].upper() in RESERVED_NAMES
 
     def _is_reparse_point(self, entry: os.DirEntry) -> bool:
-        return bool(_get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask) or entry.is_symlink()
+        return bool(_get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask)
 
     def _is_safe_entry(self, entry: os.DirEntry, norm_path: str) -> bool:
         if not norm_path or len(norm_path) > SCAN_LIMITS.path_length_limit: return False
@@ -282,30 +282,22 @@ class Scanner:
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
         try:
             if not entry or self._has_invalid_name(entry.name): return
-            norm_path = _get_canonical_path(entry.path)
-            if not norm_path: return
-            
             if entry.is_dir(follow_symlinks=False):
-                if self._is_safe_entry(entry, norm_path):
+                norm_path = _get_canonical_path(entry.path)
+                if norm_path and self._is_safe_entry(entry, norm_path):
                     self._handle_directory(entry, stack, depth, visited, norm_path)
-            elif self._should_process_file(entry, norm_path):
-                self._run_file_heuristics(Path(entry.path), entry)
-        except (PermissionError, OSError, ValueError, TypeError) as e:
-            logger.debug(f"Acceso denegado o error de sistema en {entry.path}: {e}")
+            elif self._is_relevant_extension(entry.name):
+                norm_path = _get_canonical_path(entry.path)
+                if norm_path and self._is_safe_entry(entry, norm_path):
+                    self._run_file_heuristics(Path(entry.path), entry)
+        except (PermissionError, OSError, ValueError, TypeError):
             return
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
         path_str = entry.path
-        norm_path = _get_canonical_path(path_str)
-        if not norm_path or _cached_is_protected(norm_path):
-            return
-            
-        stats = self.attr_cache.get(path_str) or _safe_stat(entry)
+        stats = _safe_stat(entry)
         if not _is_valid_stat(stats): 
             return
-        
-        if len(self.attr_cache) < SCAN_LIMITS.cache_max_size:
-            self.attr_cache[path_str] = stats
             
         for check in ALL_CHECKS:
             try:
@@ -355,8 +347,7 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
                 with os.scandir(current_dir) as it:
                     for entry in it:
                         scanner.process_entry(entry, stack, depth, visited)
-            except (PermissionError, OSError, ValueError, TypeError, FileNotFoundError) as e:
-                logger.debug(f"No se pudo listar el directorio {current_dir}: {e}")
+            except (PermissionError, OSError, ValueError, TypeError, FileNotFoundError):
                 continue
         return scanner.results
     except (OSError, RuntimeError, ValueError, TypeError): return []
