@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **206** (40.9% de aceptación)
+- Mejoras aceptadas: **207** (41.1% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 80
+- Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 189
+- Sin respuesta de la IA (error o límite): 186
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 40 | 3 | 15 | 3 | 49 |
+| 2026-11-28 | 40 | 3 | 15 | 3 | 45 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 23 | 0 | 11 | 4 | 6 |
+| 2026-11-30 | 24 | 0 | 13 | 4 | 7 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **52**
 - robustez ante casos límite: **40**
+- seguridad defensiva: **40**
 - manejo de errores y validación de entradas: **39**
-- seguridad defensiva: **39**
 - rendimiento: **36**
 
 ## Mejoras aceptadas por archivo
@@ -36,9 +36,9 @@ Este archivo se regenera solo en cada corrida a partir de
 - `settings.py`: **19**
 - `duplicates.py`: **18**
 - `scanner.py`: **17**
+- `memory.py`: **16**
 - `safety.py`: **16**
 - `healthscore.py`: **15**
-- `memory.py`: **15**
 - `startup.py`: **14**
 - `organizer.py`: **13**
 - `branding.py`: **10**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T01:57:21` **memory.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` al intentar acceder al ejecutable del proceso (vía `GetModuleFileNameEx`), asegurando que no se interactúe con procesos críticos aunque el PID parezca válido.
 - `2026-11-30T01:46:45` **duplicates.py** (seguridad defensiva): Se ha mejorado la robustez de `_safe_path_check` agregando una validación adicional mediante `path.is_absolute()` y evitando la resolución (`resolve()`) prematura en rutas que podrían estar en unidades de red no mapeadas o bloqueadas, asegurando que el chequeo de seguridad sea más defensivo frente a excepciones inesperadas de E/S.
 - `2026-11-30T01:46:37` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad de `walk_files` y `_safe_stat` al añadir una validación explícita mediante `is_protected_path` antes de cualquier operación de I/O, previniendo el acceso accidental a rutas sensibles incluso si `is_safe_to_modify` fuera puenteado o malinterpretado.
 - `2026-11-30T01:36:55` **assistant.py** (seguridad defensiva): Se endureció la validación de seguridad en `SystemContext` agregando una verificación explícita para prevenir la inyección de tipos en `_apply_updates` y evitando que el acceso a atributos internos pueda retornar tipos peligrosos (como `list` o `dict` no esperados), fortaleciendo el aislamiento entre el estado interno y la ingesta de datos externos.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T00:55:54` **scanner.py** (rendimiento): Se optimizó el rendimiento del motor de escaneo reemplazando las validaciones redundantes de cadenas y las llamadas múltiples al sistema de archivos dentro de `Scanner.process_entry` mediante un uso eficiente del objeto `os.DirEntry` ya existente.
 - `2026-11-30T00:55:25` **safety.py** (rendimiento): Optimicé el rendimiento de `_get_file_id` y `is_protected_path` eliminando llamadas redundantes a `Path.resolve()` y normalizaciones costosas, utilizando en su lugar el caché centralizado ya existente para evitar re-cálculos pesados en cada iteración del bucle principal.
 - `2026-11-30T00:45:38` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` reemplazando la lectura innecesaria de directorios mediante `os.scandir` por un set lookup, y mejoré la eficiencia de `_get_sha256` evitando llamadas redundantes a `time.monotonic()` cuando el caché ya es válido.
-- `2026-11-30T00:44:27` **memory.py** (rendimiento): Optimicé el iterador de procesos (`_iter_process_memory`) para evitar llamadas innecesarias a la API cuando el PID es inválido o crítico, y pre-calculé el tamaño del buffer de nombres de procesos fuera del bucle para reducir la carga de asignación de memoria.
