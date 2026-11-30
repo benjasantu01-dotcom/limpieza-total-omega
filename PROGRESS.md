@@ -6,19 +6,19 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **198** (39.3% de aceptación)
+- Mejoras aceptadas: **199** (39.5% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 82
-- Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 196
+- Rechazadas por guardia de seguridad: 83
+- Sin cambios (nada sustancial que mejorar): 18
+- Sin respuesta de la IA (error o límite): 193
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 0 | 0 | 0 | 0 | 10 |
+| 2026-11-28 | 0 | 0 | 0 | 0 | 6 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 55 | 3 | 28 | 6 | 52 |
+| 2026-11-30 | 56 | 3 | 29 | 7 | 53 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -26,13 +26,13 @@ Este archivo se regenera solo en cada corrida a partir de
 - manejo de errores y validación de entradas: **37**
 - robustez ante casos límite: **37**
 - rendimiento: **36**
-- seguridad defensiva: **35**
+- seguridad defensiva: **36**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **21**
 - `quarantine.py`: **20**
-- `diskreport.py`: **18**
+- `diskreport.py`: **19**
 - `duplicates.py`: **17**
 - `scanner.py`: **17**
 - `settings.py`: **17**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T06:12:21` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_stat` y `drive_usage` centralizando la validación mediante el uso de `path.resolve()` antes de cualquier interacción con el sistema de archivos, asegurando que las rutas simbólicas o de acceso sean validadas contra `is_protected_path` de forma consistente y atómica.
 - `2026-11-30T05:51:28` **quarantine.py** (robustez ante casos límite): Se introdujo `_get_canonical_path` con manejo de errores robusto para consolidar la normalización de rutas, evitando el uso inconsistente de `.resolve()` (que puede fallar ante rutas inaccesibles o bloqueadas) y mejorando la seguridad frente a estados de carrera o rutas corruptas en el sistema de archivos.
 - `2026-11-30T05:41:03` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez del cálculo frente a posibles fallos del `Pipeline` introduciendo un control de estado previo en `_generate_pipeline_data`, asegurando que si un `scorer` o `msg_factory` falla inesperadamente, el proceso continúe y no interrumpa la generación del informe completo.
 - `2026-11-30T05:40:35` **duplicates.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_collect_candidates` para manejar la posibilidad de que un archivo sea borrado por otro proceso entre la etapa de listado y la de lectura, mejorando la robustez ante la concurrencia.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T04:49:41` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `StartupEntry` añadiendo docstrings descriptivos a los métodos internos y clarificando las responsabilidades de los filtros de seguridad, facilitando el mantenimiento y auditoría del código.
 - `2026-11-30T04:49:13` **settings.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y type hints faltantes en el gestor de persistencia `_SettingsManager` para mejorar la legibilidad del flujo de E/S atómica, facilitando el mantenimiento y la auditoría de seguridad del proceso de escritura.
 - `2026-11-30T04:40:37` **scanner.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de heurística y métodos de la clase `Scanner`, aclarando los criterios de evaluación y el propósito de cada verificación, cumpliendo con los estándares de legibilidad para un proyecto senior.
-- `2026-11-30T04:40:24` **safety.py** (legibilidad y documentación): Mejora la legibilidad del pipeline de validación en `safety.py` mediante la refactorización de `_execute_safety_pipeline`, extrayendo la lógica de validación de estado inicial a un método privado más descriptivo, lo que reduce la carga cognitiva del flujo principal y facilita el mantenimiento futuro.

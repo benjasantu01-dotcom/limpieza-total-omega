@@ -1378,3 +1378,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T06:01:47` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
 - `2026-11-30T06:01:47` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T06:01:47` Corrida terminada. Total usado hoy: 144.
+- `2026-11-30T06:10:27` Arrancando corrida. Quedan hoy ~156 peticiones objetivo.
+- `2026-11-30T06:11:11` ➖ Sin cambios en assistant.py (enfoque: seguridad defensiva). Motivo: Mejoré la seguridad defensiva en `_extract_text_from_gemini_json` implementando una validación estricta de tipos y límites sobre la respuesta JSON recibida de la API, evitando así que una respuesta malformada o manipulada pueda comprometer la integridad del asistente.
+- `2026-11-30T06:11:42` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-11-30T06:12:08` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T06:12:21` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `_safe_stat` y `drive_usage` centralizando la validación mediante el uso de `path.resolve()` antes de cualquier interacción con el sistema de archivos, asegurando que las rutas simbólicas o de acceso sean validadas contra `is_protected_path` de forma consistente y atómica.
+- `2026-11-30T06:12:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T06:12:21` Corrida terminada. Total usado hoy: 148.

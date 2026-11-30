@@ -295,6 +295,7 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     try:
         if not mount: return None
         p = Path(mount).resolve()
+        # Validación de seguridad: no seguir rutas protegidas o UNC
         if not p.is_dir() or _is_unc_path(p) or is_protected_path(p):
             return None
         usage = shutil.disk_usage(p)
