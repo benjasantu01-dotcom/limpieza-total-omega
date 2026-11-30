@@ -634,3 +634,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T10:57:24` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
 - `2026-11-30T10:57:24` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T10:57:24` Corrida terminada. Total usado hoy: 260.
+- `2026-11-30T11:05:53` Arrancando corrida. Quedan hoy ~40 peticiones objetivo.
+- `2026-11-30T11:06:57` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se implementó un chequeo preventivo de `File Share Access` mediante `GetFileAttributesExW` para detectar archivos bloqueados por el sistema de forma más eficiente y temprana antes de intentar operaciones de apertura, reduciendo el riesgo de errores de acceso durante la fase de validación de seguridad.
+- `2026-11-30T11:07:24` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: Scanner._should_process_file
+- `2026-11-30T11:07:57` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Se reforzó la seguridad de la lectura del archivo de configuración integrando una verificación de tamaño explícita antes de cargar el contenido en memoria y validando que el archivo no sea un enlace simbólico mediante `os.path.islink` adicional, previniendo ataques de tipo Time-of-Check to Time-of-Use (TOCTOU) y posibles lecturas de archivos arbitrarios.
+- `2026-11-30T11:08:11` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: seguridad defensiva).
+- `2026-11-30T11:08:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T11:08:11` Corrida terminada. Total usado hoy: 264.

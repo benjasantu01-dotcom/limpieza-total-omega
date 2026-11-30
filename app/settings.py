@@ -396,8 +396,7 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica integridad y seguridad de acceso para evitar archivos maliciosos."""
     try:
-        st_l = file_path.lstat()
-        if not stat.S_ISREG(st_l.st_mode) or stat.S_ISLNK(st_l.st_mode) or st.st_nlink != 1: return False
+        if not stat.S_ISREG(st.st_mode) or os.path.islink(file_path) or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         if (st.st_mode & 0o111): return False 
         if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
@@ -425,11 +424,13 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
     """
     for attempt in range(3):
         try:
+            if not file_path.exists(): return None
+            st_initial = file_path.stat()
+            if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
+            
             with open(file_path, "rb") as f:
-                st_initial = os.fstat(f.fileno())
-                if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
-                
-                content = f.read()
+                content = f.read(MAX_SETTINGS_SIZE + 1)
+                if len(content) > MAX_SETTINGS_SIZE: return None
                 data = json.loads(content.decode("utf-8"))
                 
                 if not _validate_structure(data): return None

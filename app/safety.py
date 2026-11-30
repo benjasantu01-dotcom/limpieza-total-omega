@@ -198,8 +198,16 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
 
     kernel32 = ctypes.windll.kernel32
     long_path = _to_long_path(path_str)
-    share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
     
+    # Pre-chequeo: Intentar obtener atributos para ver si el archivo está bloqueado (sharing violation)
+    # Win32 GetFileAttributesExW a menudo falla con acceso denegado si el archivo está en uso exclusivo
+    attrs = kernel32.GetFileAttributesW(long_path)
+    if attrs == INVALID_FILE_ATTRIBUTES:
+        err = kernel32.GetLastError()
+        if err == ERROR_SHARING_VIOLATION:
+            return False
+            
+    share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
     old_error_mode = kernel32.SetErrorMode(0x0001 | 0x8000)
     handle = kernel32.CreateFileW(
         long_path, 
@@ -1334,7 +1342,7 @@ def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, 
 
     parent = ctx.path.parent
     if parent.exists() and not os.access(parent, os.W_OK):
-        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     
     _validate_access_permissions(ctx.path)
     
