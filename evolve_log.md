@@ -904,3 +904,10 @@ assert not True
 - `2026-11-30T00:56:45` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Se optimizó el rendimiento del escaneo de carpetas eliminando el uso redundante de `is_safe_to_modify` dentro del bucle de `_process_folder_entry`, ya que `is_protected_path` junto con las verificaciones de sistema de archivos ya garantizan la seguridad, evitando múltiples llamadas a funciones de validación costosas sobre el mismo objeto.
 - `2026-11-30T00:56:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T00:56:45` Corrida terminada. Total usado hoy: 24.
+- `2026-11-30T01:04:29` Arrancando corrida. Quedan hoy ~276 peticiones objetivo.
+- `2026-11-30T01:05:13` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se reforzó la robustez del motor local ante valores nulos o inesperados durante el procesamiento de métricas en los handlers, evitando fallos de ejecución ante entradas que, aunque pasan las validaciones de tipo, podrían representar estados inconsistentes del sistema.
+- `2026-11-30T01:05:45` ➖ Sin cambios en branding.py (enfoque: robustez ante casos límite). Motivo: Mejoré la robustez en `draw_ring` y `draw_gradient_bar` mediante validaciones de tipo y rangos más estrictas, asegurando que valores `inf`, `NaN` o desbordamientos numéricos no interrumpan el renderizado de la UI.
+- `2026-11-30T01:06:11` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-11-30T01:06:21` ➖ Sin cambios en diskreport.py (enfoque: robustez ante casos límite). Motivo: Se ha mejorado la resiliencia de `walk_files` y `_collect_summary_data` ante archivos bloqueados o con metadatos inaccesibles (ej. archivos en uso exclusivo por el sistema), añadiendo un manejo de excepciones más granular que evita que un error de acceso puntual interrumpa el escaneo completo de un directorio.
+- `2026-11-30T01:06:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T01:06:21` Corrida terminada. Total usado hoy: 28.

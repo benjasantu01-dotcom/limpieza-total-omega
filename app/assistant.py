@@ -473,7 +473,7 @@ class SystemContext:
         """
         snap = self.metrics_snapshot
         # Pasamos solo las métricas presentes para optimizar la llamada al lru_cache
-        return _evaluate_active_problems(tuple((k, snap[k]) for k in snap if k in _KEYS_WITH_CRITERIA))
+        return _evaluate_active_problems(tuple((k, snap.get(k, 0.0)) for k in snap if k in _KEYS_WITH_CRITERIA))
 
     @property
     def active_problems(self) -> ProblemList:

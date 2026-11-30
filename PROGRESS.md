@@ -6,46 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **200** (39.7% de aceptación)
+- Mejoras aceptadas: **199** (39.5% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 77
-- Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 199
+- Sin cambios (nada sustancial que mejorar): 18
+- Sin respuesta de la IA (error o límite): 198
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 43 | 4 | 16 | 4 | 63 |
+| 2026-11-28 | 41 | 4 | 16 | 4 | 61 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 14 | 0 | 7 | 1 | 2 |
+| 2026-11-30 | 15 | 0 | 7 | 3 | 3 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **52**
-- seguridad defensiva: **39**
 - manejo de errores y validación de entradas: **39**
+- seguridad defensiva: **37**
 - rendimiento: **36**
-- robustez ante casos límite: **34**
+- robustez ante casos límite: **35**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **21**
-- `quarantine.py`: **20**
-- `assistant.py`: **19**
+- `assistant.py`: **20**
+- `quarantine.py`: **19**
 - `settings.py`: **18**
 - `safety.py`: **17**
 - `scanner.py`: **16**
 - `duplicates.py`: **16**
 - `healthscore.py`: **15**
-- `organizer.py`: **14**
 - `memory.py`: **14**
 - `startup.py`: **14**
+- `organizer.py`: **13**
 - `branding.py`: **10**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T01:05:13` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del motor local ante valores nulos o inesperados durante el procesamiento de métricas en los handlers, evitando fallos de ejecución ante entradas que, aunque pasan las validaciones de tipo, podrían representar estados inconsistentes del sistema.
 - `2026-11-30T00:56:45` **startup.py** (rendimiento): Se optimizó el rendimiento del escaneo de carpetas eliminando el uso redundante de `is_safe_to_modify` dentro del bucle de `_process_folder_entry`, ya que `is_protected_path` junto con las verificaciones de sistema de archivos ya garantizan la seguridad, evitando múltiples llamadas a funciones de validación costosas sobre el mismo objeto.
 - `2026-11-30T00:56:28` **settings.py** (rendimiento): Se optimizó `load()` eliminando llamadas redundantes a `Path.absolute()` y evitando la re-instanciación de `Path` dentro del bucle de caché mediante el uso de la clave del diccionario como identificador único, reduciendo la carga de I/O en cada consulta de configuración.
 - `2026-11-30T00:55:54` **scanner.py** (rendimiento): Se optimizó el rendimiento del motor de escaneo reemplazando las validaciones redundantes de cadenas y las llamadas múltiples al sistema de archivos dentro de `Scanner.process_entry` mediante un uso eficiente del objeto `os.DirEntry` ya existente.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T00:14:48` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la refactorización de `is_protected_path` para utilizar una lógica de filtrado más clara, añadiendo Type Hints y Docstrings informativos que explican el propósito defensivo de cada chequeo.
 - `2026-11-30T00:05:57` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones clave, y simplificando la lógica de `_is_file_in_use_by_system` mediante una estructura de guardas más clara.
 - `2026-11-30T00:04:58` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación de la estructura `PROCESS_MEMORY_COUNTERS` para clarificar la procedencia de sus campos (Win32 API) y se han añadido type hints específicos en funciones clave de bajo nivel para mejorar la legibilidad y el análisis estático.
-- `2026-11-29T17:06:23` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y el mantenimiento del módulo mediante la introducción de Type Hints más precisos, la documentación de la lógica de "Estrategia en cascada" y la clarificación de los criterios de filtrado en el proceso de recolección de archivos.
