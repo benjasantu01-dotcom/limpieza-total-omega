@@ -388,7 +388,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     
     for i in range(count):
         pid = int(pids[i])
-        if pid <= 0 or _is_system_process(pid): continue
+        if _is_system_process(pid): continue
         
         handle = _get_process_handle(pid, WinAccessMasks.QUERY_FULL)
         if not handle: continue

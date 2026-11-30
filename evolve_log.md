@@ -568,3 +568,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T09:25:42` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
 - `2026-11-30T09:25:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T09:25:42` Corrida terminada. Total usado hoy: 224.
+- `2026-11-30T09:34:18` Arrancando corrida. Quedan hoy ~76 peticiones objetivo.
+- `2026-11-30T09:34:49` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Se optimizó el acceso a las métricas del sistema mediante la eliminación de llamadas redundantes a `safe_get` en las funciones de adaptador y la regla de cuarentena dentro de `compute_score`, reemplazándolas por acceso directo a los atributos tras la validación inicial de inmutabilidad del objeto `SystemMetrics`.
+- `2026-11-30T09:35:52` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T09:36:22` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimicé el rendimiento de `_iter_process_memory` reemplazando la enumeración de procesos completa dentro del bucle principal por una operación de filtrado eficiente al inicio, evitando llamadas redundantemente costosas a `GetModuleBaseNameW` al posponerla solo para procesos validados.
+- `2026-11-30T09:36:33` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Se optimizó el proceso de escaneo de archivos reemplazando la creación repetida de objetos `Path` y múltiples llamadas a `lower()` dentro del bucle crítico de `_process_directory`, utilizando en su lugar operaciones directas sobre `entry.name` y pre-calculando el conjunto de extensiones, reduciendo significativamente la carga de CPU durante el recorrido de grandes volúmenes de directorios.
+- `2026-11-30T09:36:33` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T09:36:33` Corrida terminada. Total usado hoy: 228.

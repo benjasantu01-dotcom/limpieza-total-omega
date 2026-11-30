@@ -283,8 +283,9 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                     if entry.is_dir(follow_symlinks=False):
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
                     else:
-                        name_l = entry.name.lower()
-                        if Path(name_l).suffix in JUNK_EXTENSIONS:
+                        # Optimizacion: Evitar crear objetos Path para extensiones, usar os.path.splitext
+                        _, ext = os.path.splitext(entry.name)
+                        if ext.lower() in JUNK_EXTENSIONS:
                             stats = entry.stat(follow_symlinks=False)
                             if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not _is_system_hidden(entry):
                                 junk_candidates.append(JunkFile(

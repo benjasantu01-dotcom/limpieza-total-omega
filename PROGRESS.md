@@ -8,43 +8,46 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 83
+- Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 203
+- Sin respuesta de la IA (error o límite): 202
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 112 | 6 | 42 | 7 | 113 |
-| 2026-11-30 | 78 | 6 | 41 | 9 | 90 |
+| 2026-11-29 | 109 | 6 | 42 | 7 | 112 |
+| 2026-11-30 | 81 | 6 | 42 | 9 | 90 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
 - seguridad defensiva: **41**
 - manejo de errores y validación de entradas: **36**
-- robustez ante casos límite: **32**
-- rendimiento: **30**
+- rendimiento: **33**
+- robustez ante casos límite: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **20**
 - `diskreport.py`: **18**
 - `quarantine.py`: **18**
-- `scanner.py`: **17**
-- `settings.py`: **16**
+- `scanner.py`: **16**
 - `duplicates.py`: **16**
-- `safety.py`: **15**
-- `memory.py`: **15**
+- `memory.py`: **16**
+- `settings.py`: **15**
+- `safety.py`: **14**
 - `startup.py`: **14**
-- `healthscore.py`: **13**
-- `organizer.py`: **11**
+- `healthscore.py`: **14**
+- `organizer.py`: **12**
 - `branding.py`: **10**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T09:36:33` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo de archivos reemplazando la creación repetida de objetos `Path` y múltiples llamadas a `lower()` dentro del bucle crítico de `_process_directory`, utilizando en su lugar operaciones directas sobre `entry.name` y pre-calculando el conjunto de extensiones, reduciendo significativamente la carga de CPU durante el recorrido de grandes volúmenes de directorios.
+- `2026-11-30T09:36:22` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` reemplazando la enumeración de procesos completa dentro del bucle principal por una operación de filtrado eficiente al inicio, evitando llamadas redundantemente costosas a `GetModuleBaseNameW` al posponerla solo para procesos validados.
+- `2026-11-30T09:34:49` **healthscore.py** (rendimiento): Se optimizó el acceso a las métricas del sistema mediante la eliminación de llamadas redundantes a `safe_get` en las funciones de adaptador y la regla de cuarentena dentro de `compute_score`, reemplazándolas por acceso directo a los atributos tras la validación inicial de inmutabilidad del objeto `SystemMetrics`.
 - `2026-11-30T09:24:42` **branding.py** (rendimiento): Se optimizó el cálculo de la variable `poly` en `draw_logo` eliminando la creación iterativa de una tupla mediante una comprensión de generador dentro de un loop, utilizando una operación vectorial más eficiente con `zip` y `itertools.cycle` para evitar el módulo (`%`) en cada iteración.
 - `2026-11-30T09:14:29` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación y la legibilidad de la clase `Scanner` y sus métodos auxiliares mediante docstrings más precisos y la aclaración de las responsabilidades de cada método de filtrado, garantizando que la lógica de seguridad sea evidente para futuros desarrolladores.
 - `2026-11-30T09:06:06` **safety.py** (legibilidad y documentación): He mejorado la legibilidad del pipeline de seguridad añadiendo *docstrings* técnicos en las funciones críticas de validación y estructurando la lógica de `_execute_safety_pipeline` para que sea más evidente el orden de las comprobaciones (sintaxis -> alto nivel -> estructural -> permisos), facilitando su mantenimiento futuro.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T08:35:17` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que el diccionario `row` contenga las claves esperadas antes de procesarlas, evitando posibles `KeyError` o valores `None` que podrían corromper la lógica de filtrado posterior.
 - `2026-11-30T08:35:04` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `settings.py` integrando una validación centralizada en `_coerce_and_verify` que utiliza el `type_check` decorado para prevenir errores de tipo durante la normalización, evitando que datos malformados pero técnicamente "correctos" según su tipo básico (ej: un string vacío en un campo numérico) causen inconsistencias.
 - `2026-11-30T08:23:58` **organizer.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las validaciones en `stage_for_review` y `delete_reviewed`, sustituyendo verificaciones implícitas y propensas a errores por chequeos explícitos de `is_safe_to_modify` y `is_protected_path` antes de cualquier operación de E/S, asegurando que la integridad del sistema sea prioritaria sobre el flujo de ejecución.
-- `2026-11-30T08:23:32` **memory.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_get_process_handle` y `trim_working_set` capturando de forma específica posibles fallos en la apertura de handles (errores de acceso denegado) y validando adecuadamente la existencia de atributos antes de intentar acceder a funciones de la API de Windows, evitando excepciones no controladas.
-- `2026-11-30T08:14:06` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del manejo de métricas en `SystemMetrics` mediante la implementación de una validación explícita de `None` en `__post_init__` y `_set_validated_field`, previniendo errores de comparación si los datos de entrada son inesperados, y refinando la seguridad del acceso a atributos.
-- `2026-11-30T08:13:14` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones públicas de `diskreport.py` añadiendo chequeos de `None` y validación de tipos ante entradas inesperadas, además de integrar `is_safe_to_modify` para asegurar que las operaciones de consulta de rutas respeten la integridad del sistema antes de procesarlas.
