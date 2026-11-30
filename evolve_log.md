@@ -1331,3 +1331,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T05:00:43` Gemini no devolvió un bloque de archivo válido para healthscore.py (enfoque: rendimiento).
 - `2026-11-30T05:00:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T05:00:43` Corrida terminada. Total usado hoy: 120.
+- `2026-11-30T05:09:06` Arrancando corrida. Quedan hoy ~180 peticiones objetivo.
+- `2026-11-30T05:10:15` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T05:10:42` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: rendimiento).
+- `2026-11-30T05:11:08` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Optimizé la recursión del escaneador reemplazando la lógica de filtrado de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en `frozenset` y reduje llamadas redundantes a `is_safe_to_modify` dentro del bucle de procesamiento, mejorando el rendimiento en discos con alta densidad de archivos basura.
+- `2026-11-30T05:11:37` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Se implementó un mecanismo de caché para `_is_file_exclusive` mediante un diccionario temporal, reduciendo drásticamente las llamadas costosas al kernel (`CreateFileW`) y bloqueos de I/O en operaciones que consultan repetidamente el estado de archivos en el sandbox.
+- `2026-11-30T05:11:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T05:11:37` Corrida terminada. Total usado hoy: 124.

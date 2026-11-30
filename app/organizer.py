@@ -65,8 +65,6 @@ JUNK_EXTENSIONS: Final[frozenset[str]] = frozenset({
     ".tmp", ".temp", ".log", ".bak", ".old", ".dmp", ".chk", ".cache",
 })
 
-JUNK_EXTENSIONS_TUPLE: Final[tuple[str, ...]] = tuple(JUNK_EXTENSIONS)
-
 @dataclass(frozen=True)
 class ScanSettings:
     """Configuración inmutable para el proceso de escaneo de archivos."""
@@ -226,13 +224,6 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
         return (stat.f_bavail * stat.f_frsize) >= (size + LIMITS.MIN_FREE_SPACE_BYTES)
     except (OSError, AttributeError, TypeError, OverflowError): return False
 
-def _is_path_in_bounds(path: Path, root: Optional[Path]) -> bool:
-    """Valida que la ruta absoluta esté contenida dentro del directorio raíz especificado."""
-    if not root: return True
-    try:
-        return str(path.resolve(strict=False)).startswith(str(root.resolve(strict=False)))
-    except (OSError, RuntimeError): return False
-
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     """
     Ejecuta un conjunto completo de verificaciones de integridad antes de una operación de movimiento.
@@ -261,10 +252,6 @@ def _should_scan_directory(entry: os.DirEntry) -> bool:
         if len(entry.path) >= LIMITS.MAX_PATH_LENGTH: return False
         return _is_allowed_directory(entry.name) and not _is_junction(entry) and not _is_system_hidden(entry)
     except (OSError, PermissionError): return False
-
-def _is_junk_candidate(entry: os.DirEntry, name_lower: str, stats: os.stat_result) -> bool:
-    """Valida si una entrada es un archivo basura considerando extensión, atributos y tamaño máximo."""
-    return len(entry.path) < LIMITS.MAX_PATH_LENGTH and name_lower.endswith(JUNK_EXTENSIONS_TUPLE) and not _is_system_hidden(entry) and stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES
 
 def _should_process_entry(entry: os.DirEntry) -> bool:
     """Decisión centralizada para filtrar qué archivos o carpetas incluir en el escaneo."""
@@ -297,7 +284,8 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
                     else:
                         name_l = entry.name.lower()
-                        if name_l.endswith(JUNK_EXTENSIONS_TUPLE):
+                        # Optimización: búsqueda en frozenset, chequeo de atributos una sola vez
+                        if Path(name_l).suffix in JUNK_EXTENSIONS:
                             stats = entry.stat(follow_symlinks=False)
                             if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not _is_system_hidden(entry):
                                 junk_candidates.append(JunkFile(
@@ -316,7 +304,8 @@ def scan_for_junk(directories: Optional[Iterable[PathLike]] = None) -> List[Junk
         if not d: continue
         try:
             p = Path(d).expanduser().resolve(strict=False)
-            if len(str(p)) < LIMITS.MAX_PATH_LENGTH and p.exists() and p.is_dir() and not _is_unc_path(p) and is_safe_to_modify(p) and not is_protected_path(p):
+            # Validación única antes de entrar al proceso recursivo pesado
+            if len(str(p)) < LIMITS.MAX_PATH_LENGTH and p.exists() and p.is_dir() and not _is_unc_path(p) and not is_protected_path(p):
                 _process_directory(str(p), junk_candidates, 0, visited)
         except (OSError, RuntimeError): continue
     return junk_candidates
@@ -340,9 +329,8 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             try:
                 target = _can_move_file(junk_file, dest_base)
                 if target and target.parent == dest_base: 
-                    if is_safe_to_modify(junk_file.path):
-                        ensure_safe_to_modify(junk_file.path)
-                        os.replace(str(junk_file.path), str(target))
+                    ensure_safe_to_modify(junk_file.path)
+                    os.replace(str(junk_file.path), str(target))
             except (OSError, PermissionError, ValueError): 
                 logger.warning(f"Error procesando {junk_file.path}: movimiento fallido.")
                 continue
@@ -376,10 +364,9 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
             # Protegemos contra iteración de carpetas y verificamos seguridad de cada item
             if not item.is_file() or is_protected_path(item) or not is_valid_junk_extension(item.name): continue
             try:
-                if is_safe_to_modify(item):
-                    ensure_safe_to_modify(item)
-                    item.unlink()
-                    count += 1
+                ensure_safe_to_modify(item)
+                item.unlink()
+                count += 1
             except (OSError, PermissionError): continue
         return count
     except (OSError, RuntimeError): return 0

@@ -100,6 +100,7 @@ _MANIFEST_CACHE: Dict[Path, Tuple[List[QuarantineItem], float, int]] = {}
 _HASH_CACHE: Dict[Tuple[int, int, float, float], Tuple[str, float]] = {}
 _WIN_ATTR_CACHE: Dict[str, Tuple[int, float]] = {}
 _INODE_USE_CACHE: Dict[Tuple[int, int], Tuple[bool, float]] = {}
+_EXCLUSIVITY_CACHE: Dict[Tuple[int, int], Tuple[bool, float]] = {}
 
 WINDOWS_RESERVED_NAMES: Set[str] = {
     "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", 
@@ -234,22 +235,34 @@ def _is_filesystem_read_only(path: Path) -> bool:
 
 @retry_io
 def _is_file_exclusive(path: Path) -> bool:
-    """Verifica si el archivo está libre de bloqueos mediante intento de apertura exclusiva."""
+    """Verifica si el archivo está libre de bloqueos mediante intento de apertura exclusiva con caché."""
     if path is None or not path.exists():
         return False
     
     try:
         st = path.stat()
-        if st.st_nlink > 1: return False
-        if os.name == 'nt':
+        key = (st.st_dev, st.st_ino)
+        now = time.monotonic()
+        
+        cached = _EXCLUSIVITY_CACHE.get(key)
+        if cached and (now - cached[1] < 1.0):
+            return cached[0]
+            
+        is_exclusive = False
+        if st.st_nlink > 1:
+            is_exclusive = False
+        elif os.name == 'nt':
             handle = ctypes.windll.kernel32.CreateFileW(str(path), 0x80000000, 0, None, 3, 0x00000080, None)
-            if handle == -1: return False
-            ctypes.windll.kernel32.CloseHandle(handle)
-            return True
+            if handle != -1:
+                ctypes.windll.kernel32.CloseHandle(handle)
+                is_exclusive = True
         else:
             fd = os.open(path, os.O_RDONLY | os.O_EXCL)
             os.close(fd)
-            return True
+            is_exclusive = True
+            
+        _EXCLUSIVITY_CACHE[key] = (is_exclusive, now)
+        return is_exclusive
     except (OSError, PermissionError):
         return False
 

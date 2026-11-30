@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **201** (39.9% de aceptación)
-- Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 75
+- Mejoras aceptadas: **200** (39.7% de aceptación)
+- Rechazadas por tests: 11
+- Rechazadas por guardia de seguridad: 76
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 200
+- Sin respuesta de la IA (error o límite): 201
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 11 | 1 | 2 | 0 | 20 |
+| 2026-11-28 | 8 | 0 | 2 | 0 | 20 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 47 | 3 | 19 | 5 | 46 |
+| 2026-11-30 | 49 | 3 | 20 | 5 | 47 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **53**
-- seguridad defensiva: **44**
+- seguridad defensiva: **43**
 - manejo de errores y validación de entradas: **37**
-- robustez ante casos límite: **35**
-- rendimiento: **32**
+- rendimiento: **34**
+- robustez ante casos límite: **33**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **21**
-- `settings.py`: **19**
+- `quarantine.py`: **20**
+- `assistant.py`: **20**
 - `diskreport.py`: **19**
-- `quarantine.py`: **19**
-- `scanner.py`: **18**
+- `settings.py`: **18**
 - `duplicates.py`: **17**
+- `scanner.py`: **17**
 - `startup.py`: **15**
 - `safety.py`: **15**
 - `healthscore.py`: **14**
 - `memory.py`: **14**
-- `organizer.py`: **12**
+- `organizer.py`: **13**
 - `branding.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T05:11:37` **quarantine.py** (rendimiento): Se implementó un mecanismo de caché para `_is_file_exclusive` mediante un diccionario temporal, reduciendo drásticamente las llamadas costosas al kernel (`CreateFileW`) y bloqueos de I/O en operaciones que consultan repetidamente el estado de archivos en el sandbox.
+- `2026-11-30T05:11:08` **organizer.py** (rendimiento): Optimizé la recursión del escaneador reemplazando la lógica de filtrado de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en `frozenset` y reduje llamadas redundantes a `is_safe_to_modify` dentro del bucle de procesamiento, mejorando el rendimiento en discos con alta densidad de archivos basura.
 - `2026-11-30T05:00:34` **duplicates.py** (rendimiento): Se implementó un mecanismo de pre-filtrado mediante el uso de `os.stat` antes de llamar a `is_file_locked` en `group_by_size`, evitando llamadas costosas y redundantes a `open()` en archivos que no cumplen los criterios iniciales.
 - `2026-11-30T04:50:40` **branding.py** (rendimiento): Optimicé el cálculo de coordenadas de los polígonos del escudo reemplazando la generación recursiva de tuplas por una operación vectorial directa, reduciendo la presión sobre el recolector de basura y mejorando el rendimiento en renderizados frecuentes.
 - `2026-11-30T04:50:20` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` y el acceso a criterios de salud mediante la eliminación de la recreación de tuplas en el loop principal, utilizando el mapa `_CRITERIOS_MAP_IMMUTABLE` precalculado para evitar iteraciones innecesarias y mejorar la velocidad de respuesta al consultar el estado del sistema.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T04:19:28` **diskreport.py** (legibilidad y documentación): Se mejora la legibilidad y mantenibilidad de `diskreport.py` mediante la adición de docstrings técnicos detallados en funciones clave, la clarificación de tipos en estructuras complejas y la estandarización de la terminología en los comentarios, facilitando la comprensión del flujo de datos sin alterar la lógica.
 - `2026-11-30T04:19:01` **browser.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `browser.py` documentando los métodos de la clase `DirectoryScanner` y `_is_target_valid` para clarificar las políticas de seguridad y navegación recursiva aplicadas.
 - `2026-11-30T04:18:35` **branding.py** (legibilidad y documentación): Documenté con docstrings detalladas las funciones internas de renderizado y transformé constantes mágicas relacionadas con el escalado del logo en miembros de una clase `ShieldGeometry` para mejorar la mantenibilidad y claridad del código.
-- `2026-11-30T04:09:37` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo type hints faltantes en funciones clave y documentando explícitamente los contratos de seguridad de los decoradores `_ensure_query_is_safe` y `_ensure_handler_is_safe`, facilitando la auditoría del flujo de datos.
-- `2026-11-30T04:09:11` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` y `_process_folder_entry` para manejar explícitamente valores nulos (`None`) o inesperados provenientes del sistema, evitando excepciones no controladas durante el procesamiento de datos del registro y directorios.
