@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 83
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 201
+- Sin respuesta de la IA (error o límite): 203
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 115 | 6 | 43 | 7 | 113 |
-| 2026-11-30 | 77 | 6 | 40 | 9 | 88 |
+| 2026-11-29 | 112 | 6 | 42 | 7 | 113 |
+| 2026-11-30 | 78 | 6 | 41 | 9 | 90 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **51**
 - seguridad defensiva: **41**
 - manejo de errores y validación de entradas: **36**
-- robustez ante casos límite: **35**
-- rendimiento: **29**
+- robustez ante casos límite: **32**
+- rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **20**
-- `quarantine.py`: **19**
 - `diskreport.py`: **18**
+- `quarantine.py`: **18**
 - `scanner.py`: **17**
-- `memory.py`: **16**
 - `settings.py`: **16**
 - `duplicates.py`: **16**
 - `safety.py`: **15**
+- `memory.py`: **15**
 - `startup.py`: **14**
 - `healthscore.py`: **13**
-- `organizer.py`: **12**
-- `branding.py`: **9**
+- `organizer.py`: **11**
+- `branding.py`: **10**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T09:24:42` **branding.py** (rendimiento): Se optimizó el cálculo de la variable `poly` en `draw_logo` eliminando la creación iterativa de una tupla mediante una comprensión de generador dentro de un loop, utilizando una operación vectorial más eficiente con `zip` y `itertools.cycle` para evitar el módulo (`%`) en cada iteración.
 - `2026-11-30T09:14:29` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación y la legibilidad de la clase `Scanner` y sus métodos auxiliares mediante docstrings más precisos y la aclaración de las responsabilidades de cada método de filtrado, garantizando que la lógica de seguridad sea evidente para futuros desarrolladores.
 - `2026-11-30T09:06:06` **safety.py** (legibilidad y documentación): He mejorado la legibilidad del pipeline de seguridad añadiendo *docstrings* técnicos en las funciones críticas de validación y estructurando la lógica de `_execute_safety_pipeline` para que sea más evidente el orden de las comprobaciones (sintaxis -> alto nivel -> estructural -> permisos), facilitando su mantenimiento futuro.
 - `2026-11-30T09:05:00` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints explícitos, docstrings estructurados que clarifican los propósitos de seguridad de los métodos de validación, y una organización más coherente de las constantes para facilitar el mantenimiento del sandbox.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T08:23:32` **memory.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_get_process_handle` y `trim_working_set` capturando de forma específica posibles fallos en la apertura de handles (errores de acceso denegado) y validando adecuadamente la existencia de atributos antes de intentar acceder a funciones de la API de Windows, evitando excepciones no controladas.
 - `2026-11-30T08:14:06` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del manejo de métricas en `SystemMetrics` mediante la implementación de una validación explícita de `None` en `__post_init__` y `_set_validated_field`, previniendo errores de comparación si los datos de entrada son inesperados, y refinando la seguridad del acceso a atributos.
 - `2026-11-30T08:13:14` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones públicas de `diskreport.py` añadiendo chequeos de `None` y validación de tipos ante entradas inesperadas, además de integrar `is_safe_to_modify` para asegurar que las operaciones de consulta de rutas respeten la integridad del sistema antes de procesarlas.
-- `2026-11-30T08:05:03` **browser.py** (manejo de errores y validación de entradas): Mejoré la robustez de `DirectoryScanner._process_entry` al añadir una verificación explícita contra `None` para `entry.path` y `entry.name` antes de cualquier operación, garantizando que el escaneo no falle ante entradas malformadas del sistema de archivos.

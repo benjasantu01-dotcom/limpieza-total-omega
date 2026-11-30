@@ -561,3 +561,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T09:15:46` ➖ Sin cambios en assistant.py (enfoque: rendimiento). Motivo: Se optimizó el acceso a `_CRITERIOS_SALUD` reemplazando la lógica de filtrado dinámica por un `frozendict` o, en este caso, utilizando un `frozenset` de claves y un mapeo precalculado inmutable, eliminando iteraciones innecesarias sobre la lista completa de criterios en cada evaluación y mejorando el rendimiento del `lru_cache` al usar tuplas inmutables como llaves.
 - `2026-11-30T09:15:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T09:15:46` Corrida terminada. Total usado hoy: 220.
+- `2026-11-30T09:24:08` Arrancando corrida. Quedan hoy ~80 peticiones objetivo.
+- `2026-11-30T09:24:42` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Se optimizó el cálculo de la variable `poly` en `draw_logo` eliminando la creación iterativa de una tupla mediante una comprensión de generador dentro de un loop, utilizando una operación vectorial más eficiente con `zip` y `itertools.cycle` para evitar el módulo (`%`) en cada iteración.
+- `2026-11-30T09:25:08` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T09:25:34` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: rendimiento).
+- `2026-11-30T09:25:42` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
+- `2026-11-30T09:25:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T09:25:42` Corrida terminada. Total usado hoy: 224.
