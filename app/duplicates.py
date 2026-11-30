@@ -126,7 +126,7 @@ def _is_valid_candidate(path: Path) -> bool:
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """Calcula el SHA256 completo del archivo con manejo de errores de acceso."""
     if path in _full_hash_cache: return _full_hash_cache[path]
-    if not _is_valid_candidate(path) or is_file_locked(path): return None
+    if not path.exists() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
         hasher = hashlib.sha256()
@@ -142,7 +142,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """Calcula un hash (SHA256) de los primeros 64KB con manejo de errores."""
     if path in _partial_cache: return _partial_cache[path]
-    if not _is_valid_candidate(path) or is_file_locked(path): return None
+    if not path.exists() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
         with open(path, "rb") as f:

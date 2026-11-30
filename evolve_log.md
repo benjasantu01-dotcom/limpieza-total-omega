@@ -1356,3 +1356,11 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-11-30T05:32:20` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-11-30T05:32:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T05:32:20` Corrida terminada. Total usado hoy: 132.
+- `2026-11-30T05:39:42` Arrancando corrida. Quedan hoy ~168 peticiones objetivo.
+- `2026-11-30T05:40:10` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: robustez ante casos límite).
+- `2026-11-30T05:40:35` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se ha añadido un chequeo de integridad en `_collect_candidates` para manejar la posibilidad de que un archivo sea borrado por otro proceso entre la etapa de listado y la de lectura, mejorando la robustez ante la concurrencia.
+- `2026-11-30T05:41:03` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se reforzó la robustez del cálculo frente a posibles fallos del `Pipeline` introduciendo un control de estado previo en `_generate_pipeline_data`, asegurando que si un `scorer` o `msg_factory` falla inesperadamente, el proceso continúe y no interrumpa la generación del informe completo.
+- `2026-11-30T05:41:04` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-11-30T05:42:02` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-11-30T05:42:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T05:42:02` Corrida terminada. Total usado hoy: 136.

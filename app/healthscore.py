@@ -355,17 +355,24 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
     """Generador secuencial que ejecuta cada nodo del pipeline y calcula contribuciones."""
     for entry in PIPELINE_DEFINITIONS:
         try:
+            # Pre-validación del estado para evitar propagación de errores
+            if not metrics.is_finite: break
+            
             ratio: NormalizedRatio = entry.scorer(metrics)
-            if not _is_finite_numeric(ratio):
-                continue
+            if not _is_finite_numeric(ratio): continue
+            
             contribution: ScoreContribution = int(ratio * entry.weight)
             
-            recs: RecommendationList = [
-                msg for rule in entry.rules 
-                if rule.is_triggered(metrics, ratio) and (msg := rule.msg_factory(metrics))
-            ]
+            recs: RecommendationList = []
+            for rule in entry.rules:
+                try:
+                    if rule.is_triggered(metrics, ratio):
+                        msg = rule.msg_factory(metrics)
+                        if msg: recs.append(msg)
+                except Exception: continue
+            
             yield entry, contribution, recs
-        except (ValueError, TypeError, ZeroDivisionError):
+        except Exception:
             continue
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
