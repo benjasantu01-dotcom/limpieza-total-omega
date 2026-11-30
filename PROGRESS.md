@@ -6,36 +6,36 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **204** (40.5% de aceptación)
+- Mejoras aceptadas: **206** (40.9% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 79
+- Rechazadas por guardia de seguridad: 80
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 192
+- Sin respuesta de la IA (error o límite): 189
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-28 | 40 | 3 | 15 | 3 | 53 |
+| 2026-11-28 | 40 | 3 | 15 | 3 | 49 |
 | 2026-11-29 | 143 | 8 | 54 | 11 | 134 |
-| 2026-11-30 | 21 | 0 | 10 | 4 | 5 |
+| 2026-11-30 | 23 | 0 | 11 | 4 | 6 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **52**
 - robustez ante casos límite: **40**
 - manejo de errores y validación de entradas: **39**
-- seguridad defensiva: **37**
+- seguridad defensiva: **39**
 - rendimiento: **36**
 
 ## Mejoras aceptadas por archivo
 
+- `diskreport.py`: **22**
 - `assistant.py`: **21**
-- `diskreport.py`: **21**
 - `quarantine.py`: **20**
 - `settings.py`: **19**
+- `duplicates.py`: **18**
 - `scanner.py`: **17**
-- `duplicates.py`: **17**
 - `safety.py`: **16**
 - `healthscore.py`: **15**
 - `memory.py`: **15**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T01:46:45` **duplicates.py** (seguridad defensiva): Se ha mejorado la robustez de `_safe_path_check` agregando una validación adicional mediante `path.is_absolute()` y evitando la resolución (`resolve()`) prematura en rutas que podrían estar en unidades de red no mapeadas o bloqueadas, asegurando que el chequeo de seguridad sea más defensivo frente a excepciones inesperadas de E/S.
+- `2026-11-30T01:46:37` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad de `walk_files` y `_safe_stat` al añadir una validación explícita mediante `is_protected_path` antes de cualquier operación de I/O, previniendo el acceso accidental a rutas sensibles incluso si `is_safe_to_modify` fuera puenteado o malinterpretado.
 - `2026-11-30T01:36:55` **assistant.py** (seguridad defensiva): Se endureció la validación de seguridad en `SystemContext` agregando una verificación explícita para prevenir la inyección de tipos en `_apply_updates` y evitando que el acceso a atributos internos pueda retornar tipos peligrosos (como `list` o `dict` no esperados), fortaleciendo el aislamiento entre el estado interno y la ingesta de datos externos.
 - `2026-11-30T01:36:00` **settings.py** (robustez ante casos límite): Se introdujo una validación robusta para detectar rutas inexistentes o inaccesibles dentro de `settings_path`, asegurando que `SETTINGS_DIR` se cree solo si la ruta de configuración personalizada es válida y segura, evitando posibles errores de I/O en entornos con permisos restringidos o sistemas de archivos de solo lectura.
 - `2026-11-30T01:35:30` **scanner.py** (robustez ante casos límite): Se ha añadido un chequeo de `is_protected_path` (a través de `_cached_is_protected`) en la lógica de resolución de directorios dentro de `Scanner._handle_directory`, garantizando que, ante cualquier race condition durante el escaneo, no se añadan al stack de recorrido rutas que hayan pasado a estar protegidas o sean inválidas.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T00:55:25` **safety.py** (rendimiento): Optimicé el rendimiento de `_get_file_id` y `is_protected_path` eliminando llamadas redundantes a `Path.resolve()` y normalizaciones costosas, utilizando en su lugar el caché centralizado ya existente para evitar re-cálculos pesados en cada iteración del bucle principal.
 - `2026-11-30T00:45:38` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` reemplazando la lectura innecesaria de directorios mediante `os.scandir` por un set lookup, y mejoré la eficiencia de `_get_sha256` evitando llamadas redundantes a `time.monotonic()` cuando el caché ya es válido.
 - `2026-11-30T00:44:27` **memory.py** (rendimiento): Optimicé el iterador de procesos (`_iter_process_memory`) para evitar llamadas innecesarias a la API cuando el PID es inválido o crítico, y pre-calculé el tamaño del buffer de nombres de procesos fuera del bucle para reducir la carga de asignación de memoria.
-- `2026-11-30T00:34:44` **duplicates.py** (rendimiento): Se optimizó el proceso de recolección de candidatos en `_collect_candidates` integrando el filtrado por `is_file()` y `stat().st_size` directamente dentro del iterador `os.scandir` para reducir el número de llamadas a sistema innecesarias por archivo.
-- `2026-11-30T00:34:19` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `largest_folders` evitando llamadas redundantes a `Path` y `resolve()` mediante el uso de `os.path.join` y `os.scandir` sobre objetos `DirEntry`, reduciendo significativamente la creación de objetos innecesarios y la latencia de I/O en árboles de directorios profundos.

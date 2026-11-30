@@ -933,3 +933,10 @@ assert not True
 - `2026-11-30T01:36:55` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se endureció la validación de seguridad en `SystemContext` agregando una verificación explícita para prevenir la inyección de tipos en `_apply_updates` y evitando que el acceso a atributos internos pueda retornar tipos peligrosos (como `list` o `dict` no esperados), fortaleciendo el aislamiento entre el estado interno y la ingesta de datos externos.
 - `2026-11-30T01:36:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T01:36:55` Corrida terminada. Total usado hoy: 40.
+- `2026-11-30T01:45:13` Arrancando corrida. Quedan hoy ~260 peticiones objetivo.
+- `2026-11-30T01:45:47` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-11-30T01:46:11` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-11-30T01:46:37` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se reforzó la seguridad de `walk_files` y `_safe_stat` al añadir una validación explícita mediante `is_protected_path` antes de cualquier operación de I/O, previniendo el acceso accidental a rutas sensibles incluso si `is_safe_to_modify` fuera puenteado o malinterpretado.
+- `2026-11-30T01:46:45` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Se ha mejorado la robustez de `_safe_path_check` agregando una validación adicional mediante `path.is_absolute()` y evitando la resolución (`resolve()`) prematura en rutas que podrían estar en unidades de red no mapeadas o bloqueadas, asegurando que el chequeo de seguridad sea más defensivo frente a excepciones inesperadas de E/S.
+- `2026-11-30T01:46:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T01:46:45` Corrida terminada. Total usado hoy: 44.

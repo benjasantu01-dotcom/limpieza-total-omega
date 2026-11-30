@@ -109,14 +109,14 @@ def _safe_path_check(path: Path) -> bool:
     Valida la integridad de la ruta: longitud, permisos de escritura, 
     protección del sistema y ausencia de puntos de reparse (junctions).
     """
-    if not isinstance(path, Path): return False
+    if not isinstance(path, Path) or not path.is_absolute(): return False
     try:
-        resolved_path = path.resolve()
-        return (len(str(resolved_path)) < MAX_PATH_LENGTH and 
-                resolved_path.exists() and
-                is_safe_to_modify(resolved_path) and 
-                not is_protected_path(resolved_path) and 
-                not is_junction(resolved_path))
+        path_str = str(path)
+        return (len(path_str) < MAX_PATH_LENGTH and 
+                path.exists() and
+                is_safe_to_modify(path) and 
+                not is_protected_path(path) and 
+                not is_junction(path))
     except Exception:
         return False
 
@@ -183,8 +183,8 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     for d in directories:
         if d:
             try:
-                queue.append((Path(d), 0))
-            except (TypeError, ValueError):
+                queue.append((Path(d).resolve(), 0))
+            except (TypeError, ValueError, OSError):
                 continue
     
     while queue:

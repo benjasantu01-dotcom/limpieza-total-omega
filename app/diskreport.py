@@ -69,7 +69,7 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
     """Obtiene metadatos de archivo verificando permisos y seguridad."""
     try:
         p = Path(path).resolve()
-        if is_protected_path(p) or not is_safe_to_modify(p) or not p.exists():
+        if is_protected_path(p) or not p.exists():
             return None
         return p.lstat()
     except (OSError, PermissionError, FileNotFoundError, TypeError):
@@ -174,7 +174,7 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
         path = target.resolve(strict=True)
         if not path.is_dir() or _is_unc_path(path):
             return None
-        if is_protected_path(path) or not is_safe_to_modify(path):
+        if is_protected_path(path):
             return None
         return path
     except (OSError, RuntimeError, PermissionError, TypeError, ValueError):
@@ -273,7 +273,7 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     try:
         if not mount: return None
         p = Path(mount).resolve()
-        if not p.is_dir() or _is_unc_path(p):
+        if not p.is_dir() or _is_unc_path(p) or is_protected_path(p):
             return None
         usage = shutil.disk_usage(p)
         return DriveUsage(str(p), usage.total, usage.used, usage.free)
@@ -323,7 +323,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
                                     path = Path(entry.path)
-                                    if skip_protected and (is_protected_path(path) or not is_safe_to_modify(path)):
+                                    if skip_protected and is_protected_path(path):
                                         continue
                                     visited_inodes.add(inode)
                                     stack.append(entry.path)
