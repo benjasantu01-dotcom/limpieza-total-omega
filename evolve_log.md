@@ -1438,3 +1438,36 @@ FAILED evolve/tests/test_modules.py::test_low_disk_produces_a_specific_recommend
 - `2026-11-30T06:33:17` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se ha implementado `_validate_symlink_loop_and_traversal` para detectar recursión infinita en enlaces simbólicos mediante la comparación de las rutas finales normalizadas antes de realizar cualquier operación de E/S, reforzando la defensa contra ataques de path traversal a través de reparse points.
 - `2026-11-30T06:33:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T06:33:17` Corrida terminada. Total usado hoy: 156.
+- `2026-11-30T06:40:59` Arrancando corrida. Quedan hoy ~144 peticiones objetivo.
+- `2026-11-30T06:41:29` ✅ Mejora aceptada en scanner.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `scanner.py` implementando una validación estricta de "path traversal" en `process_entry` y `scan_directory` para asegurar que, bajo ninguna circunstancia, el escaneo pueda seguir un vínculo simbólico o unión que escape del `base_root` original, comparando explícitamente las rutas normalizadas.
+- `2026-11-30T06:42:08` Tests FALLARON:
+```
+test_assistant.py::test_update_applies_partial_changes - AssertionError: no debe perder lo que no se tocó
+assert 'oscuro' == 'claro'
+  
+  - claro
+  + oscuro
+FAILED evolve/tests/test_assistant.py::test_get_reads_a_single_value - AssertionError: assert 15 == 33
+ +  where 15 = <function get at 0x7264ea552200>('top_procesos', PosixPath('/tmp/pytest-of-runner/pytest-2/test_get_reads_a_single_value0'))
+ +    where <function get at 0x7264ea552200> = settings.get
+FAILED evolve/tests/test_assistant.py::test_config_key_is_used_when_there_is_no_env_var - AssertionError: assert '' == 'del-archivo'
+  
+  - del-archivo
+FAILED evolve/tests/test_assistant.py::test_enabled_requires_both_the_switch_and_a_key - AssertionError: assert False is True
+ +  where False = <function assistant_enabled at 0x7264ea552340>(PosixPath('/tmp/pytest-of-runner/pytest-2/test_enabled_requires_both_the0'))
+ +    where <function assistant_enabled at 0x7264ea552340> = settings.assistant_enabled
+FAILED evolve/tests/test_assistant.py::test_describe_never_prints_the_key - AssertionError: assert 'archivo de configuración' in 'Configuración actual\n\n  Archivo: /tmp/pytest-of-runner/pytest-2/test_describe_never_prints_the0/config.json\n\n  Ap...is en paralelo: sí\n\n  Asistente IA\n    Activado: no\n    Clave: no configurada\n    Modelo: gemini-3.1-flash-lite\n'
+FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_says_no - AssertionError: assert 'no autorizó' in ''
+8 failed, 291 passed in 6.19s
+
+```
+- `2026-11-30T06:42:08` ❌ Mejora descartada en settings.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad defensiva al limitar la lectura de archivos de configuración mediante `os.open` con flags restrictivos y `os.fstat` para verificar integridad antes de cargar cualquier contenido, previniendo ataques de lectura por condiciones de carrera (TOCTOU).
+- `2026-11-30T06:42:35` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: seguridad defensiva).
+- `2026-11-30T06:42:36` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T06:42:36` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-11-30T06:42:56` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T06:42:56` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-11-30T06:43:26` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-11-30T06:43:26` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-11-30T06:43:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T06:43:26` Corrida terminada. Total usado hoy: 160.

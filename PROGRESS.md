@@ -6,23 +6,23 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **203** (40.3% de aceptación)
-- Rechazadas por tests: 12
+- Mejoras aceptadas: **204** (40.5% de aceptación)
+- Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 186
+- Sin respuesta de la IA (error o límite): 184
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 143 | 8 | 54 | 11 | 132 |
-| 2026-11-30 | 60 | 4 | 31 | 7 | 54 |
+| 2026-11-29 | 143 | 8 | 54 | 11 | 128 |
+| 2026-11-30 | 61 | 5 | 31 | 7 | 56 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **53**
-- seguridad defensiva: **40**
+- seguridad defensiva: **41**
 - manejo de errores y validación de entradas: **37**
 - robustez ante casos límite: **37**
 - rendimiento: **36**
@@ -33,8 +33,8 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **21**
 - `diskreport.py`: **19**
 - `duplicates.py`: **18**
+- `scanner.py`: **18**
 - `safety.py`: **17**
-- `scanner.py`: **17**
 - `settings.py`: **17**
 - `healthscore.py`: **14**
 - `startup.py`: **14**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T06:41:29` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `scanner.py` implementando una validación estricta de "path traversal" en `process_entry` y `scan_directory` para asegurar que, bajo ninguna circunstancia, el escaneo pueda seguir un vínculo simbólico o unión que escape del `base_root` original, comparando explícitamente las rutas normalizadas.
 - `2026-11-30T06:33:17` **safety.py** (seguridad defensiva): Se ha implementado `_validate_symlink_loop_and_traversal` para detectar recursión infinita en enlaces simbólicos mediante la comparación de las rutas finales normalizadas antes de realizar cualquier operación de E/S, reforzando la defensa contra ataques de path traversal a través de reparse points.
 - `2026-11-30T06:32:04` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_atomic_isolate_file` incorporando un chequeo explícito de "time-of-check to time-of-use" (TOCTOU) justo antes de mover el archivo al sandbox, asegurando que la ruta destino no haya sido comprometida por una colisión o un enlace simbólico creado durante la ejecución de la lógica de preparación.
 - `2026-11-30T06:23:03` **memory.py** (seguridad defensiva): Mejoré la seguridad en `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` sobre la ruta del ejecutable antes de intentar cualquier operación, asegurando que el proceso no resida en directorios sensibles del sistema ni en ubicaciones restringidas, alineado con el enfoque de seguridad defensiva.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T05:11:37` **quarantine.py** (rendimiento): Se implementó un mecanismo de caché para `_is_file_exclusive` mediante un diccionario temporal, reduciendo drásticamente las llamadas costosas al kernel (`CreateFileW`) y bloqueos de I/O en operaciones que consultan repetidamente el estado de archivos en el sandbox.
 - `2026-11-30T05:11:08` **organizer.py** (rendimiento): Optimizé la recursión del escaneador reemplazando la lógica de filtrado de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en `frozenset` y reduje llamadas redundantes a `is_safe_to_modify` dentro del bucle de procesamiento, mejorando el rendimiento en discos con alta densidad de archivos basura.
 - `2026-11-30T05:00:34` **duplicates.py** (rendimiento): Se implementó un mecanismo de pre-filtrado mediante el uso de `os.stat` antes de llamar a `is_file_locked` en `group_by_size`, evitando llamadas costosas y redundantes a `open()` en archivos que no cumplen los criterios iniciales.
-- `2026-11-30T04:50:40` **branding.py** (rendimiento): Optimicé el cálculo de coordenadas de los polígonos del escudo reemplazando la generación recursiva de tuplas por una operación vectorial directa, reduciendo la presión sobre el recolector de basura y mejorando el rendimiento en renderizados frecuentes.

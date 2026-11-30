@@ -246,7 +246,8 @@ class Scanner:
 
     def _is_inside_base_root(self, entry_path: str) -> bool:
         """Verifica que el elemento escaneado permanezca bajo la jerarquía raíz definida."""
-        return entry_path.startswith(self.root_canonical)
+        norm_entry = _get_canonical_path(entry_path)
+        return bool(norm_entry and norm_entry.startswith(self.root_canonical))
 
     def _has_invalid_name(self, name: str) -> bool:
         """Filtra archivos cuyos nombres contienen caracteres reservados, prohibidos o caracteres invisibles (RTL)."""
@@ -292,14 +293,13 @@ class Scanner:
         """Procesa una entrada de directorio, delegando la acción si es carpeta o aplicando heurísticas si es archivo."""
         try:
             if not entry or self._has_invalid_name(entry.name): return
+            norm_path = _get_canonical_path(entry.path)
+            if not norm_path or not self._is_safe_entry(entry, norm_path): return
+            
             if entry.is_dir(follow_symlinks=False):
-                norm_path = _get_canonical_path(entry.path)
-                if norm_path:
-                    self._handle_directory(entry, stack, depth, visited, norm_path)
+                self._handle_directory(entry, stack, depth, visited, norm_path)
             elif self._is_relevant_extension(entry.name):
-                norm_path = _get_canonical_path(entry.path)
-                if norm_path and self._is_safe_entry(entry, norm_path):
-                    self._run_file_heuristics(Path(entry.path), entry)
+                self._run_file_heuristics(Path(entry.path), entry)
         except (PermissionError, OSError, ValueError, TypeError):
             return
 
