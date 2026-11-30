@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **182** (36.1% de aceptación)
-- Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 86
-- Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 207
+- Mejoras aceptadas: **180** (35.7% de aceptación)
+- Rechazadas por tests: 12
+- Rechazadas por guardia de seguridad: 87
+- Sin cambios (nada sustancial que mejorar): 19
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 65 | 4 | 23 | 6 | 74 |
-| 2026-11-30 | 117 | 7 | 63 | 12 | 133 |
+| 2026-11-29 | 62 | 4 | 23 | 6 | 73 |
+| 2026-11-30 | 118 | 8 | 64 | 13 | 133 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
-- seguridad defensiva: **41**
+- seguridad defensiva: **39**
 - manejo de errores y validación de entradas: **37**
-- rendimiento: **32**
-- robustez ante casos límite: **27**
+- rendimiento: **33**
+- robustez ante casos límite: **26**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **20**
+- `assistant.py`: **19**
 - `quarantine.py`: **18**
 - `diskreport.py`: **17**
 - `duplicates.py`: **16**
+- `safety.py`: **15**
 - `settings.py`: **15**
 - `healthscore.py`: **15**
 - `memory.py`: **15**
-- `safety.py`: **14**
 - `scanner.py`: **14**
-- `startup.py`: **13**
+- `startup.py`: **12**
 - `organizer.py`: **9**
 - `branding.py`: **9**
-- `browser.py`: **7**
+- `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-11-30T14:12:34` **safety.py** (rendimiento): Se ha optimizado `_get_file_id` y `_get_file_attrs` sustituyendo llamadas redundantes a `os.path.exists` y realizando el pre-chequeo de dispositivos solo cuando es estrictamente necesario, reduciendo el número de syscalls durante las validaciones masivas de rutas.
 - `2026-11-30T14:01:52` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` mediante el uso de `ctypes.create_unicode_buffer` una sola vez fuera del bucle y minimizando la conversión de tipos en las iteraciones, reduciendo la presión sobre el recolector de basura durante el escaneo de procesos.
 - `2026-11-30T14:00:15` **healthscore.py** (rendimiento): Optimicé el rendimiento del pipeline eliminando llamadas redundantes a `is_finite_numeric` y reemplazando `getattr` por acceso directo a atributos en `SystemMetrics` dentro de los adaptadores y funciones de cálculo, aprovechando que la clase ya garantiza la validez de los datos mediante `__post_init__` y `__setattr__`.
 - `2026-11-30T13:50:25` **branding.py** (rendimiento): Se introdujo una cache de nivel superior para `get_gradient_segments` mediante `lru_cache` y se optimizó el cálculo de `poly` en `draw_logo` eliminando `itertools.cycle` y el loop innecesario a favor de una comprensión de lista directa con zip, reduciendo el overhead en renderizaciones frecuentes.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T12:59:45` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas de seguridad en `scanner.py` mediante la validación proactiva de parámetros críticos (como `path.name`) en las funciones de escaneo, evitando `AttributeError` o comportamientos inesperados ante rutas malformadas.
 - `2026-11-30T12:59:16` **safety.py** (manejo de errores y validación de entradas): Se introdujo un manejo robusto de excepciones dentro de `_execute_safety_pipeline` capturando específicamente `PermissionError` y `OSError` al realizar operaciones de E/S, evitando que fallos transitorios en el sistema de archivos (como bloqueos de lectura momentáneos) aborten toda la validación sin un mensaje diagnóstico claro.
 - `2026-11-30T12:50:38` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado `quarantine_dir` para capturar excepciones específicas (`PermissionError`, `OSError`) al realizar operaciones de `mkdir` y `unlink` de temporales, sustituyendo capturas genéricas y reforzando la integridad del bucle de limpieza con validación de tipo, previniendo así posibles bloqueos de la aplicación por fallos de I/O no controlados.
-- `2026-11-30T12:40:03` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del manejo de errores en el Pipeline mediante la captura explícita de excepciones en el `msg_factory` y el uso de un validador de tipo más estricto en la entrada del `compute_score`, asegurando que el motor no falle ante datos malformados pero permitiendo que el flujo continúe.

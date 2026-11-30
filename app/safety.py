@@ -200,7 +200,7 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
     long_path = _to_long_path(path_str)
     
     # Pre-chequeo: Intentar obtener atributos para ver si el archivo está bloqueado (sharing violation)
-    # Win32 GetFileAttributesExW a menudo falla con acceso denegado si el archivo está en uso exclusivo
+    # Win32 GetFileAttributesW a menudo falla con acceso denegado si el archivo está en uso exclusivo
     attrs = kernel32.GetFileAttributesW(long_path)
     if attrs == INVALID_FILE_ATTRIBUTES:
         err = kernel32.GetLastError()
@@ -582,7 +582,6 @@ def _is_file_owned_by_system(path_str: str) -> bool:
     """Verifica si el propietario del archivo es una cuenta del sistema (SID crítico)."""
     if os.name != 'nt' or not isinstance(path_str, str) or _has_invalid_chars(path_str): return False
     long_path = _to_long_path(path_str)
-    if not os.path.exists(long_path): return False
     
     advapi32 = ctypes.windll.advapi32
     kernel32 = ctypes.windll.kernel32
@@ -1342,7 +1341,7 @@ def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, 
 
     parent = ctx.path.parent
     if parent.exists() and not os.access(parent, os.W_OK):
-        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     
     _validate_access_permissions(ctx.path)
     

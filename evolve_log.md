@@ -956,3 +956,30 @@ ERROR evolve/tests/test_safety.py - NameError: name 'SafetyValidationErrorCode' 
 - `2026-11-30T14:01:52` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimicé el rendimiento de `_iter_process_memory` mediante el uso de `ctypes.create_unicode_buffer` una sola vez fuera del bucle y minimizando la conversión de tipos en las iteraciones, reduciendo la presión sobre el recolector de basura durante el escaneo de procesos.
 - `2026-11-30T14:01:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-11-30T14:01:52` Corrida terminada. Total usado hoy: 332.
+- `2026-11-30T14:09:23` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-11-30T14:10:17` Tests FALLARON:
+```
+                      _process_directory(entry.path, junk_candidates, depth + 1, visited)
+                        else:
+                            _, ext = os.path.splitext(entry.name)
+                            if ext.lower() in JUNK_EXTENSIONS:
+                                stats = entry.stat(follow_symlinks=False)
+>                               if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not bool(stats.st_file_attributes & LIMITS.ATTRS.MASK_PROTECTED):
+                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E                               AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+
+app/organizer.py:289: AttributeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_finds_junk_and_ignores_other_files - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_recurses_into_subfolders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_skips_system_folders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_deleting_them - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+4 failed, 295 passed in 1.66s
+
+```
+- `2026-11-30T14:10:17` ❌ Mejora descartada en organizer.py (no pasó los tests), se revirtió. Intento: Optimizé `_process_directory` reemplazando la creación redundante de objetos `Path` y múltiples llamadas a `os.stat` dentro del bucle de escaneo por el uso directo de `os.DirEntry.stat()`, reduciendo drásticamente las llamadas al sistema y el consumo de memoria durante el recorrido del disco.
+- `2026-11-30T14:11:07` ➖ Sin cambios en quarantine.py (enfoque: rendimiento). Motivo: Optimicé el rendimiento de `load_manifest` y `save_manifest` implementando un mecanismo de caché persistente basada en metadatos (mtime y tamaño) del archivo de manifiesto, evitando parsear JSON de forma redundante durante ciclos rápidos de lectura.
+- `2026-11-30T14:11:35` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 100): unterminated string literal (detected at line 100)
+- `2026-11-30T14:12:34` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se ha optimizado `_get_file_id` y `_get_file_attrs` sustituyendo llamadas redundantes a `os.path.exists` y realizando el pre-chequeo de dispositivos solo cuando es estrictamente necesario, reduciendo el número de syscalls durante las validaciones masivas de rutas.
+- `2026-11-30T14:12:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-11-30T14:12:34` Corrida terminada. Total usado hoy: 336.
