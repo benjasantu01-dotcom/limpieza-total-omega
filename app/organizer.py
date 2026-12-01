@@ -322,9 +322,11 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
         if not dest_base.exists(): dest_base.mkdir(parents=True, exist_ok=True)
-        if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base): return None
-        if len(str(dest_base)) >= LIMITS.MAX_PATH_LENGTH: return None
         
+        # Validar consistencia de la ruta de destino antes de iterar
+        if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base):
+            return None
+            
         for junk_file in files:
             if not _is_safe_for_disk_op(junk_file, dest_base): continue
             try:
@@ -332,7 +334,8 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                 if target and target.parent == dest_base: 
                     ensure_safe_to_modify(junk_file.path)
                     os.replace(str(junk_file.path), str(target))
-            except (OSError, PermissionError, ValueError, FileNotFoundError): 
+            except (OSError, PermissionError, ValueError, FileNotFoundError) as e:
+                logger.error(f"Error moviendo {junk_file.path}: {e}")
                 continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError): return None
@@ -362,11 +365,16 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
         count = 0
         for item in dest.iterdir():
             try:
-                if not item.is_file() or is_protected_path(item) or not is_valid_junk_extension(item.name): continue
-                if not is_safe_to_modify(item): continue
+                if not item.is_file(): continue
+                # Validación estricta: solo borrar si es seguro y cumple formato de junk
+                if not is_valid_junk_extension(item.name) or is_protected_path(item) or not is_safe_to_modify(item): 
+                    continue
+                
                 ensure_safe_to_modify(item)
                 item.unlink()
                 count += 1
-            except (OSError, PermissionError, FileNotFoundError): continue
+            except (OSError, PermissionError, FileNotFoundError) as e:
+                logger.warning(f"No se pudo eliminar {item}: {e}")
+                continue
         return count
     except (OSError, RuntimeError): return 0

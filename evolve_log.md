@@ -629,3 +629,11 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T06:41:02` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez del manejo de datos en `_generate_pipeline_data` mediante la captura explícita de `AttributeError` y `TypeError` en el acceso a métricas, evitando que la falla de un solo `scorer` interrumpa el cálculo global del puntaje de salud.
 - `2026-12-01T06:41:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T06:41:02` Corrida terminada. Total usado hoy: 160.
+- `2026-12-01T06:49:33` Arrancando corrida. Quedan hoy ~140 peticiones objetivo.
+- `2026-12-01T06:50:37` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-01T06:51:38` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T06:52:13` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `trim_working_set` y el manejo de recursos añadiendo validación explícita para evitar errores de tipo en la conversión de PID y asegurando que las llamadas a la API de Windows se manejen con mayor precaución ante estados inesperados de los handles.
+- `2026-12-01T06:52:44` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `stage_for_review` y `delete_reviewed` reemplazando validaciones implícitas y genéricas por comprobaciones explícitas de estados de error, asegurando que las operaciones de E/S no silencien fallos críticos de acceso ni operen sobre rutas no normalizadas.
+- `2026-12-01T06:53:12` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Se mejora el manejo de errores en `purge_all` y `purge_item` reemplazando los bloques `except` genéricos por capturas específicas, y añadiendo validación de tipo para asegurar que los parámetros de entrada cumplan con las expectativas antes de procesar el sistema de archivos.
+- `2026-12-01T06:53:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T06:53:12` Corrida terminada. Total usado hoy: 164.

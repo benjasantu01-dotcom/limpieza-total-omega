@@ -463,7 +463,8 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     
     try:
         target_pid = int(pid)
-    except (ValueError, TypeError): return False, "El PID debe ser numérico."
+    except (ValueError, TypeError):
+        return False, "El PID debe ser numérico."
     
     if target_pid <= 0 or _is_system_process(target_pid):
         return False, "Proceso no válido o protegido por el sistema."
@@ -484,4 +485,5 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     except Exception:
         return False, "Error interno al ejecutar la operación."
     finally:
-        WindowsAPI.kernel32.CloseHandle(handle)
+        if handle:
+            WindowsAPI.kernel32.CloseHandle(handle)
