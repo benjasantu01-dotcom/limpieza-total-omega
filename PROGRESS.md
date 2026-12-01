@@ -6,32 +6,32 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **180** (35.7% de aceptación)
+- Mejoras aceptadas: **182** (36.1% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 204
+- Sin respuesta de la IA (error o límite): 202
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 55 | 3 | 20 | 6 | 66 |
+| 2026-11-29 | 55 | 3 | 20 | 6 | 62 |
 | 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
-| 2026-12-01 | 2 | 0 | 0 | 0 | 2 |
+| 2026-12-01 | 4 | 0 | 0 | 0 | 4 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
 - manejo de errores y validación de entradas: **37**
+- seguridad defensiva: **34**
 - rendimiento: **33**
 - robustez ante casos límite: **33**
-- seguridad defensiva: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **19**
-- `diskreport.py`: **17**
+- `assistant.py`: **20**
+- `diskreport.py`: **18**
 - `quarantine.py`: **17**
 - `duplicates.py`: **17**
 - `healthscore.py`: **16**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T00:13:32` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `walk_files` y `drive_usage` al prevenir la resolución de rutas mediante `path.resolve()` (que puede seguir enlaces simbólicos o resolver rutas relativas de formas no esperadas por el SO) reemplazándolo por un manejo estricto de las rutas originales, minimizando el riesgo de "Path Traversal" interno y asegurando que las verificaciones de `is_protected_path` se realicen sobre la representación canónica definida explícitamente por el sistema.
+- `2026-12-01T00:12:24` **assistant.py** (seguridad defensiva): Mejoré la seguridad defensiva en `assistant.py` al restringir la construcción de rutas dentro del motor del asistente y fortalecer la validación en `_get_safe_attr`, asegurando que ninguna clave que sea una ruta de sistema pueda ser leída ni siquiera mediante reflexión, protegiendo así la integridad de la configuración.
 - `2026-12-01T00:03:28` **settings.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos de límite en `_is_file_secure_to_read` añadiendo una comprobación explícita para evitar archivos de configuración con longitud cero o desproporcionadamente pequeños que podrían ser residuos de una escritura interrumpida, evitando el procesamiento de JSON inválido.
 - `2026-12-01T00:02:27` **safety.py** (robustez ante casos límite): Se introdujo una comprobación explícita para archivos "sparse" (dispersos) y puntos de montaje de volumen (`mount points`) dentro del pipeline `_validate_preconditions`, garantizando que archivos con asignación de espacio no convencional o redirecciones físicas complejas no sean procesados, mejorando la robustez ante casos límite de sistemas de archivos NTFS.
 - `2026-11-30T14:42:17` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `_iter_process_memory` para asegurar que el cierre del handle ocurra incluso ante excepciones inesperadas durante la inspección de procesos, evitando fugas de recursos del sistema.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T13:50:25` **branding.py** (rendimiento): Se introdujo una cache de nivel superior para `get_gradient_segments` mediante `lru_cache` y se optimizó el cálculo de `poly` en `draw_logo` eliminando `itertools.cycle` y el loop innecesario a favor de una comprensión de lista directa con zip, reduciendo el overhead en renderizaciones frecuentes.
 - `2026-11-30T13:40:23` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de Type Hints explícitos, la normalización de la estructura de las funciones de heurística y la inclusión de docstrings detallados en las funciones de escaneo, facilitando así la legibilidad y el mantenimiento del código bajo el enfoque de "documentación y claridad".
 - `2026-11-30T13:34:17` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_atomic_isolate_file`, extrayendo la lógica de validación de entradas a una función dedicada (`_validate_isolation_inputs`) para reducir la carga cognitiva y mejorar la claridad del flujo principal.
-- `2026-11-30T13:29:24` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `memory.py` refinando el uso de `type hints` y añadiendo docstrings técnicos sobre las restricciones de la API Win32 en `_iter_process_memory` y `_get_process_memory_counters`, facilitando la auditoría de los límites impuestos a la memoria.
-- `2026-11-30T13:20:13` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo docstrings descriptivos con parámetros y retornos en funciones clave y se ha encapsulado el cálculo de inodos en una función privada `_get_file_inode` para mejorar la legibilidad y mantenibilidad del flujo de recolección.

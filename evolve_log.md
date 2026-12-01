@@ -1081,3 +1081,10 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-01T00:03:46` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
 - `2026-12-01T00:03:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T00:03:46` Corrida terminada. Total usado hoy: 4.
+- `2026-12-01T00:11:41` Arrancando corrida. Quedan hoy ~296 peticiones objetivo.
+- `2026-12-01T00:12:24` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `assistant.py` al restringir la construcción de rutas dentro del motor del asistente y fortalecer la validación en `_get_safe_attr`, asegurando que ninguna clave que sea una ruta de sistema pueda ser leída ni siquiera mediante reflexión, protegiendo así la integridad de la configuración.
+- `2026-12-01T00:12:54` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-01T00:13:20` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: seguridad defensiva).
+- `2026-12-01T00:13:32` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se ha mejorado la robustez defensiva de `walk_files` y `drive_usage` al prevenir la resolución de rutas mediante `path.resolve()` (que puede seguir enlaces simbólicos o resolver rutas relativas de formas no esperadas por el SO) reemplazándolo por un manejo estricto de las rutas originales, minimizando el riesgo de "Path Traversal" interno y asegurando que las verificaciones de `is_protected_path` se realicen sobre la representación canónica definida explícitamente por el sistema.
+- `2026-12-01T00:13:32` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T00:13:32` Corrida terminada. Total usado hoy: 8.

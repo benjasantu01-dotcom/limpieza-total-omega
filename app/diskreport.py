@@ -76,7 +76,7 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
     if path is None:
         return None
     try:
-        p = Path(path).resolve()
+        p = Path(path)
         if not is_safe_to_modify(p) or is_protected_path(p) or not p.exists():
             return None
         return p.lstat()
@@ -193,14 +193,13 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
         return None
     try:
         target = Path(directory).expanduser()
-        if not target.exists():
+        if not target.exists() or not target.is_dir():
             return None
-        path = target.resolve(strict=True)
-        if not path.is_dir() or _is_unc_path(path):
+        if _is_unc_path(target):
             return None
-        if not is_safe_to_modify(path) or is_protected_path(path):
+        if not is_safe_to_modify(target) or is_protected_path(target):
             return None
-        return path
+        return target
     except (OSError, RuntimeError, PermissionError, TypeError, ValueError):
         return None
 
@@ -309,7 +308,7 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     """
     try:
         if not mount: return None
-        p = Path(mount).resolve()
+        p = Path(mount)
         if not p.is_dir() or _is_unc_path(p) or not is_safe_to_modify(p) or is_protected_path(p):
             return None
         usage = shutil.disk_usage(p)
@@ -367,10 +366,9 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     stack.append(entry.path)
                         
                         elif entry.is_file(follow_symlinks=False):
-                            if os.path.exists(entry.path):
-                                st = entry.stat(follow_symlinks=False)
-                                if st.st_size >= 0:
-                                    yield Path(entry.path), st.st_size
+                            st = entry.stat(follow_symlinks=False)
+                            if st.st_size >= 0:
+                                yield Path(entry.path), st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):

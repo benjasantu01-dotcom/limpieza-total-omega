@@ -127,6 +127,8 @@ def _is_nan_or_inf(val: Any) -> bool:
 def _is_safe_key(key: str) -> bool:
     """Valida que la clave de métrica no contenga caracteres de inyección."""
     if not isinstance(key, str) or any(c in _FORBIDDEN_CHARS for c in key): return False
+    # Evitar acceso a claves de sistema mediante reflexión
+    if is_protected_path(key): return False
     return key in _VALIDATORS or key in ("grade", "analyzed")
 
 def _check_metric_integrity(val: Any) -> bool:
@@ -182,6 +184,7 @@ def _get_safe_attr(obj: Any, name: str, default: Any = None) -> Any:
         val: Any = getattr(obj, name, default)
         # Reforzamos el chequeo de tipos permitidos para evitar inyección de estructuras
         if not isinstance(val, (int, float, str)): return default
+        # Protección extra: si el valor recuperado es una ruta, bloquear
         if isinstance(val, str) and is_protected_path(val):
             return default
         return val
