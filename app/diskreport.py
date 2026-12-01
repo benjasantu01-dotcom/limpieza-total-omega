@@ -171,7 +171,7 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
     if not directory:
         return None
     try:
-        target = Path(directory).expanduser().resolve()
+        target = Path(directory).resolve()
         if not target.exists() or not target.is_dir():
             return None
         if _is_unc_path(target):
@@ -277,12 +277,12 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     """Retorna métricas de espacio para un punto de montaje dado."""
     try:
         if not mount: return None
-        p = Path(mount).resolve()
+        p = Path(mount).resolve(strict=True)
         if not p.is_dir() or _is_unc_path(p) or not is_safe_to_modify(p) or is_protected_path(p):
             return None
         usage = shutil.disk_usage(p)
         return DriveUsage(str(p), usage.total, usage.used, usage.free)
-    except (OSError, ValueError, TypeError, PermissionError):
+    except (OSError, ValueError, TypeError, PermissionError, RuntimeError):
         return None
 
 
@@ -298,11 +298,12 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     if not isinstance(root_path, Path): 
         return
     
+    root_str = str(root_path)
     visited_inodes: set[Inode] = set()
     stack: List[Path] = [root_path]
     
     try:
-        st = root_path.stat()
+        st = root_path.lstat()
         visited_inodes.add((st.st_dev, st.st_ino))
     except (OSError, PermissionError): return
     
@@ -314,8 +315,9 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_excluded_path(entry.name):
                         continue
                     try:
-                        child_path = Path(entry.path).resolve()
-                        if not str(child_path).startswith(str(root_path)):
+                        child_path = Path(entry.path)
+                        # Validar contención lógica frente a symbolic links engañosos
+                        if not str(child_path.resolve()).startswith(root_str):
                             continue
 
                         if entry.is_dir(follow_symlinks=False):
@@ -330,12 +332,9 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     stack.append(child_path)
                         
                         elif entry.is_file(follow_symlinks=False):
-                            try:
-                                st = entry.stat(follow_symlinks=False)
-                                if st.st_size >= 0:
-                                    yield child_path, st.st_size
-                            except (OSError, PermissionError):
-                                continue
+                            st = entry.stat(follow_symlinks=False)
+                            if st.st_size >= 0:
+                                yield child_path, st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):

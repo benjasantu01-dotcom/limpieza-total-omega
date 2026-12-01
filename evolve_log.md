@@ -1184,3 +1184,36 @@ FAILED evolve/tests/test_modules.py::test_summarize_includes_the_safety_note - A
 - `2026-12-01T13:29:56` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_extract_text_from_gemini_json` implementando una validación explícita de `_FORBIDDEN_CHARS` en el texto recibido de la API, asegurando que cualquier respuesta maliciosa (incluso si pasa los filtros de formato) sea rechazada antes de ser mostrada al usuario.
 - `2026-12-01T13:29:56` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T13:29:56` Corrida terminada. Total usado hoy: 320.
+- `2026-12-01T13:38:01` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-01T13:38:05` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T13:38:42` Tests FALLARON:
+```
+........................................................................ [ 24%]
+.........................F.............................................. [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 96%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+______________________ test_save_logo_svg_writes_the_file ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-1/test_save_logo_svg_writes_the_0')
+
+    def test_save_logo_svg_writes_the_file(tmp_path):
+        destino = branding.save_logo_svg(tmp_path / "iconos" / "logo.svg")
+>       assert destino.is_file()
+               ^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'is_file'
+
+evolve/tests/test_modules.py:92: AttributeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_save_logo_svg_writes_the_file - AttributeError: 'NoneType' object has no attribute 'is_file'
+1 failed, 298 passed in 1.65s
+
+```
+- `2026-12-01T13:38:42` ❌ Mejora descartada en branding.py (no pasó los tests), se revirtió. Intento: Se reforzó `save_logo_svg` encapsulando la escritura del archivo dentro de un bloque `try-except` más estricto y eliminando la creación de directorios implícita (`mkdir`), delegando la gestión de la integridad de la ruta exclusivamente a `ensure_safe_to_modify` para evitar la creación de carpetas en rutas potencialmente no validadas.
+- `2026-12-01T13:39:21` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: seguridad defensiva).
+- `2026-12-01T13:40:19` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `walk_files` y `drive_usage` asegurando que las rutas de acceso no solo sean validadas al inicio, sino que el acceso a metadatos (stat) sea robusto ante la posible presencia de enlaces simbólicos o rutas malintencionadas que apunten fuera del árbol, protegiendo contra *path traversal* lógico durante la enumeración.
+- `2026-12-01T13:40:20` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T13:40:33` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `_safe_path_check` para validar explícitamente que los archivos no sean puntos de reparse (junctions/symlinks) mediante una verificación más robusta y se añadió una validación de existencia inmediata antes de cualquier acceso, previniendo condiciones de carrera (TOCTOU).
+- `2026-12-01T13:40:33` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T13:40:33` Corrida terminada. Total usado hoy: 324.

@@ -6,36 +6,36 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **186** (36.9% de aceptación)
-- Rechazadas por tests: 9
+- Mejoras aceptadas: **188** (37.3% de aceptación)
+- Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 201
+- Sin respuesta de la IA (error o límite): 198
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 62 | 3 | 37 | 8 | 74 |
-| 2026-12-01 | 124 | 6 | 49 | 14 | 127 |
+| 2026-11-30 | 62 | 3 | 37 | 8 | 70 |
+| 2026-12-01 | 126 | 7 | 49 | 14 | 128 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **44**
 - robustez ante casos límite: **39**
-- seguridad defensiva: **32**
+- seguridad defensiva: **34**
 - rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
+- `diskreport.py`: **20**
 - `healthscore.py`: **20**
-- `diskreport.py`: **19**
 - `safety.py`: **19**
 - `quarantine.py`: **18**
 - `settings.py`: **17**
 - `assistant.py`: **16**
-- `duplicates.py`: **14**
+- `duplicates.py`: **15**
 - `memory.py`: **13**
 - `startup.py`: **13**
 - `organizer.py`: **12**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T13:40:33` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_path_check` para validar explícitamente que los archivos no sean puntos de reparse (junctions/symlinks) mediante una verificación más robusta y se añadió una validación de existencia inmediata antes de cualquier acceso, previniendo condiciones de carrera (TOCTOU).
+- `2026-12-01T13:40:19` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `drive_usage` asegurando que las rutas de acceso no solo sean validadas al inicio, sino que el acceso a metadatos (stat) sea robusto ante la posible presencia de enlaces simbólicos o rutas malintencionadas que apunten fuera del árbol, protegiendo contra *path traversal* lógico durante la enumeración.
 - `2026-12-01T13:29:56` **assistant.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_extract_text_from_gemini_json` implementando una validación explícita de `_FORBIDDEN_CHARS` en el texto recibido de la API, asegurando que cualquier respuesta maliciosa (incluso si pasa los filtros de formato) sea rechazada antes de ser mostrada al usuario.
 - `2026-12-01T13:29:22` **startup.py** (robustez ante casos límite): Se reforzó la robustez de `startup.py` ante errores de entrada y estados inválidos en el registro añadiendo validaciones de tipo y estructura más estrictas en `parse_registry_csv`, evitando que valores inesperados del CSV (como registros corruptos o tipos no string) interrumpan el proceso de escaneo.
 - `2026-12-01T13:28:49` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` ante archivos corruptos o maliciosamente alterados, asegurando que el contenido del JSON sea estrictamente validado contra el esquema de tipos y límites antes de ser aceptado en el sistema, incluso si el archivo existe y es legible.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T12:49:06` **settings.py** (rendimiento): Optimicé el rendimiento de la carga de settings sustituyendo la comparación manual por el hash de contenido en `_read_and_parse_json` y aprovechando la caché de `lru_cache` para evitar I/O redundante al acceder a configuraciones que no han cambiado en disco.
 - `2026-12-01T12:37:03` **memory.py** (rendimiento): Optimizé la enumeración de procesos en Windows mediante la sustitución de la estructura `(wintypes.DWORD * count)()` por un `ctypes.Array` pre-asignado que se reutiliza para evitar la sobrecarga de asignación de memoria dinámica dentro del bucle de recolección, mejorando el rendimiento en sistemas con muchos procesos.
 - `2026-12-01T12:27:33` **healthscore.py** (rendimiento): Optimicé el rendimiento del pipeline convirtiendo `PIPELINE_DEFINITIONS` a una estructura indexada por área y pre-calculando el `total_possible_points` como una constante, evitando iteraciones repetitivas y búsquedas dentro de `compute_score`.
-- `2026-12-01T12:17:50` **branding.py** (rendimiento): Se optimizó el acceso a constantes de la paleta y configuraciones dentro de funciones de renderizado crítico (`draw_shield_stripes`, `draw_shield_icon_decorations` y `draw_ring`) mediante acceso local directo, reduciendo el overhead de búsqueda en diccionarios y llamadas repetitivas a `PALETTE`.
-- `2026-12-01T12:17:17` **assistant.py** (rendimiento): Optimicé el método `_evaluate_active_problems` y la estructura del mapa de criterios reemplazando los bucles anidados por una búsqueda directa, mejorando el rendimiento en cada consulta del asistente al evitar iteraciones innecesarias sobre todo el conjunto de criterios.

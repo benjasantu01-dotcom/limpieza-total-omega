@@ -116,16 +116,17 @@ def _safe_path_check(path: Path) -> bool:
     Valida la integridad de la ruta: longitud, permisos de escritura, 
     protección del sistema, ausencia de symlinks/junctions fuera de origen.
     """
-    if not isinstance(path, Path) or not path.is_absolute(): return False
+    if not isinstance(path, Path): return False
     try:
+        if not path.exists(): return False
         path_str = str(path)
         return (len(path_str) < MAX_PATH_LENGTH and 
-                path.exists() and
+                path.is_absolute() and
                 not path.is_symlink() and
                 is_safe_to_modify(path) and 
                 not is_protected_path(path) and 
                 not is_junction(path))
-    except Exception:
+    except (OSError, PermissionError):
         return False
 
 def _is_valid_candidate(path: Path) -> bool:
@@ -135,7 +136,7 @@ def _is_valid_candidate(path: Path) -> bool:
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """Calcula el SHA256 completo mediante streaming para archivos grandes sin agotar RAM."""
     if path in _full_hash_cache: return _full_hash_cache[path]
-    if not path.exists() or not _is_valid_candidate(path) or is_file_locked(path): return None
+    if not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
         hasher = hashlib.sha256()
@@ -151,7 +152,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """Calcula un hash de los primeros 64KB para descartar no-duplicados rápidamente."""
     if path in _partial_cache: return _partial_cache[path]
-    if not path.exists() or not _is_valid_candidate(path) or is_file_locked(path): return None
+    if not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
         with open(path, "rb") as f:
