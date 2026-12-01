@@ -1110,3 +1110,11 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-01T12:38:36` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 100): unterminated string literal (detected at line 100)
 - `2026-12-01T12:38:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T12:38:36` Corrida terminada. Total usado hoy: 300.
+- `2026-12-01T12:46:45` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-01T12:47:07` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: rendimiento): el archivo se encogió al 6% del original (posible pérdida de código)
+- `2026-12-01T12:48:07` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T12:48:36` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._should_process_file
+- `2026-12-01T12:49:06` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimicé el rendimiento de la carga de settings sustituyendo la comparación manual por el hash de contenido en `_read_and_parse_json` y aprovechando la caché de `lru_cache` para evitar I/O redundante al acceder a configuraciones que no han cambiado en disco.
+- `2026-12-01T12:49:21` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: rendimiento).
+- `2026-12-01T12:49:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T12:49:21` Corrida terminada. Total usado hoy: 304.

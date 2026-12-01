@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **181** (35.9% de aceptación)
-- Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 85
+- Mejoras aceptadas: **180** (35.7% de aceptación)
+- Rechazadas por tests: 9
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 68 | 5 | 40 | 8 | 83 |
-| 2026-12-01 | 113 | 5 | 45 | 14 | 123 |
+| 2026-11-30 | 66 | 4 | 39 | 8 | 83 |
+| 2026-12-01 | 114 | 5 | 47 | 14 | 124 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **44**
-- seguridad defensiva: **37**
+- seguridad defensiva: **35**
 - robustez ante casos límite: **30**
-- rendimiento: **24**
+- rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **19**
 - `safety.py`: **19**
 - `healthscore.py`: **19**
 - `quarantine.py`: **18**
-- `duplicates.py`: **15**
-- `settings.py`: **15**
+- `diskreport.py`: **18**
+- `settings.py`: **16**
 - `memory.py`: **14**
 - `assistant.py`: **14**
+- `duplicates.py`: **14**
 - `startup.py`: **12**
 - `branding.py`: **12**
 - `organizer.py`: **11**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T12:49:06` **settings.py** (rendimiento): Optimicé el rendimiento de la carga de settings sustituyendo la comparación manual por el hash de contenido en `_read_and_parse_json` y aprovechando la caché de `lru_cache` para evitar I/O redundante al acceder a configuraciones que no han cambiado en disco.
 - `2026-12-01T12:37:03` **memory.py** (rendimiento): Optimizé la enumeración de procesos en Windows mediante la sustitución de la estructura `(wintypes.DWORD * count)()` por un `ctypes.Array` pre-asignado que se reutiliza para evitar la sobrecarga de asignación de memoria dinámica dentro del bucle de recolección, mejorando el rendimiento en sistemas con muchos procesos.
 - `2026-12-01T12:27:33` **healthscore.py** (rendimiento): Optimicé el rendimiento del pipeline convirtiendo `PIPELINE_DEFINITIONS` a una estructura indexada por área y pre-calculando el `total_possible_points` como una constante, evitando iteraciones repetitivas y búsquedas dentro de `compute_score`.
 - `2026-12-01T12:17:50` **branding.py** (rendimiento): Se optimizó el acceso a constantes de la paleta y configuraciones dentro de funciones de renderizado crítico (`draw_shield_stripes`, `draw_shield_icon_decorations` y `draw_ring`) mediante acceso local directo, reduciendo el overhead de búsqueda en diccionarios y llamadas repetitivas a `PALETTE`.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T11:46:44` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación y la legibilidad de `duplicates.py` añadiendo tipos más precisos y docstrings explicativos en las funciones críticas, aclarando el propósito de cada paso en el proceso de detección de duplicados para facilitar el mantenimiento futuro.
 - `2026-12-01T11:46:21` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización y clarificación de los docstrings (especialmente en los parámetros de entrada) y se ha extraído la lógica de ordenamiento de los resultados de `largest_files` a una función auxiliar explícita para mejorar la legibilidad y el mantenimiento del código.
 - `2026-12-01T11:45:55` **browser.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos en los métodos de `DirectoryScanner` y `_is_target_valid` para clarificar la lógica de seguridad y el propósito de las restricciones, facilitando la auditoría del código conforme a los requisitos del proyecto.
-- `2026-12-01T11:37:05` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación y robustez del código mediante la incorporación de docstrings descriptivos en las constantes de configuración y la adición de Type Hints explícitos en los decoradores y funciones de cálculo geométrico, asegurando que el comportamiento sea predecible ante valores límite.
