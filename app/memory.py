@@ -80,8 +80,10 @@ def _handle_api_errors(default: T) -> Callable[[Callable[..., T]], Callable[...,
     return decorator
 
 def bytes_to_mb(bytes_val: Union[int, float]) -> MegabytesValue:
-    """Convierte bytes a Megabytes con validación de finitud y redondeo a un decimal."""
-    if not isinstance(bytes_val, (int, float)) or bytes_val < 0 or not math.isfinite(bytes_val):
+    """Convierte bytes a Megabytes con validación de finitud y control de tipos."""
+    if not isinstance(bytes_val, (int, float)):
+        return 0.0
+    if not math.isfinite(bytes_val) or bytes_val < 0:
         return 0.0
     return round(float(bytes_val) / MB_DIVISOR, 1)
 
@@ -216,7 +218,7 @@ def _create_mem_status_ex() -> MEMORYSTATUSEX:
     return mem_status
 
 def _safe_int_conversion(value: Any, multiplier: int = 1) -> BytesValue:
-    """Parsea entradas heterogéneas a un entero seguro (BytesValue)."""
+    """Parsea entradas heterogéneas a un entero seguro (BytesValue) validando límites."""
     if value is None: return BytesValue(0)
     try:
         if isinstance(value, (int, float)):
@@ -231,7 +233,10 @@ def _safe_int_conversion(value: Any, multiplier: int = 1) -> BytesValue:
             return BytesValue(0)
             
         scaled = numeric_val * multiplier
-        return BytesValue(int(scaled)) if 0 <= scaled < MAX_SAFE_INT else BytesValue(0)
+        if not math.isfinite(scaled) or scaled >= MAX_SAFE_INT:
+            return BytesValue(0)
+            
+        return BytesValue(int(scaled))
     except (ValueError, TypeError, OverflowError):
         return BytesValue(0)
 

@@ -1355,3 +1355,11 @@ FAILED evolve/tests/test_modules.py::test_ring_ignores_garbage_percent_and_missi
 - `2026-12-01T02:16:00` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-01T02:16:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T02:16:00` Corrida terminada. Total usado hoy: 56.
+- `2026-12-01T02:24:08` Arrancando corrida. Quedan hoy ~244 peticiones objetivo.
+- `2026-12-01T02:24:40` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_safe_int_conversion` y `bytes_to_mb` añadiendo validaciones explícitas de tipo y rango para evitar errores silenciosos en la propagación de datos hacia las funciones de reporte.
+- `2026-12-01T02:25:11` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-01T02:25:53` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejoré el manejo de errores en `quarantine_file` para evitar estados inconsistentes: capturo excepciones específicas (como `RuntimeError` o `PermissionError`) durante la fase de registro y, en caso de fallo, intento limpiar inmediatamente cualquier residuo en el destino, asegurando que la app no quede con archivos huérfanos si la persistencia falla.
+- `2026-12-01T02:25:55` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T02:26:05` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-01T02:26:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T02:26:05` Corrida terminada. Total usado hoy: 60.

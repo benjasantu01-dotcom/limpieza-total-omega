@@ -8,35 +8,35 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **174** (34.5% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 86
-- Sin cambios (nada sustancial que mejorar): 22
+- Rechazadas por guardia de seguridad: 87
+- Sin cambios (nada sustancial que mejorar): 21
 - Sin respuesta de la IA (error o límite): 211
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 39 | 2 | 14 | 4 | 39 |
+| 2026-11-29 | 37 | 2 | 14 | 3 | 38 |
 | 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
-| 2026-12-01 | 12 | 1 | 4 | 3 | 36 |
+| 2026-12-01 | 14 | 1 | 5 | 3 | 37 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **38**
-- legibilidad y documentación: **35**
-- manejo de errores y validación de entradas: **35**
-- rendimiento: **33**
+- manejo de errores y validación de entradas: **37**
+- legibilidad y documentación: **34**
 - robustez ante casos límite: **33**
+- rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `assistant.py`: **19**
+- `assistant.py`: **18**
 - `duplicates.py`: **18**
 - `diskreport.py`: **17**
-- `settings.py`: **16**
-- `quarantine.py`: **15**
+- `quarantine.py`: **16**
+- `memory.py`: **16**
+- `settings.py`: **15**
 - `healthscore.py`: **15**
-- `memory.py`: **15**
 - `safety.py`: **14**
 - `startup.py`: **12**
 - `scanner.py`: **12**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T02:25:53` **quarantine.py** (manejo de errores y validación de entradas): Mejoré el manejo de errores en `quarantine_file` para evitar estados inconsistentes: capturo excepciones específicas (como `RuntimeError` o `PermissionError`) durante la fase de registro y, en caso de fallo, intento limpiar inmediatamente cualquier residuo en el destino, asegurando que la app no quede con archivos huérfanos si la persistencia falla.
+- `2026-12-01T02:24:40` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_int_conversion` y `bytes_to_mb` añadiendo validaciones explícitas de tipo y rango para evitar errores silenciosos en la propagación de datos hacia las funciones de reporte.
 - `2026-12-01T02:15:13` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del cálculo del score ante posibles errores de ejecución en los `scorers` individuales mediante un bloque `try-except` explícito dentro del generador del pipeline, garantizando que un fallo en una métrica específica no invalide el informe completo y manteniendo la integridad del resultado.
 - `2026-12-01T02:14:47` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `group_by_size` y `_collect_candidates` añadiendo validaciones explícitas de tipo `None` y capturando excepciones de sistema de forma más granular para asegurar que el escaneo no se interrumpa ante rutas inválidas o inaccesibles, alineándose con el enfoque de manejo de errores y validación de entradas.
 - `2026-12-01T02:14:24` **diskreport.py** (manejo de errores y validación de entradas): Mejora la robustez del módulo `diskreport.py` mediante la implementación de validaciones de entrada proactivas y manejo explícito de excepciones en `_collect_summary_data`, asegurando que errores inesperados en el sistema de archivos no propaguen estados inválidos ni rompan la ejecución durante el escaneo.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T00:03:28` **settings.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos de límite en `_is_file_secure_to_read` añadiendo una comprobación explícita para evitar archivos de configuración con longitud cero o desproporcionadamente pequeños que podrían ser residuos de una escritura interrumpida, evitando el procesamiento de JSON inválido.
 - `2026-12-01T00:02:27` **safety.py** (robustez ante casos límite): Se introdujo una comprobación explícita para archivos "sparse" (dispersos) y puntos de montaje de volumen (`mount points`) dentro del pipeline `_validate_preconditions`, garantizando que archivos con asignación de espacio no convencional o redirecciones físicas complejas no sean procesados, mejorando la robustez ante casos límite de sistemas de archivos NTFS.
 - `2026-11-30T14:42:17` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `_iter_process_memory` para asegurar que el cierre del handle ocurra incluso ante excepciones inesperadas durante la inspección de procesos, evitando fugas de recursos del sistema.
-- `2026-11-30T14:40:38` **healthscore.py** (robustez ante casos límite): Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de acceso mediante una validación de tipo más estricta, asegurando que si los datos provienen de fuentes externas (como un archivo JSON de configuración o un sensor mal formado), el objeto no termine con tipos incorrectos (ej. `None` o `str` en lugar de `float`) que romperían las operaciones aritméticas en el pipeline.
-- `2026-11-30T14:32:50` **duplicates.py** (robustez ante casos límite): Se mejoró la robustez de `_collect_candidates` ante casos límite mediante la validación explícita de `p.exists()` antes de procesar cada entrada del `os.scandir`, evitando errores `FileNotFoundError` si un archivo desaparece durante el escaneo (condición de carrera frecuente en discos dinámicos).
