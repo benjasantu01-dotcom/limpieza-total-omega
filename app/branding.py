@@ -259,9 +259,9 @@ def _hex_to_rgb(value: ColorHex) -> RGBTuple:
 @lru_cache(maxsize=512)
 def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
     """Convierte una tupla RGB a formato hexadecimal #RRGGBB, ajustando rangos [0, 255]."""
-    if not isinstance(rgb, (tuple, list)) or len(rgb) != 3:
-        return "#000000"
     try:
+        if not isinstance(rgb, (tuple, list)) or len(rgb) != 3:
+            return "#000000"
         r, g, b = [max(0, min(255, int(round(float(v))))) for v in rgb]
         return f"#{r:02x}{g:02x}{b:02x}"
     except (ValueError, TypeError):

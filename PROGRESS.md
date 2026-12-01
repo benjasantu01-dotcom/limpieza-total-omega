@@ -8,44 +8,45 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **174** (34.5% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 87
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 210
+- Sin respuesta de la IA (error o límite): 212
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 1 | 0 | 1 | 0 | 0 |
-| 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
-| 2026-12-01 | 50 | 3 | 18 | 7 | 74 |
+| 2026-11-30 | 122 | 8 | 67 | 15 | 136 |
+| 2026-12-01 | 52 | 3 | 18 | 7 | 76 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **39**
+- legibilidad y documentación: **37**
 - seguridad defensiva: **37**
 - rendimiento: **34**
+- manejo de errores y validación de entradas: **34**
 - robustez ante casos límite: **32**
-- manejo de errores y validación de entradas: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **18**
 - `safety.py`: **18**
-- `duplicates.py`: **17**
-- `assistant.py`: **16**
+- `assistant.py`: **17**
 - `diskreport.py`: **16**
+- `duplicates.py`: **16**
 - `settings.py`: **15**
 - `healthscore.py`: **15**
-- `memory.py`: **13**
 - `scanner.py`: **13**
+- `memory.py`: **12**
 - `startup.py`: **12**
-- `branding.py`: **10**
+- `branding.py`: **11**
 - `organizer.py`: **7**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T06:32:20` **branding.py** (manejo de errores y validación de entradas): Se introdujo una validación defensiva en la función `_get_scaled_poly` para prevenir errores de cálculo con valores no finitos, y se endureció la robustez de las funciones `_hex_to_rgb` y `_rgb_to_hex` ante parámetros inesperados, reemplazando retornos implícitos por un manejo explícito de excepciones y estados inválidos.
+- `2026-12-01T06:32:03` **assistant.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de la ingesta de datos en `SystemContext` implementando una validación de tipo más estricta en `_apply_field` y `_apply_updates`, asegurando que cualquier valor procesado sea consistente con el `type_hint` de la métrica y evitando la propagación de excepciones inesperadas mediante chequeos de tipo explícitos.
 - `2026-12-01T05:09:39` **startup.py** (seguridad defensiva): Se ha restringido el `subprocess.run` para forzar el uso de `-ExecutionPolicy Bypass`, mitigando el riesgo de que la configuración de seguridad de PowerShell local bloquee la ejecución legítima del comando de inventario o genere errores en entornos con políticas restrictivas, manteniendo la integridad mediante el uso de `-LiteralPath` para evitar expansiones de caracteres comodín (wildcards) en el registro.
 - `2026-12-01T05:09:25` **settings.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_read_and_parse_json` y `_coerce_and_verify` para prevenir ataques de TOCTOU (Time-of-Check to Time-of-Use) y asegurar que el sistema de configuración no procese archivos que hayan sido manipulados después de la validación inicial de metadatos.
 - `2026-12-01T05:08:26` **safety.py** (seguridad defensiva): Se introdujo la verificación `_is_unc_path(str(target_path))` en las validaciones de acceso del contenedor para prevenir intentos de modificación en recursos compartidos de red (UNC), los cuales requieren un manejo de permisos y disponibilidad significativamente distinto al de las unidades locales.
@@ -59,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T04:37:17` **startup.py** (robustez ante casos límite): Se reforzó la robustez de `StartupEntry` añadiendo un manejo de excepciones más granular en `_initialize_executable` y validaciones adicionales en `_extract_quoted_path` para prevenir que rutas con caracteres de escape o formato inesperado causen errores silenciosos o accesos indebidos durante el escaneo.
 - `2026-12-01T04:28:43` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` para manejar archivos corruptos o maliciosos mediante una validación de estructura más estricta que impide que valores inesperados (como listas vacías o tipos erróneos en claves correctas) inyecten basura en la configuración.
 - `2026-12-01T04:28:27` **scanner.py** (robustez ante casos límite): Se mejora la robustez ante errores de I/O al escanear directorios, reemplazando el `stack.pop()` genérico por un manejo que previene el desbordamiento ante rutas con permisos denegados o eliminadas durante la iteración, y se garantiza que `_handle_directory` devuelva `None` explícitamente en caso de fallo, manteniendo la integridad del proceso de escaneo.
-- `2026-12-01T04:27:58` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante estados inconsistentes de archivos mediante la implementación de una validación de `os.stat` más resiliente y la limpieza del manejo de excepciones en `_get_path_stat_robust`, evitando bloqueos innecesarios cuando un archivo está siendo eliminado o modificado por el sistema justo antes de la validación.
-- `2026-12-01T04:18:55` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine_file` añadiendo una verificación de existencia previa de la ruta de destino `destination.exists()` antes de la operación de aislamiento, evitando que una colisión de nombres no detectada (o un race condition) sobrescriba o corrompa archivos en el sandbox, reforzando la integridad del mismo.

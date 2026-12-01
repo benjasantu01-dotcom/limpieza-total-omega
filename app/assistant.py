@@ -632,6 +632,9 @@ class SystemContext:
             if k in _VALIDATORS:
                 spec = _VALIDATORS[k]
                 if not spec.is_valid_type(v): raise TypeError(f"Tipo inválido para {k}")
+                # Forzar coherencia de tipo si el destino es int
+                if spec.type_hint is int and not isinstance(v, int):
+                    updates[k] = int(v)
             if isinstance(v, str) and is_protected_path(v): raise ValueError(f"Ruta protegida en {k}")
 
         # Guardado del estado previo

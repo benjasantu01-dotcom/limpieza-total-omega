@@ -605,3 +605,20 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T06:23:11` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-12-01T06:23:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T06:23:11` Corrida terminada. Total usado hoy: 152.
+- `2026-12-01T06:29:11` Arrancando corrida. Quedan hoy ~148 peticiones objetivo.
+- `2026-12-01T06:29:13` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-01T06:29:13` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-01T06:29:33` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-01T06:29:33` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-01T06:30:03` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-01T06:30:03` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-01T06:30:18` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-01T06:30:18` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-01T06:30:38` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-01T06:30:38` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-01T06:31:09` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-01T06:31:09` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-01T06:32:03` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de la ingesta de datos en `SystemContext` implementando una validación de tipo más estricta en `_apply_field` y `_apply_updates`, asegurando que cualquier valor procesado sea consistente con el `type_hint` de la métrica y evitando la propagación de excepciones inesperadas mediante chequeos de tipo explícitos.
+- `2026-12-01T06:32:20` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Se introdujo una validación defensiva en la función `_get_scaled_poly` para prevenir errores de cálculo con valores no finitos, y se endureció la robustez de las funciones `_hex_to_rgb` y `_rgb_to_hex` ante parámetros inesperados, reemplazando retornos implícitos por un manejo explícito de excepciones y estados inválidos.
+- `2026-12-01T06:32:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T06:32:20` Corrida terminada. Total usado hoy: 156.
