@@ -292,10 +292,11 @@ PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
 
 _NORMALIZATION_BASE: Final[int] = sum(p.weight for p in PIPELINE_DEFINITIONS if p.weight > 0) or 1
 
-@dataclass
+@dataclass(slots=True)
 class SystemMetrics:
     """
     Contenedor inmutable (estructuralmente) de telemetría del sistema.
+    Uso de __slots__ para evitar inserciones dinámicas de atributos inseguros.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -305,7 +306,7 @@ class SystemMetrics:
     duplicate_mb: float = 0.0
     startup_count: int = 0
     quarantined_count: int = 0
-    _is_valid: bool = field(init=False, default=True)
+    _is_valid: bool = True
 
     def __post_init__(self) -> None: 
         # Asegurar que incluso con valores erróneos de tipo, el objeto sea estable
@@ -318,17 +319,17 @@ class SystemMetrics:
         """Aplica límites físicos al asignar un campo."""
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
         clean_val = _validate_numeric(value, 0.0, *limits)
-        super().__setattr__(name, clean_val)
+        object.__setattr__(self, name, clean_val)
 
     def __setattr__(self, name: str, value: Any) -> None:
         """Interceptor estricto para proteger la integridad de las métricas."""
         if name in _ALL_METRICS:
             self._set_validated_field(name, value)
             self.validate()
-        elif name.startswith("_"):
-            super().__setattr__(name, value)
+        elif name == "_is_valid":
+            object.__setattr__(self, name, value)
         else:
-            raise AttributeError(f"Campo protegido: {name}")
+            raise AttributeError(f"Campo protegido o inexistente: {name}")
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
@@ -343,7 +344,7 @@ class SystemMetrics:
     def validate(self) -> None:
         """Valida que todos los campos críticos sean números finitos."""
         valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
-        super().__setattr__("_is_valid", valid)
+        object.__setattr__(self, "_is_valid", valid)
 
     @property
     def is_finite(self) -> bool: 

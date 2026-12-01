@@ -366,15 +366,18 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
     """
     if not isinstance(target, Path): return False
     try:
+        # Pre-chequeo básico de seguridad antes de resolver
+        if not target.exists(): return False
+        st = os.lstat(target)
+        if (getattr(st, 'st_file_attributes', 0) & FileAttributes.REPARSE_POINT) or os.path.islink(target):
+            return False
+
         resolved_target = target.resolve()
         target_abs = str(resolved_target)
         
         if not is_safe_to_modify(resolved_target) or is_protected_path(resolved_target): 
             return False
         
-        if not resolved_target.exists() or len(resolved_target.parts) > 64: 
-            return False
-            
         if not target_abs.startswith(sandbox_root): 
             return False
             

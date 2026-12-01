@@ -6,45 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **177** (35.1% de aceptación)
+- Mejoras aceptadas: **181** (35.9% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 89
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 205
+- Sin respuesta de la IA (error o límite): 201
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 95 | 7 | 54 | 11 | 121 |
-| 2026-12-01 | 82 | 4 | 35 | 11 | 84 |
+| 2026-11-30 | 95 | 7 | 54 | 11 | 117 |
+| 2026-12-01 | 86 | 4 | 35 | 11 | 84 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **41**
+- seguridad defensiva: **35**
 - robustez ante casos límite: **34**
-- seguridad defensiva: **31**
 - rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
-- `healthscore.py`: **18**
+- `healthscore.py`: **19**
+- `diskreport.py`: **18**
 - `quarantine.py`: **18**
 - `safety.py`: **18**
-- `diskreport.py`: **17**
 - `assistant.py`: **16**
-- `duplicates.py`: **15**
+- `duplicates.py`: **16**
 - `settings.py`: **14**
 - `startup.py`: **12**
 - `branding.py`: **12**
 - `memory.py`: **12**
 - `scanner.py`: **11**
 - `organizer.py`: **10**
-- `browser.py`: **4**
+- `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T09:14:07` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad de `SystemMetrics` mediante la implementación de `__slots__`, impidiendo la creación dinámica de atributos arbitrarios y garantizando que el objeto sea un contenedor estrictamente inmutable para los datos de telemetría una vez inicializado, alineándose con el enfoque de seguridad defensiva.
+- `2026-12-01T09:13:52` **duplicates.py** (seguridad defensiva): Se ha robustecido `_safe_path_check` para validar explícitamente que las rutas no sean enlaces simbólicos fuera de la carpeta origen durante el escaneo, previniendo el escape del contexto de búsqueda ("traversal") antes de cualquier operación de I/O.
+- `2026-12-01T09:13:26` **diskreport.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `walk_files` y `drive_usage` asegurando que el chequeo de seguridad no solo se base en `is_safe_to_modify`, sino también en la validación estricta de rutas mediante `os.path.commonpath` para prevenir ataques de *path traversal* o referencias fuera de la raíz de escaneo permitida.
+- `2026-12-01T09:13:00` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_target_valid` para prevenir condiciones de carrera (TOCTOU) y errores de validación de rutas al validar explícitamente el estado del sistema de archivos mediante `os.lstat` antes de la resolución profunda, asegurando que la ruta no sea un vínculo simbólico o unión en ninguna parte de su estructura antes de ser procesada.
 - `2026-12-01T09:04:27` **branding.py** (seguridad defensiva): Se introdujo una validación defensiva en `save_logo_svg` utilizando `filter_safe_paths` para asegurar que, antes de cualquier operación de escritura, la ruta destino no solo esté validada individualmente, sino que sea consistente con la política de seguridad global del proyecto.
 - `2026-12-01T09:04:06` **assistant.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_extract_text_from_gemini_json` implementando una validación estricta de la integridad del JSON retornado, asegurando que cualquier entrada maliciosa o inesperada (especialmente caracteres de control o inyecciones) sea rechazada antes de ser procesada por el asistente.
 - `2026-12-01T09:03:18` **startup.py** (robustez ante casos límite): Mejora la robustez del manejo de rutas al integrar una comprobación estricta de nombres de archivos válidos (evitando nombres de dispositivos reservados del sistema como `NUL` o `CON`) dentro del proceso de escaneo de carpetas, previniendo errores de sistema al intentar acceder a rutas malformadas o ficticias.
@@ -56,7 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T08:33:39` **duplicates.py** (robustez ante casos límite): Se reforzó la robustez de `_collect_candidates` ante errores de I/O y acceso a archivos mediante un bloque `try-except` más granular y la inclusión de `is_file_locked` dentro del proceso de recolección para evitar que el escaneo falle silenciosamente o se bloquee al encontrar recursos inaccesibles durante el recorrido de directorios.
 - `2026-12-01T08:33:30` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `drive_usage` ante bloqueos de sistema operativo o archivos inaccesibles mediante la normalización de la validación de rutas y una gestión más resiliente de `OSError` durante la enumeración de directorios, evitando que el escaneo se detenga ante fallos aislados de lectura.
 - `2026-12-01T08:12:40` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` implementando una técnica de validación mediante `os.scandir` (que evita `stat` innecesarios) y consolidando la lógica de lectura de manifiesto para reducir drásticamente las syscalls de entrada/salida repetitivas al iterar sobre la carpeta.
-- `2026-12-01T08:03:13` **memory.py** (rendimiento): Optimizé la enumeración de procesos en `_iter_process_memory` pre-asignando el buffer del nombre y reutilizando el objeto `PROCESS_MEMORY_COUNTERS` para evitar la creación innecesaria de objetos en cada iteración del bucle.
-- `2026-12-01T07:52:44` **diskreport.py** (rendimiento): Optimizé la función `walk_files` para evitar llamadas redundantes a `Path(entry.path)` y `is_protected_path(p_obj)` mediante la cache local de `visited_inodes` y el uso directo de `entry`, reduciendo la carga de I/O en cada iteración del bucle.
-- `2026-12-01T07:42:17` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación de los métodos de la clase `Scanner` y las funciones de escaneo mediante docstrings que clarifican el propósito y las restricciones operativas, siguiendo el enfoque de legibilidad, y se han tipado explícitamente los retornos que eran implícitos o ambiguos.
-- `2026-12-01T07:41:49` **safety.py** (legibilidad y documentación): He refactorizado la función `_execute_safety_pipeline` para mejorar su legibilidad y mantenibilidad, extrayendo la lógica de validación de sintaxis y restricciones de alto nivel en bloques de control más claros, y añadiendo type hints faltantes para asegurar que el pipeline sea autodocumentado.

@@ -114,13 +114,15 @@ class DuplicateGroup:
 def _safe_path_check(path: Path) -> bool:
     """
     Valida la integridad de la ruta: longitud, permisos de escritura, 
-    protección del sistema y ausencia de puntos de reparse (junctions).
+    protección del sistema, ausencia de symlinks/junctions fuera de origen.
     """
     if not isinstance(path, Path) or not path.is_absolute(): return False
     try:
         path_str = str(path)
+        # Prevenir traversal y validar atributos de seguridad
         return (len(path_str) < MAX_PATH_LENGTH and 
                 path.exists() and
+                not path.is_symlink() and
                 is_safe_to_modify(path) and 
                 not is_protected_path(path) and 
                 not is_junction(path))

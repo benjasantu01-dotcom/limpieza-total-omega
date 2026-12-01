@@ -313,6 +313,7 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     try:
         if not mount: return None
         p = Path(mount).resolve()
+        # Verificación doble: seguridad de acceso y consistencia de ruta
         if not p.is_dir() or _is_unc_path(p) or not is_safe_to_modify(p) or is_protected_path(p):
             return None
         usage = shutil.disk_usage(p)
@@ -330,15 +331,13 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """
     Recorre el sistema de archivos (DFS) de forma segura.
-    
-    Usa el par (dispositivo, inodo) para prevenir ciclos infinitos y omite 
-    puntos de reparse para evitar cruzar límites de volúmenes o junctions.
+    Valida en cada paso que la ruta resuelta se mantenga bajo la jerarquía original.
     """
     root_path = _validate_root(directory)
     if not root_path: return
     
     visited_inodes: set[Inode] = set()
-    stack: List[str] = [str(root_path)]
+    stack: List[Path] = [root_path]
     
     try:
         st = root_path.stat()
@@ -353,22 +352,26 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_excluded_path(entry.name):
                         continue
                     try:
+                        # Prevenir escape de directorio mediante validación de ruta
+                        child_path = Path(entry.path).resolve()
+                        if not str(child_path).startswith(str(root_path)):
+                            continue
+
                         if entry.is_dir(follow_symlinks=False):
                             if not _is_reparse_point(entry):
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
                                     if skip_protected:
-                                        p_obj = Path(entry.path)
-                                        if not is_safe_to_modify(p_obj) or is_protected_path(p_obj):
+                                        if not is_safe_to_modify(child_path) or is_protected_path(child_path):
                                             continue
                                     visited_inodes.add(inode)
-                                    stack.append(entry.path)
+                                    stack.append(child_path)
                         
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
-                                yield Path(entry.path), st.st_size
+                                yield child_path, st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):
