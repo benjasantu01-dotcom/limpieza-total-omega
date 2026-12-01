@@ -1436,3 +1436,13 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-01T03:08:21` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings precisos que detallan la intención y el comportamiento de las funciones críticas, facilitando el mantenimiento y la comprensión de las reglas de seguridad sin alterar la lógica.
 - `2026-12-01T03:08:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T03:08:21` Corrida terminada. Total usado hoy: 76.
+- `2026-12-01T03:15:09` Arrancando corrida. Quedan hoy ~224 peticiones objetivo.
+- `2026-12-01T03:15:39` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna agregando docstrings descriptivos a las constantes críticas y normalizando la estructura de las heurísticas para facilitar su comprensión, cumpliendo con el enfoque de legibilidad y mantenibilidad sin alterar la lógica.
+- `2026-12-01T03:16:39` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T03:16:43` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-01T03:16:49` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-01T03:17:08` Gemini sigue devolviendo 503 tras 3 reintentos. Se salta esta iteración.
+- `2026-12-01T03:17:56` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad de `startup.py` añadiendo docstrings que explican el "porqué" de las validaciones de seguridad, clarificando los criterios de filtrado de rutas y estandarizando los comentarios explicativos para que el flujo de trabajo (validación sintáctica vs. acceso real al disco) sea más transparente para futuros colaboradores.
+- `2026-12-01T03:18:42` ➖ Sin cambios en assistant.py (enfoque: rendimiento). Motivo: Se optimizó el acceso a los criterios de salud mediante la pre-compilación de los mismos en una estructura de diccionario inmutable y el uso de `frozenset` para la validación de claves, reduciendo la complejidad temporal de las consultas y las validaciones de métricas en cada ciclo de vida del asistente.
+- `2026-12-01T03:18:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T03:18:42` Corrida terminada. Total usado hoy: 80.

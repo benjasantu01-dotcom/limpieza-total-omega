@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **179** (35.5% de aceptación)
+- Mejoras aceptadas: **178** (35.3% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 84
-- Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 210
+- Rechazadas por guardia de seguridad: 83
+- Sin cambios (nada sustancial que mejorar): 21
+- Sin respuesta de la IA (error o límite): 211
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 32 | 1 | 8 | 2 | 35 |
+| 2026-11-29 | 29 | 1 | 7 | 2 | 35 |
 | 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
-| 2026-12-01 | 24 | 2 | 8 | 3 | 39 |
+| 2026-12-01 | 26 | 2 | 8 | 4 | 40 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **41**
+- legibilidad y documentación: **43**
 - manejo de errores y validación de entradas: **40**
 - seguridad defensiva: **38**
-- robustez ante casos límite: **32**
+- robustez ante casos límite: **29**
 - rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
 
-- `duplicates.py`: **19**
-- `diskreport.py`: **17**
+- `duplicates.py`: **18**
 - `assistant.py`: **17**
-- `healthscore.py`: **16**
 - `memory.py`: **16**
 - `quarantine.py`: **16**
+- `diskreport.py`: **16**
 - `safety.py`: **16**
 - `settings.py`: **15**
-- `startup.py`: **12**
-- `scanner.py`: **12**
+- `healthscore.py`: **15**
+- `startup.py`: **13**
+- `scanner.py`: **13**
 - `branding.py`: **10**
 - `organizer.py`: **7**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T03:17:56` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `startup.py` añadiendo docstrings que explican el "porqué" de las validaciones de seguridad, clarificando los criterios de filtrado de rutas y estandarizando los comentarios explicativos para que el flujo de trabajo (validación sintáctica vs. acceso real al disco) sea más transparente para futuros colaboradores.
+- `2026-12-01T03:15:39` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a las constantes críticas y normalizando la estructura de las heurísticas para facilitar su comprensión, cumpliendo con el enfoque de legibilidad y mantenibilidad sin alterar la lógica.
 - `2026-12-01T03:08:21` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings precisos que detallan la intención y el comportamiento de las funciones críticas, facilitando el mantenimiento y la comprensión de las reglas de seguridad sin alterar la lógica.
 - `2026-12-01T03:06:05` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones críticas con docstrings tipo Google, y eliminé redundancias en el manejo de rutas para hacer el flujo lógico más transparente.
 - `2026-12-01T02:55:31` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructuradas en el protocolo `Scorer` y la clase `PipelineEntry`, clarificando su rol dentro de la arquitectura de pipeline para facilitar el mantenimiento futuro.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T02:25:53` **quarantine.py** (manejo de errores y validación de entradas): Mejoré el manejo de errores en `quarantine_file` para evitar estados inconsistentes: capturo excepciones específicas (como `RuntimeError` o `PermissionError`) durante la fase de registro y, en caso de fallo, intento limpiar inmediatamente cualquier residuo en el destino, asegurando que la app no quede con archivos huérfanos si la persistencia falla.
 - `2026-12-01T02:24:40` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_int_conversion` y `bytes_to_mb` añadiendo validaciones explícitas de tipo y rango para evitar errores silenciosos en la propagación de datos hacia las funciones de reporte.
 - `2026-12-01T02:15:13` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del cálculo del score ante posibles errores de ejecución en los `scorers` individuales mediante un bloque `try-except` explícito dentro del generador del pipeline, garantizando que un fallo en una métrica específica no invalide el informe completo y manteniendo la integridad del resultado.
-- `2026-12-01T02:14:47` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `group_by_size` y `_collect_candidates` añadiendo validaciones explícitas de tipo `None` y capturando excepciones de sistema de forma más granular para asegurar que el escaneo no se interrumpa ante rutas inválidas o inaccesibles, alineándose con el enfoque de manejo de errores y validación de entradas.
-- `2026-12-01T02:14:24` **diskreport.py** (manejo de errores y validación de entradas): Mejora la robustez del módulo `diskreport.py` mediante la implementación de validaciones de entrada proactivas y manejo explícito de excepciones en `_collect_summary_data`, asegurando que errores inesperados en el sistema de archivos no propaguen estados inválidos ni rompan la ejecución durante el escaneo.

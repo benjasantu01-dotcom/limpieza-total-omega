@@ -36,6 +36,8 @@ ERROR_SHARING_VIOLATION: Final = 32          # Acceso denegado: archivo abierto 
 ERROR_ACCESS_DENIED: Final = 5               # Acceso denegado: permisos insuficientes
 ERROR_FILE_NOT_FOUND: Final = 2              # Archivo eliminado durante el recorrido
 ERROR_NOT_READY: Final = 21                  # Unidad no lista (ej. unidad extraíble)
+
+# Tags específicos utilizados por el sistema de archivos NTFS
 IO_REPARSE_TAG_MOUNT_POINT: Final = 0xA0000003
 IO_REPARSE_TAG_SYMLINK: Final = 0xA000000C
 
@@ -201,26 +203,38 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
 # --- Suite de Heurísticas ---
 
 def check_empty_file(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Evalúa si un archivo carece de contenido (0 bytes), lo cual puede ser indicativo de archivos dañados o maliciosos."""
+    """
+    Heurística: Detecta archivos con tamaño 0 bytes, a menudo asociados con 
+    actividad maliciosa de persistencia o archivos dañados durante la creación.
+    """
     if stats is not None and _is_valid_stat(stats) and stats.st_size == 0:
         return Suspicion(path, "Archivo vacío detectado", "warning")
     return None
 
 def check_double_extension(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Detecta archivos mediante regex que presentan extensiones encadenadas (ej: .pdf.exe), una técnica clásica de engaño al usuario."""
+    """
+    Heurística: Detecta archivos que utilizan doble extensión (ej: archivo.pdf.exe) 
+    para engañar al usuario final sobre el tipo de archivo real.
+    """
     if path.name and DOUBLE_EXTENSION_RE.search(path.name):
         return Suspicion(path, "Doble extensión detectada", "warning")
     return None
 
 def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Identifica binarios que utilizan nombres de procesos críticos del sistema (ej: svchost.exe) fuera de directorios protegidos como System32."""
+    """
+    Heurística: Identifica archivos que imitan nombres de procesos críticos 
+    (ej: svchost.exe) fuera de las rutas protegidas del sistema (System32).
+    """
     if path.name and path.name.lower() in SYSTEM_LOOKALIKES:
         if SYSTEM32_LOWER not in str(path).lower():
             return Suspicion(path, "Nombre de proceso del sistema fuera de ubicación legítima", "warning")
     return None
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Evalúa ejecutables descargados recientemente en carpetas volátiles, usando una ventana de tiempo definida en SCAN_LIMITS."""
+    """
+    Heurística: Evalúa si un ejecutable ha sido creado recientemente (según ventana de tiempo) 
+    en carpetas volátiles frecuentemente utilizadas para descargas.
+    """
     if stats is not None and _is_valid_stat(stats):
         try:
             if path.parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:

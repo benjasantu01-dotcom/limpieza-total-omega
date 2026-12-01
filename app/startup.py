@@ -89,7 +89,7 @@ HOW_TO_DISABLE: str = (
 
 
 def _safe_path_factory(path_str: str) -> Optional[Path]:
-    """Crea un objeto Path de forma segura, capturando excepciones de formato."""
+    """Crea un objeto Path de forma segura, capturando excepciones de formato del SO."""
     try:
         return Path(path_str)
     except (ValueError, TypeError, OSError):
@@ -98,6 +98,7 @@ def _safe_path_factory(path_str: str) -> Optional[Path]:
 
 @dataclass
 class StartupEntry:
+    """Representa un programa encontrado en las ubicaciones de inicio de Windows."""
     __slots__ = ("name", "command", "source", "_exec_cache", "_initialized", "_norm_key")
     
     name: str
@@ -110,7 +111,11 @@ class StartupEntry:
         self._norm_key: str = os.path.normcase(self.command)
 
     def _is_path_well_formed(self, path_str: str) -> bool:
-        """Valida longitud de cadena, caracteres de control nulos y caracteres especiales prohibidos."""
+        """
+        Validación léxica de la ruta:
+        Comprueba si la cadena cumple con límites de longitud estándar y no contiene
+        caracteres que permitan inyección en la shell o caracteres nulos de control.
+        """
         if not path_str or len(path_str) > MAX_PATH_LEN:
             return False
         if any(ord(c) < MIN_ASCII_VAL for c in path_str) or "\0" in path_str:
@@ -135,7 +140,10 @@ class StartupEntry:
         return self._is_path_safe(self.command.strip())
 
     def _is_reserved_device_name(self, path_raw: str) -> bool:
-        """Comprueba si la ruta hace referencia a dispositivos de hardware prohibidos."""
+        """
+        Detecta si la ruta hace referencia a nombres de hardware como 'CON' o 'NUL'.
+        Estos nombres causan errores de sistema si se pasan directamente a funciones de I/O.
+        """
         if not isinstance(path_raw, str) or "\0" in path_raw:
             return True
         try:
@@ -149,7 +157,7 @@ class StartupEntry:
             return True
 
     def _is_path_suspicious(self, path_raw: str) -> bool:
-        """Detecta intentos de Directory Traversal o uso de caracteres de control ilegales."""
+        """Identifica rutas con Directory Traversal ('..') o sintaxis remota sospechosa."""
         if path_raw in _SUSPICIOUS_CACHE: return _SUSPICIOUS_CACHE[path_raw]
         
         if not isinstance(path_raw, str) or "\0" in path_raw:
@@ -163,9 +171,11 @@ class StartupEntry:
         return result
 
     def _is_file_accessible(self, path: Path) -> bool:
-        """Verifica existencia, legibilidad y localicidad de la ruta."""
+        """
+        Comprueba existencia y permisos de lectura sin modificar el archivo.
+        Se excluyen enlaces simbólicos para evitar bucles o acceso a áreas fuera del alcance.
+        """
         try:
-            # Proteccion ante rutas UNC o remotas no seguras para escaneo local
             if not path.is_absolute() or str(path).startswith(r"\\"):
                 return False
             st = path.stat()
@@ -178,7 +188,10 @@ class StartupEntry:
             return False
 
     def _is_valid_executable(self, path: Path) -> bool:
-        """Valida si la ruta es un archivo ejecutable legítimo y no está en rutas protegidas."""
+        """
+        Determina si una ruta apunta a un ejecutable legítimo.
+        Realiza resolución de ruta absoluta para descartar rutas relativas maliciosas.
+        """
         p_str: str = str(path)
         if p_str in _EXECUTABLE_VALIDATION_CACHE:
             return _EXECUTABLE_VALIDATION_CACHE[p_str]
@@ -200,7 +213,6 @@ class StartupEntry:
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
             
-            # Verificación adicional para asegurar que la resolución no sea a una ruta de red
             if resolved.parts and resolved.parts[0].startswith(r"\\"):
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
@@ -213,13 +225,16 @@ class StartupEntry:
             return False
 
     def _sanitize_command(self, raw_command: str) -> str:
-        """Elimina caracteres invisibles de control para evitar fallos en el procesado de strings."""
+        """Limpia caracteres de control invisibles, dejando solo caracteres imprimibles."""
         if not isinstance(raw_command, str):
             return ""
         return "".join(c for c in raw_command.strip() if ord(c) >= MIN_ASCII_VAL)
 
     def _extract_quoted_path(self, raw_cmd: str) -> str:
-        """Extrae y valida rutas encerradas entre comillas desde una línea de comandos."""
+        """
+        Parsea líneas de comando que utilizan comillas para manejar rutas con espacios.
+        Extrae el contenido entre comillas y valida la integridad del path resultante.
+        """
         if not isinstance(raw_cmd, str) or len(raw_cmd) < 3 or not raw_cmd.startswith('"'):
             return ""
         
@@ -255,7 +270,7 @@ class StartupEntry:
             return ""
 
     def _validate_file_access(self, p: Path) -> bool:
-        """Combina controles de seguridad para validar el acceso de lectura a una ruta."""
+        """Valida que un Path sea accesible de lectura y cumpla las políticas de seguridad."""
         p_str: str = str(p)
         if p_str in _VALIDATION_CACHE:
             return _VALIDATION_CACHE[p_str]
@@ -278,11 +293,14 @@ class StartupEntry:
             return False
 
     def _check_structural_integrity(self, p: Path) -> bool:
-        """Valida la integridad de la estructura de un objeto Path contra la política de seguridad."""
+        """Interfaz de conveniencia para verificar si la estructura de un Path es segura."""
         return _is_safe_path_structure(p)
 
     def _resolve_and_cache_path(self, path_raw: str) -> str:
-        """Resuelve la ruta absoluta de un archivo, validando su estructura y cacheando el resultado."""
+        """
+        Resuelve una ruta a su forma absoluta y canonizada para evitar duplicados en el inventario.
+        Realiza chequeos de seguridad antes y después de la resolución para mitigar riesgos.
+        """
         if path_raw in _RESOLVED_PATH_CACHE: return _RESOLVED_PATH_CACHE[path_raw]
         if not self._is_path_well_formed(path_raw) or self._is_path_suspicious(path_raw):
             return ""
@@ -314,7 +332,10 @@ class StartupEntry:
             return ""
 
     def _resolve_path_from_command(self, cmd_line: str) -> str:
-        """Extracts the main executable from a complex command line."""
+        """
+        Extrae la ruta del ejecutable principal desde una línea de comandos completa.
+        Maneja tanto comandos simples como rutas entrecomilladas con argumentos.
+        """
         if not cmd_line or cmd_line in _COMMAND_CACHE:
             return _COMMAND_CACHE.get(cmd_line, "")
         
@@ -336,7 +357,7 @@ class StartupEntry:
         return result
     
     def _initialize_executable(self) -> None:
-        """Realiza la resolución perezosa de la ruta ejecutable."""
+        """Realiza la resolución perezosa (lazy) de la ruta del ejecutable para optimizar el arranque."""
         try:
             if isinstance(self.command, str):
                 cmd: str = self._sanitize_command(self.command)
@@ -406,7 +427,7 @@ def startup_folders() -> List[Path]:
 
 
 def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
-    """Crea un objeto StartupEntry tras validar que el archivo en carpeta es ejecutable permitido."""
+    """Crea un objeto StartupEntry tras validar que el archivo encontrado es un ejecutable."""
     if not entry or entry.path in _PROCESS_CACHE: return None
     
     try:
@@ -481,7 +502,6 @@ def _is_valid_registry_path(path_str: str) -> bool:
             return False
         
         target_res: Path = target.resolve(strict=False)
-        # Seguridad defensiva añadida: validar contra rutas protegidas globales
         if is_protected_path(target_res) or target_res.is_symlink():
             _EXCLUDED_PATH_CACHE.add(path_str)
             _REGISTRY_PATH_CACHE[path_str] = False
@@ -527,7 +547,6 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             raw_name = row.get("Name")
             raw_cmd = row.get("Value")
             
-            # Validación estricta de tipos antes de proceder
             if not isinstance(raw_name, str) or not isinstance(raw_cmd, str):
                 continue
             
