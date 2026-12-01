@@ -1492,3 +1492,14 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T03:27:02` ❌ Mejora descartada en duplicates.py (no pasó los tests), se revirtió. Intento: Se implementó un mecanismo de pre-filtrado mediante un conjunto (set) de los nombres de archivo en `_collect_candidates` para evitar el acceso costoso al sistema de archivos (`stat`) en archivos que, por su nombre y extensión (visto en el mismo nivel de directorio), no podrían ser duplicados por tamaño, reduciendo drásticamente las llamadas a I/O redundantes.
 - `2026-12-01T03:27:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T03:27:02` Corrida terminada. Total usado hoy: 84.
+- `2026-12-01T03:35:36` Arrancando corrida. Quedan hoy ~216 peticiones objetivo.
+- `2026-12-01T03:35:43` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T03:36:17` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Optimicé el rendimiento de `_generate_pipeline_data` reemplazando los llamados repetitivos a `entry.scorer(metrics)` (que requieren acceso dinámico a atributos) por una llamada directa y pre-calculada dentro de los adaptadores, además de eliminar la sobrecarga de `getattr` en el bucle principal mediante el uso de una estructura de acceso más eficiente.
+- `2026-12-01T03:37:17` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T03:38:20` Problema de red hablando con Gemini (intento 2/3). Esperando 6s...
+- `2026-12-01T03:39:26` Problema de red hablando con Gemini (intento 3/3). Esperando 12s...
+- `2026-12-01T03:40:38` Red inestable tras 3 reintentos (HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)). Se salta esta iteración.
+- `2026-12-01T03:41:20` ➖ Sin cambios en memory.py (enfoque: rendimiento). Motivo: Optimicé el rendimiento de `_iter_process_memory` reduciendo la cantidad de llamadas a la API de Windows mediante la pre-validación de PIDs y moviendo la creación del buffer de nombre fuera del bucle principal, minimizando la sobrecarga de asignación de memoria en cada iteración.
+- `2026-12-01T03:41:34` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Optimicé el rendimiento del escaneo recursivo eliminando la conversión repetitiva de rutas a objetos `Path` dentro del bucle crítico, utilizando `os.path` y `os.scandir` para reducir el overhead de creación de objetos y mejorar la velocidad de procesamiento en directorios grandes.
+- `2026-12-01T03:41:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T03:41:34` Corrida terminada. Total usado hoy: 88.

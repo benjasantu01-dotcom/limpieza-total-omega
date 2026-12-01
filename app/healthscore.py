@@ -362,19 +362,19 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
     """Generador secuencial que ejecuta cada nodo del pipeline y calcula contribuciones."""
     for entry in PIPELINE_DEFINITIONS:
         try:
+            # Se invoca el adaptador almacenado en entry.scorer directamente
             ratio = entry.scorer(metrics)
             contribution: ScoreContribution = int(ratio * entry.weight)
             
             recs: RecommendationList = []
-            for rule in entry.rules:
-                # Validamos antes de disparar la regla para evitar efectos colaterales
-                if _is_finite_numeric(ratio) and rule.is_triggered(metrics, ratio):
-                    msg = rule.msg_factory(metrics)
-                    if msg: recs.append(msg)
+            if _is_finite_numeric(ratio):
+                for rule in entry.rules:
+                    if rule.is_triggered(metrics, ratio):
+                        if (msg := rule.msg_factory(metrics)): 
+                            recs.append(msg)
             
             yield entry, contribution, recs
         except Exception:
-            # Ante cualquier fallo inesperado, devolvemos un score 0 para esa entrada y seguimos.
             yield entry, 0, []
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:

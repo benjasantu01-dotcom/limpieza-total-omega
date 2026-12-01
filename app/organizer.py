@@ -127,7 +127,7 @@ class JunkFile:
 
 def is_valid_junk_extension(filename: str) -> bool:
     """Valida si un nombre de archivo tiene una extensión categorizada como basura."""
-    return Path(filename).suffix.lower() in JUNK_EXTENSIONS
+    return os.path.splitext(filename)[1].lower() in JUNK_EXTENSIONS
 
 def _get_win_attributes(entry: Union[os.DirEntry, Path]) -> int:
     """Obtiene atributos Win32; usa `follow_symlinks=False` para evitar seguir junctions."""
@@ -249,6 +249,7 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
 def _should_scan_directory(entry: os.DirEntry) -> bool:
     """Determina si una entrada de directorio debe ser procesada según políticas del sistema."""
     try:
+        # Optimización: evitar conversión a Path, usar len() sobre el string del path
         if len(entry.path) >= LIMITS.MAX_PATH_LENGTH: return False
         return _is_allowed_directory(entry.name) and not _is_junction(entry) and not _is_system_hidden(entry)
     except (OSError, PermissionError): return False
@@ -283,7 +284,6 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                     if entry.is_dir(follow_symlinks=False):
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
                     else:
-                        # Optimizacion: Evitar crear objetos Path para extensiones, usar os.path.splitext
                         _, ext = os.path.splitext(entry.name)
                         if ext.lower() in JUNK_EXTENSIONS:
                             stats = entry.stat(follow_symlinks=False)
