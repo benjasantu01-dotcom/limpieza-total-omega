@@ -404,10 +404,11 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
             with open(file_path, "rb") as f:
+                # Verificación de identidad mediante fstat
+                st_f = os.fstat(f.fileno())
+                if st_f.st_ino != st_initial.st_ino or st_f.st_dev != st_initial.st_dev: return None
+                
                 content = f.read(MAX_SETTINGS_SIZE + 1)
-                st_final = os.fstat(f.fileno())
-                if st_final.st_size != st_initial.st_size or st_final.st_mtime != st_initial.st_mtime:
-                    return None
                 
                 content_hash = hashlib.sha256(content).hexdigest()
                 try:

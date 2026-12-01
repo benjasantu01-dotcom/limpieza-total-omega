@@ -5,26 +5,26 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Resumen general
 
-- Iteraciones totales: **503**
-- Mejoras aceptadas: **188** (37.4% de aceptación)
+- Iteraciones totales: **504**
+- Mejoras aceptadas: **191** (37.9% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 23
-- Sin respuesta de la IA (error o límite): 194
+- Sin respuesta de la IA (error o límite): 192
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 62 | 3 | 37 | 8 | 62 |
-| 2026-12-01 | 126 | 7 | 51 | 15 | 132 |
+| 2026-11-30 | 62 | 3 | 37 | 8 | 59 |
+| 2026-12-01 | 129 | 7 | 51 | 15 | 133 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **44**
 - robustez ante casos límite: **39**
-- seguridad defensiva: **34**
+- seguridad defensiva: **37**
 - rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
@@ -32,19 +32,22 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **20**
 - `healthscore.py`: **20**
 - `safety.py`: **19**
+- `settings.py`: **18**
 - `quarantine.py`: **18**
-- `settings.py`: **17**
 - `assistant.py`: **16**
 - `duplicates.py`: **15**
+- `startup.py`: **14**
 - `memory.py`: **13**
-- `startup.py`: **13**
 - `organizer.py`: **12**
 - `branding.py`: **12**
-- `scanner.py`: **9**
+- `scanner.py`: **10**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T14:10:43` **startup.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_path_well_formed` para incluir una validación estricta contra caracteres prohibidos en el sistema de archivos de Windows (como `:` fuera de la letra de unidad) y prevenir el uso de rutas relativas peligrosas que podrían evadir los filtros de seguridad.
+- `2026-12-01T14:10:11` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_read_and_parse_json` al verificar explícitamente el estado del archivo mediante `os.fstat` antes de procesar el contenido, garantizando que el archivo leído no haya sido modificado externamente (TOCTOU) y validando que el descriptor de archivo no sea un enlace simbólico o apunte a un dispositivo inusual.
+- `2026-12-01T14:09:20` **scanner.py** (seguridad defensiva): Se ha añadido una validación explícita mediante `is_protected_path` en `Scanner._handle_directory` antes de añadir nuevas rutas a la pila de exploración, reforzando el aislamiento del escáner dentro de los límites seguros definidos y evitando que errores de navegación permitan el acceso a rutas protegidas.
 - `2026-12-01T13:40:33` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_path_check` para validar explícitamente que los archivos no sean puntos de reparse (junctions/symlinks) mediante una verificación más robusta y se añadió una validación de existencia inmediata antes de cualquier acceso, previniendo condiciones de carrera (TOCTOU).
 - `2026-12-01T13:40:19` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `drive_usage` asegurando que las rutas de acceso no solo sean validadas al inicio, sino que el acceso a metadatos (stat) sea robusto ante la posible presencia de enlaces simbólicos o rutas malintencionadas que apunten fuera del árbol, protegiendo contra *path traversal* lógico durante la enumeración.
 - `2026-12-01T13:29:56` **assistant.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_extract_text_from_gemini_json` implementando una validación explícita de `_FORBIDDEN_CHARS` en el texto recibido de la API, asegurando que cualquier respuesta maliciosa (incluso si pasa los filtros de formato) sea rechazada antes de ser mostrada al usuario.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T13:09:23` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez del cálculo del score ante estados de datos inconsistentes mediante la adición de una comprobación de divisibilidad en el pipeline y la normalización explícita de `SystemMetrics` ante valores `NaN` o `Inf` durante la inicialización, evitando que el pipeline propague valores erróneos.
 - `2026-12-01T13:01:58` **diskreport.py** (robustez ante casos límite): Se ha mejorado la robustez de `walk_files` ante archivos bloqueados o con errores de lectura (como archivos en uso exclusivo por el sistema o permisos denegados) mediante un manejo de excepciones más granular en el acceso a metadatos, evitando que una falla puntual en `st.st_size` interrumpa la iteración completa del directorio.
 - `2026-12-01T12:58:11` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del método `ingest` mediante la validación del estado del objeto `source_data` antes de procesarlo, evitando que una entrada nula, incorrecta o malformada pueda generar excepciones no controladas durante la actualización del contexto.
-- `2026-12-01T12:49:06` **settings.py** (rendimiento): Optimicé el rendimiento de la carga de settings sustituyendo la comparación manual por el hash de contenido en `_read_and_parse_json` y aprovechando la caché de `lru_cache` para evitar I/O redundante al acceder a configuraciones que no han cambiado en disco.
-- `2026-12-01T12:37:03` **memory.py** (rendimiento): Optimizé la enumeración de procesos en Windows mediante la sustitución de la estructura `(wintypes.DWORD * count)()` por un `ctypes.Array` pre-asignado que se reutiliza para evitar la sobrecarga de asignación de memoria dinámica dentro del bucle de recolección, mejorando el rendimiento en sistemas con muchos procesos.
-- `2026-12-01T12:27:33` **healthscore.py** (rendimiento): Optimicé el rendimiento del pipeline convirtiendo `PIPELINE_DEFINITIONS` a una estructura indexada por área y pre-calculando el `total_possible_points` como una constante, evitando iteraciones repetitivas y búsquedas dentro de `compute_score`.

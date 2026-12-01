@@ -114,14 +114,19 @@ class StartupEntry:
 
     def _is_path_well_formed(self, path_str: str) -> bool:
         """
-        Validación léxica: verifica límites de longitud y caracteres prohibidos.
-        Impide la inyección de comandos o rutas que contengan caracteres nulos.
+        Validación léxica: verifica límites de longitud, caracteres prohibidos,
+        y asegura que la ruta no sea relativa o contenga dos puntos en posiciones inválidas.
         """
         if not path_str or len(path_str) > MAX_PATH_LIMIT:
             return False
         if any(ord(c) < MIN_PRINTABLE_ASCII for c in path_str) or "\0" in path_str:
             return False
         if any(c in path_str for c in SUSPICIOUS_CHARS):
+            return False
+        # Evitar rutas relativas y chequeo de sintaxis de unidad (ej: C:)
+        if ":" in path_str and path_str.find(":") != 1:
+            return False
+        if path_str.startswith(("..", ".")):
             return False
         return True
 

@@ -302,7 +302,7 @@ class Scanner:
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
         """Gestiona el descenso en la estructura de directorios, aplicando límites de profundidad y detección de ciclos."""
         try:
-            if not self._is_safe_entry(entry, norm_path):
+            if not self._is_safe_entry(entry, norm_path) or is_protected_path(Path(norm_path)):
                 return None
             st = entry.stat(follow_symlinks=False)
             node_id = (st.st_dev, st.st_ino)
