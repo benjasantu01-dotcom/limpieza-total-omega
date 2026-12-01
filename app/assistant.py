@@ -893,23 +893,30 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
     """Valida la estructura del JSON de respuesta de Gemini evitando inyecciones o errores."""
     if not isinstance(data, dict): return None
     try:
-        candidates = data.get("candidates")
-        if not isinstance(candidates, list) or not candidates: return None
+        # Validación granular de estructura de respuesta para evitar errores en tiempo de ejecución
+        if "candidates" not in data or not isinstance(data["candidates"], list) or not data["candidates"]:
+            return None
         
-        first = candidates[0]
-        if not isinstance(first, dict): return None
-        content = first.get("content", {})
-        if not isinstance(content, dict): return None
-        parts = content.get("parts", [])
-        if not parts or not isinstance(parts, list) or not isinstance(parts[0], dict): return None
+        first = data["candidates"][0]
+        if not isinstance(first, dict) or "content" not in first:
+            return None
         
-        text = parts[0].get("text")
-        if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH or _contains_forbidden_patterns(text): return None
+        content = first["content"]
+        if not isinstance(content, dict) or "parts" not in content or not isinstance(content["parts"], list):
+            return None
+            
+        parts = content["parts"]
+        if not parts or not isinstance(parts[0], dict) or "text" not in parts[0]:
+            return None
+        
+        text = parts[0]["text"]
+        if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH or _contains_forbidden_patterns(text):
+            return None
         
         # Sanitización de caracteres prohibidos y control en la respuesta bruta
         clean_text = _REGEX_CONTROL_CHARS.sub(" ", text)
         return clean_text if _ensure_safe_text(clean_text) else None
-    except (AttributeError, TypeError, KeyError):
+    except (TypeError, KeyError, IndexError):
         return None
 
 def _call_gemini(question: str, context_text: str, api_key: str, model: str) -> Optional[str]:
