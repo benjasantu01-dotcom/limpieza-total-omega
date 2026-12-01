@@ -732,13 +732,13 @@ def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_ha
         
     with open(source, "rb") as f_src:
         with open(temporary_isolation_path, "wb") as f_dst:
+            # Forzamos máscara restrictiva post-escritura inicial
+            os.chmod(temporary_isolation_path, 0o600)
             shutil.copyfileobj(f_src, f_dst)
             f_dst.flush()
             os.fsync(f_dst.fileno()) 
     post_st = temporary_isolation_path.lstat()
     if post_st.st_nlink != 1: raise UnsafePathError("Integridad temporal comprometida.")
-    try: os.chmod(temporary_isolation_path, 0o600)
-    except OSError: pass
     _verify_copied_data(st, temporary_isolation_path, source_hash)
 
 def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode, DeviceId, float]:
@@ -753,9 +753,12 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
     try:
         _perform_secure_copy(source_path, temp_path, source_hash)
         
+        # Validar atomicidad antes del commit
+        if not temp_path.is_file() or temp_path.stat().st_nlink != 1:
+            raise UnsafePathError("Integridad del archivo de staging comprometida.")
+            
         if dest_path.exists(): raise FileExistsError("Colisión destino detectada durante el commit.")
         if not is_safe_to_modify(dest_path.parent): raise UnsafePathError("Destino inseguro.")
-        if temp_path.lstat().st_nlink != 1: raise UnsafePathError("Integridad temporal.")
         
         os.replace(temp_path, dest_path)
         _sync_directory(dest_path.parent)

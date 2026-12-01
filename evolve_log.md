@@ -789,3 +789,14 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-01T09:14:07` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se reforzó la seguridad de `SystemMetrics` mediante la implementación de `__slots__`, impidiendo la creación dinámica de atributos arbitrarios y garantizando que el objeto sea un contenedor estrictamente inmutable para los datos de telemetría una vez inicializado, alineándose con el enfoque de seguridad defensiva.
 - `2026-12-01T09:14:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T09:14:07` Corrida terminada. Total usado hoy: 220.
+- `2026-12-01T09:22:37` Arrancando corrida. Quedan hoy ~80 peticiones objetivo.
+- `2026-12-01T09:22:41` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T09:22:46` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-01T09:22:53` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-01T09:23:06` Gemini sigue devolviendo 503 tras 3 reintentos. Se salta esta iteración.
+- `2026-12-01T09:23:23` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T09:23:56` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: seguridad defensiva).
+- `2026-12-01T09:24:29` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
+- `2026-12-01T09:25:01` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `_create_temp_file` y `_write_temp_to_final` asegurando explícitamente que los archivos temporales de staging no contengan permisos de grupo/otros (máscara 0o600) y verificando la atomicidad de los descriptores de archivo antes de realizar el commit de la operación de aislamiento.
+- `2026-12-01T09:25:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T09:25:01` Corrida terminada. Total usado hoy: 224.
