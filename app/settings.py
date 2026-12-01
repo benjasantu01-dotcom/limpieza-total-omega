@@ -411,9 +411,12 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 def _validate_structure(data: Any) -> bool:
     """Verifica que el JSON parseado contenga todas las claves requeridas y tipos correctos."""
     if not isinstance(data, dict): return False
+    # Verificar que no contenga claves extrañas y que el tipo coincida estrictamente
+    if len(data) > len(DEFAULTS): return False
     for k, default_val in DEFAULTS.items():
-        val = data.get(k)
-        if val is None or not isinstance(val, type(default_val)): return False
+        if k not in data: return False
+        val = data[k]
+        if not isinstance(val, type(default_val)): return False
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result]]:
@@ -434,11 +437,14 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 
                 content = f.read(MAX_SETTINGS_SIZE + 1)
                 if len(content) > MAX_SETTINGS_SIZE: return None
-                data = json.loads(content.decode("utf-8"))
+                try:
+                    data = json.loads(content.decode("utf-8"))
+                except json.JSONDecodeError:
+                    return None
                 
                 if not _validate_structure(data): return None
                 return data, st_initial
-        except (json.JSONDecodeError, UnicodeDecodeError, MemoryError, IOError, OSError, PermissionError):
+        except (UnicodeDecodeError, MemoryError, IOError, OSError, PermissionError):
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
                 continue
@@ -457,6 +463,8 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
+        # La validación de tipo aquí asegura que incluso si pasó el JSON,
+        # no se inyecten tipos incompatibles en el dict final de configuración.
         if val is not None and isinstance(val, _DEFAULT_TYPES[key_enum.value]):
             validated = _VALIDATOR_MAP[key_enum].func(key_enum, val)
             if validated is not None: 

@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **172** (34.1% de aceptación)
+- Mejoras aceptadas: **175** (34.7% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 85
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 214
+- Sin respuesta de la IA (error o límite): 210
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 13 | 0 | 3 | 1 | 33 |
+| 2026-11-29 | 13 | 0 | 3 | 1 | 29 |
 | 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
-| 2026-12-01 | 36 | 3 | 14 | 6 | 45 |
+| 2026-12-01 | 39 | 3 | 15 | 6 | 45 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **43**
 - manejo de errores y validación de entradas: **40**
 - rendimiento: **34**
-- robustez ante casos límite: **28**
+- robustez ante casos límite: **31**
 - seguridad defensiva: **27**
 
 ## Mejoras aceptadas por archivo
@@ -34,11 +34,11 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **17**
 - `duplicates.py`: **17**
 - `quarantine.py`: **17**
-- `safety.py`: **16**
+- `safety.py`: **17**
 - `healthscore.py`: **15**
+- `settings.py`: **15**
 - `memory.py`: **14**
-- `settings.py`: **14**
-- `scanner.py`: **12**
+- `scanner.py`: **13**
 - `startup.py`: **11**
 - `branding.py`: **10**
 - `organizer.py`: **7**
@@ -46,6 +46,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T04:28:43` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` para manejar archivos corruptos o maliciosos mediante una validación de estructura más estricta que impide que valores inesperados (como listas vacías o tipos erróneos en claves correctas) inyecten basura en la configuración.
+- `2026-12-01T04:28:27` **scanner.py** (robustez ante casos límite): Se mejora la robustez ante errores de I/O al escanear directorios, reemplazando el `stack.pop()` genérico por un manejo que previene el desbordamiento ante rutas con permisos denegados o eliminadas durante la iteración, y se garantiza que `_handle_directory` devuelva `None` explícitamente en caso de fallo, manteniendo la integridad del proceso de escaneo.
+- `2026-12-01T04:27:58` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante estados inconsistentes de archivos mediante la implementación de una validación de `os.stat` más resiliente y la limpieza del manejo de excepciones en `_get_path_stat_robust`, evitando bloqueos innecesarios cuando un archivo está siendo eliminado o modificado por el sistema justo antes de la validación.
 - `2026-12-01T04:18:55` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine_file` añadiendo una verificación de existencia previa de la ruta de destino `destination.exists()` antes de la operación de aislamiento, evitando que una colisión de nombres no detectada (o un race condition) sobrescriba o corrompa archivos en el sandbox, reforzando la integridad del mismo.
 - `2026-12-01T04:18:23` **organizer.py** (robustez ante casos límite): Se ha mejorado la resiliencia de `stage_for_review` y `delete_reviewed` al implementar una validación robusta contra errores de E/S inesperados durante la iteración, asegurando que el proceso no se interrumpa ante la eliminación o modificación externa de archivos mientras el bucle está en ejecución.
 - `2026-12-01T04:07:09` **diskreport.py** (robustez ante casos límite): Mejora la resiliencia ante errores de lectura durante el escaneo al añadir un manejo de excepciones explícito en `walk_files` para capturar fallos al leer directorios, evitando que el generador se detenga prematuramente si encuentra un acceso denegado en niveles profundos.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T03:25:55` **branding.py** (rendimiento): Se optimizó el renderizado del logo evitando la recreación constante de listas de coordenadas en cada frame, moviendo la lógica de traslación de `draw_logo` fuera del flujo de creación de objetos y utilizando estructuras de datos más eficientes para el cálculo de polígonos.
 - `2026-12-01T03:17:56` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `startup.py` añadiendo docstrings que explican el "porqué" de las validaciones de seguridad, clarificando los criterios de filtrado de rutas y estandarizando los comentarios explicativos para que el flujo de trabajo (validación sintáctica vs. acceso real al disco) sea más transparente para futuros colaboradores.
 - `2026-12-01T03:15:39` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a las constantes críticas y normalizando la estructura de las heurísticas para facilitar su comprensión, cumpliendo con el enfoque de legibilidad y mantenibilidad sin alterar la lógica.
-- `2026-12-01T03:08:21` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings precisos que detallan la intención y el comportamiento de las funciones críticas, facilitando el mantenimiento y la comprensión de las reglas de seguridad sin alterar la lógica.
-- `2026-12-01T03:06:05` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones críticas con docstrings tipo Google, y eliminé redundancias en el manejo de rutas para hacer el flujo lógico más transparente.
-- `2026-12-01T02:55:31` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructuradas en el protocolo `Scorer` y la clase `PipelineEntry`, clarificando su rol dentro de la arquitectura de pipeline para facilitar el mantenimiento futuro.

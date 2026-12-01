@@ -305,15 +305,16 @@ class Scanner:
         """Gestiona el descenso en la estructura de directorios, aplicando límites de profundidad y detección de ciclos."""
         try:
             if not self._is_safe_entry(entry, norm_path):
-                return
+                return None
             st = entry.stat(follow_symlinks=False)
             node_id = (st.st_dev, st.st_ino)
             if depth >= SCAN_LIMITS.max_recursion_depth or node_id in visited:
-                return
+                return None
             visited.add(node_id)
             stack.append((entry.path, depth + 1))
-        except OSError:
-            return
+        except (OSError, PermissionError):
+            return None
+        return None
 
     def _is_relevant_extension(self, name: str) -> bool:
         """Filtra nombres de archivo según la extensión para optimizar el rendimiento hacia archivos de interés."""

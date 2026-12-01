@@ -892,20 +892,19 @@ def _evaluate_security_rules(state: SafetyState) -> None:
     _set_cache(cache_key, "pass")
 
 def _get_path_stat_robust(path: Path) -> os.stat_result:
-    """Captura el estado de archivo manejando errores específicos de Windows."""
+    """Captura el estado de archivo manejando errores específicos de Windows y estados inconsistentes."""
     if not path or _has_invalid_chars(str(path)):
         raise UnsafePathError(f"Ruta inválida: {path}", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.INTEGRITY)
     
-    attrs = _get_file_attrs(str(path))
-    if attrs == INVALID_FILE_ATTRIBUTES:
-        err_code = ctypes.windll.kernel32.GetLastError()
-        msg = f"Acceso denegado o archivo no encontrado: {path.name}" if err_code == ERROR_ACCESS_DENIED else f"Archivo inaccesible: {path.name}"
-        raise UnsafePathError(msg, SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.INTEGRITY)
-        
     try:
         return path.stat()
     except (OSError, PermissionError, FileNotFoundError) as e:
-        raise UnsafePathError(f"Fallo al obtener estado del archivo: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
+        err_code = e.winerror if hasattr(e, 'winerror') else getattr(e, 'errno', 0)
+        if err_code in (errno.ENOENT, ERROR_FILE_NOT_FOUND):
+            raise UnsafePathError(f"Archivo inexistente: {path.name}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
+        if err_code in (errno.EACCES, ERROR_ACCESS_DENIED):
+            raise UnsafePathError(f"Acceso denegado: {path.name}", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.INTEGRITY)
+        raise UnsafePathError(f"Fallo al obtener estado: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
 
 def _check_file_integrity(state: SafetyState) -> None:
     """Pipeline de validación de integridad previa a escrituras en disco."""
@@ -1194,7 +1193,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
@@ -1341,7 +1340,7 @@ def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, 
 
     parent = ctx.path.parent
     if parent.exists() and not os.access(parent, os.W_OK):
-        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     
     _validate_access_permissions(ctx.path)
     
