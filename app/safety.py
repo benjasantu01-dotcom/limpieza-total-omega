@@ -428,6 +428,7 @@ def _to_long_path(path_str: str) -> str:
     return path_str
 
 def _is_path_too_long(path_str: str) -> bool:
+    """Verifica si la ruta excede el límite estándar de MAX_PATH."""
     return isinstance(path_str, str) and len(path_str) > MAX_PATH_LENGTH
 
 def _get_file_attrs(path_str: Optional[str]) -> int:
@@ -605,12 +606,15 @@ def _has_invalid_chars(path_str: Optional[str]) -> bool:
     return bool(_BIDI_CONTROL_PATTERN.search(path_str))
 
 def _is_spoofing_detected(text: str) -> bool:
+    """Verifica si el texto contiene caracteres de ofuscación visual."""
     return bool(_BIDI_CONTROL_PATTERN.search(text))
 
 def _is_path_empty_or_whitespace(path_str: str) -> bool:
+    """Verifica si la ruta es nula o contiene solo espacios."""
     return not isinstance(path_str, str) or not path_str or path_str.strip() == ""
 
 def _is_unc_path(path_str: str) -> bool:
+    """Verifica si la ruta es de formato UNC (ej. \\servidor\recurso)."""
     if not isinstance(path_str, str): return False
     return path_str.startswith(("\\\\", "//"))
 
@@ -627,10 +631,12 @@ def _is_unc_path_accessible(path_str: str) -> bool:
 
 @lru_cache(maxsize=32)
 def _is_reserved_device_name(name: str) -> bool:
+    """Verifica si un nombre de archivo corresponde a un dispositivo reservado (NT)."""
     if not name: return False
     return bool(_RESERVED_NAMES_PATTERN.fullmatch(name))
 
 def _is_device_file(path: Path) -> bool:
+    """Verifica si la ruta apunta a un dispositivo de sistema."""
     if not isinstance(path, Path): return False
     path_str = str(path).upper()
     if path_str.startswith(("\\\\.\\", "//./")): return True
@@ -693,6 +699,7 @@ def _is_volume_readonly(path_str: Optional[str]) -> bool:
 
 @lru_cache(maxsize=32)
 def _is_volume_read_only_at_root(path_str: Optional[str]) -> bool:
+    """Verifica si el volumen raíz es de solo lectura."""
     if os.name != 'nt' or not path_str or _has_invalid_chars(path_str): return False
     return _is_volume_readonly(Path(path_str).anchor)
 
@@ -716,11 +723,13 @@ def _is_volume_busy_or_invalid(path_str: Optional[str]) -> bool:
 
 @lru_cache(maxsize=32)
 def _get_drive_type(root: str) -> int:
+    """Obtiene el tipo de unidad (removible, fija, red, etc)."""
     try: return ctypes.windll.kernel32.GetDriveTypeW(root)
     except (OSError, AttributeError, ctypes.ArgumentError): return DRIVE_UNKNOWN
 
 @lru_cache(maxsize=32)
 def _is_volume_removable_media(path_str: Optional[str]) -> bool:
+    """Determina si la unidad contenedora es extraíble."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     if _is_unc_path(path_str): return False
     try:
@@ -770,9 +779,11 @@ def _is_kernel_managed(path_str: str) -> bool:
 
 @lru_cache(maxsize=256)
 def _is_sensitive_extension(ext: str) -> bool:
+    """Verifica si una extensión de archivo es considerada crítica."""
     return isinstance(ext, str) and ext.lower() in SENSITIVE_EXTENSIONS
 
 def _rule(reason: ProtectionReason, predicate: ViolationPredicate) -> _IntegrityCheck:
+    """Crea una regla de integridad para el pipeline de validación."""
     return _IntegrityCheck(reason, predicate)
 
 def _validate_symlink_loop_and_traversal(path: Path) -> None:
@@ -934,6 +945,7 @@ def _check_file_integrity(state: SafetyState) -> None:
 
 @lru_cache(maxsize=512)
 def _is_readonly(path_str: str) -> bool:
+    """Verifica si el archivo tiene atributos de solo lectura."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return True
     try:
         return bool(_get_file_attrs(path_str) & Win32Attr.READONLY)
@@ -973,7 +985,6 @@ def _normalize_resolved(path_str: str) -> Path:
     try:
         p = Path(path_str)
         parent = p.parent
-        # Verificación añadida: si es parte de un reparse point, no seguir ciegamente
         if os.name == 'nt' and parent.exists() and _is_system_directory_junction(str(parent)):
              _validate_symlink_loop_and_traversal(p)
              
@@ -1014,10 +1025,12 @@ def normalize(path: PathLike) -> Path:
         raise UnsafePathError(f"Error al normalizar ruta {path_str}: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.STRUCTURE)
 
 def is_absolute_path_allowed(path: PathLike) -> bool:
+    """Valida si la ruta proporcionada es absoluta."""
     try: return Path(path).is_absolute()
     except (TypeError, ValueError, AttributeError): return False
 
 def is_drive_root(path: PathLike) -> bool:
+    """Verifica si la ruta corresponde a la raíz de una unidad."""
     try:
         if _is_unc_path(str(path)): return False
         p = normalize(path)
@@ -1109,6 +1122,7 @@ def is_within_directory(child: PathLike, parent: PathLike, allow_equal: bool = F
 
 @lru_cache(maxsize=512)
 def is_sensitive_file(path: PathLike) -> bool:
+    """Verifica si la ruta apunta a un archivo con extensión sensible."""
     if path is None: return True
     try: 
         p = Path(path)
@@ -1117,6 +1131,7 @@ def is_sensitive_file(path: PathLike) -> bool:
     except (TypeError, ValueError, OSError, AttributeError): return True 
 
 def _is_device_path(path_str: str) -> bool:
+    """Verifica si la cadena de ruta es un namespace de dispositivo."""
     return any(path_str.startswith(p) for p in ("\\\\.\\", "\\\\?\\", "//./"))
 
 def _validate_structural_safety(target_path: Path, path_string: str) -> None:
@@ -1148,6 +1163,7 @@ def _validate_structural_safety(target_path: Path, path_string: str) -> None:
     _set_cache(cache_key, True)
 
 def _validate_path_depth_and_root_access(target_path: Path) -> None:
+    """Verifica límites de profundidad y accesos restringidos a la raíz."""
     try:
         t_parts = target_path.parts
         if not t_parts or (len(t_parts) == 1 and t_parts[0] == os.sep):
@@ -1200,7 +1216,6 @@ def _validate_preconditions(ctx: PathContext) -> None:
     
     _check_container_permissions(ctx.path)
     
-    # Nueva validación de seguridad contra reparseos
     if os.name == 'nt' and _is_system_directory_junction(ctx.path_str):
         raise UnsafePathError("Protección: No se permite operar sobre puntos de unión.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
 

@@ -162,8 +162,7 @@ _ENUM_VALS: Final[MappingProxyType[ConfigKey, frozenset[str]]] = MappingProxyTyp
 class _SettingsManager:
     """
     Gestiona la persistencia y caché de configuraciones.
-    Implementa escritura atómica (usando archivos temporales) y una caché de tamaño
-    limitado para minimizar I/O redundante y asegurar integridad ante fallos.
+    Implementa escritura atómica y caché de memoria para minimizar I/O.
     """
     def __init__(self) -> None:
         self.data_cache: OrderedDict[str, CacheEntry] = OrderedDict()
@@ -191,10 +190,14 @@ class _SettingsManager:
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
         """
-        Persiste datos mediante una secuencia de escritura atómica:
-        1. Crea un archivo temporal exclusivo para evitar bloqueos.
-        2. Escribe y fuerza el volcado a disco (fsync).
-        3. Reemplaza el original (swap) para asegurar integridad total.
+        Persiste datos mediante escritura atómica para evitar corrupción.
+        
+        El proceso sigue:
+        1. Valida seguridad y espacio.
+        2. Escribe en un archivo temporal (.tmp_PID_hash) para no sobreescribir el actual.
+        3. Realiza fsync para asegurar persistencia física.
+        4. Realiza un reemplazo atómico (os.replace) que es una operación 
+           transaccional a nivel de SO, previniendo que la app vea un archivo parcial.
         """
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         try:
@@ -202,7 +205,6 @@ class _SettingsManager:
         except UnicodeEncodeError:
             return False
 
-        # Validación explícita de tamaño antes de operar
         if not (MIN_SETTINGS_SIZE <= len(serialized_bytes) <= MAX_SETTINGS_SIZE): return False
         
         for attempt in range(3):
@@ -215,7 +217,6 @@ class _SettingsManager:
                 if is_protected_path(str(resolved_path)) or is_protected_path(str(resolved_path.parent)): return False
                 if not resolved_path.parent.is_dir() or not self._has_free_space(resolved_path.parent): return False
                 
-                # Pre-verificación de integridad de archivos existentes
                 if resolved_path.exists():
                     st = resolved_path.stat()
                     if not resolved_path.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111): return False
@@ -420,8 +421,12 @@ def _validate_structure(data: Any) -> bool:
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result]]:
     """
-    Lee, parsea y valida el JSON de configuración aplicando chequeo de integridad
-    contra el descriptor de archivo (fstat) para evitar condiciones de carrera (TOCTOU).
+    Lee y valida el JSON aplicando chequeo de integridad doble.
+    
+    Para evitar condiciones de carrera tipo TOCTOU (Time-of-check to time-of-use),
+    se realiza una validación inicial de los metadatos (stat) y luego se vuelve a 
+    validar contra el descriptor del archivo abierto (fstat), asegurando que el 
+    inode y el tamaño no hayan cambiado durante la lectura.
     """
     for attempt in range(3):
         try:
