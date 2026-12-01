@@ -347,17 +347,12 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     
     while stack:
         current_dir = stack.pop()
-        
         try:
             with os.scandir(current_dir) as iterator:
                 for entry in iterator:
                     if _is_excluded_path(entry.name):
                         continue
-                    
                     try:
-                        if entry.is_symlink():
-                            continue
-
                         if entry.is_dir(follow_symlinks=False):
                             if not _is_reparse_point(entry):
                                 st = entry.stat(follow_symlinks=False)
@@ -372,7 +367,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
-                            if isinstance(st.st_size, int) and st.st_size >= 0:
+                            if st.st_size >= 0:
                                 yield Path(entry.path), st.st_size
                     except (OSError, PermissionError):
                         continue

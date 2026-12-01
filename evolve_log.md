@@ -677,3 +677,10 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T07:42:56` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: legibilidad y documentación): el archivo se encogió al 54% del original (posible pérdida de código)
 - `2026-12-01T07:42:56` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T07:42:56` Corrida terminada. Total usado hoy: 184.
+- `2026-12-01T07:50:44` Arrancando corrida. Quedan hoy ~116 peticiones objetivo.
+- `2026-12-01T07:51:33` ➖ Sin cambios en assistant.py (enfoque: rendimiento). Motivo: Se optimizó el acceso a los criterios de salud mediante la pre-compilación de los mismos en un mapa de diccionarios inmutable, evitando iteraciones repetitivas sobre toda la lista de criterios (`_CRITERIOS_SALUD`) en cada consulta de métricas.
+- `2026-12-01T07:52:04` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
+- `2026-12-01T07:52:30` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-01T07:52:44` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimizé la función `walk_files` para evitar llamadas redundantes a `Path(entry.path)` y `is_protected_path(p_obj)` mediante la cache local de `visited_inodes` y el uso directo de `entry`, reduciendo la carga de I/O en cada iteración del bucle.
+- `2026-12-01T07:52:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T07:52:44` Corrida terminada. Total usado hoy: 188.
