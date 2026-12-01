@@ -684,3 +684,10 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T07:52:44` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimizé la función `walk_files` para evitar llamadas redundantes a `Path(entry.path)` y `is_protected_path(p_obj)` mediante la cache local de `visited_inodes` y el uso directo de `entry`, reduciendo la carga de I/O en cada iteración del bucle.
 - `2026-12-01T07:52:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T07:52:44` Corrida terminada. Total usado hoy: 188.
+- `2026-12-01T08:01:00` Arrancando corrida. Quedan hoy ~112 peticiones objetivo.
+- `2026-12-01T08:01:25` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
+- `2026-12-01T08:01:49` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: HealthResult.is_healthy, SystemMetrics.get_clamped_metric, SystemMetrics.is_finite, grade_for_score, score_disk, score_duplicates, score_junk, score_memory, score_security, score_startup
+- `2026-12-01T08:03:00` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-01T08:03:13` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimizé la enumeración de procesos en `_iter_process_memory` pre-asignando el buffer del nombre y reutilizando el objeto `PROCESS_MEMORY_COUNTERS` para evitar la creación innecesaria de objetos en cada iteración del bucle.
+- `2026-12-01T08:03:13` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T08:03:13` Corrida terminada. Total usado hoy: 192.

@@ -395,6 +395,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     if not WindowsAPI.psapi.EnumProcesses(ctypes.byref(pids), ctypes.sizeof(pids), ctypes.byref(needed)):
         return
     
+    # Pre-instanciación para reutilizar memoria en el loop
     pmc = PROCESS_MEMORY_COUNTERS()
     name_buf = ctypes.create_unicode_buffer(256)
     
@@ -409,8 +410,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
             ws = _get_process_memory_counters(handle, pmc)
             if ws is not None:
                 res = WindowsAPI.psapi.GetModuleBaseNameW(handle, None, name_buf, 256)
-                proc_name = name_buf.value if res > 0 else f"PID-{pid}"
-                yield ProcessMemory(proc_name, pid, BytesValue(ws))
+                yield ProcessMemory(name_buf.value if res > 0 else f"PID-{pid}", pid, BytesValue(ws))
         except Exception:
             pass
         finally:
