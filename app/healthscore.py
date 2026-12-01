@@ -401,6 +401,7 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     total_possible_points = 0
     recommendations: List[str] = []
     
+    # Procesamiento del Pipeline: Normalización y Evaluación de reglas
     for entry, contrib, recs in _generate_pipeline_data(metrics):
         metric_breakdown[entry.area] = contrib
         total_points += contrib
@@ -411,6 +412,7 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
         if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 
             recommendations.append(msg)
     
+    # Cálculo del Score normalizado a base 100
     divisor = total_possible_points if total_possible_points > 0 else 1
     final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
             

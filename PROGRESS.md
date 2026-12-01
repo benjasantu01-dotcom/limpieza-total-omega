@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **175** (34.7% de aceptación)
+- Mejoras aceptadas: **176** (34.9% de aceptación)
 - Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 88
+- Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 22
 - Sin respuesta de la IA (error o límite): 210
 
@@ -16,35 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 76 | 5 | 48 | 10 | 89 |
-| 2026-12-01 | 99 | 4 | 40 | 12 | 121 |
+| 2026-11-30 | 73 | 5 | 47 | 10 | 89 |
+| 2026-12-01 | 103 | 4 | 40 | 12 | 121 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
+- legibilidad y documentación: **38**
 - seguridad defensiva: **37**
 - robustez ante casos límite: **34**
-- legibilidad y documentación: **34**
-- rendimiento: **24**
+- rendimiento: **21**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **19**
-- `safety.py`: **19**
-- `healthscore.py`: **18**
-- `diskreport.py`: **18**
-- `duplicates.py`: **15**
+- `healthscore.py`: **19**
+- `diskreport.py`: **19**
+- `quarantine.py`: **18**
+- `safety.py`: **18**
+- `duplicates.py`: **16**
 - `assistant.py`: **14**
 - `settings.py`: **14**
 - `memory.py`: **12**
-- `organizer.py`: **11**
 - `startup.py`: **11**
 - `branding.py`: **11**
 - `scanner.py`: **10**
-- `browser.py`: **3**
+- `organizer.py`: **10**
+- `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T11:46:57` **healthscore.py** (legibilidad y documentación): Se introdujo documentación técnica detallada mediante docstrings explicativos en las funciones críticas de normalización y se mejoró la legibilidad de la lógica de evaluación en `compute_score` mediante la extracción de tipos de retorno claros y una mejora en la semántica del flujo de datos, facilitando el mantenimiento futuro y la auditabilidad del motor de cálculo.
+- `2026-12-01T11:46:44` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación y la legibilidad de `duplicates.py` añadiendo tipos más precisos y docstrings explicativos en las funciones críticas, aclarando el propósito de cada paso en el proceso de detección de duplicados para facilitar el mantenimiento futuro.
+- `2026-12-01T11:46:21` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización y clarificación de los docstrings (especialmente en los parámetros de entrada) y se ha extraído la lógica de ordenamiento de los resultados de `largest_files` a una función auxiliar explícita para mejorar la legibilidad y el mantenimiento del código.
+- `2026-12-01T11:45:55` **browser.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos en los métodos de `DirectoryScanner` y `_is_target_valid` para clarificar la lógica de seguridad y el propósito de las restricciones, facilitando la auditoría del código conforme a los requisitos del proyecto.
 - `2026-12-01T11:37:05` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación y robustez del código mediante la incorporación de docstrings descriptivos en las constantes de configuración y la adición de Type Hints explícitos en los decoradores y funciones de cálculo geométrico, asegurando que el comportamiento sea predecible ante valores límite.
 - `2026-12-01T11:36:12` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_is_registry_entry_safe` y `parse_registry_csv` añadiendo validaciones explícitas contra entradas vacías o malformadas y evitando el procesamiento de rutas que contengan caracteres nulos o secuencias de escape no permitidas, siguiendo el enfoque de manejo de errores y validación de entradas.
 - `2026-12-01T11:35:43` **settings.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita de `len(serialized_bytes)` antes de cualquier operación de I/O en `perform_atomic_write` para prevenir intentos de escritura de archivos vacíos o sobredimensionados que podrían corromper la configuración, y se mejoró la robustez de `_validate_structure` para asegurar que las claves extrañas no sean aceptadas, evitando inyecciones de datos no previstos.
@@ -56,7 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T11:15:20` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez en la generación de recomendaciones mediante la captura de excepciones específicas en el acceso a métricas durante el recorrido del pipeline, asegurando que un fallo inesperado al leer un campo de un objeto no rompa el cálculo global.
 - `2026-12-01T11:06:18` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` implementando una validación explícita para asegurar que el `root_path` sea un directorio válido antes de iniciar cualquier iteración, evitando el procesamiento de rutas inválidas o casos donde `_validate_root` podría retornar un objeto que no es `Path` debido a excepciones capturadas incorrectamente.
 - `2026-12-01T10:58:09` **assistant.py** (manejo de errores y validación de entradas): Se mejoró `_extract_text_from_gemini_json` para capturar errores de forma granular y validar explícitamente el tipo de contenido antes de acceder a claves, evitando excepciones `KeyError` o `AttributeError` ante respuestas inesperadas de la API.
-- `2026-12-01T09:35:13` **safety.py** (seguridad defensiva): Se ha mejorado `_validate_preconditions` para detectar si el archivo es un punto de reparseo (como un punto de unión NTFS o enlace simbólico) antes de realizar operaciones de acceso/escritura, evitando seguirlos ciegamente o intentar operar sobre el archivo destino erróneo, lo cual refuerza la seguridad frente a manipulaciones de estructura de archivos.
-- `2026-12-01T09:25:01` **quarantine.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_create_temp_file` y `_write_temp_to_final` asegurando explícitamente que los archivos temporales de staging no contengan permisos de grupo/otros (máscara 0o600) y verificando la atomicidad de los descriptores de archivo antes de realizar el commit de la operación de aislamiento.
-- `2026-12-01T09:14:07` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad de `SystemMetrics` mediante la implementación de `__slots__`, impidiendo la creación dinámica de atributos arbitrarios y garantizando que el objeto sea un contenedor estrictamente inmutable para los datos de telemetría una vez inicializado, alineándose con el enfoque de seguridad defensiva.
-- `2026-12-01T09:13:52` **duplicates.py** (seguridad defensiva): Se ha robustecido `_safe_path_check` para validar explícitamente que las rutas no sean enlaces simbólicos fuera de la carpeta origen durante el escaneo, previniendo el escape del contexto de búsqueda ("traversal") antes de cualquier operación de I/O.
