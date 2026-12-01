@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **174** (34.5% de aceptación)
+- Mejoras aceptadas: **173** (34.3% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 85
-- Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 212
+- Rechazadas por guardia de seguridad: 84
+- Sin cambios (nada sustancial que mejorar): 22
+- Sin respuesta de la IA (error o límite): 213
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 20 | 1 | 6 | 1 | 34 |
+| 2026-11-29 | 17 | 1 | 5 | 1 | 34 |
 | 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
-| 2026-12-01 | 31 | 3 | 11 | 5 | 42 |
+| 2026-12-01 | 33 | 3 | 11 | 6 | 43 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **43**
 - manejo de errores y validación de entradas: **40**
-- seguridad defensiva: **34**
-- rendimiento: **33**
-- robustez ante casos límite: **24**
+- rendimiento: **34**
+- seguridad defensiva: **31**
+- robustez ante casos límite: **25**
 
 ## Mejoras aceptadas por archivo
 
-- `duplicates.py`: **18**
-- `healthscore.py`: **16**
-- `assistant.py`: **16**
+- `assistant.py`: **17**
+- `duplicates.py`: **17**
 - `diskreport.py`: **16**
 - `quarantine.py`: **16**
 - `safety.py`: **16**
-- `memory.py`: **15**
-- `settings.py`: **14**
+- `settings.py`: **15**
+- `healthscore.py`: **15**
+- `memory.py`: **14**
 - `scanner.py`: **13**
 - `startup.py`: **12**
 - `branding.py`: **10**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T03:57:45` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del asistente ante datos de entrada corruptos o maliciosos durante la ingestión de métricas, añadiendo una validación explícita para asegurar que el `source_data` no contenga tipos prohibidos o estructuras circulares antes de intentar procesar sus atributos.
+- `2026-12-01T03:56:29` **settings.py** (rendimiento): Optimizamos `load` y `save` eliminando llamadas redundantes a `settings_path` (que involucra `resolve()` y `expanduser()`) mediante la cacheo de la ruta resuelta, reduciendo significativamente la sobrecarga de I/O y sistema de archivos en operaciones frecuentes de configuración.
 - `2026-12-01T03:46:30` **quarantine.py** (rendimiento): Se optimizó el acceso a los datos del manifiesto implementando una carga perezosa (lazy loading) más eficiente y eliminando re-lecturas innecesarias de disco durante las operaciones de purga y listado, consolidando la lógica de filtrado de archivos.
 - `2026-12-01T03:41:34` **organizer.py** (rendimiento): Optimicé el rendimiento del escaneo recursivo eliminando la conversión repetitiva de rutas a objetos `Path` dentro del bucle crítico, utilizando `os.path` y `os.scandir` para reducir el overhead de creación de objetos y mejorar la velocidad de procesamiento en directorios grandes.
 - `2026-12-01T03:36:17` **healthscore.py** (rendimiento): Optimicé el rendimiento de `_generate_pipeline_data` reemplazando los llamados repetitivos a `entry.scorer(metrics)` (que requieren acceso dinámico a atributos) por una llamada directa y pre-calculada dentro de los adaptadores, además de eliminar la sobrecarga de `getattr` en el bucle principal mediante el uso de una estructura de acceso más eficiente.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T02:55:04` **duplicates.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `duplicates.py` mediante docstrings detallados en las funciones de procesamiento de hashing y filtrado, clarificando las precondiciones, el flujo de datos y las justificaciones de seguridad aplicadas.
 - `2026-12-01T02:46:33` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica mediante docstrings explicativos en las clases de datos y estructuras de control, y refiné la robustez de las funciones de recolección para asegurar la integridad de los datos ante errores durante el recorrido de disco.
 - `2026-12-01T02:46:10` **browser.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `DirectoryScanner` y `_is_target_valid` mediante la inclusión de docstrings detallados que explican el "porqué" de las restricciones de seguridad y el flujo de la lógica de recursión, clarificando la intención técnica detrás de cada chequeo de validación.
-- `2026-12-01T02:45:44` **branding.py** (legibilidad y documentación): Mejoré la legibilidad y la robustez del código añadiendo docstrings descriptivos a los métodos de renderizado y asegurando que las operaciones aritméticas críticas en `draw_logo` utilicen nombres de variables más claros, facilitando el mantenimiento técnico de la geometría del logo.
-- `2026-12-01T02:36:28` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` añadiendo una validación explícita para evitar errores de tipo al procesar los datos devueltos por el comando de PowerShell, asegurando que el bucle de parseo no aborte silenciosamente ante entradas inesperadas.

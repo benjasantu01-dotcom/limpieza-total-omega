@@ -396,8 +396,6 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica integridad y seguridad de acceso para evitar archivos maliciosos."""
     try:
-        # Validación estricta: debe ser archivo, no enlace, sin hardlinks extras y tamaño válido
-        # Se verifica que el archivo no sea escribible por otros (grupos/otros) en POSIX
         if not stat.S_ISREG(st.st_mode) or os.path.islink(file_path) or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
@@ -426,12 +424,10 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
     for attempt in range(3):
         try:
             if not file_path.exists(): return None
-            # Verificación inicial de metadatos
             st_initial = file_path.stat()
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
             with open(file_path, "rb") as f:
-                # Verificación final de integridad tras abrir el archivo
                 st_final = os.fstat(f.fileno())
                 if st_initial.st_ino != st_final.st_ino or st_initial.st_size != st_final.st_size:
                     return None
@@ -471,9 +467,14 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
         
     return coerced # type: ignore
 
+@lru_cache(maxsize=4)
+def _get_resolved_path(custom_base: str | None) -> Path:
+    """Helper para cachear la resolución de rutas y evitar recalcularla en cada acceso."""
+    return settings_path(custom_base)
+
 def load(custom_base: PathLike | None = None) -> AppSettings:
     """Carga configuraciones con caché eficiente, validando metadatos de archivo."""
-    primary_path = settings_path(custom_base)
+    primary_path = _get_resolved_path(str(custom_base) if custom_base else None)
     key_id = str(primary_path)
     
     try:
@@ -521,7 +522,7 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
 def save(values: Any, custom_base: PathLike | None = None) -> Optional[Path]:
     """Normaliza y guarda la configuración de manera atómica."""
     if not _is_dict(values): return None
-    config_path = settings_path(custom_base)
+    config_path = _get_resolved_path(str(custom_base) if custom_base else None)
     try:
         cleaned_settings = _coerce_and_verify(values)
         if cleaned_settings is None: return None
@@ -548,7 +549,7 @@ def update(changes: dict[str, Any], custom_base: PathLike | None = None) -> AppS
 
 def reset(custom_base: PathLike | None = None) -> AppSettings:
     """Restaura la configuración a valores de fábrica."""
-    config_path = settings_path(custom_base)
+    config_path = _get_resolved_path(str(custom_base) if custom_base else None)
     if is_safe_to_modify(str(config_path)):
         save(DEFAULTS, custom_base)
     return dict(DEFAULTS) # type: ignore
@@ -575,7 +576,7 @@ def describe(custom_base: PathLike | None = None) -> list[str]:
     api_key_file = str(current.get("asistente_clave_api", "")).strip()
     origin = f"variable de entorno {API_KEY_ENV_VAR}" if api_key_env else ("archivo de configuración" if api_key_file else "no configurada")
     return [
-        "Configuración actual", "", f"  Archivo: {settings_path(custom_base)}", "",
+        "Configuración actual", "", f"  Archivo: {_get_resolved_path(str(custom_base) if custom_base else None)}", "",
         "  Apariencia", f"    Tema: {current.get('tema')}", f"    Acento: {current.get('acento')}",
         f"    Barras visuales: {'sí' if current.get('mostrar_barras') else 'no'}", "",
         "  Comportamiento", f"    Confirmar siempre: {'sí' if current.get('confirmar_siempre') else 'no'}",

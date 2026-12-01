@@ -615,6 +615,8 @@ class SystemContext:
     def _validate_ingestion_source(self, source: Any) -> bool:
         """Valida que el objeto de entrada contenga datos estructurados seguros para procesar."""
         if source is None or callable(source) or isinstance(source, (Path, bool)): return False
+        # Protección extra: bloquear explícitamente tipos complejos peligrosos
+        if isinstance(source, (set, bytearray, bytes, type)): return False
         try:
             if self._has_circular_refs(source): return False
             if isinstance(source, Mapping):

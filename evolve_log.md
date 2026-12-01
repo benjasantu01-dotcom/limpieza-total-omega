@@ -1510,3 +1510,10 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T03:47:17` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: rendimiento).
 - `2026-12-01T03:47:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T03:47:17` Corrida terminada. Total usado hoy: 92.
+- `2026-12-01T03:55:55` Arrancando corrida. Quedan hoy ~208 peticiones objetivo.
+- `2026-12-01T03:56:29` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimizamos `load` y `save` eliminando llamadas redundantes a `settings_path` (que involucra `resolve()` y `expanduser()`) mediante la cacheo de la ruta resuelta, reduciendo significativamente la sobrecarga de I/O y sistema de archivos en operaciones frecuentes de configuración.
+- `2026-12-01T03:57:02` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: rendimiento).
+- `2026-12-01T03:57:45` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se reforzó la robustez del asistente ante datos de entrada corruptos o maliciosos durante la ingestión de métricas, añadiendo una validación explícita para asegurar que el `source_data` no contenga tipos prohibidos o estructuras circulares antes de intentar procesar sus atributos.
+- `2026-12-01T03:58:02` ➖ Sin cambios en branding.py (enfoque: robustez ante casos límite). Motivo: Se introdujo una validación de seguridad robusta en `draw_logo` y sus funciones auxiliares para evitar que valores de `scale` o coordenadas infinitas/NaN causen comportamientos inesperados en el renderizado, aplicando los principios de robustez ante casos límite.
+- `2026-12-01T03:58:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T03:58:02` Corrida terminada. Total usado hoy: 96.
