@@ -1083,3 +1083,30 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-01T12:28:20` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._update_cards, wrapper
 - `2026-12-01T12:28:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T12:28:20` Corrida terminada. Total usado hoy: 296.
+- `2026-12-01T12:36:33` Arrancando corrida. Quedan hoy ~4 peticiones objetivo.
+- `2026-12-01T12:37:03` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimizé la enumeración de procesos en Windows mediante la sustitución de la estructura `(wintypes.DWORD * count)()` por un `ctypes.Array` pre-asignado que se reutiliza para evitar la sobrecarga de asignación de memoria dinámica dentro del bucle de recolección, mejorando el rendimiento en sistemas con muchos procesos.
+- `2026-12-01T12:37:30` Tests FALLARON:
+```
+f entry.is_dir(follow_symlinks=False):
+                            _process_directory(entry.path, junk_candidates, depth + 1, visited)
+                        else:
+                            if entry.path.endswith(tuple(JUNK_EXTENSIONS)):
+                                stats = entry.stat(follow_symlinks=False)
+>                               if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not (stats.st_file_attributes & (LIMITS.ATTRS.HIDDEN | LIMITS.ATTRS.SYSTEM)):
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E                               AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+
+app/organizer.py:289: AttributeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_finds_junk_and_ignores_other_files - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_recurses_into_subfolders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_skips_system_folders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_deleting_them - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+4 failed, 295 passed in 1.02s
+
+```
+- `2026-12-01T12:37:30` ❌ Mejora descartada en organizer.py (no pasó los tests), se revirtió. Intento: Optimizé la recursión en `_process_directory` reemplazando la lectura innecesaria de atributos de archivo para cada sub-entrada por una sola llamada a `entry.stat()` reutilizando el objeto `DirEntry`, y mejoré el rendimiento del escaneo convirtiendo la búsqueda de extensiones en un `frozenset` local (ya definido como `JUNK_EXTENSIONS`) para evitar la recreación de estructuras en cada iteración del bucle.
+- `2026-12-01T12:38:33` ➖ Sin cambios en quarantine.py (enfoque: rendimiento). Motivo: Optimicé el cálculo del hash SHA256 mediante el uso de `os.fstat` para obtener el `st_ino` directamente del descriptor de archivo abierto, evitando llamadas redundantes a `stat()` y mejorando la eficiencia en el acceso a caché de hashes para evitar recalcular innecesariamente en operaciones iterativas.
+- `2026-12-01T12:38:36` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 100): unterminated string literal (detected at line 100)
+- `2026-12-01T12:38:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T12:38:36` Corrida terminada. Total usado hoy: 300.

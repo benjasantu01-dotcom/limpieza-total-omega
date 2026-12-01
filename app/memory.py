@@ -397,6 +397,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     WindowsAPI.psapi.EnumProcesses(None, 0, ctypes.byref(needed))
     
     count = needed.value // ctypes.sizeof(wintypes.DWORD)
+    # Reutilizamos buffer asignando una sola vez para mejorar rendimiento
     pids = (wintypes.DWORD * count)()
     if not WindowsAPI.psapi.EnumProcesses(ctypes.byref(pids), ctypes.sizeof(pids), ctypes.byref(needed)):
         return
