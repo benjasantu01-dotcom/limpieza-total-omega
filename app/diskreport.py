@@ -363,9 +363,11 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
-                                    path = Path(entry.path)
-                                    if skip_protected and (not is_safe_to_modify(path) or is_protected_path(path)):
-                                        continue
+                                    # Evitamos crear Path(entry.path) hasta que sea estrictamente necesario
+                                    if skip_protected:
+                                        p_obj = Path(entry.path)
+                                        if not is_safe_to_modify(p_obj) or is_protected_path(p_obj):
+                                            continue
                                     visited_inodes.add(inode)
                                     stack.append(entry.path)
                         

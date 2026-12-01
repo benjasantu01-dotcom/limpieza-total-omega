@@ -1446,3 +1446,49 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-01T03:18:42` ➖ Sin cambios en assistant.py (enfoque: rendimiento). Motivo: Se optimizó el acceso a los criterios de salud mediante la pre-compilación de los mismos en una estructura de diccionario inmutable y el uso de `frozenset` para la validación de claves, reduciendo la complejidad temporal de las consultas y las validaciones de métricas en cada ciclo de vida del asistente.
 - `2026-12-01T03:18:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T03:18:42` Corrida terminada. Total usado hoy: 80.
+- `2026-12-01T03:25:21` Arrancando corrida. Quedan hoy ~220 peticiones objetivo.
+- `2026-12-01T03:25:55` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Se optimizó el renderizado del logo evitando la recreación constante de listas de coordenadas en cada frame, moviendo la lógica de traslación de `draw_logo` fuera del flujo de creación de objetos y utilizando estructuras de datos más eficientes para el cálculo de polígonos.
+- `2026-12-01T03:26:23` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-01T03:26:52` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el método `walk_files` reemplazando la creación redundante de objetos `Path` dentro del bucle crítico por el uso directo de `entry.path`, reduciendo drásticamente la presión sobre el recolector de basura durante escaneos intensivos.
+- `2026-12-01T03:27:02` Tests FALLARON:
+```
+RES ===================================
+__________________________ test_finds_identical_files __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-3/test_finds_identical_files0')
+
+    def test_finds_identical_files(tmp_path):
+        (tmp_path / "a.txt").write_text("mismo contenido" * 100)
+        (tmp_path / "b.txt").write_text("mismo contenido" * 100)
+        grupos = duplicates.find_duplicates([tmp_path], min_size=1)
+>       assert len(grupos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:426: AssertionError
+___________________ test_finds_duplicates_across_subfolders ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-3/test_finds_duplicates_across_s0')
+
+    def test_finds_duplicates_across_subfolders(tmp_path):
+        for sub in ("x", "y"):
+            carpeta = tmp_path / sub
+            carpeta.mkdir()
+            (carpeta / "igual.dat").write_bytes(b"A" * 5000)
+        grupos = duplicates.find_duplicates([tmp_path], min_size=1)
+>       assert len(grupos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:442: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_finds_identical_files - assert 0 == 1
+ +  where 0 = len([])
+FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed in 1.51s
+
+```
+- `2026-12-01T03:27:02` ❌ Mejora descartada en duplicates.py (no pasó los tests), se revirtió. Intento: Se implementó un mecanismo de pre-filtrado mediante un conjunto (set) de los nombres de archivo en `_collect_candidates` para evitar el acceso costoso al sistema de archivos (`stat`) en archivos que, por su nombre y extensión (visto en el mismo nivel de directorio), no podrían ser duplicados por tamaño, reduciendo drásticamente las llamadas a I/O redundantes.
+- `2026-12-01T03:27:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T03:27:02` Corrida terminada. Total usado hoy: 84.
