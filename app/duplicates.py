@@ -210,18 +210,16 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                 for entry in it:
                     p = Path(entry.path)
                     try:
-                        if not p.exists(): continue
+                        if not p.exists() or not _safe_path_check(p): continue
                         if entry.is_dir(follow_symlinks=False):
-                            if _safe_path_check(p):
-                                queue.append((p, depth + 1))
+                            queue.append((p, depth + 1))
                         elif entry.is_file(follow_symlinks=False) and not is_system_or_hidden(p):
-                            if _safe_path_check(p):
-                                st = entry.stat()
-                                if st.st_size >= min_size and not is_file_locked(p):
-                                    inode = _get_file_inode(st, p)
-                                    if inode not in visited_files:
-                                        visited_files.add(inode)
-                                        size_map[st.st_size].append(p)
+                            st = entry.stat()
+                            if st.st_size >= min_size and not is_file_locked(p):
+                                inode = _get_file_inode(st, p)
+                                if inode not in visited_files:
+                                    visited_files.add(inode)
+                                    size_map[st.st_size].append(p)
                     except (OSError, PermissionError): 
                         continue
         except (OSError, PermissionError):
