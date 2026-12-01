@@ -7,32 +7,32 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **173** (34.3% de aceptación)
-- Rechazadas por tests: 12
+- Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 213
+- Sin respuesta de la IA (error o límite): 214
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 17 | 1 | 5 | 1 | 34 |
+| 2026-11-29 | 16 | 0 | 3 | 1 | 34 |
 | 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
-| 2026-12-01 | 33 | 3 | 11 | 6 | 43 |
+| 2026-12-01 | 34 | 3 | 13 | 6 | 44 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **43**
 - manejo de errores y validación de entradas: **40**
 - rendimiento: **34**
-- seguridad defensiva: **31**
-- robustez ante casos límite: **25**
+- seguridad defensiva: **30**
+- robustez ante casos límite: **26**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **17**
+- `diskreport.py`: **17**
 - `duplicates.py`: **17**
-- `diskreport.py`: **16**
 - `quarantine.py`: **16**
 - `safety.py`: **16**
 - `settings.py`: **15**
@@ -41,11 +41,12 @@ Este archivo se regenera solo en cada corrida a partir de
 - `scanner.py`: **13**
 - `startup.py`: **12**
 - `branding.py`: **10**
-- `organizer.py`: **7**
+- `organizer.py`: **6**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T04:07:09` **diskreport.py** (robustez ante casos límite): Mejora la resiliencia ante errores de lectura durante el escaneo al añadir un manejo de excepciones explícito en `walk_files` para capturar fallos al leer directorios, evitando que el generador se detenga prematuramente si encuentra un acceso denegado en niveles profundos.
 - `2026-12-01T03:57:45` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del asistente ante datos de entrada corruptos o maliciosos durante la ingestión de métricas, añadiendo una validación explícita para asegurar que el `source_data` no contenga tipos prohibidos o estructuras circulares antes de intentar procesar sus atributos.
 - `2026-12-01T03:56:29` **settings.py** (rendimiento): Optimizamos `load` y `save` eliminando llamadas redundantes a `settings_path` (que involucra `resolve()` y `expanduser()`) mediante la cacheo de la ruta resuelta, reduciendo significativamente la sobrecarga de I/O y sistema de archivos en operaciones frecuentes de configuración.
 - `2026-12-01T03:46:30` **quarantine.py** (rendimiento): Se optimizó el acceso a los datos del manifiesto implementando una carga perezosa (lazy loading) más eficiente y eliminando re-lecturas innecesarias de disco durante las operaciones de purga y listado, consolidando la lógica de filtrado de archivos.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T02:55:31` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructuradas en el protocolo `Scorer` y la clase `PipelineEntry`, clarificando su rol dentro de la arquitectura de pipeline para facilitar el mantenimiento futuro.
 - `2026-12-01T02:55:04` **duplicates.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `duplicates.py` mediante docstrings detallados en las funciones de procesamiento de hashing y filtrado, clarificando las precondiciones, el flujo de datos y las justificaciones de seguridad aplicadas.
 - `2026-12-01T02:46:33` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica mediante docstrings explicativos en las clases de datos y estructuras de control, y refiné la robustez de las funciones de recolección para asegurar la integridad de los datos ante errores durante el recorrido de disco.
-- `2026-12-01T02:46:10` **browser.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `DirectoryScanner` y `_is_target_valid` mediante la inclusión de docstrings detallados que explican el "porqué" de las restricciones de seguridad y el flujo de la lógica de recursión, clarificando la intención técnica detrás de cada chequeo de validación.

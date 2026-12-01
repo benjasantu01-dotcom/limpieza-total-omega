@@ -1517,3 +1517,10 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T03:58:02` ➖ Sin cambios en branding.py (enfoque: robustez ante casos límite). Motivo: Se introdujo una validación de seguridad robusta en `draw_logo` y sus funciones auxiliares para evitar que valores de `scale` o coordenadas infinitas/NaN causen comportamientos inesperados en el renderizado, aplicando los principios de robustez ante casos límite.
 - `2026-12-01T03:58:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T03:58:02` Corrida terminada. Total usado hoy: 96.
+- `2026-12-01T04:06:06` Arrancando corrida. Quedan hoy ~204 peticiones objetivo.
+- `2026-12-01T04:06:34` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-01T04:07:09` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejora la resiliencia ante errores de lectura durante el escaneo al añadir un manejo de excepciones explícito en `walk_files` para capturar fallos al leer directorios, evitando que el generador se detenga prematuramente si encuentra un acceso denegado en niveles profundos.
+- `2026-12-01T04:07:42` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-01T04:08:02` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: SystemMetrics.validate
+- `2026-12-01T04:08:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T04:08:02` Corrida terminada. Total usado hoy: 100.

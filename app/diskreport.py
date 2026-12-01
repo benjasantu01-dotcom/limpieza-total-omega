@@ -363,7 +363,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
-                                    # Evitamos crear Path(entry.path) hasta que sea estrictamente necesario
                                     if skip_protected:
                                         p_obj = Path(entry.path)
                                         if not is_safe_to_modify(p_obj) or is_protected_path(p_obj):
@@ -448,7 +447,6 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
                 elif top_heap and size > top_heap[0][0]:
                     heapq.heapreplace(top_heap, (size, path))
     except Exception:
-        # La integridad del sistema es prioritaria; capturamos errores de iteración silenciosamente.
         pass
                 
     return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap)
