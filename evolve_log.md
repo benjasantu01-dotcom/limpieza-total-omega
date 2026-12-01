@@ -715,3 +715,55 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T08:33:39` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `_collect_candidates` ante errores de I/O y acceso a archivos mediante un bloque `try-except` más granular y la inclusión de `is_file_locked` dentro del proceso de recolección para evitar que el escaneo falle silenciosamente o se bloquee al encontrar recursos inaccesibles durante el recorrido de directorios.
 - `2026-12-01T08:33:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T08:33:39` Corrida terminada. Total usado hoy: 204.
+- `2026-12-01T08:41:48` Arrancando corrida. Quedan hoy ~96 peticiones objetivo.
+- `2026-12-01T08:42:19` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de validación para asegurar que el objeto no quede en un estado inconsistente si se intenta instanciar con tipos de datos inválidos (como `None` o strings no numéricos), evitando fallos en tiempo de ejecución durante la fase de cálculo.
+- `2026-12-01T08:43:19` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T08:44:27` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-01T08:44:56` Tests FALLARON:
+```
+procesos = memory.parse_windows_process_csv(csv)
+>       assert [p.name for p in procesos] == ["grande", "medio", "chico"]
+E       AssertionError: assert [] == ['grande', 'medio', 'chico']
+E         
+E         Right contains 3 more items, first extra item: 'grande'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'grande',
+E         -     'medio',
+E         -     'chico',
+E         - ]
+
+evolve/tests/test_modules.py:346: AssertionError
+__________________ test_parse_process_csv_skips_broken_lines ___________________
+
+    def test_parse_process_csv_skips_broken_lines():
+        csv = '"Name","Id","WorkingSet"\n"ok","1","1024"\nlinea basura\n"malo","x","y"\n'
+        procesos = memory.parse_windows_process_csv(csv)
+>       assert len(procesos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:353: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_sorts_by_consumption - AssertionError: assert [] == ['grande', 'medio', 'chico']
+  
+  Right contains 3 more items, first extra item: 'grande'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'grande',
+  -     'medio',
+  -     'chico',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed in 1.64s
+
+```
+- `2026-12-01T08:44:56` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Se reforzó la robustez de `_get_process_handle` y `trim_working_set` mediante la validación explícita de la integridad del handle antes de cualquier operación, asegurando que los procesos en estado de cierre o con errores de estado interno no desencadenen intentos de modificación inválidos.
+- `2026-12-01T08:45:07` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Se añadió una validación explícita para evitar que `stage_for_review` intente mover un archivo hacia sí mismo o hacia su propio directorio padre (bucle de recursión lógica), garantizando además que la ruta de destino no sea una ruta de sistema mediante `is_protected_path` antes de iterar.
+- `2026-12-01T08:45:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T08:45:07` Corrida terminada. Total usado hoy: 208.

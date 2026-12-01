@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **172** (34.1% de aceptación)
+- Mejoras aceptadas: **171** (33.9% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 87
+- Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 21
 - Sin respuesta de la IA (error o límite): 213
 
@@ -16,35 +16,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 98 | 8 | 54 | 11 | 129 |
-| 2026-12-01 | 74 | 3 | 33 | 10 | 84 |
+| 2026-11-30 | 95 | 7 | 54 | 11 | 129 |
+| 2026-12-01 | 76 | 4 | 34 | 10 | 84 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **41**
-- seguridad defensiva: **32**
-- robustez ante casos límite: **28**
+- robustez ante casos límite: **30**
+- seguridad defensiva: **29**
 - rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **18**
-- `healthscore.py`: **17**
+- `healthscore.py`: **18**
 - `diskreport.py`: **17**
 - `quarantine.py`: **17**
+- `safety.py`: **17**
 - `assistant.py`: **15**
 - `duplicates.py`: **15**
-- `settings.py`: **14**
-- `scanner.py`: **12**
+- `settings.py`: **13**
 - `memory.py`: **12**
+- `scanner.py`: **11**
 - `startup.py`: **11**
 - `branding.py`: **11**
-- `organizer.py`: **9**
+- `organizer.py`: **10**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T08:45:07` **organizer.py** (robustez ante casos límite): Se añadió una validación explícita para evitar que `stage_for_review` intente mover un archivo hacia sí mismo o hacia su propio directorio padre (bucle de recursión lógica), garantizando además que la ruta de destino no sea una ruta de sistema mediante `is_protected_path` antes de iterar.
+- `2026-12-01T08:42:19` **healthscore.py** (robustez ante casos límite): Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de validación para asegurar que el objeto no quede en un estado inconsistente si se intenta instanciar con tipos de datos inválidos (como `None` o strings no numéricos), evitando fallos en tiempo de ejecución durante la fase de cálculo.
 - `2026-12-01T08:33:39` **duplicates.py** (robustez ante casos límite): Se reforzó la robustez de `_collect_candidates` ante errores de I/O y acceso a archivos mediante un bloque `try-except` más granular y la inclusión de `is_file_locked` dentro del proceso de recolección para evitar que el escaneo falle silenciosamente o se bloquee al encontrar recursos inaccesibles durante el recorrido de directorios.
 - `2026-12-01T08:33:30` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `drive_usage` ante bloqueos de sistema operativo o archivos inaccesibles mediante la normalización de la validación de rutas y una gestión más resiliente de `OSError` durante la enumeración de directorios, evitando que el escaneo se detenga ante fallos aislados de lectura.
 - `2026-12-01T08:12:40` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` implementando una técnica de validación mediante `os.scandir` (que evita `stat` innecesarios) y consolidando la lógica de lectura de manifiesto para reducir drásticamente las syscalls de entrada/salida repetitivas al iterar sobre la carpeta.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T07:22:15` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de normalización y adaptación, clarificando la lógica de los pesos y las dependencias de los umbrales para facilitar el mantenimiento del pipeline.
 - `2026-12-01T07:21:33` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación de las funciones críticas de hash y procesamiento, añadiendo docstrings que explican el "porqué" de las estrategias de cascada y los criterios de selección de archivos, además de asegurar que todas las funciones tengan sus tipos correctamente anotados para mayor claridad.
 - `2026-12-01T07:20:33` **diskreport.py** (legibilidad y documentación): Se introdujeron type hints más precisos (especialmente en `walk_files` y `summarize`), se eliminaron bloques `try-except` genéricos que ocultaban errores (antipatrón "bare except") y se clarificaron los nombres de parámetros en las funciones de escaneo para documentar mejor su propósito, mejorando la mantenibilidad sin alterar la lógica.
-- `2026-12-01T07:11:48` **branding.py** (legibilidad y documentación): Mejora la legibilidad y la seguridad de tipos mediante la centralización de los cálculos de las coordenadas del escudo en una nueva propiedad calculada dentro de `ShieldGeometry`, evitando el uso de constantes globales dispersas y mejorando la mantenibilidad.
-- `2026-12-01T07:11:15` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `assistant.py` añadiendo tipos explícitos en los decoradores y corrigiendo la claridad de los nombres en los decoradores de seguridad para diferenciar su propósito (validar entrada vs gestionar el flujo del handler).

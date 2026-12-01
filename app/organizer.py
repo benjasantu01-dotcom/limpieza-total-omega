@@ -318,10 +318,14 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
         if not dest_base.exists(): dest_base.mkdir(parents=True, exist_ok=True)
         
+        # Validar que no sea ruta protegida, de sistema o circular al propio directorio
         if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base):
             return None
             
         for junk_file in files:
+            # Prevenir mover un archivo hacia su propio directorio si la ruta resulta en colisión o ciclo
+            if junk_file.path.parent.resolve() == dest_base.resolve(): continue
+            
             if not _is_safe_for_disk_op(junk_file, dest_base): continue
             try:
                 target = _can_move_file(junk_file, dest_base)
