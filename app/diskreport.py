@@ -192,7 +192,7 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
     if not directory:
         return None
     try:
-        target = Path(directory).expanduser()
+        target = Path(directory).expanduser().resolve()
         if not target.exists() or not target.is_dir():
             return None
         if _is_unc_path(target):
@@ -312,12 +312,12 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     """
     try:
         if not mount: return None
-        p = Path(mount)
+        p = Path(mount).resolve()
         if not p.is_dir() or _is_unc_path(p) or not is_safe_to_modify(p) or is_protected_path(p):
             return None
         usage = shutil.disk_usage(p)
         return DriveUsage(str(p), usage.total, usage.used, usage.free)
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, PermissionError):
         return None
 
 

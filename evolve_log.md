@@ -707,3 +707,11 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T08:24:31` ➖ Sin cambios en assistant.py (enfoque: robustez ante casos límite). Motivo: Se reforzó la robustez ante estados inesperados mediante la validación explícita de `metrics_snapshot` antes de la serialización en `context_as_text` y se añadió una validación de seguridad extra en `_is_safe_payload_structure` para descartar explícitamente tipos `bytearray` y `bytes` que pudieran eludir chequeos previos en estructuras anidadas.
 - `2026-12-01T08:24:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T08:24:31` Corrida terminada. Total usado hoy: 200.
+- `2026-12-01T08:31:34` Arrancando corrida. Quedan hoy ~100 peticiones objetivo.
+- `2026-12-01T08:32:07` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: robustez ante casos límite).
+- `2026-12-01T08:32:33` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T08:33:01` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-01T08:33:30` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `walk_files` y `drive_usage` ante bloqueos de sistema operativo o archivos inaccesibles mediante la normalización de la validación de rutas y una gestión más resiliente de `OSError` durante la enumeración de directorios, evitando que el escaneo se detenga ante fallos aislados de lectura.
+- `2026-12-01T08:33:39` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `_collect_candidates` ante errores de I/O y acceso a archivos mediante un bloque `try-except` más granular y la inclusión de `is_file_locked` dentro del proceso de recolección para evitar que el escaneo falle silenciosamente o se bloquee al encontrar recursos inaccesibles durante el recorrido de directorios.
+- `2026-12-01T08:33:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T08:33:39` Corrida terminada. Total usado hoy: 204.

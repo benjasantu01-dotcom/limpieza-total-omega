@@ -16,28 +16,28 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 100 | 8 | 55 | 11 | 130 |
-| 2026-12-01 | 72 | 3 | 32 | 10 | 83 |
+| 2026-11-30 | 98 | 8 | 54 | 11 | 129 |
+| 2026-12-01 | 74 | 3 | 33 | 10 | 84 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **41**
-- seguridad defensiva: **34**
+- seguridad defensiva: **32**
+- robustez ante casos límite: **28**
 - rendimiento: **27**
-- robustez ante casos límite: **26**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **18**
 - `safety.py`: **18**
 - `healthscore.py`: **17**
-- `diskreport.py`: **16**
+- `diskreport.py`: **17**
+- `quarantine.py`: **17**
 - `assistant.py`: **15**
+- `duplicates.py`: **15**
 - `settings.py`: **14**
-- `duplicates.py`: **14**
-- `memory.py`: **13**
 - `scanner.py`: **12**
+- `memory.py`: **12**
 - `startup.py`: **11**
 - `branding.py`: **11**
 - `organizer.py`: **9**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T08:33:39` **duplicates.py** (robustez ante casos límite): Se reforzó la robustez de `_collect_candidates` ante errores de I/O y acceso a archivos mediante un bloque `try-except` más granular y la inclusión de `is_file_locked` dentro del proceso de recolección para evitar que el escaneo falle silenciosamente o se bloquee al encontrar recursos inaccesibles durante el recorrido de directorios.
+- `2026-12-01T08:33:30` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `drive_usage` ante bloqueos de sistema operativo o archivos inaccesibles mediante la normalización de la validación de rutas y una gestión más resiliente de `OSError` durante la enumeración de directorios, evitando que el escaneo se detenga ante fallos aislados de lectura.
 - `2026-12-01T08:12:40` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` implementando una técnica de validación mediante `os.scandir` (que evita `stat` innecesarios) y consolidando la lógica de lectura de manifiesto para reducir drásticamente las syscalls de entrada/salida repetitivas al iterar sobre la carpeta.
 - `2026-12-01T08:03:13` **memory.py** (rendimiento): Optimizé la enumeración de procesos en `_iter_process_memory` pre-asignando el buffer del nombre y reutilizando el objeto `PROCESS_MEMORY_COUNTERS` para evitar la creación innecesaria de objetos en cada iteración del bucle.
 - `2026-12-01T07:52:44` **diskreport.py** (rendimiento): Optimizé la función `walk_files` para evitar llamadas redundantes a `Path(entry.path)` y `is_protected_path(p_obj)` mediante la cache local de `visited_inodes` y el uso directo de `entry`, reduciendo la carga de I/O en cada iteración del bucle.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T07:20:33` **diskreport.py** (legibilidad y documentación): Se introdujeron type hints más precisos (especialmente en `walk_files` y `summarize`), se eliminaron bloques `try-except` genéricos que ocultaban errores (antipatrón "bare except") y se clarificaron los nombres de parámetros en las funciones de escaneo para documentar mejor su propósito, mejorando la mantenibilidad sin alterar la lógica.
 - `2026-12-01T07:11:48` **branding.py** (legibilidad y documentación): Mejora la legibilidad y la seguridad de tipos mediante la centralización de los cálculos de las coordenadas del escudo en una nueva propiedad calculada dentro de `ShieldGeometry`, evitando el uso de constantes globales dispersas y mejorando la mantenibilidad.
 - `2026-12-01T07:11:15` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `assistant.py` añadiendo tipos explícitos en los decoradores y corrigiendo la claridad de los nombres en los decoradores de seguridad para diferenciar su propósito (validar entrada vs gestionar el flujo del handler).
-- `2026-12-01T07:02:27` **settings.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita de `path` en `_coerce_and_verify` utilizando el validador `_Validators.path` para asegurar que, si el archivo de configuración es editado manualmente con una ruta inválida o insegura (ej. fuera de los permisos permitidos), se descarte silenciosamente y se restaure al valor por defecto, evitando la propagación de rutas maliciosas.
-- `2026-12-01T07:01:53` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` y `_is_readable` implementando un manejo de excepciones más granular y defensivo, asegurando que el escáner no aborte ante condiciones de carrera (archivos desaparecidos) o errores de acceso, validando los retornos de las llamadas al SO antes de su procesamiento.

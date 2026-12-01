@@ -212,9 +212,11 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_dir) as it:
                 for entry in it:
                     try:
+                        if not entry.is_dir(follow_symlinks=False) and not entry.is_file(follow_symlinks=False):
+                            continue
                         p = Path(entry.path)
                         if is_protected_path(p): continue
-                        if not p.exists() or not _safe_path_check(p): continue
+                        if not _safe_path_check(p): continue
                         if entry.is_dir(follow_symlinks=False):
                             queue.append((p, depth + 1))
                         elif entry.is_file(follow_symlinks=False) and not is_system_or_hidden(p):
