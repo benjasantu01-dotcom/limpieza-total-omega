@@ -200,7 +200,6 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
     long_path = _to_long_path(path_str)
     
     # Pre-chequeo: Intentar obtener atributos para ver si el archivo está bloqueado (sharing violation)
-    # Win32 GetFileAttributesW a menudo falla con acceso denegado si el archivo está en uso exclusivo
     attrs = kernel32.GetFileAttributesW(long_path)
     if attrs == INVALID_FILE_ATTRIBUTES:
         err = kernel32.GetLastError()
@@ -228,7 +227,8 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
                     return False
             return True
         err = kernel32.GetLastError()
-        return err in (ERROR_SHARING_VIOLATION, 0)
+        # Rechazar explícitamente si el archivo está en uso exclusivo por otro proceso
+        return err not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED)
     except (OSError, ctypes.ArgumentError):
         return False
     finally:
@@ -1404,7 +1404,7 @@ def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional
 def _check_initial_syntax(path_str: str) -> Optional[PathValidationResult]:
     """Valida la sintaxis inicial de la ruta antes de realizar operaciones de IO."""
     if path_str.startswith(("//", "\\\\")) and not _is_unc_path(path_str):
-        return PathValidationResult(False, UnsafePathError("Ruta mal formada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
+        return PathValidationResult(False, UnsafePathError("Ruta mal formada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationErrorCode.STRUCTURE))
     if _has_invalid_chars(path_str):
         return PathValidationResult(False, UnsafePathError("Caracteres prohibidos o secuencia de ofuscación detectada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
     if _get_from_cache(f"struct_{path_str}"):
