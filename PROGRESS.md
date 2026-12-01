@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **174** (34.5% de aceptación)
+- Mejoras aceptadas: **175** (34.7% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 85
+- Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 21
 - Sin respuesta de la IA (error o límite): 213
 
@@ -16,35 +16,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 115 | 8 | 64 | 14 | 135 |
-| 2026-12-01 | 59 | 3 | 21 | 7 | 78 |
+| 2026-11-30 | 114 | 8 | 62 | 14 | 134 |
+| 2026-12-01 | 61 | 3 | 22 | 7 | 79 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - seguridad defensiva: **37**
-- legibilidad y documentación: **34**
+- legibilidad y documentación: **36**
 - robustez ante casos límite: **32**
-- rendimiento: **30**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **18**
 - `safety.py`: **18**
+- `assistant.py`: **17**
 - `settings.py`: **16**
-- `assistant.py`: **16**
 - `healthscore.py`: **16**
 - `duplicates.py`: **15**
 - `diskreport.py`: **15**
-- `memory.py`: **13**
 - `scanner.py`: **13**
 - `startup.py`: **12**
-- `branding.py`: **10**
+- `memory.py`: **12**
+- `branding.py`: **11**
 - `organizer.py`: **8**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T07:11:48` **branding.py** (legibilidad y documentación): Mejora la legibilidad y la seguridad de tipos mediante la centralización de los cálculos de las coordenadas del escudo en una nueva propiedad calculada dentro de `ShieldGeometry`, evitando el uso de constantes globales dispersas y mejorando la mantenibilidad.
+- `2026-12-01T07:11:15` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `assistant.py` añadiendo tipos explícitos en los decoradores y corrigiendo la claridad de los nombres en los decoradores de seguridad para diferenciar su propósito (validar entrada vs gestionar el flujo del handler).
 - `2026-12-01T07:02:27` **settings.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita de `path` en `_coerce_and_verify` utilizando el validador `_Validators.path` para asegurar que, si el archivo de configuración es editado manualmente con una ruta inválida o insegura (ej. fuera de los permisos permitidos), se descarte silenciosamente y se restaure al valor por defecto, evitando la propagación de rutas maliciosas.
 - `2026-12-01T07:01:53` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` y `_is_readable` implementando un manejo de excepciones más granular y defensivo, asegurando que el escáner no aborte ante condiciones de carrera (archivos desaparecidos) o errores de acceso, validando los retornos de las llamadas al SO antes de su procesamiento.
 - `2026-12-01T07:01:07` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `is_protected_path` centralizando la normalización y encapsulando los accesos a `path.resolve()` en un bloque `try-except` más estricto, para evitar que excepciones transitorias del sistema de archivos degraden el rendimiento o devuelvan falsos positivos.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T05:09:25` **settings.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_read_and_parse_json` y `_coerce_and_verify` para prevenir ataques de TOCTOU (Time-of-Check to Time-of-Use) y asegurar que el sistema de configuración no procese archivos que hayan sido manipulados después de la validación inicial de metadatos.
 - `2026-12-01T05:08:26` **safety.py** (seguridad defensiva): Se introdujo la verificación `_is_unc_path(str(target_path))` en las validaciones de acceso del contenedor para prevenir intentos de modificación en recursos compartidos de red (UNC), los cuales requieren un manejo de permisos y disponibilidad significativamente distinto al de las unidades locales.
 - `2026-12-01T04:58:41` **quarantine.py** (seguridad defensiva): Mejoré la seguridad de la función `_atomic_isolate_file` añadiendo una validación explícita para evitar que `destination` sea un enlace simbólico o un punto de reparse antes de realizar la escritura final, reforzando la protección contra ataques de redirección de rutas.
-- `2026-12-01T04:57:56` **organizer.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_safe_for_disk_op` añadiendo una validación explícita para asegurar que el archivo fuente y el directorio destino residan en el mismo sistema de archivos antes de intentar una operación `os.replace` (que puede fallar entre particiones), fortaleciendo la integridad de la operación de movimiento.
-- `2026-12-01T04:48:18` **healthscore.py** (seguridad defensiva): Se ha restringido el acceso a los atributos internos de la clase `SystemMetrics` mediante la implementación del protocolo de descriptor `__setattr__` para prevenir la inyección de atributos inesperados y asegurar que cualquier intento de modificación pase estrictamente por las validaciones de límites (`_set_validated_field`), blindando la integridad de los datos ante posibles manipulaciones externas.

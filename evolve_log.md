@@ -646,3 +646,10 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T07:02:27` ✅ Mejora aceptada en settings.py (enfoque: manejo de errores y validación de entradas). Se introdujo una validación explícita de `path` en `_coerce_and_verify` utilizando el validador `_Validators.path` para asegurar que, si el archivo de configuración es editado manualmente con una ruta inválida o insegura (ej. fuera de los permisos permitidos), se descarte silenciosamente y se restaure al valor por defecto, evitando la propagación de rutas maliciosas.
 - `2026-12-01T07:02:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T07:02:27` Corrida terminada. Total usado hoy: 168.
+- `2026-12-01T07:09:53` Arrancando corrida. Quedan hoy ~132 peticiones objetivo.
+- `2026-12-01T07:10:24` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-01T07:11:15` ✅ Mejora aceptada en assistant.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad de `assistant.py` añadiendo tipos explícitos en los decoradores y corrigiendo la claridad de los nombres en los decoradores de seguridad para diferenciar su propósito (validar entrada vs gestionar el flujo del handler).
+- `2026-12-01T07:11:48` ✅ Mejora aceptada en branding.py (enfoque: legibilidad y documentación). Mejora la legibilidad y la seguridad de tipos mediante la centralización de los cálculos de las coordenadas del escudo en una nueva propiedad calculada dentro de `ShieldGeometry`, evitando el uso de constantes globales dispersas y mejorando la mantenibilidad.
+- `2026-12-01T07:11:59` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-01T07:11:59` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T07:11:59` Corrida terminada. Total usado hoy: 172.

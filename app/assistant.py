@@ -185,10 +185,9 @@ def _get_safe_field(obj: Any, name: str) -> Any:
             return val
     return None
 
-def _ensure_query_is_safe(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
+def _require_safe_query(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
     """
-    Decorador: bloquea consultas si contienen inyecciones antes de pasar por el handler.
-    Garantiza que ningún carácter de control o shell injection llegue a la lógica del asistente.
+    Decorador: bloquea consultas si contienen inyecciones de texto antes de procesarlas.
     """
     @wraps(func)
     def wrapper(ctx: SystemContext, q: str) -> Answer:
@@ -197,10 +196,9 @@ def _ensure_query_is_safe(func: Callable[[SystemContext, str], Answer]) -> Calla
         return func(ctx, q)
     return wrapper
 
-def _ensure_handler_is_safe(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
+def _require_valid_context(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
     """
-    Decorador: requiere contexto analizado y manejo seguro de excepciones para evitar filtraciones.
-    Asegura que el asistente no procese estados inválidos o corruptos.
+    Decorador: asegura que el handler reciba un contexto inicializado y maneje errores de ejecución.
     """
     @wraps(func)
     def wrapper(ctx: SystemContext, q: str) -> Answer:
@@ -739,8 +737,8 @@ def _format_problem_message(problems: ProblemList, score: Any) -> str:
         return f"Tu sistema está en buen estado ({clean_score}/100). No hay nada urgente."
     return f"Con un puntaje de {clean_score}/100, por orden de prioridad: {', '.join(problems)}."
 
-@_ensure_query_is_safe
-@_ensure_handler_is_safe
+@_require_safe_query
+@_require_valid_context
 def handle_ram(ctx: SystemContext, user_query: str) -> Answer:
     snap = ctx.metrics_snapshot
     mem_pct = snap.get("memory_available_percent", DEFAULT_RAM_PCT)
@@ -760,8 +758,8 @@ def handle_ram(ctx: SystemContext, user_query: str) -> Answer:
         
     return Answer(" ".join(msg_parts), notice=OFFLINE_NOTICE, suggestions=["¿Conviene desactivar programas de inicio?"])
 
-@_ensure_query_is_safe
-@_ensure_handler_is_safe
+@_require_safe_query
+@_require_valid_context
 def handle_disk(ctx: SystemContext, user_query: str) -> Answer:
     snap = ctx.metrics_snapshot
     junk = snap.get("junk_mb", 0.0)
@@ -776,8 +774,8 @@ def handle_disk(ctx: SystemContext, user_query: str) -> Answer:
     msg += " Empezá por Limpieza: mueve los candidatos a revisión."
     return Answer(msg, notice=OFFLINE_NOTICE)
 
-@_ensure_query_is_safe
-@_ensure_handler_is_safe
+@_require_safe_query
+@_require_valid_context
 def handle_security(ctx: SystemContext, user_query: str) -> Answer:
     snap = ctx.metrics_snapshot
     count = int(snap.get("suspicious_count", 0.0))
@@ -788,8 +786,8 @@ def handle_security(ctx: SystemContext, user_query: str) -> Answer:
         texto = f"Hay {count} archivo(s) marcados, {warn} con advertencia. Son señales, no una condena: si no reconocés alguno, usá 'Aislar hallazgos'."
     return Answer(texto, notice=OFFLINE_NOTICE)
 
-@_ensure_query_is_safe
-@_ensure_handler_is_safe
+@_require_safe_query
+@_require_valid_context
 def handle_score(ctx: SystemContext, user_query: str) -> Answer:
     score = ctx.score if ctx.score is not None else "N/A"
     resumen = _format_problem_message(ctx.active_problems, score)
@@ -797,8 +795,8 @@ def handle_score(ctx: SystemContext, user_query: str) -> Answer:
     explicacion = " El puntaje combina basura, seguridad, memoria, disco, duplicados y programas de inicio."
     return Answer(f"{resumen}{grade_str}{explicacion}", notice=OFFLINE_NOTICE)
 
-@_ensure_query_is_safe
-@_ensure_handler_is_safe
+@_require_safe_query
+@_require_valid_context
 def handle_startup(ctx: SystemContext, user_query: str) -> Answer:
     count = int(ctx.metrics_snapshot.get("startup_count", 0.0))
     estado = f"Tenés {count} programas que arrancan con Windows."

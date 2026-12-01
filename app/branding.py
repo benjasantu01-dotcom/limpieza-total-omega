@@ -51,14 +51,14 @@ class ShieldGeometry(NamedTuple):
     stripe_thickness_scale: float = 92.0
     stripe_count_factor: float = 28.0
     base_y_offset: float = 18.0
+    
+    @property
+    def base_outline(self) -> CoordinateSequence:
+        """Vértices base del contorno del escudo en coordenadas abstractas relativas a 128x128."""
+        return (64.0, 18.0, 100.0, 31.0, 100.0, 67.0, 90.0, 90.0, 
+                64.0, 110.0, 38.0, 90.0, 28.0, 67.0, 28.0, 31.0)
 
 GEOM: Final[ShieldGeometry] = ShieldGeometry()
-
-# Vértices base del contorno del escudo en coordenadas abstractas relativas a 128x128
-SHIELD_BASE_COORDS: Final[CoordinateSequence] = (
-    64.0, 18.0, 100.0, 31.0, 100.0, 67.0, 90.0, 90.0, 
-    64.0, 110.0, 38.0, 90.0, 28.0, 67.0, 28.0, 31.0
-)
 
 class UIConfiguration(NamedTuple):
     """Parámetros de configuración tipográfica para la interfaz gráfica."""
@@ -328,7 +328,7 @@ def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STO
 def _get_scaled_poly(scale: float) -> CoordinateSequence:
     """Calcula las coordenadas escaladas para el contorno del escudo."""
     if not (math.isfinite(scale) and scale > 0): return ()
-    return tuple(v * scale for v in SHIELD_BASE_COORDS)
+    return tuple(v * scale for v in GEOM.base_outline)
 
 @lru_cache(maxsize=256)
 def _get_translated_poly(scale: float, x: float, y: float) -> CoordinateSequence:
