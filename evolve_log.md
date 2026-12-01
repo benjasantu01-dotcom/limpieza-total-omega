@@ -1159,3 +1159,11 @@ FAILED evolve/tests/test_modules.py::test_summarize_includes_the_safety_note - A
 - `2026-12-01T13:01:58` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `walk_files` ante archivos bloqueados o con errores de lectura (como archivos en uso exclusivo por el sistema o permisos denegados) mediante un manejo de excepciones más granular en el acceso a metadatos, evitando que una falla puntual en `st.st_size` interrumpa la iteración completa del directorio.
 - `2026-12-01T13:01:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T13:01:58` Corrida terminada. Total usado hoy: 308.
+- `2026-12-01T13:07:16` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-01T13:07:39` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-01T13:08:39` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T13:09:23` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se reforzó la robustez del cálculo del score ante estados de datos inconsistentes mediante la adición de una comprobación de divisibilidad en el pipeline y la normalización explícita de `SystemMetrics` ante valores `NaN` o `Inf` durante la inicialización, evitando que el pipeline propague valores erróneos.
+- `2026-12-01T13:10:33` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-01T13:11:07` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
+- `2026-12-01T13:11:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T13:11:07` Corrida terminada. Total usado hoy: 312.

@@ -247,13 +247,15 @@ def score_security(suspicious_count: int | float, warnings: int | float = 0) -> 
 @_guard_calculation
 def score_memory(available_percent: float | int) -> NormalizedRatio: 
     """Calcula salud de memoria relativo al límite de presión de RAM definido."""
-    return float(available_percent) / _LIMIT_RAM_PERCENT
+    denom = float(_LIMIT_RAM_PERCENT)
+    return float(available_percent) / denom if denom > 0 else 0.0
 
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_disk(free_percent: float | int) -> NormalizedRatio: 
     """Calcula salud de disco relativo al umbral crítico de espacio libre."""
-    return float(free_percent) / _LIMIT_DISK_PERCENT
+    denom = float(_LIMIT_DISK_PERCENT)
+    return float(free_percent) / denom if denom > 0 else 0.0
 
 @lru_cache(maxsize=16)
 def score_duplicates(duplicate_mb: float | int) -> NormalizedRatio: return _DUP_SCORER(float(duplicate_mb))
@@ -388,15 +390,16 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
                     if rule.is_triggered(metrics, ratio):
                         if (msg := rule.msg_factory(metrics)): 
                             recommendations.append(msg)
-        except Exception:
+        except (Exception, ZeroDivisionError):
             continue
     
     if metrics.quarantined_count > 0:
         if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 
             recommendations.append(msg)
     
-    # Cálculo del Score normalizado a base 100
-    final_score = int(_clamp((total_points * 100.0) / _TOTAL_POSSIBLE_POINTS, 0.0, 100.0))
+    # Cálculo del Score normalizado a base 100, verificando total_points divisor seguro
+    safe_total = float(_TOTAL_POSSIBLE_POINTS) if _TOTAL_POSSIBLE_POINTS > 0 else 1.0
+    final_score = int(_clamp((total_points * 100.0) / safe_total, 0.0, 100.0))
             
     return HealthResult(
         score=final_score, grade=grade_for_score(final_score), 
