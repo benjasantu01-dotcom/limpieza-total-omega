@@ -1068,3 +1068,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-01T12:07:58` ✅ Mejora aceptada en settings.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados en `_SettingsManager.perform_atomic_write` y `_read_and_parse_json` para explicar el porqué de los chequeos de integridad y la lógica de seguridad (TOCTOU), y utilicé alias de tipo más precisos en la firma de las funciones de validación.
 - `2026-12-01T12:07:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T12:07:58` Corrida terminada. Total usado hoy: 288.
+- `2026-12-01T12:16:02` Arrancando corrida. Quedan hoy ~12 peticiones objetivo.
+- `2026-12-01T12:16:35` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y el tipado de las funciones de `startup.py`, centralizando y renombrando las constantes de validación para mayor claridad, garantizando que cada método crítico cuente con un docstring que explique su propósito y las restricciones de seguridad aplicadas, sin alterar la funcionalidad existente.
+- `2026-12-01T12:17:17` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Optimicé el método `_evaluate_active_problems` y la estructura del mapa de criterios reemplazando los bucles anidados por una búsqueda directa, mejorando el rendimiento en cada consulta del asistente al evitar iteraciones innecesarias sobre todo el conjunto de criterios.
+- `2026-12-01T12:17:50` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Se optimizó el acceso a constantes de la paleta y configuraciones dentro de funciones de renderizado crítico (`draw_shield_stripes`, `draw_shield_icon_decorations` y `draw_ring`) mediante acceso local directo, reduciendo el overhead de búsqueda en diccionarios y llamadas repetitivas a `PALETTE`.
+- `2026-12-01T12:18:50` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T12:19:02` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-01T12:19:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T12:19:02` Corrida terminada. Total usado hoy: 292.

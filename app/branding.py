@@ -390,11 +390,12 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza el resplandor de fondo del escudo."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
+    p_surf, p_glow = PALETTE["surface"], PALETTE["glow"]
     radius = GEOM.glow_offset * scale
     canvas.create_oval(
         x + (GEOM.center_x * scale) - radius, y + (GEOM.center_y * scale) - radius,
         x + (GEOM.center_x * scale) + radius, y + (GEOM.center_y * scale) + radius,
-        fill=blend(PALETTE["surface"], PALETTE["glow"], 0.15), outline=""
+        fill=blend(p_surf, p_glow, 0.15), outline=""
     )
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
@@ -422,21 +423,22 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
     """Renderiza detalles visuales (líneas y glifo omega) sobre el escudo."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     try:
+        p_back = PALETTE["background"]
         ts = max(8, int(UI_CONFIG.header_size * scale))
         canvas.create_line(
             x + GEOM.line_x1 * scale, y + GEOM.line_y1 * scale,
             x + GEOM.line_x2 * scale, y + GEOM.line_y2 * scale,
-            fill=PALETTE["background"], width=max(2, int(GEOM.stroke_width * scale)), capstyle="round"
+            fill=p_back, width=max(2, int(GEOM.stroke_width * scale)), capstyle="round"
         )
         canvas.create_polygon(
             x + GEOM.line_x2 * scale, y + GEOM.line_y2 * scale,
             x + GEOM.tri_x3 * scale, y + GEOM.tri_y3 * scale,
             x + GEOM.tri_x4 * scale, y + GEOM.tri_y4 * scale,
-            fill=PALETTE["background"], outline=""
+            fill=p_back, outline=""
         )
         canvas.create_text(
             x + GEOM.center_x * scale, y + (GEOM.center_y + 40) * scale,
-            text="\u03a9", fill=PALETTE["background"],
+            text="\u03a9", fill=p_back,
             font=(UI_CONFIG.font_family, ts, UI_CONFIG.bold_weight), anchor="center"
         )
     except (AttributeError, TypeError, ValueError): pass
