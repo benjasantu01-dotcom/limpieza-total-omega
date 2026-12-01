@@ -898,8 +898,8 @@ def _get_path_stat_robust(path: Path) -> os.stat_result:
     
     try:
         return path.stat()
-    except (OSError, PermissionError, FileNotFoundError) as e:
-        err_code = e.winerror if hasattr(e, 'winerror') else getattr(e, 'errno', 0)
+    except Exception as e:
+        err_code = getattr(e, 'winerror', getattr(e, 'errno', 0))
         if err_code in (errno.ENOENT, ERROR_FILE_NOT_FOUND):
             raise UnsafePathError(f"Archivo inexistente: {path.name}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
         if err_code in (errno.EACCES, ERROR_ACCESS_DENIED):
@@ -927,9 +927,9 @@ def _check_file_integrity(state: SafetyState) -> None:
                  raise UnsafePathError(f"Archivo vacío bloqueado: {state.path.name}", SafetyValidationErrorCode.EMPTY_FILE, SafetyValidationCategory.INTEGRITY)
 
         _evaluate_security_rules(state)
-    except (OSError, PermissionError, UnsafePathError):
+    except (UnsafePathError, OSError, PermissionError):
         raise
-    except (AttributeError, TypeError, ValueError) as e:
+    except Exception as e:
         raise UnsafePathError(f"Fallo crítico durante integridad: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
 
 @lru_cache(maxsize=512)

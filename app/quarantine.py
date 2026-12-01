@@ -576,10 +576,15 @@ def _validate_isolation_request(source_path: Path, target_directory: Path) -> No
     if not target_directory.is_dir() or not is_safe_to_modify(target_directory): 
         raise UnsafePathError("Destino debe ser directorio seguro.")
     source_path = _is_path_canonical(source_path)
-    if not source_path.exists() or not source_path.is_file():
-        raise UnsafePathError("Origen debe ser archivo existente.")
-    if source_path.lstat().st_size == 0:
-        raise UnsafePathError("Archivos vacíos prohibidos.")
+    
+    try:
+        if not source_path.exists() or not source_path.is_file():
+            raise UnsafePathError("Origen debe ser archivo existente.")
+        if source_path.lstat().st_size == 0:
+            raise UnsafePathError("Archivos vacíos prohibidos.")
+    except OSError as e:
+        raise UnsafePathError(f"Error accediendo al origen: {e}")
+
     if ":" in source_path.name or source_path.name.endswith(" ") or source_path.name.endswith("."):
         raise UnsafePathError("Nombre de archivo inválido.")
     _check_path_syntax_integrity(source_path)

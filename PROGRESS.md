@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **172** (34.1% de aceptación)
+- Mejoras aceptadas: **173** (34.3% de aceptación)
 - Rechazadas por tests: 9
 - Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 213
+- Sin respuesta de la IA (error o límite): 212
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 79 | 5 | 50 | 10 | 92 |
-| 2026-12-01 | 93 | 4 | 38 | 12 | 121 |
+| 2026-11-30 | 77 | 5 | 49 | 10 | 91 |
+| 2026-12-01 | 96 | 4 | 39 | 12 | 121 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **41**
+- manejo de errores y validación de entradas: **44**
 - seguridad defensiva: **37**
 - robustez ante casos límite: **34**
 - legibilidad y documentación: **33**
-- rendimiento: **27**
+- rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **18**
-- `safety.py`: **18**
+- `quarantine.py`: **19**
+- `safety.py`: **19**
 - `healthscore.py`: **18**
 - `diskreport.py`: **18**
 - `duplicates.py`: **16**
-- `assistant.py`: **15**
+- `assistant.py`: **14**
 - `settings.py`: **13**
 - `memory.py`: **12**
-- `branding.py`: **11**
 - `organizer.py`: **11**
+- `scanner.py`: **10**
 - `startup.py`: **10**
-- `scanner.py`: **9**
+- `branding.py`: **10**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T11:27:43` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas (`check_recent_executable_in_downloads`) mediante la validación explícita de `path.parent` antes de acceder a sus atributos, evitando `AttributeError` en casos de rutas raíz o malformadas, alineándose con el enfoque de manejo de errores.
+- `2026-12-01T11:27:31` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `_get_path_stat_robust` y `_execute_safety_pipeline`, asegurando que todas las excepciones inesperadas sean capturadas, encapsuladas en `UnsafePathError` con contexto, y que los valores de entrada sean validados explícitamente para evitar comportamientos indefinidos.
+- `2026-12-01T11:25:46` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado `_validate_isolation_request` para capturar explícitamente excepciones de `lstat` al consultar el origen, evitando que el proceso de aislamiento falle con un traceback genérico y permitiendo un manejo de error controlado antes de iniciar el movimiento.
 - `2026-12-01T11:17:20` **organizer.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `stage_for_review` ante entradas de usuario malformadas o rutas inexistentes mediante la validación explícita de `dest_base` y una captura de errores más granular, evitando el silenciamiento genérico de fallos en operaciones críticas de E/S.
 - `2026-12-01T11:17:05` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_int_conversion` y `format_bytes` para manejar entradas no numéricas de forma más elegante, y centralicé la validación de handles en `trim_working_set` para asegurar que el cierre de recursos sea infalible ante errores inesperados.
 - `2026-12-01T11:15:20` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez en la generación de recomendaciones mediante la captura de excepciones específicas en el acceso a métricas durante el recorrido del pipeline, asegurando que un fallo inesperado al leer un campo de un objeto no rompa el cálculo global.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T09:13:26` **diskreport.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `walk_files` y `drive_usage` asegurando que el chequeo de seguridad no solo se base en `is_safe_to_modify`, sino también en la validación estricta de rutas mediante `os.path.commonpath` para prevenir ataques de *path traversal* o referencias fuera de la raíz de escaneo permitida.
 - `2026-12-01T09:13:00` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_target_valid` para prevenir condiciones de carrera (TOCTOU) y errores de validación de rutas al validar explícitamente el estado del sistema de archivos mediante `os.lstat` antes de la resolución profunda, asegurando que la ruta no sea un vínculo simbólico o unión en ninguna parte de su estructura antes de ser procesada.
 - `2026-12-01T09:04:27` **branding.py** (seguridad defensiva): Se introdujo una validación defensiva en `save_logo_svg` utilizando `filter_safe_paths` para asegurar que, antes de cualquier operación de escritura, la ruta destino no solo esté validada individualmente, sino que sea consistente con la política de seguridad global del proyecto.
-- `2026-12-01T09:04:06` **assistant.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_extract_text_from_gemini_json` implementando una validación estricta de la integridad del JSON retornado, asegurando que cualquier entrada maliciosa o inesperada (especialmente caracteres de control o inyecciones) sea rechazada antes de ser procesada por el asistente.
-- `2026-12-01T09:03:18` **startup.py** (robustez ante casos límite): Mejora la robustez del manejo de rutas al integrar una comprobación estricta de nombres de archivos válidos (evitando nombres de dispositivos reservados del sistema como `NUL` o `CON`) dentro del proceso de escaneo de carpetas, previniendo errores de sistema al intentar acceder a rutas malformadas o ficticias.
-- `2026-12-01T09:02:47` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante casos límite en la carga de archivos al añadir una validación de `os.stat` que detecta archivos de configuración que han crecido anormalmente o que han sido alterados (symlinks, nlinks > 1) entre el primer chequeo y la apertura del archivo (TOCTOU), garantizando que solo procesamos archivos planos, propiedad del usuario y de tamaño esperado antes del parseo JSON.
