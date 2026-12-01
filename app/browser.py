@@ -85,20 +85,26 @@ class ScanContext:
 
 class DirectoryScanner:
     """
-    Motor recursivo de cálculo de tamaño con validación de seguridad proactiva.
+    Motor recursivo diseñado para calcular el uso de disco de cachés.
+    Implementa validaciones de seguridad proactivas para garantizar que
+    el escaneo no exceda los límites definidos y no siga enlaces peligrosos.
     """
     def __init__(self, context: ScanContext) -> None:
         self.ctx = context
 
     def _is_restricted_name(self, name: str) -> bool:
-        """Determina si el nombre de entrada está en la lista negra o contiene caracteres ilegales."""
+        """
+        Bloquea nombres de archivos o carpetas que contengan caracteres no imprimibles
+        o que coincidan con nombres críticos definidos en NEVER_TOUCH.
+        """
         if not name: return True
         return any(ord(c) < 32 for c in name) or name.lower() in self.ctx.never_touch_lower
 
     def _is_entry_valid(self, entry: os.DirEntry) -> bool:
         """
-        Valida una entrada del sistema de archivos antes de procesarla.
-        Ignora enlaces simbólicos, puntos de reparse y archivos marcados como sistema/ocultos.
+        Aplica filtros de seguridad sobre una entrada. Un archivo es considerado
+        inválido si es un enlace simbólico, punto de unión o si tiene atributos
+        de sistema/oculto que sugieran protección del sistema operativo.
         """
         if self._is_restricted_name(entry.name):
             return False
@@ -109,7 +115,10 @@ class DirectoryScanner:
         return True
 
     def _should_stop_traversal(self, entry: os.DirEntry, depth: int) -> bool:
-        """Determina si la profundidad o la naturaleza de la entrada impiden continuar la recursión."""
+        """
+        Define criterios de poda para la recursión: detiene el descenso si la 
+        entrada no es válida o si se ha superado el umbral de profundidad `max_depth`.
+        """
         if not self._is_entry_valid(entry):
             return True
         if depth > self.ctx.max_depth:
@@ -117,7 +126,10 @@ class DirectoryScanner:
         return False
 
     def _is_path_allowed(self, path_str: str) -> bool:
-        """Verifica que la ruta resida dentro del sandbox configurado y no sea una ruta UNC de red."""
+        """
+        Validación de integridad de ruta: asegura que la ruta sea local (no UNC),
+        que sea accesible mediante `safety.py` y que resida dentro del sandbox base.
+        """
         if not isinstance(path_str, str) or not path_str or _is_unc_path(path_str): 
             return False
         
@@ -131,8 +143,8 @@ class DirectoryScanner:
 
     def _handle_directory(self, entry: os.DirEntry, depth: int) -> int:
         """
-        Recurre a subdirectorios, asegurando que cada nodo cumpla con las políticas 
-        de `safety.py` y no contenga puntos de unión.
+        Procesa un subdirectorio recursivamente. Utiliza la lógica de `safety` para 
+        verificar permisos antes de acceder y evita seguir puntos de unión.
         """
         try:
             if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
@@ -149,8 +161,8 @@ class DirectoryScanner:
 
     def _handle_file(self, entry: os.DirEntry) -> int:
         """
-        Obtiene el tamaño de un archivo individual evitando conteos duplicados 
-        mediante la comparación de identificadores únicos del dispositivo/inodo.
+        Obtiene el tamaño de un archivo. Implementa una caché interna de inodos 
+        para evitar el conteo redundante en sistemas de archivos con hard links.
         """
         try:
             if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
@@ -166,8 +178,9 @@ class DirectoryScanner:
 
     def _process_entry(self, entry: os.DirEntry, depth: int, total_bytes: int) -> int:
         """
-        Gestiona el procesamiento de una entrada singular, discriminando entre 
-        directorios y archivos para delegar a los manejadores específicos.
+        Distribuidor principal de tareas para `os.scandir`. Discrimina el tipo 
+        de entrada y delega al manejador correspondiente, asegurando que se 
+        mantengan las restricciones de seguridad en cada paso.
         """
         if entry is None or not hasattr(entry, 'path') or not entry.path or not hasattr(entry, 'name'): 
             return total_bytes
@@ -193,8 +206,8 @@ class DirectoryScanner:
 
     def get_size(self, root_path: str, depth: int = 0) -> ScanResult:
         """
-        Punto de entrada principal del escaneo recursivo. 
-        Retorna `ScanResult` conteniendo la suma acumulada de bytes.
+        Inicia el proceso de escaneo recursivo. Registra el inodo raíz en el 
+        `ScanContext` para prevenir ciclos de directorios durante el recorrido.
         """
         if depth > self.ctx.max_depth or not os.access(root_path, os.R_OK) or _is_unc_path(root_path):
             return ScanResult(0, True)
@@ -345,8 +358,11 @@ def directory_size(path: Optional[OSPath]) -> int:
 
 def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
     """
-    Validación exhaustiva de ruta para evitar escapes de sandbox, proteger 
-    componentes críticos del SO y descartar enlaces simbólicos o junctions.
+    Realiza una validación exhaustiva de una ruta destino.
+    
+    Verifica que la resolución del camino no escape del sandbox definido, que
+    la ruta sea segura según `safety.py`, y que no contenga elementos del 
+    sistema o puntos de unión que puedan comprometer la integridad del escaneo.
     """
     if not isinstance(target, Path): return False
     try:

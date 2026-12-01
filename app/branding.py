@@ -439,19 +439,19 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
     if canvas is None: return
     try:
         s_val = float(size)
-        x_val, y_val = float(canvas_x), float(canvas_y)
-        if not all(math.isfinite(v) for v in (s_val, x_val, y_val)): return
+        x_offset, y_offset = float(canvas_x), float(canvas_y)
+        if not all(math.isfinite(v) for v in (s_val, x_offset, y_offset)): return
         
         scale = max(MIN_SCALE_FACTOR, min(MAX_SCALE_FACTOR, s_val / GEOM.width))
         poly_base = _get_scaled_poly(scale)
         if not poly_base or not all(math.isfinite(v) for v in poly_base): return
         
-        # Optimización: uso de zip para traslación de coordenadas sin iterador externo
-        poly = tuple(c + (x_val if i % 2 == 0 else y_val) for i, c in enumerate(poly_base))
-        _draw_shield_glow(canvas, x_val, y_val, scale)
+        # Translada las coordenadas base según la posición solicitada (x_offset, y_offset)
+        poly = tuple(c + (x_offset if i % 2 == 0 else y_offset) for i, c in enumerate(poly_base))
+        _draw_shield_glow(canvas, x_offset, y_offset, scale)
         canvas.create_polygon(*poly, fill=GRADIENT_STOPS[1], outline="")
-        _draw_shield_stripes(canvas, x_val, y_val, scale)
-        _draw_shield_icon_decorations(canvas, x_val, y_val, scale)
+        _draw_shield_stripes(canvas, x_offset, y_offset, scale)
+        _draw_shield_icon_decorations(canvas, x_offset, y_offset, scale)
     except (AttributeError, TypeError, ValueError, ZeroDivisionError): pass
 
 def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas_x: float = 0.0, canvas_y: float = 0.0, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> None:
