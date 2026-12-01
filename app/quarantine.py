@@ -826,6 +826,10 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
     _validate_isolation_inputs(source, destination, original_size)
     _check_for_reparse_points(destination.parent)
     
+    # Pre-check de seguridad adicional contra redirecciones
+    if destination.is_symlink() or (_get_win_attributes(destination) & FILE_ATTRIBUTE_REPARSE_POINT):
+        raise UnsafePathError("Destino inseguro: enlace o reparse point detectado.")
+        
     ensure_safe_to_modify(destination.parent)
     try:
         stat_orig = _check_file_metadata_consistency(source, original_size, destination.parent.parent)

@@ -233,6 +233,9 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
         if not (src.exists() and dst.exists() and dst.is_dir()): return False
         
+        # Validación de cross-device: evita mover entre volúmenes distintos si no se soporta
+        if src.stat().st_dev != dst.stat().st_dev: return False
+
         # Validaciones de seguridad de ruta: Evita junctions y rutas demasiado largas
         if _is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH or len(str(dst)) >= LIMITS.MAX_PATH_LENGTH: return False
         if is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src): return False
