@@ -422,7 +422,7 @@ def _validate_structure(data: Any) -> bool:
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result]]:
     """
     Lee, parsea y valida el JSON de configuración aplicando chequeo de integridad
-    contra el descriptor de archivo (fstat) para evitar condiciones de carrera.
+    contra el descriptor de archivo (fstat) para evitar condiciones de carrera (TOCTOU).
     """
     for attempt in range(3):
         try:
@@ -432,7 +432,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             
             with open(file_path, "rb") as f:
                 st_final = os.fstat(f.fileno())
-                if st_initial.st_ino != st_final.st_ino or st_initial.st_size != st_final.st_size:
+                if st_initial.st_ino != st_final.st_ino or st_initial.st_size != st_final.st_size or st_initial.st_mtime != st_final.st_mtime:
                     return None
                 
                 content = f.read(MAX_SETTINGS_SIZE + 1)

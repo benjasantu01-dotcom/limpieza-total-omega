@@ -1174,6 +1174,8 @@ def _validate_security_descriptor_attributes(sd: SecurityDescriptor) -> None:
 
 def _check_container_permissions(target_path: Path) -> None:
     """Verifica que el directorio contenedor permita escrituras seguras."""
+    if _is_unc_path(str(target_path)):
+        raise UnsafePathError("Protección: Operación en red no permitida.", SafetyValidationErrorCode.UNC_PATH, SafetyValidationCategory.PERMISSION)
     try:
         parent = target_path.parent
         if parent.exists():

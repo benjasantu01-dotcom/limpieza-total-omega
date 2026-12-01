@@ -409,3 +409,10 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T04:58:44` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
 - `2026-12-01T04:58:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T04:58:44` Corrida terminada. Total usado hoy: 120.
+- `2026-12-01T05:07:19` Arrancando corrida. Quedan hoy ~180 peticiones objetivo.
+- `2026-12-01T05:08:26` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se introdujo la verificación `_is_unc_path(str(target_path))` en las validaciones de acceso del contenedor para prevenir intentos de modificación en recursos compartidos de red (UNC), los cuales requieren un manejo de permisos y disponibilidad significativamente distinto al de las unidades locales.
+- `2026-12-01T05:08:53` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: seguridad defensiva).
+- `2026-12-01T05:09:25` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `_read_and_parse_json` y `_coerce_and_verify` para prevenir ataques de TOCTOU (Time-of-Check to Time-of-Use) y asegurar que el sistema de configuración no procese archivos que hayan sido manipulados después de la validación inicial de metadatos.
+- `2026-12-01T05:09:39` ✅ Mejora aceptada en startup.py (enfoque: seguridad defensiva). Se ha restringido el `subprocess.run` para forzar el uso de `-ExecutionPolicy Bypass`, mitigando el riesgo de que la configuración de seguridad de PowerShell local bloquee la ejecución legítima del comando de inventario o genere errores en entornos con políticas restrictivas, manteniendo la integridad mediante el uso de `-LiteralPath` para evitar expansiones de caracteres comodín (wildcards) en el registro.
+- `2026-12-01T05:09:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T05:09:39` Corrida terminada. Total usado hoy: 124.
