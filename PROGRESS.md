@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **173** (34.3% de aceptación)
+- Mejoras aceptadas: **177** (35.1% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 89
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 209
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 95 | 7 | 54 | 11 | 125 |
-| 2026-12-01 | 78 | 4 | 35 | 11 | 84 |
+| 2026-11-30 | 95 | 7 | 54 | 11 | 121 |
+| 2026-12-01 | 82 | 4 | 35 | 11 | 84 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **41**
-- robustez ante casos límite: **32**
-- seguridad defensiva: **29**
+- robustez ante casos límite: **34**
+- seguridad defensiva: **31**
 - rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
@@ -33,18 +33,22 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **18**
 - `safety.py`: **18**
 - `diskreport.py`: **17**
-- `assistant.py`: **15**
+- `assistant.py`: **16**
 - `duplicates.py`: **15**
-- `settings.py`: **13**
+- `settings.py`: **14**
+- `startup.py`: **12**
+- `branding.py`: **12**
 - `memory.py`: **12**
 - `scanner.py`: **11**
-- `startup.py`: **11**
-- `branding.py`: **11**
 - `organizer.py`: **10**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T09:04:27` **branding.py** (seguridad defensiva): Se introdujo una validación defensiva en `save_logo_svg` utilizando `filter_safe_paths` para asegurar que, antes de cualquier operación de escritura, la ruta destino no solo esté validada individualmente, sino que sea consistente con la política de seguridad global del proyecto.
+- `2026-12-01T09:04:06` **assistant.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_extract_text_from_gemini_json` implementando una validación estricta de la integridad del JSON retornado, asegurando que cualquier entrada maliciosa o inesperada (especialmente caracteres de control o inyecciones) sea rechazada antes de ser procesada por el asistente.
+- `2026-12-01T09:03:18` **startup.py** (robustez ante casos límite): Mejora la robustez del manejo de rutas al integrar una comprobación estricta de nombres de archivos válidos (evitando nombres de dispositivos reservados del sistema como `NUL` o `CON`) dentro del proceso de escaneo de carpetas, previniendo errores de sistema al intentar acceder a rutas malformadas o ficticias.
+- `2026-12-01T09:02:47` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante casos límite en la carga de archivos al añadir una validación de `os.stat` que detecta archivos de configuración que han crecido anormalmente o que han sido alterados (symlinks, nlinks > 1) entre el primer chequeo y la apertura del archivo (TOCTOU), garantizando que solo procesamos archivos planos, propiedad del usuario y de tamaño esperado antes del parseo JSON.
 - `2026-12-01T08:54:16` **safety.py** (robustez ante casos límite): Se añadió un mecanismo de verificación de "puntos de reparse" (Junctions/Symlinks) durante la normalización de rutas para detectar redirecciones que apunten a ubicaciones prohibidas fuera del volumen original o hacia carpetas críticas, previniendo así un escape de sandbox mediante la manipulación de la estructura del sistema de archivos.
 - `2026-12-01T08:52:55` **quarantine.py** (robustez ante casos límite): Se introdujo una comprobación explícita para evitar la corrupción por archivos con tamaños reportados erróneamente durante la serialización, y se endureció la validación de integridad al cargar el manifiesto para evitar que rutas protegidas o relativas inyectadas maliciosamente en el JSON comprometan la seguridad de la app.
 - `2026-12-01T08:45:07` **organizer.py** (robustez ante casos límite): Se añadió una validación explícita para evitar que `stage_for_review` intente mover un archivo hacia sí mismo o hacia su propio directorio padre (bucle de recursión lógica), garantizando además que la ruta de destino no sea una ruta de sistema mediante `is_protected_path` antes de iterar.
@@ -56,7 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T07:52:44` **diskreport.py** (rendimiento): Optimizé la función `walk_files` para evitar llamadas redundantes a `Path(entry.path)` y `is_protected_path(p_obj)` mediante la cache local de `visited_inodes` y el uso directo de `entry`, reduciendo la carga de I/O en cada iteración del bucle.
 - `2026-12-01T07:42:17` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación de los métodos de la clase `Scanner` y las funciones de escaneo mediante docstrings que clarifican el propósito y las restricciones operativas, siguiendo el enfoque de legibilidad, y se han tipado explícitamente los retornos que eran implícitos o ambiguos.
 - `2026-12-01T07:41:49` **safety.py** (legibilidad y documentación): He refactorizado la función `_execute_safety_pipeline` para mejorar su legibilidad y mantenibilidad, extrayendo la lógica de validación de sintaxis y restricciones de alto nivel en bloques de control más claros, y añadiendo type hints faltantes para asegurar que el pipeline sea autodocumentado.
-- `2026-12-01T07:32:04` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo `quarantine.py` mediante la adición de docstrings detallados en funciones críticas y la clarificación de la lógica de reintento, facilitando la comprensión del flujo de seguridad para futuros colaboradores.
-- `2026-12-01T07:31:18` **organizer.py** (legibilidad y documentación): He mejorado la legibilidad y mantenibilidad del archivo mediante la adición de docstrings técnicos detallados en funciones críticas y la estandarización de type hints, facilitando la comprensión del flujo de datos en las operaciones de escaneo y validación de seguridad.
-- `2026-12-01T07:30:52` **memory.py** (legibilidad y documentación): Se introdujo documentación técnica detallada en las estructuras de datos y funciones clave, clarificando las unidades de medida y la semántica de la API de Windows para mejorar la mantenibilidad y legibilidad del módulo.
-- `2026-12-01T07:22:15` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de normalización y adaptación, clarificando la lógica de los pesos y las dependencias de los umbrales para facilitar el mantenimiento del pipeline.

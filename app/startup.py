@@ -429,6 +429,11 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
     if not entry or entry.path in _PROCESS_CACHE: return None
     
     try:
+        # Prevención de acceso a nombres reservados
+        if entry.name.upper() in RESERVED_DEVICE_NAMES:
+            _PROCESS_CACHE[entry.path] = False
+            return None
+
         if not entry.is_file() or entry.path in _EXISTS_CACHE:
             _PROCESS_CACHE[entry.path] = False
             return None

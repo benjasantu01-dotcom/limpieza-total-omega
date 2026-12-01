@@ -216,8 +216,8 @@ class _SettingsManager:
                 
                 # Pre-verificación de integridad de archivos existentes
                 if resolved_path.exists():
-                    if not resolved_path.is_file() or resolved_path.stat().st_nlink > 1: return False
-                    if (resolved_path.stat().st_mode & 0o111): return False
+                    st = resolved_path.stat()
+                    if not resolved_path.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111): return False
 
                 temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 
@@ -396,7 +396,7 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica integridad y seguridad de acceso para evitar archivos maliciosos."""
     try:
-        if not stat.S_ISREG(st.st_mode) or os.path.islink(file_path) or st.st_nlink != 1: return False
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
             if st.st_file_attributes & (0x2 | 0x4): return False # Hidden/System
@@ -432,7 +432,8 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             
             with open(file_path, "rb") as f:
                 st_final = os.fstat(f.fileno())
-                if st_initial.st_ino != st_final.st_ino or st_initial.st_size != st_final.st_size or st_initial.st_mtime != st_final.st_mtime:
+                if (st_initial.st_ino != st_final.st_ino or st_initial.st_size != st_final.st_size or 
+                    st_initial.st_mtime != st_final.st_mtime or st_final.st_nlink > 1):
                     return None
                 
                 content = f.read(MAX_SETTINGS_SIZE + 1)

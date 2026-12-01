@@ -906,7 +906,9 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
         text = parts[0].get("text")
         if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH or _contains_forbidden_patterns(text): return None
         
-        return text if _ensure_safe_text(text) else None
+        # Sanitización de caracteres prohibidos y control en la respuesta bruta
+        clean_text = _REGEX_CONTROL_CHARS.sub(" ", text)
+        return clean_text if _ensure_safe_text(clean_text) else None
     except (AttributeError, TypeError, KeyError):
         return None
 

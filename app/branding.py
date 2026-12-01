@@ -348,8 +348,8 @@ def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_S
     if not destination: return None
     try:
         target = Path(destination).resolve()
-        # Validación defensiva estricta antes de proceder
-        if is_protected_path(target) or not is_safe_to_modify(target): return None
+        # Validación defensiva estricta: filtro global + check individual
+        if not filter_safe_paths([target]) or is_protected_path(target) or not is_safe_to_modify(target): return None
         if target.parent and not target.parent.exists(): 
             target.parent.mkdir(parents=True, exist_ok=True)
         ensure_safe_to_modify(target)
