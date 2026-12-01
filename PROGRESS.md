@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **173** (34.3% de aceptación)
+- Mejoras aceptadas: **175** (34.7% de aceptación)
 - Rechazadas por tests: 9
 - Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 212
+- Sin respuesta de la IA (error o límite): 210
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 77 | 5 | 49 | 10 | 91 |
-| 2026-12-01 | 96 | 4 | 39 | 12 | 121 |
+| 2026-11-30 | 76 | 5 | 48 | 10 | 89 |
+| 2026-12-01 | 99 | 4 | 40 | 12 | 121 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **44**
+- manejo de errores y validación de entradas: **46**
 - seguridad defensiva: **37**
 - robustez ante casos límite: **34**
-- legibilidad y documentación: **33**
-- rendimiento: **25**
+- legibilidad y documentación: **34**
+- rendimiento: **24**
 
 ## Mejoras aceptadas por archivo
 
@@ -33,18 +33,21 @@ Este archivo se regenera solo en cada corrida a partir de
 - `safety.py`: **19**
 - `healthscore.py`: **18**
 - `diskreport.py`: **18**
-- `duplicates.py`: **16**
+- `duplicates.py`: **15**
 - `assistant.py`: **14**
-- `settings.py`: **13**
+- `settings.py`: **14**
 - `memory.py`: **12**
 - `organizer.py`: **11**
+- `startup.py`: **11**
+- `branding.py`: **11**
 - `scanner.py`: **10**
-- `startup.py`: **10**
-- `branding.py`: **10**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T11:37:05` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación y robustez del código mediante la incorporación de docstrings descriptivos en las constantes de configuración y la adición de Type Hints explícitos en los decoradores y funciones de cálculo geométrico, asegurando que el comportamiento sea predecible ante valores límite.
+- `2026-12-01T11:36:12` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_is_registry_entry_safe` y `parse_registry_csv` añadiendo validaciones explícitas contra entradas vacías o malformadas y evitando el procesamiento de rutas que contengan caracteres nulos o secuencias de escape no permitidas, siguiendo el enfoque de manejo de errores y validación de entradas.
+- `2026-12-01T11:35:43` **settings.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita de `len(serialized_bytes)` antes de cualquier operación de I/O en `perform_atomic_write` para prevenir intentos de escritura de archivos vacíos o sobredimensionados que podrían corromper la configuración, y se mejoró la robustez de `_validate_structure` para asegurar que las claves extrañas no sean aceptadas, evitando inyecciones de datos no previstos.
 - `2026-12-01T11:27:43` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas (`check_recent_executable_in_downloads`) mediante la validación explícita de `path.parent` antes de acceder a sus atributos, evitando `AttributeError` en casos de rutas raíz o malformadas, alineándose con el enfoque de manejo de errores.
 - `2026-12-01T11:27:31` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `_get_path_stat_robust` y `_execute_safety_pipeline`, asegurando que todas las excepciones inesperadas sean capturadas, encapsuladas en `UnsafePathError` con contexto, y que los valores de entrada sean validados explícitamente para evitar comportamientos indefinidos.
 - `2026-12-01T11:25:46` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado `_validate_isolation_request` para capturar explícitamente excepciones de `lstat` al consultar el origen, evitando que el proceso de aislamiento falle con un traceback genérico y permitiendo un manejo de error controlado antes de iniciar el movimiento.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T09:25:01` **quarantine.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_create_temp_file` y `_write_temp_to_final` asegurando explícitamente que los archivos temporales de staging no contengan permisos de grupo/otros (máscara 0o600) y verificando la atomicidad de los descriptores de archivo antes de realizar el commit de la operación de aislamiento.
 - `2026-12-01T09:14:07` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad de `SystemMetrics` mediante la implementación de `__slots__`, impidiendo la creación dinámica de atributos arbitrarios y garantizando que el objeto sea un contenedor estrictamente inmutable para los datos de telemetría una vez inicializado, alineándose con el enfoque de seguridad defensiva.
 - `2026-12-01T09:13:52` **duplicates.py** (seguridad defensiva): Se ha robustecido `_safe_path_check` para validar explícitamente que las rutas no sean enlaces simbólicos fuera de la carpeta origen durante el escaneo, previniendo el escape del contexto de búsqueda ("traversal") antes de cualquier operación de I/O.
-- `2026-12-01T09:13:26` **diskreport.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `walk_files` y `drive_usage` asegurando que el chequeo de seguridad no solo se base en `is_safe_to_modify`, sino también en la validación estricta de rutas mediante `os.path.commonpath` para prevenir ataques de *path traversal* o referencias fuera de la raíz de escaneo permitida.
-- `2026-12-01T09:13:00` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_target_valid` para prevenir condiciones de carrera (TOCTOU) y errores de validación de rutas al validar explícitamente el estado del sistema de archivos mediante `os.lstat` antes de la resolución profunda, asegurando que la ruta no sea un vínculo simbólico o unión en ninguna parte de su estructura antes de ser procesada.
-- `2026-12-01T09:04:27` **branding.py** (seguridad defensiva): Se introdujo una validación defensiva en `save_logo_svg` utilizando `filter_safe_paths` para asegurar que, antes de cualquier operación de escritura, la ruta destino no solo esté validada individualmente, sino que sea consistente con la política de seguridad global del proyecto.

@@ -34,7 +34,7 @@ MAX_SCALE_FACTOR: Final[float] = 10.0
 DEFAULT_SVG_SIZE: Final[int] = 128
 
 class ShieldGeometry(NamedTuple):
-    """Define coordenadas y factores de escala para asegurar consistencia en el renderizado."""
+    """Define coordenadas relativas y factores de escala base para el diseño del escudo (viewBox 128x128)."""
     width: float = 128.0
     center_x: float = 64.0
     center_y: float = 56.0
@@ -54,14 +54,14 @@ class ShieldGeometry(NamedTuple):
     
     @property
     def base_outline(self) -> CoordinateSequence:
-        """Vértices base del contorno del escudo en coordenadas abstractas relativas a 128x128."""
+        """Vértices del polígono del escudo en un sistema de coordenadas de 128x128."""
         return (64.0, 18.0, 100.0, 31.0, 100.0, 67.0, 90.0, 90.0, 
                 64.0, 110.0, 38.0, 90.0, 28.0, 67.0, 28.0, 31.0)
 
 GEOM: Final[ShieldGeometry] = ShieldGeometry()
 
 class UIConfiguration(NamedTuple):
-    """Parámetros de configuración tipográfica para la interfaz gráfica."""
+    """Configuración tipográfica global aplicada a los widgets de la interfaz."""
     font_family: str = "Segoe UI"
     header_size: int = 23
     body_size: int = 12
@@ -70,11 +70,12 @@ class UIConfiguration(NamedTuple):
 UI_CONFIG: Final[UIConfiguration] = UIConfiguration()
 
 class Point(NamedTuple):
+    """Punto bidimensional en el canvas."""
     x: float
     y: float
 
 class SeverityType(Enum):
-    """Niveles de criticidad para el análisis de salud del sistema."""
+    """Categorización de estados de salud para el motor de diagnóstico."""
     OK = "ok"
     INFO = "info"
     WARNING = "warning"
@@ -92,7 +93,7 @@ APP_TAGLINE: Final[str] = "Limpieza y seguridad, en un solo lugar"
 APP_VERSION: Final[str] = "2.1.0"
 
 class PaletteDict(TypedDict):
-    """Diccionario tipado que define el esquema de colores completo de la aplicación."""
+    """Esquema de colores centralizado para asegurar consistencia visual."""
     background: ColorHex; surface: ColorHex; surface_alt: ColorHex; surface_hover: ColorHex
     card: ColorHex; accent: ColorHex; accent_hover: ColorHex; accent_dim: ColorHex
     accent2: ColorHex; accent2_hover: ColorHex; accent3: ColorHex; success: ColorHex
@@ -130,7 +131,7 @@ _SVG_TEMPLATE_BASE: Final[str] = (
 )
 
 class CanvasElement(Protocol):
-    """Protocolo que define los métodos necesarios de un Canvas de Tkinter para el renderizado."""
+    """Protocolo que define la API mínima de un Canvas de Tkinter para renderizado."""
     def create_rectangle(self, x0: float, y0: float, x1: float, y1: float, *, fill: str = ..., outline: str = ..., width: int = ...) -> int: ...
     def create_polygon(self, *coords: float, fill: str = ..., outline: str = ...) -> int: ...
     def create_oval(self, x0: float, y0: float, x1: float, y1: float, *, fill: str = ..., outline: str = ...) -> int: ...
@@ -139,13 +140,13 @@ class CanvasElement(Protocol):
     def create_arc(self, x0: float, y0: float, x1: float, y1: float, *, start: float, extent: float, style: str = ..., outline: str = ..., width: int = ...) -> int: ...
 
 class ColorSegment(NamedTuple):
-    """Representa una porción continua de color en un degradado para optimizar el dibujo."""
+    """Porción contigua de un degradado para optimizar el dibujo en el Canvas."""
     hex_color: ColorHex
     start_index: int
     end_index: int
 
 class FontSizesDict(TypedDict):
-    """Diccionario con los tamaños de fuente estandarizados para la UI."""
+    """Mapeo estandarizado de niveles semánticos de texto a tamaños de fuente (px)."""
     display: int; title: int; subtitle: int; heading: int; body: int; mono: int; caption: int
 
 FONT_SIZES: Final[Mapping[str, int]] = MappingProxyType({
@@ -185,19 +186,19 @@ def app_title() -> str: return f"{APP_NAME} v{APP_VERSION}"
 
 @lru_cache(maxsize=64)
 def color(name: Optional[str]) -> ColorHex: 
-    """Retorna un color hexadecimal de la paleta global dado su nombre clave."""
+    """Recupera un código hexadecimal de la paleta global."""
     if not isinstance(name, str): return "#808080"
     return PALETTE.get(name, "#808080")
 
 @lru_cache(maxsize=32)
 def font_size(name: Optional[str]) -> int: 
-    """Obtiene el tamaño de fuente configurado para elementos semánticos de la UI."""
+    """Recupera el tamaño de fuente para un nivel semántico dado."""
     if not isinstance(name, str): return UI_CONFIG.body_size
     return FONT_SIZES.get(name, UI_CONFIG.body_size)
 
 @lru_cache(maxsize=64)
 def icon(section: Optional[str]) -> str: 
-    """Retorna el símbolo Unicode asociado a una sección del sistema."""
+    """Recupera el glifo Unicode asociado a una sección del sistema."""
     if not isinstance(section, str): return "\u2022"
     return ICONS.get(section, "\u2022")
 
@@ -205,27 +206,27 @@ def icon(section: Optional[str]) -> str:
 def tab_label(section: Optional[str]) -> str: return f"{icon(section)}  {section}" if section else "\u2022  Desconocido"
 
 def _parse_severity(severity: Optional[str]) -> Optional[SeverityType]:
-    """Valida y convierte un string de severidad a su enumeración correspondiente."""
+    """Conversión segura de string a SeverityType."""
     if not isinstance(severity, str) or not severity: return None
     try: return SeverityType(severity.strip().lower())
     except (ValueError, AttributeError): return None
 
 @lru_cache(maxsize=16)
 def _get_severity_style(severity_key: Optional[SeverityType]) -> SeverityStyle:
-    """Recupera la pareja de color y etiqueta legible para un nivel de severidad dado."""
+    """Obtiene el color y label para un tipo de severidad."""
     return SEVERITY_STYLES.get(severity_key, (PALETTE["text_muted"], "Desconocido"))
 
 def severity_color(severity: Optional[str]) -> ColorHex: return _get_severity_style(_parse_severity(severity))[0]
 def severity_label(severity: Optional[str]) -> str: return _get_severity_style(_parse_severity(severity))[1]
 def severity_icon(severity: Optional[str]) -> str: return SEVERITY_MAP.get(_parse_severity(severity), "\u2022")
 def grade_color(grade: Optional[str]) -> ColorHex: 
-    """Retorna el color asociado a una calificación alfanumérica (A-F)."""
+    """Obtiene el color asociado a un grado (A-F)."""
     if not grade or not isinstance(grade, str): return PALETTE["text_muted"]
     return GRADE_COLORS.get(grade[0].upper(), PALETTE["text_muted"])
 
 @lru_cache(maxsize=128)
 def score_color(score: Union[float, int, None]) -> ColorHex:
-    """Selecciona el color según el puntaje, aplicando umbrales de seguridad definidos."""
+    """Selecciona el color de un puntaje basado en umbrales definidos."""
     if score is None: return PALETTE["text_muted"]
     try:
         valor = float(score)
@@ -237,7 +238,7 @@ def score_color(score: Union[float, int, None]) -> ColorHex:
 
 @lru_cache(maxsize=128)
 def bar(percent: Union[float, int, None], width: int = 24, filled: str = "\u2588", empty: str = "\u2591") -> str:
-    """Genera una barra de progreso en texto usando caracteres de bloques Unicode."""
+    """Crea una representación visual de porcentaje usando caracteres Unicode."""
     try:
         ancho = max(1, int(width))
         valor = float(percent) if percent is not None else 0.0
@@ -248,7 +249,7 @@ def bar(percent: Union[float, int, None], width: int = 24, filled: str = "\u2588
 
 @lru_cache(maxsize=512)
 def _hex_to_rgb(value: ColorHex) -> RGBTuple:
-    """Convierte un color #RRGGBB a una tupla de enteros (0-255). Retorna negro en fallo."""
+    """Conversión de #RRGGBB a RGB Tuple."""
     if not isinstance(value, str) or len(value) != 7 or not value.startswith("#"):
         return (0, 0, 0)
     try:
@@ -258,7 +259,7 @@ def _hex_to_rgb(value: ColorHex) -> RGBTuple:
 
 @lru_cache(maxsize=512)
 def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
-    """Convierte una tupla RGB a formato hexadecimal #RRGGBB, ajustando rangos [0, 255]."""
+    """Conversión de RGB Tuple a #RRGGBB."""
     try:
         if not isinstance(rgb, (tuple, list)) or len(rgb) != 3:
             return "#000000"
@@ -269,7 +270,7 @@ def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
 
 @lru_cache(maxsize=256)
 def blend(start: ColorHex, end: ColorHex, ratio: float) -> ColorHex:
-    """Realiza una interpolación lineal entre dos colores para transiciones suaves."""
+    """Interpola linealmente entre dos colores."""
     try:
         r1, g1, b1 = _hex_to_rgb(start)
         r2, g2, b2 = _hex_to_rgb(end)
@@ -284,7 +285,7 @@ def blend(start: ColorHex, end: ColorHex, ratio: float) -> ColorHex:
 
 @lru_cache(maxsize=128)
 def gradient_colors(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> Tuple[ColorHex, ...]:
-    """Calcula una secuencia de colores interpolados sobre un rango de puntos clave."""
+    """Genera secuencia de colores mediante interpolación."""
     try:
         n = max(1, int(steps))
         n_stops = len(stops)
@@ -308,7 +309,7 @@ def gradient_colors(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) ->
 
 @lru_cache(maxsize=128)
 def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> Tuple[ColorSegment, ...]:
-    """Optimiza el renderizado agrupando colores idénticos consecutivos en segmentos para el Canvas."""
+    """Optimiza el renderizado agrupando segmentos de colores idénticos."""
     try:
         steps_int = max(1, int(steps))
         colors = gradient_colors(steps_int, stops)
@@ -326,29 +327,28 @@ def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STO
 
 @lru_cache(maxsize=64)
 def _get_scaled_poly(scale: float) -> CoordinateSequence:
-    """Calcula las coordenadas escaladas para el contorno del escudo."""
+    """Calcula polígono escalado del escudo."""
     if not (math.isfinite(scale) and scale > 0): return ()
     return tuple(v * scale for v in GEOM.base_outline)
 
 @lru_cache(maxsize=256)
 def _get_translated_poly(scale: float, x: float, y: float) -> CoordinateSequence:
-    """Calcula las coordenadas escaladas y trasladadas para el escudo."""
+    """Calcula polígono escalado y trasladado."""
     base = _get_scaled_poly(scale)
     if not base: return ()
     return tuple(v + (x if i % 2 == 0 else y) for i, v in enumerate(base))
 
 @lru_cache(maxsize=16)
 def logo_svg(size: int = DEFAULT_SVG_SIZE) -> str:
-    """Genera un logo en formato SVG como string escalable."""
+    """Genera string SVG escalable para el logo."""
     s = max(16, min(1024, int(size)))
     return _SVG_TEMPLATE_BASE.format(s=s, stops=_SVG_GRADIENT_STOPS)
 
 def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_SIZE) -> Optional[Path]:
-    """Guarda el logo SVG en la ruta especificada tras validar seguridad."""
+    """Guarda el logo SVG tras validación de seguridad de ruta."""
     if not destination: return None
     try:
         target = Path(destination).resolve()
-        # Validación defensiva estricta: filtro global + check individual
         if not filter_safe_paths([target]) or is_protected_path(target) or not is_safe_to_modify(target): return None
         if target.parent and not target.parent.exists(): 
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -370,7 +370,7 @@ def logo_ascii() -> str: return _ASCII_LOGO
 _STRIPE_PARAMS_CACHE: dict[Tuple[float, int], Tuple[StripeParams, ...]] = {}
 
 def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
-    """Calcula parámetros (grosor, y_start, y_end) para cada banda interna según el factor de escala."""
+    """Calcula parámetros de las bandas internas (grosor, y_start, y_end)."""
     if not math.isfinite(scale) or scale <= 0 or n < 1: return ()
     cache_key = (scale, n)
     if cache_key in _STRIPE_PARAMS_CACHE: return _STRIPE_PARAMS_CACHE[cache_key]
@@ -388,7 +388,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     return res
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Dibuja un resplandor radial suave (círculo difuminado) detrás del cuerpo del escudo."""
+    """Renderiza el resplandor de fondo del escudo."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     radius = GEOM.glow_offset * scale
     canvas.create_oval(
@@ -398,7 +398,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     )
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza bandas internas mediante rectángulos que siguen un degradado cromático."""
+    """Dibuja bandas cromáticas en el interior del escudo."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     try:
         n = max(6, int(GEOM.stripe_count_factor * scale))
@@ -419,7 +419,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     except (AttributeError, TypeError, ValueError, IndexError): pass
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Aplica detalles estéticos: línea divisoria, triángulo superior y glifo Omega."""
+    """Renderiza detalles visuales (líneas y glifo omega) sobre el escudo."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     try:
         ts = max(8, int(UI_CONFIG.header_size * scale))
@@ -442,7 +442,7 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
     except (AttributeError, TypeError, ValueError): pass
 
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:
-    """Renderiza el logotipo principal (escudo) aplicando transformaciones de escala y traslación."""
+    """Renderiza el logotipo compuesto en el canvas."""
     if canvas is None: return
     try:
         s_val = float(size)
@@ -460,7 +460,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
     except (AttributeError, TypeError, ValueError, ZeroDivisionError): pass
 
 def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas_x: float = 0.0, canvas_y: float = 0.0, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> None:
-    """Dibuja una barra horizontal segmentada con gradiente de color para indicadores de estado."""
+    """Renderiza una barra con degradado dinámico."""
     if canvas is None or not isinstance(width, int) or width < 1: return
     if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (canvas_x, canvas_y, height)): return
     try:
@@ -473,7 +473,7 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
     except (AttributeError, TypeError, ValueError): pass
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:
-    """Dibuja un indicador circular (anillo) con track y arco de progreso según el porcentaje."""
+    """Dibuja un indicador circular de progreso."""
     if canvas is None or percent is None: return
     try:
         val = float(percent)

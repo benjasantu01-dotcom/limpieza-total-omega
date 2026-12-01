@@ -202,6 +202,7 @@ class _SettingsManager:
         except UnicodeEncodeError:
             return False
 
+        # Validación explícita de tamaño antes de operar
         if not (MIN_SETTINGS_SIZE <= len(serialized_bytes) <= MAX_SETTINGS_SIZE): return False
         
         for attempt in range(3):
@@ -411,12 +412,10 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 def _validate_structure(data: Any) -> bool:
     """Verifica que el JSON parseado contenga todas las claves requeridas y tipos correctos."""
     if not isinstance(data, dict): return False
-    # Verificar que no contenga claves extrañas y que el tipo coincida estrictamente
-    if len(data) > len(DEFAULTS): return False
+    # Verificación estricta de estructura: solo claves permitidas
+    if len(data) != len(DEFAULTS): return False
     for k, default_val in DEFAULTS.items():
-        if k not in data: return False
-        val = data[k]
-        if not isinstance(val, type(default_val)): return False
+        if k not in data or not isinstance(data[k], type(default_val)): return False
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result]]:
