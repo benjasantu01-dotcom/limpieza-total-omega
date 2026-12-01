@@ -1198,7 +1198,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
@@ -1369,10 +1369,17 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
     if path is None:
         raise UnsafePathError("Ruta nula recibida.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
     
-    result = _execute_safety_pipeline(path, allow_sensitive=allow_sensitive, base_dir=base_dir)
-    if not result.is_valid:
-        raise result.error
-    return Path(path)
+    try:
+        result = _execute_safety_pipeline(path, allow_sensitive=allow_sensitive, base_dir=base_dir)
+        if not result.is_valid:
+            if result.error:
+                raise result.error
+            raise UnsafePathError("Error de validación desconocido.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY)
+        return Path(path)
+    except Exception as e:
+        if isinstance(e, UnsafePathError):
+            raise
+        raise UnsafePathError(f"Excepción no capturada en validación: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
 
 def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
     """Evalúa restricciones de alto nivel para abortar rápidamente si hay peligro."""
@@ -1464,13 +1471,16 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         
     except UnsafePathError as e:
         return PathValidationResult(False, e)
-    except (OSError, PermissionError, AttributeError, TypeError, ValueError, RuntimeError):
-        return PathValidationResult(False, UnsafePathError("Error inesperado en pipeline de seguridad.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY))
+    except Exception as e:
+        return PathValidationResult(False, UnsafePathError(f"Error inesperado en pipeline de seguridad: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY))
 
 def is_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> bool:
     """Verifica si una ruta es segura para modificar sin levantar excepciones."""
     if path is None: return False
-    return _execute_safety_pipeline(path, allow_sensitive=allow_sensitive, base_dir=base_dir).is_valid
+    try:
+        return _execute_safety_pipeline(path, allow_sensitive=allow_sensitive, base_dir=base_dir).is_valid
+    except Exception:
+        return False
 
 def filter_safe_paths(paths: Iterable[PathLike], *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> list[Path]:
     """Filtra una lista de rutas, manteniendo solo aquellas seguras para modificar."""

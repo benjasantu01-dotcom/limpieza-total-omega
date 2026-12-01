@@ -420,17 +420,22 @@ def _validate_structure(data: Any) -> bool:
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result]]:
     """
-    Lee, parsea y valida el JSON de configuración. Aplica chequeo de integridad 
-    TOCTOU (comparando inodo/tamaño antes y después de abrir) para evitar condiciones 
-    de carrera en la lectura de archivos.
+    Lee, parsea y valida el JSON de configuración aplicando chequeo de integridad
+    contra el descriptor de archivo (fstat) para evitar condiciones de carrera.
     """
     for attempt in range(3):
         try:
             if not file_path.exists(): return None
+            # Verificación inicial de metadatos
             st_initial = file_path.stat()
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
             with open(file_path, "rb") as f:
+                # Verificación final de integridad tras abrir el archivo
+                st_final = os.fstat(f.fileno())
+                if st_initial.st_ino != st_final.st_ino or st_initial.st_size != st_final.st_size:
+                    return None
+                
                 content = f.read(MAX_SETTINGS_SIZE + 1)
                 if len(content) > MAX_SETTINGS_SIZE: return None
                 data = json.loads(content.decode("utf-8"))
