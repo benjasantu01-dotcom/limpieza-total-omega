@@ -287,11 +287,7 @@ class Scanner:
         """
         Valida que una entrada sea segura para ser procesada.
         
-        Asegura que:
-        1. La ruta cumpla con los límites de longitud (MAX_PATH).
-        2. No pertenezca a directorios protegidos.
-        3. Se mantenga dentro del árbol base de escaneo.
-        4. No sea un punto de reanálisis que pueda causar recursión infinita o escapes.
+        Verifica: Longitud de ruta, protección del sistema, jerarquía del root y puntos de reanálisis.
         """
         if not norm_path or len(norm_path) > SCAN_LIMITS.path_length_limit: return False
         if _cached_is_protected(norm_path) or not self._is_inside_base_root(norm_path): return False
@@ -299,7 +295,7 @@ class Scanner:
         return True
 
     def _should_process_file(self, entry: os.DirEntry, norm_path: str) -> bool:
-        """Filtro final para determinar si un archivo debe ser analizado por las heurísticas."""
+        """Filtro de seguridad para determinar si un archivo es candidato válido para análisis heurístico."""
         return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
@@ -337,7 +333,7 @@ class Scanner:
             return
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
-        """Ejecuta en cadena todas las heurísticas registradas en `ALL_CHECKS` sobre un archivo candidato."""
+        """Ejecuta en cadena todas las heurísticas registradas sobre un archivo candidato y registra las sospechas halladas."""
         stats = _safe_stat(entry)
         if not _is_valid_stat(stats): 
             return
@@ -352,10 +348,9 @@ class Scanner:
 
 def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) -> ScanResult:
     """
-    Escanea un archivo individual aplicando todas las heurísticas de seguridad disponibles.
+    Escanea un archivo individual y retorna una lista de objetos 'Suspicion'.
     
-    Retorna una lista de objetos 'Suspicion' hallados, filtrando errores silenciosamente
-    si el acceso al archivo está bloqueado o el archivo desapareció durante el proceso.
+    Filtra errores silenciosamente para mantener la estabilidad si el archivo está bloqueado o desaparece.
     """
     path_str = str(path)
     if not _get_canonical_path(path_str) or not _is_readable(path_str): return []
@@ -382,9 +377,8 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
     """
     Realiza un recorrido recursivo controlado del sistema de archivos desde un directorio base.
     
-    Utiliza una estructura de pila (stack) para evitar desbordamientos de recursión y un set de 
-    nodos visitados (identificados por dispositivo e inodo) para prevenir bucles infinitos en 
-    sistemas con puntos de reanálisis cruzados, garantizando un escaneo seguro.
+    Utiliza una pila para evitar recursión y nodos visitados para prevenir bucles infinitos, retornando
+    los resultados de todas las heurísticas aplicadas.
     """
     if directory is None: return []
     abs_path_str = _get_canonical_path(str(directory))
