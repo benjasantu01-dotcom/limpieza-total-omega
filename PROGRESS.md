@@ -6,23 +6,23 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **180** (35.7% de aceptación)
-- Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 89
-- Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 203
+- Mejoras aceptadas: **179** (35.5% de aceptación)
+- Rechazadas por tests: 9
+- Rechazadas por guardia de seguridad: 88
+- Sin cambios (nada sustancial que mejorar): 21
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 92 | 6 | 53 | 11 | 94 |
-| 2026-12-01 | 88 | 4 | 36 | 11 | 109 |
+| 2026-11-30 | 91 | 5 | 52 | 10 | 94 |
+| 2026-12-01 | 88 | 4 | 36 | 11 | 113 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
-- manejo de errores y validación de entradas: **38**
+- manejo de errores y validación de entradas: **37**
 - seguridad defensiva: **37**
 - robustez ante casos límite: **34**
 - rendimiento: **27**
@@ -39,7 +39,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - `startup.py`: **12**
 - `branding.py`: **12**
 - `memory.py`: **12**
-- `scanner.py`: **11**
+- `scanner.py`: **10**
 - `organizer.py`: **10**
 - `browser.py`: **4**
 
