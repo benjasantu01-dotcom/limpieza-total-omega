@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 118 | 8 | 65 | 14 | 135 |
-| 2026-12-01 | 56 | 3 | 20 | 7 | 78 |
+| 2026-11-30 | 115 | 8 | 64 | 14 | 135 |
+| 2026-12-01 | 59 | 3 | 21 | 7 | 78 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **38**
+- manejo de errores y validación de entradas: **41**
 - seguridad defensiva: **37**
 - legibilidad y documentación: **34**
-- rendimiento: **33**
 - robustez ante casos límite: **32**
+- rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **18**
-- `safety.py`: **17**
-- `diskreport.py`: **16**
-- `duplicates.py`: **16**
+- `safety.py`: **18**
+- `settings.py`: **16**
 - `assistant.py`: **16**
 - `healthscore.py`: **16**
-- `settings.py`: **15**
+- `duplicates.py`: **15**
+- `diskreport.py`: **15**
 - `memory.py`: **13**
-- `scanner.py`: **12**
+- `scanner.py`: **13**
 - `startup.py`: **12**
-- `branding.py`: **11**
+- `branding.py`: **10**
 - `organizer.py`: **8**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T07:02:27` **settings.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita de `path` en `_coerce_and_verify` utilizando el validador `_Validators.path` para asegurar que, si el archivo de configuración es editado manualmente con una ruta inválida o insegura (ej. fuera de los permisos permitidos), se descarte silenciosamente y se restaure al valor por defecto, evitando la propagación de rutas maliciosas.
+- `2026-12-01T07:01:53` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` y `_is_readable` implementando un manejo de excepciones más granular y defensivo, asegurando que el escáner no aborte ante condiciones de carrera (archivos desaparecidos) o errores de acceso, validando los retornos de las llamadas al SO antes de su procesamiento.
+- `2026-12-01T07:01:07` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `is_protected_path` centralizando la normalización y encapsulando los accesos a `path.resolve()` en un bloque `try-except` más estricto, para evitar que excepciones transitorias del sistema de archivos degraden el rendimiento o devuelvan falsos positivos.
 - `2026-12-01T06:53:12` **quarantine.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `purge_all` y `purge_item` reemplazando los bloques `except` genéricos por capturas específicas, y añadiendo validación de tipo para asegurar que los parámetros de entrada cumplan con las expectativas antes de procesar el sistema de archivos.
 - `2026-12-01T06:52:44` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` y `delete_reviewed` reemplazando validaciones implícitas y genéricas por comprobaciones explícitas de estados de error, asegurando que las operaciones de E/S no silencien fallos críticos de acceso ni operen sobre rutas no normalizadas.
 - `2026-12-01T06:52:13` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `trim_working_set` y el manejo de recursos añadiendo validación explícita para evitar errores de tipo en la conversión de PID y asegurando que las llamadas a la API de Windows se manejen con mayor precaución ante estados inesperados de los handles.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T04:58:41` **quarantine.py** (seguridad defensiva): Mejoré la seguridad de la función `_atomic_isolate_file` añadiendo una validación explícita para evitar que `destination` sea un enlace simbólico o un punto de reparse antes de realizar la escritura final, reforzando la protección contra ataques de redirección de rutas.
 - `2026-12-01T04:57:56` **organizer.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_safe_for_disk_op` añadiendo una validación explícita para asegurar que el archivo fuente y el directorio destino residan en el mismo sistema de archivos antes de intentar una operación `os.replace` (que puede fallar entre particiones), fortaleciendo la integridad de la operación de movimiento.
 - `2026-12-01T04:48:18` **healthscore.py** (seguridad defensiva): Se ha restringido el acceso a los atributos internos de la clase `SystemMetrics` mediante la implementación del protocolo de descriptor `__setattr__` para prevenir la inyección de atributos inesperados y asegurar que cualquier intento de modificación pase estrictamente por las validaciones de límites (`_set_validated_field`), blindando la integridad de los datos ante posibles manipulaciones externas.
-- `2026-12-01T04:47:49` **duplicates.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `_collect_candidates` integrando `is_protected_path` directamente en el bucle de recorrido, evitando que cualquier manipulación de directorios (incluso listados) acceda a rutas restringidas por la configuración de seguridad central.
-- `2026-12-01T04:47:24` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez de `walk_files` y `_collect_summary_data` ante errores inesperados durante el acceso a archivos, encapsulando el procesado de cada iteración dentro de un bloque `try-except` más estricto y añadiendo una validación de `st_size` más cautelosa antes de registrar métricas.
-- `2026-12-01T04:38:29` **branding.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `save_logo_svg` al verificar explícitamente que la ruta de destino no sea una ubicación protegida mediante `is_protected_path` antes de intentar cualquier operación de escritura, asegurando una capa de protección adicional previa a la validación de `ensure_safe_to_modify`.

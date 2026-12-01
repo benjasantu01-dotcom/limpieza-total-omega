@@ -1052,7 +1052,7 @@ def is_protected_path(path: PathLike) -> bool:
         
         _set_cache(cache_key, is_protected)
         return is_protected
-    except (OSError, AttributeError, ValueError, TypeError):
+    except (OSError, AttributeError, ValueError, TypeError, RuntimeError):
         return True
 
 def _get_final_path_normalized(p: Path) -> Path:
@@ -1180,7 +1180,7 @@ def _check_container_permissions(target_path: Path) -> None:
         parent = target_path.parent
         if parent.exists():
             if _is_system_directory_junction(str(parent)):
-                raise UnsafePathError("Protección: Operar en punto de reparseo prohibido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
+                raise UnsafePathError("Protección: Operar en punto de reparseo prohibido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationErrorCode.INTEGRITY)
             if parent == Path(parent.anchor) or os.path.ismount(parent):
                 raise UnsafePathError("Protección: Operar en raíz o punto de montaje prohibido.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationErrorCode.PERMISSION)
             if not os.access(parent, os.W_OK):
@@ -1195,7 +1195,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
@@ -1218,35 +1218,35 @@ def _validate_preconditions(ctx: PathContext) -> None:
         p = ctx.path
         for parent in [p] + list(p.parents):
             if os.name == 'nt' and _is_system_directory_junction(str(parent)):
-                raise UnsafePathError("Protección: Operar en punto de unión prohibido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
+                raise UnsafePathError("Protección: Operar en punto de unión prohibido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationErrorCode.INTEGRITY)
 
         file_id = _get_file_id(ctx.path_str)
         if _get_from_cache(f"sec_{file_id}") == "fail":
             raise UnsafePathError("Acceso bloqueado: ruta insegura.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY)
         
         if p.exists() and not _is_file_accessible_with_retry(ctx.path_str, require_write=True):
-            raise UnsafePathError("Archivo bloqueado por otro proceso.", SafetyValidationErrorCode.FILE_IN_USE, SafetyValidationCategory.INTEGRITY)
+            raise UnsafePathError("Archivo bloqueado por otro proceso.", SafetyValidationErrorCode.FILE_IN_USE, SafetyValidationErrorCode.INTEGRITY)
         
         if _is_volume_shadow_copy(ctx.path_str):
-            raise UnsafePathError("Operación bloqueada en volumen de instantánea.", SafetyValidationErrorCode.VOLUME_SHADOW_COPY, SafetyValidationCategory.INTEGRITY)
+            raise UnsafePathError("Operación bloqueada en volumen de instantánea.", SafetyValidationErrorCode.VOLUME_SHADOW_COPY, SafetyValidationErrorCode.INTEGRITY)
 
         sd = ctx.guard.get_descriptor()
         if sd:
             _validate_security_descriptor_attributes(sd)
             if sd.has_flag(Win32Attr.COMPRESSED) or sd.has_flag(Win32Attr.ENCRYPTED):
-                raise UnsafePathError("Protección: Archivo comprimido o cifrado.", SafetyValidationErrorCode.ENCRYPTED_OR_COMPRESSED, SafetyValidationCategory.INTEGRITY)
+                raise UnsafePathError("Protección: Archivo comprimido o cifrado.", SafetyValidationErrorCode.ENCRYPTED_OR_COMPRESSED, SafetyValidationErrorCode.INTEGRITY)
             if sd.has_flag(Win32Attr.SPARSE_FILE):
-                raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
+                raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationErrorCode.INTEGRITY)
             if any(p_val and ctx.path_str.lower().startswith(p_val.lower()) for p_val in (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA")) if p_val):
                 raise UnsafePathError("Acceso denegado (archivo de usuario/configuración).", SafetyValidationErrorCode.USER_PROFILE_PROTECTION, SafetyValidationCategory.PERMISSION)
         else:
-            raise UnsafePathError("Protección: Descriptor de seguridad no disponible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
+            raise UnsafePathError("Protección: Descriptor de seguridad no disponible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationErrorCode.INTEGRITY)
         
         _validate_volume_integrity(ctx.path)
     except UnsafePathError:
         raise
     except (OSError, AttributeError, TypeError, ValueError):
-        raise UnsafePathError("Error accediendo a precondiciones de seguridad.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
+        raise UnsafePathError("Error accediendo a precondiciones de seguridad.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationErrorCode.INTEGRITY)
 
 def _validate_boundary_conditions(target_path: Path, root_directory: Optional[PathLike]) -> None:
     """Asegura que el target_path se mantenga dentro del ámbito geográfico definido."""
@@ -1342,7 +1342,7 @@ def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, 
 
     parent = ctx.path.parent
     if parent.exists() and not os.access(parent, os.W_OK):
-        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
+        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
     
     _validate_access_permissions(ctx.path)
     

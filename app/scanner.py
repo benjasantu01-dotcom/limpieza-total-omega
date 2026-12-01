@@ -174,16 +174,17 @@ def _get_file_attributes(entry: os.DirEntry) -> int:
 
 def _safe_stat(entry: os.DirEntry) -> Optional[os.stat_result]:
     """Wraps os.stat para filtrar de forma silenciosa errores de sistema y puntos de reanálisis."""
-    if not entry: return None
+    if entry is None: return None
     try:
         if _get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask:
             return None
         return entry.stat(follow_symlinks=False)
     except OSError as e:
-        if getattr(e, 'winerror', 0) not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED, ERROR_FILE_NOT_FOUND, ERROR_NOT_READY):
+        win_err = getattr(e, 'winerror', 0)
+        if win_err not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED, ERROR_FILE_NOT_FOUND, ERROR_NOT_READY):
             logger.debug(f"Error accediendo a metadatos en {entry.path}: {e}")
         return None
-    except (PermissionError, ValueError, TypeError):
+    except (PermissionError, ValueError, TypeError, AttributeError):
         return None
 
 def _is_valid_path_structure(path_str: Optional[str]) -> bool:

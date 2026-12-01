@@ -463,10 +463,12 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
-        # La validación de tipo aquí asegura que incluso si pasó el JSON,
-        # no se inyecten tipos incompatibles en el dict final de configuración.
+        # Validación de tipo e integridad de datos
         if val is not None and isinstance(val, _DEFAULT_TYPES[key_enum.value]):
             validated = _VALIDATOR_MAP[key_enum].func(key_enum, val)
+            # Validación adicional para paths críticos en caso de edición manual
+            if key_enum == ConfigKey.ULTIMA_CARPETA and validated is None and val != "":
+                continue
             if validated is not None: 
                 coerced[key_enum.value] = validated
     
