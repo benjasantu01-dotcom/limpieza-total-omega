@@ -317,14 +317,14 @@ class SystemMetrics:
         super().__setattr__(name, clean_val)
 
     def __setattr__(self, name: str, value: Any) -> None:
-        """Interceptor para evitar asignaciones fuera del contrato definido."""
+        """Interceptor estricto para proteger la integridad de las métricas."""
         if name in _ALL_METRICS:
             self._set_validated_field(name, value)
             self.validate()
         elif name.startswith("_"):
             super().__setattr__(name, value)
         else:
-            raise AttributeError(f"Campo no permitido para modificación: {name}")
+            raise AttributeError(f"Campo protegido: {name}")
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
@@ -362,7 +362,6 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
     """Generador secuencial que ejecuta cada nodo del pipeline y calcula contribuciones."""
     for entry in PIPELINE_DEFINITIONS:
         try:
-            # Se invoca el adaptador almacenado en entry.scorer directamente
             ratio = entry.scorer(metrics)
             contribution: ScoreContribution = int(ratio * entry.weight)
             

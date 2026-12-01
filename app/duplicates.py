@@ -198,7 +198,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
         if d is None: continue
         try:
             p = Path(d).resolve()
-            if p.is_dir() and _safe_path_check(p):
+            if p.is_dir() and not is_protected_path(p) and _safe_path_check(p):
                 queue.append((p, 0))
         except (TypeError, ValueError, OSError):
             continue
@@ -212,6 +212,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                 for entry in it:
                     try:
                         p = Path(entry.path)
+                        if is_protected_path(p): continue
                         if not p.exists() or not _safe_path_check(p): continue
                         if entry.is_dir(follow_symlinks=False):
                             queue.append((p, depth + 1))
