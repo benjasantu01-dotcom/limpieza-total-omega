@@ -133,8 +133,8 @@ def _is_valid_candidate(path: Path) -> bool:
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """
-    Calcula el SHA256 completo del archivo. 
-    Retorna el hash hex string o None si el archivo es inaccesible.
+    Calcula el SHA256 completo del archivo mediante streaming de bloques.
+    Precondición: La ruta debe pasar _is_valid_candidate y no estar bloqueada.
     """
     if path in _full_hash_cache: return _full_hash_cache[path]
     if not path.exists() or not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -152,8 +152,8 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """
-    Calcula un hash SHA256 de los primeros N bytes para descarte rápido.
-    Retorna el hash hex string o None si el archivo es inaccesible.
+    Calcula el hash SHA256 de los primeros N bytes para validación heurística rápida.
+    Retorna None si el archivo es menor a read_bytes o inaccesible.
     """
     if path in _partial_cache: return _partial_cache[path]
     if not path.exists() or not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -169,7 +169,7 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
         return None
 
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
-    """Agrupa rutas por tamaño en bytes; omite archivos bloqueados o inaccesibles."""
+    """Agrupa rutas por tamaño exacto en bytes; los archivos deben existir y ser accesibles."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
     if paths is None: return dict(groups_by_size)
     for raw_path in paths:
@@ -186,8 +186,8 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
-    Recorre directorios mediante BFS buscando candidatos según tamaño mínimo.
-    Retorna un diccionario mapeando tamaños de archivo a listas de rutas.
+    Realiza un recorrido BFS por directorios para recolectar archivos candidatos.
+    Implementa control de profundidad y chequeo de inodos para evitar ciclos o duplicación de nombres.
     """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
@@ -229,7 +229,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
-    """Aplica una función de hash a una lista de rutas y agrupa colisiones confirmadas."""
+    """Aplica el hash especificado a las rutas y retorna grupos con colisiones (len > 1)."""
     groups: Dict[str, List[Path]] = defaultdict(list)
     for path in paths:
         if (digest := hash_func(path)): 
@@ -238,8 +238,8 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     """
-    Implementa estrategia de hashing en cascada: primero se calculan hashes parciales 
-    para reducir el conjunto y solo se calcula el SHA256 completo en las colisiones halladas.
+    Ejecuta el hashing en cascada: reduce el set mediante hash parcial antes de 
+    proceder al cálculo costoso del hash completo para evitar lecturas innecesarias.
     """
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
@@ -247,7 +247,7 @@ def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Selecciona la estrategia de hashing según si el tamaño del archivo justifica el costo computacional."""
+    """Selecciona la estrategia según el tamaño: evita hashing completo en archivos minúsculos."""
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
@@ -257,7 +257,7 @@ def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[Dupl
     return [DuplicateGroup(d, size, sorted(p)) for d, p in results.items()]
 
 def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> List[DuplicateGroup]:
-    """Flujo principal de detección: limpia cachés, recolecta candidatos y procesa grupos."""
+    """Flujo principal: limpia cachés, recolecta candidatos y procesa los grupos de colisiones."""
     _partial_cache.clear()
     _full_hash_cache.clear()
     size_map: Dict[int, List[Path]] = _collect_candidates(directories, min_size)

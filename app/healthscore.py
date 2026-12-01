@@ -36,7 +36,12 @@ RecommendationList: TypeAlias = List[str]
 # --- Protocolos de Evaluación ---
 
 class Scorer(Protocol):
-    """Interfaz funcional para convertir SystemMetrics en un ratio [0.0, 1.0]."""
+    """
+    Define el contrato para las funciones de normalización.
+    
+    Cada implementador debe recibir un objeto SystemMetrics y retornar un valor 
+    flotante entre 0.0 (estado crítico) y 1.0 (estado óptimo).
+    """
     def __call__(self, metrics: SystemMetrics) -> NormalizedRatio: ...
 
 # --- Constantes de Seguridad y Validación ---
@@ -179,7 +184,16 @@ class RecommendationRule(NamedTuple):
     is_triggered: Callable[[SystemMetrics, NormalizedRatio], bool]
 
 class PipelineEntry(NamedTuple):
-    """Define un nodo de procesamiento: qué área procesa y cómo la evalúa."""
+    """
+    Nodo de procesamiento para el Pipeline de salud.
+    
+    Attributes:
+        area: Identificador único de la categoría.
+        weight: Peso relativo (1-100) para el cálculo de la media ponderada.
+        scorer: Función que normaliza los datos brutos a un ratio [0, 1].
+        rules: Conjunto de reglas de recomendación asociadas a este nodo.
+        formatted_label: Etiqueta textual para reportes.
+    """
     area: MetricKey
     weight: int
     scorer: Scorer

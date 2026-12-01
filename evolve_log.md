@@ -1377,3 +1377,54 @@ FAILED evolve/tests/test_modules.py::test_ring_ignores_garbage_percent_and_missi
 - `2026-12-01T02:46:33` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Mejoré la documentación técnica mediante docstrings explicativos en las clases de datos y estructuras de control, y refiné la robustez de las funciones de recolección para asegurar la integridad de los datos ante errores durante el recorrido de disco.
 - `2026-12-01T02:46:33` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T02:46:33` Corrida terminada. Total usado hoy: 68.
+- `2026-12-01T02:54:38` Arrancando corrida. Quedan hoy ~232 peticiones objetivo.
+- `2026-12-01T02:55:04` ✅ Mejora aceptada en duplicates.py (enfoque: legibilidad y documentación). Mejoré la documentación técnica del módulo `duplicates.py` mediante docstrings detallados en las funciones de procesamiento de hashing y filtrado, clarificando las precondiciones, el flujo de datos y las justificaciones de seguridad aplicadas.
+- `2026-12-01T02:55:31` ✅ Mejora aceptada en healthscore.py (enfoque: legibilidad y documentación). Mejoré la documentación técnica del módulo mediante la adición de docstrings estructuradas en el protocolo `Scorer` y la clase `PipelineEntry`, clarificando su rol dentro de la arquitectura de pipeline para facilitar el mantenimiento futuro.
+- `2026-12-01T02:56:43` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-01T02:56:57` Tests FALLARON:
+```
+procesos = memory.parse_windows_process_csv(csv)
+>       assert [p.name for p in procesos] == ["grande", "medio", "chico"]
+E       AssertionError: assert [] == ['grande', 'medio', 'chico']
+E         
+E         Right contains 3 more items, first extra item: 'grande'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'grande',
+E         -     'medio',
+E         -     'chico',
+E         - ]
+
+evolve/tests/test_modules.py:346: AssertionError
+__________________ test_parse_process_csv_skips_broken_lines ___________________
+
+    def test_parse_process_csv_skips_broken_lines():
+        csv = '"Name","Id","WorkingSet"\n"ok","1","1024"\nlinea basura\n"malo","x","y"\n'
+        procesos = memory.parse_windows_process_csv(csv)
+>       assert len(procesos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:353: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_sorts_by_consumption - AssertionError: assert [] == ['grande', 'medio', 'chico']
+  
+  Right contains 3 more items, first extra item: 'grande'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'grande',
+  -     'medio',
+  -     'chico',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed in 0.92s
+
+```
+- `2026-12-01T02:56:57` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Se introdujeron type hints más precisos (usando `List` y `Tuple` consistentes), se añadieron docstrings explicativos a las constantes de máscaras de bits y se clarificaron los nombres de las funciones internas para diferenciar mejor entre la lógica de recolección de datos y la de seguridad.
+- `2026-12-01T02:56:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T02:56:57` Corrida terminada. Total usado hoy: 72.
