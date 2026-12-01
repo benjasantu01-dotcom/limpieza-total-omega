@@ -622,3 +622,10 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T06:32:20` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Se introdujo una validación defensiva en la función `_get_scaled_poly` para prevenir errores de cálculo con valores no finitos, y se endureció la robustez de las funciones `_hex_to_rgb` y `_rgb_to_hex` ante parámetros inesperados, reemplazando retornos implícitos por un manejo explícito de excepciones y estados inválidos.
 - `2026-12-01T06:32:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T06:32:20` Corrida terminada. Total usado hoy: 156.
+- `2026-12-01T06:39:23` Arrancando corrida. Quedan hoy ~144 peticiones objetivo.
+- `2026-12-01T06:40:00` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-01T06:40:24` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-01T06:40:48` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-01T06:41:02` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez del manejo de datos en `_generate_pipeline_data` mediante la captura explícita de `AttributeError` y `TypeError` en el acceso a métricas, evitando que la falla de un solo `scorer` interrumpa el cálculo global del puntaje de salud.
+- `2026-12-01T06:41:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T06:41:02` Corrida terminada. Total usado hoy: 160.

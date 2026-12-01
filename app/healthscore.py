@@ -373,7 +373,11 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
                             recs.append(msg)
             
             yield entry, contribution, recs
+        except (AttributeError, TypeError):
+            # Fallo específico en el acceso a la métrica: omitir este nodo
+            yield entry, 0, []
         except Exception:
+            # Fallo genérico: omitir este nodo para mantener la estabilidad
             yield entry, 0, []
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
