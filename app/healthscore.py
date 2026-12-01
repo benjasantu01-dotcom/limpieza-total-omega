@@ -239,17 +239,20 @@ def score_junk(junk_mb: float | int) -> NormalizedRatio: return _JUNK_SCORER(flo
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_security(suspicious_count: int | float, warnings: int | float = 0) -> NormalizedRatio: 
+    """Normaliza riesgos mediante penalización aditiva basada en amenazas detectadas."""
     penalty = (float(suspicious_count) * 0.05) + (float(warnings) * 0.25)
     return 1.0 - penalty
 
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_memory(available_percent: float | int) -> NormalizedRatio: 
+    """Calcula salud de memoria relativo al límite de presión de RAM definido."""
     return float(available_percent) / _LIMIT_RAM_PERCENT
 
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_disk(free_percent: float | int) -> NormalizedRatio: 
+    """Calcula salud de disco relativo al umbral crítico de espacio libre."""
     return float(free_percent) / _LIMIT_DISK_PERCENT
 
 @lru_cache(maxsize=16)
