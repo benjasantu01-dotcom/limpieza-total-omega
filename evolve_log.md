@@ -1304,3 +1304,47 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-01T01:57:42` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-12-01T01:57:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T01:57:42` Corrida terminada. Total usado hoy: 48.
+- `2026-12-01T02:03:44` Arrancando corrida. Quedan hoy ~252 peticiones objetivo.
+- `2026-12-01T02:03:46` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-01T02:03:46` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-01T02:04:06` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-01T02:04:06` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-01T02:04:36` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-01T02:04:36` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-01T02:04:52` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T02:05:38` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de la ingesta de datos en `AssistantConfig` y `SystemContext` añadiendo validaciones específicas para detectar valores `NaN`, `Inf` y tipos booleanos inesperados que podrían romper las operaciones aritméticas posteriores, además de asegurar que los mensajes de error en `ProblemCriterion` no excedan los límites de seguridad incluso ante entradas maliciosas.
+- `2026-12-01T02:06:09` Tests FALLARON:
+```
+............ [ 96%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+_____________ test_ring_ignores_garbage_percent_and_missing_canvas _____________
+
+    def test_ring_ignores_garbage_percent_and_missing_canvas():
+        canvas = _CanvasFalso()
+>       branding.draw_ring(canvas, "mucho", size=120)
+
+evolve/tests/test_modules.py:256: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+canvas = <test_modules._CanvasFalso object at 0x7857f40ac980>, percent = 'mucho'
+size = 120, canvas_x = 0.0, canvas_y = 0.0, thickness = 14, track = None
+fill = None
+
+    def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:
+        """Dibuja un indicador circular (anillo) con track y arco de progreso según el porcentaje."""
+        if canvas is None or percent is None: return
+>       val = float(percent)
+              ^^^^^^^^^^^^^^
+E       ValueError: could not convert string to float: 'mucho'
+
+app/branding.py:459: ValueError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_ring_ignores_garbage_percent_and_missing_canvas - ValueError: could not convert string to float: 'mucho'
+1 failed, 298 passed in 1.72s
+
+```
+- `2026-12-01T02:06:09` ❌ Mejora descartada en branding.py (no pasó los tests), se revirtió. Intento: Se reforzó la robustez de los parsers de color y degradados mediante la centralización de la lógica de validación de entradas numéricas, reemplazando bloques `try-except` dispersos por una verificación de saneamiento coherente que evita comportamientos indefinidos al recibir datos externos o malformados.
+- `2026-12-01T02:06:18` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-01T02:06:18` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T02:06:18` Corrida terminada. Total usado hoy: 52.

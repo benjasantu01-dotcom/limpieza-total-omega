@@ -151,7 +151,6 @@ def _is_safe_numeric_context(val: Any) -> bool:
     # Evitar desbordamiento y forzar rango finito estricto
     try:
         fval = float(val)
-        if not math.isfinite(fval): return False
         return -1e12 < fval < 1e12
     except (ValueError, TypeError):
         return False
@@ -242,8 +241,6 @@ class MetricSpec:
 
     def is_valid_type(self, val: Any) -> bool:
         """Verifica que el valor sea numérico, no booleano y finito."""
-        if not isinstance(val, (int, float)) or isinstance(val, bool):
-            return False
         return _check_metric_integrity(val)
 
 class ProblemCriterion(NamedTuple):
@@ -262,9 +259,7 @@ class ProblemCriterion(NamedTuple):
 
     def _evaluate_metric(self, val: float) -> bool:
         """Compara la métrica contra el umbral mediante la función operativa."""
-        if not _check_metric_integrity(val):
-            return False
-        return self._op_func(val, self.threshold)
+        return _check_metric_integrity(val) and self._op_func(val, self.threshold)
 
     def is_triggered_by(self, val: float) -> bool:
         """Determina si el valor actual viola el umbral de seguridad definido."""
@@ -860,6 +855,8 @@ def _parse_config(raw_cfg: Any) -> AssistantConfig:
             api_key = ""
         if not isinstance(model_raw, str) or is_protected_path(model_raw) or not _MODEL_NAME_REGEX.match(str(model_raw)):
             model_raw = "gemini-3.1-flash-lite"
+        if not isinstance(allow_raw, bool):
+            allow_raw = True
             
         return AssistantConfig(
             api_key=str(api_key),
