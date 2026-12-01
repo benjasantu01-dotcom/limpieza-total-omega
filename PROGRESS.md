@@ -7,8 +7,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **180** (35.7% de aceptación)
-- Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 86
+- Rechazadas por tests: 10
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 22
 - Sin respuesta de la IA (error o límite): 207
 
@@ -16,27 +16,27 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 66 | 4 | 39 | 8 | 83 |
-| 2026-12-01 | 114 | 5 | 47 | 14 | 124 |
+| 2026-11-30 | 64 | 4 | 38 | 8 | 82 |
+| 2026-12-01 | 116 | 6 | 47 | 14 | 125 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **44**
-- seguridad defensiva: **35**
-- robustez ante casos límite: **30**
+- seguridad defensiva: **33**
+- robustez ante casos límite: **32**
 - rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **19**
+- `diskreport.py`: **19**
 - `healthscore.py`: **19**
-- `quarantine.py`: **18**
-- `diskreport.py`: **18**
+- `quarantine.py`: **17**
 - `settings.py`: **16**
-- `memory.py`: **14**
-- `assistant.py`: **14**
+- `assistant.py`: **15**
 - `duplicates.py`: **14**
+- `memory.py`: **13**
 - `startup.py`: **12**
 - `branding.py`: **12**
 - `organizer.py`: **11**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T13:01:58` **diskreport.py** (robustez ante casos límite): Se ha mejorado la robustez de `walk_files` ante archivos bloqueados o con errores de lectura (como archivos en uso exclusivo por el sistema o permisos denegados) mediante un manejo de excepciones más granular en el acceso a metadatos, evitando que una falla puntual en `st.st_size` interrumpa la iteración completa del directorio.
+- `2026-12-01T12:58:11` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del método `ingest` mediante la validación del estado del objeto `source_data` antes de procesarlo, evitando que una entrada nula, incorrecta o malformada pueda generar excepciones no controladas durante la actualización del contexto.
 - `2026-12-01T12:49:06` **settings.py** (rendimiento): Optimicé el rendimiento de la carga de settings sustituyendo la comparación manual por el hash de contenido en `_read_and_parse_json` y aprovechando la caché de `lru_cache` para evitar I/O redundante al acceder a configuraciones que no han cambiado en disco.
 - `2026-12-01T12:37:03` **memory.py** (rendimiento): Optimizé la enumeración de procesos en Windows mediante la sustitución de la estructura `(wintypes.DWORD * count)()` por un `ctypes.Array` pre-asignado que se reutiliza para evitar la sobrecarga de asignación de memoria dinámica dentro del bucle de recolección, mejorando el rendimiento en sistemas con muchos procesos.
 - `2026-12-01T12:27:33` **healthscore.py** (rendimiento): Optimicé el rendimiento del pipeline convirtiendo `PIPELINE_DEFINITIONS` a una estructura indexada por área y pre-calculando el `total_possible_points` como una constante, evitando iteraciones repetitivas y búsquedas dentro de `compute_score`.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T11:57:18` **memory.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `memory.py` mediante la refactorización de `_iter_process_memory` para extraer la lógica de limpieza de recursos a un bloque `contextlib`-like simplificado, y mejorando la documentación de las máscaras de acceso Win32.
 - `2026-12-01T11:46:57` **healthscore.py** (legibilidad y documentación): Se introdujo documentación técnica detallada mediante docstrings explicativos en las funciones críticas de normalización y se mejoró la legibilidad de la lógica de evaluación en `compute_score` mediante la extracción de tipos de retorno claros y una mejora en la semántica del flujo de datos, facilitando el mantenimiento futuro y la auditabilidad del motor de cálculo.
 - `2026-12-01T11:46:44` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación y la legibilidad de `duplicates.py` añadiendo tipos más precisos y docstrings explicativos en las funciones críticas, aclarando el propósito de cada paso en el proceso de detección de duplicados para facilitar el mantenimiento futuro.
-- `2026-12-01T11:46:21` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización y clarificación de los docstrings (especialmente en los parámetros de entrada) y se ha extraído la lógica de ordenamiento de los resultados de `largest_files` a una función auxiliar explícita para mejorar la legibilidad y el mantenimiento del código.
-- `2026-12-01T11:45:55` **browser.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos en los métodos de `DirectoryScanner` y `_is_target_valid` para clarificar la lógica de seguridad y el propósito de las restricciones, facilitando la auditoría del código conforme a los requisitos del proyecto.

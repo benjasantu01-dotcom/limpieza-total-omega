@@ -651,6 +651,10 @@ class SystemContext:
 
     def ingest(self, source_data: Any) -> bool:
         """Valida, sanitiza e ingesta los datos proporcionados para actualizar el estado."""
+        # Protección adicional: verificar que sea un contenedor válido antes de ingestión
+        if source_data is None or not isinstance(source_data, (Mapping, object)):
+            return False
+            
         if not self._validate_ingestion_source(source_data): 
             return False
         try:

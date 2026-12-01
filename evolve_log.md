@@ -1118,3 +1118,44 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-01T12:49:21` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: rendimiento).
 - `2026-12-01T12:49:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T12:49:21` Corrida terminada. Total usado hoy: 304.
+- `2026-12-01T12:57:06` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-01T12:57:12` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T12:58:11` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se reforzó la robustez del método `ingest` mediante la validación del estado del objeto `source_data` antes de procesarlo, evitando que una entrada nula, incorrecta o malformada pueda generar excepciones no controladas durante la actualización del contexto.
+- `2026-12-01T12:59:11` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T12:59:24` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-01T12:59:33` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-01T13:00:32` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: robustez ante casos límite).
+- `2026-12-01T13:01:18` Tests FALLARON:
+```
+rowserCache("Chrome", tmp_path / "Cache", 1024 * 1024)]
+>       texto = "\n".join(browser.summarize(caches))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+evolve/tests/test_modules.py:800: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+app/browser.py:449: in summarize
+    total_bytes = total_cache_bytes(validated_caches)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/browser.py:436: in total_cache_bytes
+    return sum(c.bytes_found for c in caches if isinstance(c, BrowserCache) and c.bytes_found > 0)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7e9dfb6a1b10>
+
+>   return sum(c.bytes_found for c in caches if isinstance(c, BrowserCache) and c.bytes_found > 0)
+                                                                                ^^^^^^^^^^^^^
+E   AttributeError: 'BrowserCache' object has no attribute 'bytes_found'
+
+app/browser.py:436: AttributeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_total_cache_bytes_sums_detected_caches - AttributeError: 'BrowserCache' object has no attribute 'bytes_found'
+FAILED evolve/tests/test_modules.py::test_summarize_includes_the_safety_note - AttributeError: 'BrowserCache' object has no attribute 'bytes_found'
+2 failed, 297 passed in 1.04s
+
+```
+- `2026-12-01T13:01:18` ❌ Mejora descartada en browser.py (no pasó los tests), se revirtió. Intento: Se mejora la robustez frente a errores del sistema de archivos al añadir validaciones de estado en el bucle principal de `detect_profiles` y asegurar que `_is_target_valid` maneje correctamente rutas inexistentes antes de realizar operaciones de resolución de nombres, evitando excepciones inesperadas en entornos con accesos restringidos.
+- `2026-12-01T13:01:43` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T13:01:58` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `walk_files` ante archivos bloqueados o con errores de lectura (como archivos en uso exclusivo por el sistema o permisos denegados) mediante un manejo de excepciones más granular en el acceso a metadatos, evitando que una falla puntual en `st.st_size` interrumpa la iteración completa del directorio.
+- `2026-12-01T13:01:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T13:01:58` Corrida terminada. Total usado hoy: 308.

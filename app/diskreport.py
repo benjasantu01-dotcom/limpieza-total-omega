@@ -330,9 +330,12 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     stack.append(child_path)
                         
                         elif entry.is_file(follow_symlinks=False):
-                            st = entry.stat(follow_symlinks=False)
-                            if st.st_size >= 0:
-                                yield child_path, st.st_size
+                            try:
+                                st = entry.stat(follow_symlinks=False)
+                                if st.st_size >= 0:
+                                    yield child_path, st.st_size
+                            except (OSError, PermissionError):
+                                continue
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):
