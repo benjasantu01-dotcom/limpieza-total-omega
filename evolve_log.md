@@ -1076,3 +1076,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-01T12:19:02` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-01T12:19:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T12:19:02` Corrida terminada. Total usado hoy: 292.
+- `2026-12-01T12:26:13` Arrancando corrida. Quedan hoy ~8 peticiones objetivo.
+- `2026-12-01T12:26:40` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: rendimiento).
+- `2026-12-01T12:27:03` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
+- `2026-12-01T12:27:33` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Optimicé el rendimiento del pipeline convirtiendo `PIPELINE_DEFINITIONS` a una estructura indexada por área y pre-calculando el `total_possible_points` como una constante, evitando iteraciones repetitivas y búsquedas dentro de `compute_score`.
+- `2026-12-01T12:28:20` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._update_cards, wrapper
+- `2026-12-01T12:28:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T12:28:20` Corrida terminada. Total usado hoy: 296.

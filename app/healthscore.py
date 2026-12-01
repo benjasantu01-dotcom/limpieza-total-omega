@@ -290,7 +290,7 @@ PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("arranque", 8, _adapt_startup, (RecommendationRule("arranque", WARN_THRESHOLD_LOW, _msg_startup, _check_low),), "Arranque   "),
 )
 
-_NORMALIZATION_BASE: Final[int] = sum(p.weight for p in PIPELINE_DEFINITIONS if p.weight > 0) or 1
+_TOTAL_POSSIBLE_POINTS: Final[int] = sum(p.weight for p in PIPELINE_DEFINITIONS)
 
 @dataclass(slots=True)
 class SystemMetrics:
@@ -363,31 +363,6 @@ class HealthResult:
 
 def grade_for_score(score: float | int) -> str: return Grade.from_score(score)
 
-def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEntry, ScoreContribution, RecommendationList]]:
-    """Generador secuencial que ejecuta cada nodo del pipeline y calcula contribuciones."""
-    for entry in PIPELINE_DEFINITIONS:
-        try:
-            ratio = entry.scorer(metrics)
-            contribution: ScoreContribution = int(ratio * entry.weight)
-            
-            recs: RecommendationList = []
-            if _is_finite_numeric(ratio):
-                for rule in entry.rules:
-                    try:
-                        if rule.is_triggered(metrics, ratio):
-                            if (msg := rule.msg_factory(metrics)): 
-                                recs.append(msg)
-                    except (AttributeError, ValueError, TypeError):
-                        continue
-            
-            yield entry, contribution, recs
-        except (AttributeError, TypeError):
-            # Fallo específico en el acceso a la métrica: omitir este nodo
-            yield entry, 0, []
-        except Exception:
-            # Fallo genérico: omitir este nodo para mantener la estabilidad
-            yield entry, 0, []
-
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     """
     Coordina la ejecución completa del Pipeline.
@@ -398,23 +373,30 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     
     metric_breakdown: Dict[str, int] = {}
     total_points = 0
-    total_possible_points = 0
     recommendations: List[str] = []
     
     # Procesamiento del Pipeline: Normalización y Evaluación de reglas
-    for entry, contrib, recs in _generate_pipeline_data(metrics):
-        metric_breakdown[entry.area] = contrib
-        total_points += contrib
-        total_possible_points += entry.weight
-        recommendations.extend(recs)
+    for entry in PIPELINE_DEFINITIONS:
+        try:
+            ratio = entry.scorer(metrics)
+            contrib = int(ratio * entry.weight)
+            metric_breakdown[entry.area] = contrib
+            total_points += contrib
+            
+            if _is_finite_numeric(ratio):
+                for rule in entry.rules:
+                    if rule.is_triggered(metrics, ratio):
+                        if (msg := rule.msg_factory(metrics)): 
+                            recommendations.append(msg)
+        except Exception:
+            continue
     
     if metrics.quarantined_count > 0:
         if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 
             recommendations.append(msg)
     
     # Cálculo del Score normalizado a base 100
-    divisor = total_possible_points if total_possible_points > 0 else 1
-    final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
+    final_score = int(_clamp((total_points * 100.0) / _TOTAL_POSSIBLE_POINTS, 0.0, 100.0))
             
     return HealthResult(
         score=final_score, grade=grade_for_score(final_score), 
