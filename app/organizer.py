@@ -233,7 +233,9 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
     except (OSError, AttributeError, TypeError, OverflowError): return False
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
-    """Realiza chequeos exhaustivos de seguridad, integridad y permisos antes de mover archivos."""
+    """Realiza una validación integral de seguridad antes de cualquier operación de movimiento.
+    Verifica: integridad del archivo (identidad), protección de rutas (safety.py),
+    ausencia de bloqueos por otros procesos, recursión de directorios y espacio disponible."""
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
         if not (src.exists() and dst.exists() and dst.is_dir()): return False
@@ -265,7 +267,10 @@ def _should_process_entry(entry: os.DirEntry) -> bool:
         return False
 
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
-    """Escanea el sistema de archivos recursivamente, evitando ciclos mediante inodos."""
+    """Escaneo recursivo del sistema de archivos.
+    Utiliza un conjunto de inodos (`visited`) para detectar ciclos y `LIMITS.MAX_SCAN_DEPTH`
+    para limitar la profundidad. Captura excepciones de acceso para permitir que el escaneo
+    continúe ante carpetas restringidas."""
     if depth > LIMITS.MAX_SCAN_DEPTH: return
     try:
         st = os.stat(current_path)
@@ -294,7 +299,9 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
     except (PermissionError, OSError, RuntimeError): pass
 
 def scan_for_junk(directories: Optional[Iterable[PathLike]] = None) -> List[JunkFile]:
-    """Inicia el escaneo recursivo en una lista de directorios configurados."""
+    """Punto de entrada principal para la detección de archivos basura.
+    Valida las rutas raíz iniciales contra `is_protected_path` antes de iniciar
+    la recursión, asegurando que no se escaneen ubicaciones críticas del SO."""
     junk_candidates: List[JunkFile] = []
     visited: Set[tuple[int, int]] = set()
     scan_list = directories if directories is not None else DEFAULT_SCAN_DIRS

@@ -88,7 +88,12 @@ def bytes_to_mb(bytes_val: Union[int, float]) -> MegabytesValue:
     return round(float(bytes_val) / MB_DIVISOR, 1)
 
 class WinAccessMasks:
-    """Máscaras de privilegios binarias requeridas para operaciones con la API Win32."""
+    """
+    Máscaras de privilegios para la API Win32:
+    - QUERY_LIMITED: Acceso mínimo para enumerar basic info.
+    - QUERY_FULL: Requerido para obtener contadores de memoria detallados.
+    - TRIM_REQUIRED: Bits necesarios para solicitar reducción de working set.
+    """
     QUERY_LIMITED: Final[int] = 0x1000
     QUERY_FULL: Final[int] = 0x0400
     SET_QUOTA: Final[int] = 0x100
@@ -396,7 +401,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     if not WindowsAPI.psapi.EnumProcesses(ctypes.byref(pids), ctypes.sizeof(pids), ctypes.byref(needed)):
         return
     
-    # Pre-instanciación para reutilizar memoria en el loop
     pmc = PROCESS_MEMORY_COUNTERS()
     name_buf = ctypes.create_unicode_buffer(256)
     
@@ -412,8 +416,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
             if ws is not None:
                 res = WindowsAPI.psapi.GetModuleBaseNameW(handle, None, name_buf, 256)
                 yield ProcessMemory(name_buf.value if res > 0 else f"PID-{pid}", pid, BytesValue(ws))
-        except Exception:
-            pass
         finally:
             WindowsAPI.kernel32.CloseHandle(handle)
 
@@ -490,8 +492,5 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"
         return False, "El sistema operativo rechazó la solicitud."
-    except Exception:
-        return False, "Error interno al ejecutar la operación."
     finally:
-        # Cerrar siempre el handle obtenido a través de _get_process_handle
         WindowsAPI.kernel32.CloseHandle(handle)

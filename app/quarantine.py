@@ -53,11 +53,13 @@ CACHE_TTL: float = 30.0        # Segundos de validez para caché de metadatos
 TEMP_FILE_TTL: float = 3600.0  # Tiempo máximo de vida para archivos temporales
 
 # Atributos de archivo binarios (Windows)
-FILE_ATTRIBUTE_READONLY: int = 0x01
-FILE_ATTRIBUTE_HIDDEN: int = 0x02
-FILE_ATTRIBUTE_SYSTEM: int = 0x04
-FILE_ATTRIBUTE_TEMPORARY: int = 0x100
-FILE_ATTRIBUTE_REPARSE_POINT: int = 0x400
+WIN_FILE_ATTRIBUTES = {
+    "READONLY": 0x01,
+    "HIDDEN": 0x02,
+    "SYSTEM": 0x04,
+    "TEMPORARY": 0x100,
+    "REPARSE_POINT": 0x400
+}
 
 WINDOWS_RESERVED_NAMES: Set[str] = {
     "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", 
@@ -182,7 +184,7 @@ def _check_for_reparse_points(path: Path) -> None:
         
     if os.name == 'nt':
         attrs = _get_win_attributes(path)
-        if attrs != -1 and (attrs & FILE_ATTRIBUTE_REPARSE_POINT):
+        if attrs != -1 and (attrs & WIN_FILE_ATTRIBUTES["REPARSE_POINT"]):
             raise UnsafePathError("Ruta detectada como punto de reparse.")
 
 def _check_path_for_junctions(path: Path) -> None:
@@ -210,15 +212,15 @@ def _get_win_attributes(path: Path) -> int:
         return -1
 
 def _win_has_system_attributes(path: Path) -> bool:
-    """Detecta atributos críticos del sistema (Oculto, Sistema, Temporal)."""
+    """Verifica si el archivo posee atributos de sistema, oculto o temporal."""
     attrs = _get_win_attributes(path)
     if attrs == -1: return True
     
     critical_flags = (
-        FILE_ATTRIBUTE_READONLY | 
-        FILE_ATTRIBUTE_HIDDEN | 
-        FILE_ATTRIBUTE_SYSTEM | 
-        FILE_ATTRIBUTE_TEMPORARY
+        WIN_FILE_ATTRIBUTES["READONLY"] | 
+        WIN_FILE_ATTRIBUTES["HIDDEN"] | 
+        WIN_FILE_ATTRIBUTES["SYSTEM"] | 
+        WIN_FILE_ATTRIBUTES["TEMPORARY"]
     )
     return bool(attrs & critical_flags)
 
@@ -732,7 +734,7 @@ def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_ha
     _ensure_disk_space(temporary_isolation_path.parent, st.st_size)
     ensure_safe_to_modify(temporary_isolation_path.parent)
     
-    if temporary_isolation_path.is_symlink() or (_get_win_attributes(temporary_isolation_path) & FILE_ATTRIBUTE_REPARSE_POINT):
+    if temporary_isolation_path.is_symlink() or (_get_win_attributes(temporary_isolation_path) & WIN_FILE_ATTRIBUTES["REPARSE_POINT"]):
         raise UnsafePathError("Inyección de enlace durante creación temporal.")
         
     with open(source, "rb") as f_src:
@@ -846,7 +848,7 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
     _check_for_reparse_points(destination.parent)
     
     # Pre-check de seguridad adicional contra redirecciones
-    if destination.is_symlink() or (_get_win_attributes(destination) & FILE_ATTRIBUTE_REPARSE_POINT):
+    if destination.is_symlink() or (_get_win_attributes(destination) & WIN_FILE_ATTRIBUTES["REPARSE_POINT"]):
         raise UnsafePathError("Destino inseguro: enlace o reparse point detectado.")
         
     ensure_safe_to_modify(destination.parent)

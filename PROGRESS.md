@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **176** (34.9% de aceptación)
+- Mejoras aceptadas: **177** (35.1% de aceptación)
 - Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 87
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 22
 - Sin respuesta de la IA (error o límite): 210
 
@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 73 | 5 | 47 | 10 | 89 |
-| 2026-12-01 | 103 | 4 | 40 | 12 | 121 |
+| 2026-11-30 | 71 | 5 | 45 | 10 | 89 |
+| 2026-12-01 | 106 | 4 | 41 | 12 | 121 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- legibilidad y documentación: **38**
+- legibilidad y documentación: **41**
 - seguridad defensiva: **37**
-- robustez ante casos límite: **34**
-- rendimiento: **21**
+- robustez ante casos límite: **33**
+- rendimiento: **20**
 
 ## Mejoras aceptadas por archivo
 
 - `healthscore.py`: **19**
+- `quarantine.py`: **19**
 - `diskreport.py`: **19**
-- `quarantine.py`: **18**
 - `safety.py`: **18**
 - `duplicates.py`: **16**
-- `assistant.py`: **14**
 - `settings.py`: **14**
-- `memory.py`: **12**
+- `memory.py`: **13**
+- `assistant.py`: **13**
+- `organizer.py`: **11**
 - `startup.py`: **11**
 - `branding.py`: **11**
-- `scanner.py`: **10**
-- `organizer.py`: **10**
+- `scanner.py`: **9**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T11:58:44` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_win_has_system_attributes` y el uso de un diccionario de máscaras para los atributos de Windows, eliminando la lógica de bits dispersa y aclarando la intención de las validaciones de seguridad.
+- `2026-12-01T11:58:17` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de docstrings detallados en las funciones de procesamiento recursivo (`_process_directory`, `scan_for_junk`) y de validación de seguridad (`_is_safe_for_disk_op`), clarificando el propósito, las precondiciones de seguridad y el manejo de excepciones para facilitar el mantenimiento.
+- `2026-12-01T11:57:18` **memory.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `memory.py` mediante la refactorización de `_iter_process_memory` para extraer la lógica de limpieza de recursos a un bloque `contextlib`-like simplificado, y mejorando la documentación de las máscaras de acceso Win32.
 - `2026-12-01T11:46:57` **healthscore.py** (legibilidad y documentación): Se introdujo documentación técnica detallada mediante docstrings explicativos en las funciones críticas de normalización y se mejoró la legibilidad de la lógica de evaluación en `compute_score` mediante la extracción de tipos de retorno claros y una mejora en la semántica del flujo de datos, facilitando el mantenimiento futuro y la auditabilidad del motor de cálculo.
 - `2026-12-01T11:46:44` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación y la legibilidad de `duplicates.py` añadiendo tipos más precisos y docstrings explicativos en las funciones críticas, aclarando el propósito de cada paso en el proceso de detección de duplicados para facilitar el mantenimiento futuro.
 - `2026-12-01T11:46:21` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización y clarificación de los docstrings (especialmente en los parámetros de entrada) y se ha extraído la lógica de ordenamiento de los resultados de `largest_files` a una función auxiliar explícita para mejorar la legibilidad y el mantenimiento del código.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T11:25:46` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado `_validate_isolation_request` para capturar explícitamente excepciones de `lstat` al consultar el origen, evitando que el proceso de aislamiento falle con un traceback genérico y permitiendo un manejo de error controlado antes de iniciar el movimiento.
 - `2026-12-01T11:17:20` **organizer.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `stage_for_review` ante entradas de usuario malformadas o rutas inexistentes mediante la validación explícita de `dest_base` y una captura de errores más granular, evitando el silenciamiento genérico de fallos en operaciones críticas de E/S.
 - `2026-12-01T11:17:05` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_int_conversion` y `format_bytes` para manejar entradas no numéricas de forma más elegante, y centralicé la validación de handles en `trim_working_set` para asegurar que el cierre de recursos sea infalible ante errores inesperados.
-- `2026-12-01T11:15:20` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez en la generación de recomendaciones mediante la captura de excepciones específicas en el acceso a métricas durante el recorrido del pipeline, asegurando que un fallo inesperado al leer un campo de un objeto no rompa el cálculo global.
-- `2026-12-01T11:06:18` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` implementando una validación explícita para asegurar que el `root_path` sea un directorio válido antes de iniciar cualquier iteración, evitando el procesamiento de rutas inválidas o casos donde `_validate_root` podría retornar un objeto que no es `Path` debido a excepciones capturadas incorrectamente.
-- `2026-12-01T10:58:09` **assistant.py** (manejo de errores y validación de entradas): Se mejoró `_extract_text_from_gemini_json` para capturar errores de forma granular y validar explícitamente el tipo de contenido antes de acceder a claves, evitando excepciones `KeyError` o `AttributeError` ante respuestas inesperadas de la API.
