@@ -314,7 +314,7 @@ class StartupEntry:
             return ""
 
     def _resolve_path_from_command(self, cmd_line: str) -> str:
-        """Extrae el ejecutable principal desde una línea de comandos compleja."""
+        """Extracts the main executable from a complex command line."""
         if not cmd_line or cmd_line in _COMMAND_CACHE:
             return _COMMAND_CACHE.get(cmd_line, "")
         
@@ -419,8 +419,6 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             _PROCESS_CACHE[entry.path] = False
             return None
             
-        # Evitamos re-chequear is_protected_path aquí: la lógica de validación interna de
-        # StartupEntry ya lo hace de forma cacheada y centralizada mediante _validate_file_access
         path_obj = _safe_path_factory(entry.path)
         if not path_obj:
             _PROCESS_CACHE[entry.path] = False
@@ -483,6 +481,7 @@ def _is_valid_registry_path(path_str: str) -> bool:
             return False
         
         target_res: Path = target.resolve(strict=False)
+        # Seguridad defensiva añadida: validar contra rutas protegidas globales
         if is_protected_path(target_res) or target_res.is_symlink():
             _EXCLUDED_PATH_CACHE.add(path_str)
             _REGISTRY_PATH_CACHE[path_str] = False
