@@ -1015,3 +1015,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-01T10:58:09` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Se mejoró `_extract_text_from_gemini_json` para capturar errores de forma granular y validar explícitamente el tipo de contenido antes de acceder a claves, evitando excepciones `KeyError` o `AttributeError` ante respuestas inesperadas de la API.
 - `2026-12-01T10:58:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T10:58:09` Corrida terminada. Total usado hoy: 260.
+- `2026-12-01T11:04:41` Arrancando corrida. Quedan hoy ~40 peticiones objetivo.
+- `2026-12-01T11:04:44` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T11:05:20` ➖ Sin cambios en branding.py (enfoque: manejo de errores y validación de entradas). Motivo: Se reforzó la robustez de `save_logo_svg` y las funciones auxiliares de color mediante la validación proactiva de tipos y estados, asegurando que cualquier entrada errónea (como strings vacíos o None) sea manejada mediante retornos seguros (`None` o valores por defecto) en lugar de permitir que excepciones se propaguen innecesariamente.
+- `2026-12-01T11:05:46` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-01T11:06:18` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `walk_files` y `summarize` implementando una validación explícita para asegurar que el `root_path` sea un directorio válido antes de iniciar cualquier iteración, evitando el procesamiento de rutas inválidas o casos donde `_validate_root` podría retornar un objeto que no es `Path` debido a excepciones capturadas incorrectamente.
+- `2026-12-01T11:06:27` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-01T11:06:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T11:06:27` Corrida terminada. Total usado hoy: 264.

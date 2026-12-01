@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **174** (34.5% de aceptación)
+- Mejoras aceptadas: **173** (34.3% de aceptación)
 - Rechazadas por tests: 9
 - Rechazadas por guardia de seguridad: 87
-- Sin cambios (nada sustancial que mejorar): 21
+- Sin cambios (nada sustancial que mejorar): 22
 - Sin respuesta de la IA (error o límite): 213
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 85 | 5 | 51 | 10 | 93 |
-| 2026-12-01 | 89 | 4 | 36 | 11 | 120 |
+| 2026-11-30 | 83 | 5 | 50 | 10 | 92 |
+| 2026-12-01 | 90 | 4 | 37 | 12 | 121 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **39**
+- manejo de errores y validación de entradas: **38**
+- legibilidad y documentación: **37**
 - seguridad defensiva: **37**
-- manejo de errores y validación de entradas: **37**
 - robustez ante casos límite: **34**
 - rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **19**
 - `safety.py`: **19**
+- `quarantine.py`: **18**
+- `diskreport.py`: **18**
 - `healthscore.py`: **17**
-- `diskreport.py`: **17**
 - `duplicates.py`: **16**
 - `assistant.py`: **15**
 - `settings.py`: **14**
-- `memory.py`: **12**
 - `startup.py`: **11**
 - `branding.py`: **11**
+- `memory.py`: **11**
 - `scanner.py`: **10**
 - `organizer.py`: **10**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T11:06:18` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` implementando una validación explícita para asegurar que el `root_path` sea un directorio válido antes de iniciar cualquier iteración, evitando el procesamiento de rutas inválidas o casos donde `_validate_root` podría retornar un objeto que no es `Path` debido a excepciones capturadas incorrectamente.
 - `2026-12-01T10:58:09` **assistant.py** (manejo de errores y validación de entradas): Se mejoró `_extract_text_from_gemini_json` para capturar errores de forma granular y validar explícitamente el tipo de contenido antes de acceder a claves, evitando excepciones `KeyError` o `AttributeError` ante respuestas inesperadas de la API.
 - `2026-12-01T09:35:13` **safety.py** (seguridad defensiva): Se ha mejorado `_validate_preconditions` para detectar si el archivo es un punto de reparseo (como un punto de unión NTFS o enlace simbólico) antes de realizar operaciones de acceso/escritura, evitando seguirlos ciegamente o intentar operar sobre el archivo destino erróneo, lo cual refuerza la seguridad frente a manipulaciones de estructura de archivos.
 - `2026-12-01T09:25:01` **quarantine.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_create_temp_file` y `_write_temp_to_final` asegurando explícitamente que los archivos temporales de staging no contengan permisos de grupo/otros (máscara 0o600) y verificando la atomicidad de los descriptores de archivo antes de realizar el commit de la operación de aislamiento.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T08:54:16` **safety.py** (robustez ante casos límite): Se añadió un mecanismo de verificación de "puntos de reparse" (Junctions/Symlinks) durante la normalización de rutas para detectar redirecciones que apunten a ubicaciones prohibidas fuera del volumen original o hacia carpetas críticas, previniendo así un escape de sandbox mediante la manipulación de la estructura del sistema de archivos.
 - `2026-12-01T08:52:55` **quarantine.py** (robustez ante casos límite): Se introdujo una comprobación explícita para evitar la corrupción por archivos con tamaños reportados erróneamente durante la serialización, y se endureció la validación de integridad al cargar el manifiesto para evitar que rutas protegidas o relativas inyectadas maliciosamente en el JSON comprometan la seguridad de la app.
 - `2026-12-01T08:45:07` **organizer.py** (robustez ante casos límite): Se añadió una validación explícita para evitar que `stage_for_review` intente mover un archivo hacia sí mismo o hacia su propio directorio padre (bucle de recursión lógica), garantizando además que la ruta de destino no sea una ruta de sistema mediante `is_protected_path` antes de iterar.
-- `2026-12-01T08:42:19` **healthscore.py** (robustez ante casos límite): Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de validación para asegurar que el objeto no quede en un estado inconsistente si se intenta instanciar con tipos de datos inválidos (como `None` o strings no numéricos), evitando fallos en tiempo de ejecución durante la fase de cálculo.
