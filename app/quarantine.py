@@ -76,7 +76,8 @@ _EXCLUSIVITY_CACHE: Dict[Tuple[int, int], Tuple[bool, float]] = {}
 def retry_io(func: Callable[..., T]) -> Callable[..., T]:
     """
     Decora funciones de I/O para reintentar operaciones ante fallos transitorios.
-    Aplica retroceso exponencial para mitigar bloqueos temporales del sistema.
+    Utiliza un backoff exponencial (50ms, 100ms, 200ms) para tolerar bloqueos
+    temporales de antivirus o indexadores de Windows.
     """
     import functools
     @functools.wraps(func)
@@ -100,28 +101,29 @@ __all__: Tuple[str, ...] = (
 )
 
 def _get_canonical_path(path: Path) -> Path:
-    """Normaliza y valida una ruta, evitando fallos en sistemas de archivos bloqueados."""
+    """Normaliza rutas resolviendo referencias relativas y absoluta."""
     try:
         return Path(os.path.abspath(os.path.normpath(path)))
     except (OSError, ValueError):
         return path
 
 def _get_cache_key(st: os.stat_result) -> Tuple[int, int, float, float]:
-    """Genera una clave única para caché de metadatos (inodo, dispositivo, mtime, size)."""
+    """Genera clave única de caché basada en inodo, dispositivo y timestamps."""
     return (st.st_dev, st.st_ino, st.st_mtime, float(st.st_size))
 
 def _is_file_locked(path: Path) -> bool:
-    """
-    Verifica si un archivo está bloqueado para escritura.
-    Returns: True si no tiene permisos de escritura, False en caso contrario.
-    """
+    """Valida si el sistema deniega el acceso de escritura al archivo."""
     try:
         return not os.access(path, os.W_OK)
     except OSError:
         return True
 
 def _is_file_accessible_for_copy(path: Path) -> bool:
-    """Valida si un archivo es apto para movimiento, comprobando enlaces físicos (hardlinks)."""
+    """
+    Verifica si el archivo es apto para ser movido a cuarentena.
+    Rechaza archivos con hardlinks para evitar la destrucción accidental de
+    referencias fuera del alcance de la app.
+    """
     try:
         _check_path_for_junctions(path)
         st = path.lstat()
@@ -135,8 +137,9 @@ def _is_file_accessible_for_copy(path: Path) -> bool:
 @retry_io
 def _sync_directory(directory: Path) -> None:
     """
-    Fuerza la sincronización de metadatos de directorio al almacenamiento físico.
-    Vital para asegurar consistencia post-escritura en sistemas de archivos.
+    Fuerza la sincronización (flush) de los buffers del directorio a disco.
+    Asegura que la estructura del sistema de archivos refleje la eliminación
+    o creación del archivo de manera persistente.
     """
     if not isinstance(directory, Path) or not directory.is_dir() or not is_safe_to_modify(directory):
         return
@@ -162,14 +165,14 @@ def _sync_directory(directory: Path) -> None:
                 os.close(fd)
 
 def _is_path_canonical(path: Path) -> Path:
-    """Normaliza rutas resolviendo symlinks para prevenir técnicas de path traversal."""
+    """Normaliza rutas resolviendo symlinks mediante `resolve()`."""
     try:
         return path.resolve()
     except (OSError, RuntimeError):
         return _get_canonical_path(path)
 
 def _check_for_reparse_points(path: Path) -> None:
-    """Valida que la ruta no sea un punto de reparse (junction o symlink)."""
+    """Lanza UnsafePathError si la ruta es un symlink o punto de reparse de Windows."""
     if path is None: raise UnsafePathError("Ruta nula en chequeo de reparse.")
     try:
         if os.path.islink(path):
@@ -183,7 +186,7 @@ def _check_for_reparse_points(path: Path) -> None:
             raise UnsafePathError("Ruta detectada como punto de reparse.")
 
 def _check_path_for_junctions(path: Path) -> None:
-    """Auditoría de jerarquía ascendente para detectar componentes peligrosos (junctions)."""
+    """Verifica que ningún componente de la jerarquía ascendente sea un punto de reparse."""
     curr = path
     for _ in range(16):
         _check_for_reparse_points(curr)
@@ -191,7 +194,7 @@ def _check_path_for_junctions(path: Path) -> None:
         curr = curr.parent
 
 def _get_win_attributes(path: Path) -> int:
-    """Wrapper para GetFileAttributesW con caché de nivel kernel para rendimiento."""
+    """Obtiene atributos de archivo en Windows, utilizando caché para optimizar."""
     if os.name != 'nt': return 0
     p_str: str = str(path)
     
@@ -207,7 +210,7 @@ def _get_win_attributes(path: Path) -> int:
         return -1
 
 def _win_has_system_attributes(path: Path) -> bool:
-    """Identifica si el archivo posee atributos de sistema, oculto o temporal."""
+    """Detecta atributos críticos del sistema (Oculto, Sistema, Temporal)."""
     attrs = _get_win_attributes(path)
     if attrs == -1: return True
     
@@ -220,7 +223,7 @@ def _win_has_system_attributes(path: Path) -> bool:
     return bool(attrs & critical_flags)
 
 def _verify_source_fs_permissions(path: Path) -> None:
-    """Bloquea operaciones sobre rutas UNC y otros puntos de montaje inestables."""
+    """Valida que la ruta no sea UNC (red) ni posea atributos de sistema."""
     p_str: str = str(path)
     if p_str.startswith(r"\\") or p_str.startswith("//"):
         raise UnsafePathError("Operaciones en rutas UNC no permitidas.")
@@ -229,14 +232,18 @@ def _verify_source_fs_permissions(path: Path) -> None:
         raise UnsafePathError("Archivo protegido por atributos de sistema o temporal.")
 
 def _is_filesystem_read_only(path: Path) -> bool:
-    """Prueba de acceso de escritura para verificar estado del sistema de archivos."""
+    """Determina si un sistema de archivos es de solo lectura mediante `os.access`."""
     if path is None: return True
     if not path.exists(): return False
     return not os.access(path, os.W_OK)
 
 @retry_io
 def _is_file_exclusive(path: Path) -> bool:
-    """Verifica si el archivo puede ser bloqueado exclusivamente para escritura."""
+    """
+    Intenta abrir un archivo exclusivamente.
+    En Windows utiliza `CreateFileW` con flag de acceso exclusivo (0 share mode).
+    En POSIX utiliza `O_EXCL`.
+    """
     if path is None or not path.exists():
         return False
     

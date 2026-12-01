@@ -125,7 +125,11 @@ TRIM_WARNING: Final[str] = (
 )
 
 class MEMORYSTATUSEX(ctypes.Structure):
-    """Representa la estructura Win32 GlobalMemoryStatusEx para métricas globales."""
+    """
+    Estructura Win32 GlobalMemoryStatusEx.
+    dwMemoryLoad: % de memoria ocupada.
+    ullTotalPhys / ullAvailPhys: Memoria física total y disponible.
+    """
     _fields_: List[Tuple[str, Any]] = [
         ("dwLength", wintypes.DWORD),
         ("dwMemoryLoad", wintypes.DWORD),
@@ -139,7 +143,10 @@ class MEMORYSTATUSEX(ctypes.Structure):
     ]
 
 class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
-    """Representa la estructura Win32 PROCESS_MEMORY_COUNTERS para métricas por proceso."""
+    """
+    Estructura Win32 para contadores de memoria por proceso.
+    WorkingSetSize representa la RAM física asignada al proceso actualmente.
+    """
     _fields_: List[Tuple[str, Any]] = [
         ("cb", wintypes.DWORD),
         ("PageFaultCount", wintypes.DWORD),
@@ -452,7 +459,7 @@ def diagnose(snapshot: MemorySnapshot, processes: Optional[List[ProcessMemory]] 
 
 def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     """
-    Intenta vaciar el Working Set de un proceso.
+    Intenta vaciar el Working Set de un proceso llamando a la API de Windows.
     NOTA: Acción manual con impacto negativo en rendimiento esperado.
     """
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
