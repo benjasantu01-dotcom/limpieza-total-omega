@@ -1524,3 +1524,10 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T04:08:02` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: SystemMetrics.validate
 - `2026-12-01T04:08:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T04:08:02` Corrida terminada. Total usado hoy: 100.
+- `2026-12-01T04:16:17` Arrancando corrida. Quedan hoy ~200 peticiones objetivo.
+- `2026-12-01T04:17:30` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-01T04:17:56` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
+- `2026-12-01T04:18:23` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Se ha mejorado la resiliencia de `stage_for_review` y `delete_reviewed` al implementar una validación robusta contra errores de E/S inesperados durante la iteración, asegurando que el proceso no se interrumpa ante la eliminación o modificación externa de archivos mientras el bucle está en ejecución.
+- `2026-12-01T04:18:55` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré la robustez de `quarantine_file` añadiendo una verificación de existencia previa de la ruta de destino `destination.exists()` antes de la operación de aislamiento, evitando que una colisión de nombres no detectada (o un race condition) sobrescriba o corrompa archivos en el sandbox, reforzando la integridad del mismo.
+- `2026-12-01T04:18:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T04:18:55` Corrida terminada. Total usado hoy: 104.

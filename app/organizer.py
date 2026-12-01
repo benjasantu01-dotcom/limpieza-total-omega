@@ -5,7 +5,7 @@ Este módulo implementa la lógica de detección, validación y gestión de arch
 temporales (junk files) detectados en el sistema.
 
 Su responsabilidad es identificar archivos candidatos a limpieza basados en 
-extensiones y antigüedad, moviéndolos a un entorno de revisión (`_Para_Revisar`) 
+extensiones y antigüedad, moviéndolo a un entorno de revisión (`_Para_Revisar`) 
 antes de cualquier borrado, garantizando siempre la integridad mediante el 
 módulo `safety.py`. Toda operación de E/S está protegida contra race conditions 
 y violaciones de rutas de sistema.
@@ -329,8 +329,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                 if target and target.parent == dest_base: 
                     ensure_safe_to_modify(junk_file.path)
                     os.replace(str(junk_file.path), str(target))
-            except (OSError, PermissionError, ValueError): 
-                logger.warning(f"Error procesando {junk_file.path}: movimiento fallido.")
+            except (OSError, PermissionError, ValueError, FileNotFoundError): 
                 continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError): return None
@@ -359,12 +358,12 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
         
         count = 0
         for item in dest.iterdir():
-            if not item.is_file() or is_protected_path(item) or not is_valid_junk_extension(item.name): continue
-            if not is_safe_to_modify(item): continue
             try:
+                if not item.is_file() or is_protected_path(item) or not is_valid_junk_extension(item.name): continue
+                if not is_safe_to_modify(item): continue
                 ensure_safe_to_modify(item)
                 item.unlink()
                 count += 1
-            except (OSError, PermissionError): continue
+            except (OSError, PermissionError, FileNotFoundError): continue
         return count
     except (OSError, RuntimeError): return 0

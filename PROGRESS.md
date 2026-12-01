@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **173** (34.3% de aceptación)
+- Mejoras aceptadas: **172** (34.1% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 84
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 22
 - Sin respuesta de la IA (error o límite): 214
 
@@ -16,36 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 16 | 0 | 3 | 1 | 34 |
+| 2026-11-29 | 13 | 0 | 3 | 1 | 33 |
 | 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
-| 2026-12-01 | 34 | 3 | 13 | 6 | 44 |
+| 2026-12-01 | 36 | 3 | 14 | 6 | 45 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **43**
 - manejo de errores y validación de entradas: **40**
 - rendimiento: **34**
-- seguridad defensiva: **30**
-- robustez ante casos límite: **26**
+- robustez ante casos límite: **28**
+- seguridad defensiva: **27**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **17**
 - `diskreport.py`: **17**
 - `duplicates.py`: **17**
-- `quarantine.py`: **16**
+- `quarantine.py`: **17**
 - `safety.py`: **16**
-- `settings.py`: **15**
 - `healthscore.py`: **15**
 - `memory.py`: **14**
-- `scanner.py`: **13**
-- `startup.py`: **12**
+- `settings.py`: **14**
+- `scanner.py`: **12**
+- `startup.py`: **11**
 - `branding.py`: **10**
-- `organizer.py`: **6**
+- `organizer.py`: **7**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T04:18:55` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine_file` añadiendo una verificación de existencia previa de la ruta de destino `destination.exists()` antes de la operación de aislamiento, evitando que una colisión de nombres no detectada (o un race condition) sobrescriba o corrompa archivos en el sandbox, reforzando la integridad del mismo.
+- `2026-12-01T04:18:23` **organizer.py** (robustez ante casos límite): Se ha mejorado la resiliencia de `stage_for_review` y `delete_reviewed` al implementar una validación robusta contra errores de E/S inesperados durante la iteración, asegurando que el proceso no se interrumpa ante la eliminación o modificación externa de archivos mientras el bucle está en ejecución.
 - `2026-12-01T04:07:09` **diskreport.py** (robustez ante casos límite): Mejora la resiliencia ante errores de lectura durante el escaneo al añadir un manejo de excepciones explícito en `walk_files` para capturar fallos al leer directorios, evitando que el generador se detenga prematuramente si encuentra un acceso denegado en niveles profundos.
 - `2026-12-01T03:57:45` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del asistente ante datos de entrada corruptos o maliciosos durante la ingestión de métricas, añadiendo una validación explícita para asegurar que el `source_data` no contenga tipos prohibidos o estructuras circulares antes de intentar procesar sus atributos.
 - `2026-12-01T03:56:29` **settings.py** (rendimiento): Optimizamos `load` y `save` eliminando llamadas redundantes a `settings_path` (que involucra `resolve()` y `expanduser()`) mediante la cacheo de la ruta resuelta, reduciendo significativamente la sobrecarga de I/O y sistema de archivos en operaciones frecuentes de configuración.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T03:08:21` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings precisos que detallan la intención y el comportamiento de las funciones críticas, facilitando el mantenimiento y la comprensión de las reglas de seguridad sin alterar la lógica.
 - `2026-12-01T03:06:05` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones críticas con docstrings tipo Google, y eliminé redundancias en el manejo de rutas para hacer el flujo lógico más transparente.
 - `2026-12-01T02:55:31` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructuradas en el protocolo `Scorer` y la clase `PipelineEntry`, clarificando su rol dentro de la arquitectura de pipeline para facilitar el mantenimiento futuro.
-- `2026-12-01T02:55:04` **duplicates.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `duplicates.py` mediante docstrings detallados en las funciones de procesamiento de hashing y filtrado, clarificando las precondiciones, el flujo de datos y las justificaciones de seguridad aplicadas.
-- `2026-12-01T02:46:33` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica mediante docstrings explicativos en las clases de datos y estructuras de control, y refiné la robustez de las funciones de recolección para asegurar la integridad de los datos ante errores durante el recorrido de disco.

@@ -910,11 +910,7 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
     
     destination: Path = dest_dir / _generate_safe_stored_name(p_source, uuid.uuid4().hex[:12])
     if destination.exists():
-        if destination.is_dir(): 
-            raise UnsafePathError(f"Colisión destino: {destination}")
-        if os.path.samefile(p_source, destination): 
-            raise UnsafePathError("Origen y destino idénticos.")
-        raise FileExistsError(f"Destino ya existe: {destination}")
+        raise FileExistsError(f"Colisión de nombre en destino: {destination}")
         
     try:
         file_hash, file_inode, dev_id, mtime = _atomic_isolate_file(p_source, destination, initial_stat.st_size)
