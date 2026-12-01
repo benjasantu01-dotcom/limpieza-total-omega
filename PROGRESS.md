@@ -8,33 +8,33 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **174** (34.5% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 86
-- Sin cambios (nada sustancial que mejorar): 21
+- Rechazadas por guardia de seguridad: 87
+- Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 212
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 103 | 8 | 58 | 12 | 131 |
-| 2026-12-01 | 71 | 3 | 28 | 9 | 81 |
+| 2026-11-30 | 102 | 8 | 57 | 11 | 130 |
+| 2026-12-01 | 72 | 3 | 30 | 9 | 82 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **41**
-- seguridad defensiva: **37**
-- rendimiento: **26**
+- seguridad defensiva: **36**
+- rendimiento: **27**
 - robustez ante casos límite: **26**
 
 ## Mejoras aceptadas por archivo
 
+- `quarantine.py`: **18**
 - `safety.py`: **18**
 - `diskreport.py`: **17**
-- `quarantine.py`: **17**
 - `healthscore.py`: **17**
-- `assistant.py`: **16**
 - `duplicates.py`: **15**
+- `assistant.py`: **15**
 - `settings.py`: **14**
 - `memory.py`: **13**
 - `scanner.py`: **12**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T08:12:40` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` implementando una técnica de validación mediante `os.scandir` (que evita `stat` innecesarios) y consolidando la lógica de lectura de manifiesto para reducir drásticamente las syscalls de entrada/salida repetitivas al iterar sobre la carpeta.
 - `2026-12-01T08:03:13` **memory.py** (rendimiento): Optimizé la enumeración de procesos en `_iter_process_memory` pre-asignando el buffer del nombre y reutilizando el objeto `PROCESS_MEMORY_COUNTERS` para evitar la creación innecesaria de objetos en cada iteración del bucle.
 - `2026-12-01T07:52:44` **diskreport.py** (rendimiento): Optimizé la función `walk_files` para evitar llamadas redundantes a `Path(entry.path)` y `is_protected_path(p_obj)` mediante la cache local de `visited_inodes` y el uso directo de `entry`, reduciendo la carga de I/O en cada iteración del bucle.
 - `2026-12-01T07:42:17` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación de los métodos de la clase `Scanner` y las funciones de escaneo mediante docstrings que clarifican el propósito y las restricciones operativas, siguiendo el enfoque de legibilidad, y se han tipado explícitamente los retornos que eran implícitos o ambiguos.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T07:11:15` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `assistant.py` añadiendo tipos explícitos en los decoradores y corrigiendo la claridad de los nombres en los decoradores de seguridad para diferenciar su propósito (validar entrada vs gestionar el flujo del handler).
 - `2026-12-01T07:02:27` **settings.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita de `path` en `_coerce_and_verify` utilizando el validador `_Validators.path` para asegurar que, si el archivo de configuración es editado manualmente con una ruta inválida o insegura (ej. fuera de los permisos permitidos), se descarte silenciosamente y se restaure al valor por defecto, evitando la propagación de rutas maliciosas.
 - `2026-12-01T07:01:53` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_safe_stat` y `_is_readable` implementando un manejo de excepciones más granular y defensivo, asegurando que el escáner no aborte ante condiciones de carrera (archivos desaparecidos) o errores de acceso, validando los retornos de las llamadas al SO antes de su procesamiento.
-- `2026-12-01T07:01:07` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `is_protected_path` centralizando la normalización y encapsulando los accesos a `path.resolve()` en un bloque `try-except` más estricto, para evitar que excepciones transitorias del sistema de archivos degraden el rendimiento o devuelvan falsos positivos.

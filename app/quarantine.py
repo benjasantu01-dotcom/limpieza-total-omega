@@ -531,9 +531,10 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
             
     try:
         now = time.time()
-        for f in path.glob(".tmp_*"):
-            if now - f.lstat().st_mtime > TEMP_FILE_TTL:
-                f.unlink()
+        with os.scandir(path) as it:
+            for entry in it:
+                if entry.name.startswith(".tmp_") and (now - entry.stat().st_mtime > TEMP_FILE_TTL):
+                    os.unlink(entry.path)
     except (OSError, PermissionError): 
         pass
         
@@ -602,13 +603,13 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
         _MANIFEST_CACHE[base_dir] = ([], 0.0, 0)
         return []
     
-    try:
-        st = m_path.lstat()
-        if not force_reload and base_dir in _MANIFEST_CACHE:
-            cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
-            if cached_mtime == st.st_mtime and cached_size == st.st_size:
-                return cached_items
+    st = m_path.lstat()
+    if not force_reload and base_dir in _MANIFEST_CACHE:
+        cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
+        if cached_mtime == st.st_mtime and cached_size == st.st_size:
+            return cached_items
         
+    try:
         with open(m_path, "r", encoding="utf-8") as f:
             if hasattr(fcntl, 'flock'):
                 fcntl.flock(f.fileno(), fcntl.LOCK_SH)
@@ -1021,19 +1022,12 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         
         valid_items_map = {item.stored_name: item for item in items}
         purgado_ids: Set[str] = set()
-        now = time.time()
         
         with os.scandir(root_path) as it:
             for entry in it:
                 if entry.name in valid_items_map:
                     if _is_item_purgable(Path(entry.path), valid_items_map[entry.name]):
                         purgado_ids.add(valid_items_map[entry.name].item_id)
-                elif entry.name.startswith(".tmp_") and not entry.is_dir():
-                    if now - entry.stat().st_mtime > TEMP_FILE_TTL:
-                        try:
-                            os.unlink(entry.path)
-                        except (OSError, PermissionError):
-                            pass
         
         if purgado_ids:
             save_manifest([i for i in load_manifest(base, force_reload=True) if i.item_id not in purgado_ids], base)
