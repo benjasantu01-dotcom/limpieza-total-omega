@@ -353,13 +353,15 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
             
             recs: RecommendationList = []
             for rule in entry.rules:
-                if rule.is_triggered(metrics, ratio):
+                # Validamos antes de disparar la regla para evitar efectos colaterales
+                if _is_finite_numeric(ratio) and rule.is_triggered(metrics, ratio):
                     msg = rule.msg_factory(metrics)
                     if msg: recs.append(msg)
             
             yield entry, contribution, recs
         except Exception:
-            continue
+            # Ante cualquier fallo inesperado, devolvemos un score 0 para esa entrada y seguimos.
+            yield entry, 0, []
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     """

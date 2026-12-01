@@ -171,16 +171,17 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     """Agrupa rutas por tamaño en bytes; omite archivos bloqueados o inaccesibles."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
+    if paths is None: return dict(groups_by_size)
     for raw_path in paths:
         if raw_path is None: continue
-        path_obj = Path(raw_path)
-        if _is_valid_candidate(path_obj) and path_obj.is_file() and not path_obj.is_symlink():
-            try:
+        try:
+            path_obj = Path(raw_path)
+            if _is_valid_candidate(path_obj) and path_obj.is_file() and not path_obj.is_symlink():
                 st = path_obj.stat()
                 if st.st_size > 0 and not is_file_locked(path_obj):
                     groups_by_size[st.st_size].append(path_obj)
-            except (OSError, PermissionError):
-                continue
+        except (OSError, PermissionError, TypeError):
+            continue
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
@@ -192,14 +193,15 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     visited_files: InodeMap = set()
     queue: deque[Tuple[Path, int]] = deque()
     
+    if directories is None: return {}
     for d in directories:
-        if d:
-            try:
-                p = Path(d).resolve()
-                if p.is_dir() and _safe_path_check(p):
-                    queue.append((p, 0))
-            except (TypeError, ValueError, OSError):
-                continue
+        if d is None: continue
+        try:
+            p = Path(d).resolve()
+            if p.is_dir() and _safe_path_check(p):
+                queue.append((p, 0))
+        except (TypeError, ValueError, OSError):
+            continue
     
     while queue:
         current_dir, depth = queue.popleft()
@@ -208,8 +210,8 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
         try:
             with os.scandir(current_dir) as it:
                 for entry in it:
-                    p = Path(entry.path)
                     try:
+                        p = Path(entry.path)
                         if not p.exists() or not _safe_path_check(p): continue
                         if entry.is_dir(follow_symlinks=False):
                             queue.append((p, depth + 1))

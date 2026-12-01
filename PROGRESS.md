@@ -16,36 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 42 | 2 | 15 | 4 | 39 |
+| 2026-11-29 | 39 | 2 | 14 | 4 | 39 |
 | 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
-| 2026-12-01 | 9 | 1 | 3 | 3 | 36 |
+| 2026-12-01 | 12 | 1 | 4 | 3 | 36 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **38**
 - seguridad defensiva: **38**
+- legibilidad y documentación: **35**
+- manejo de errores y validación de entradas: **35**
 - rendimiento: **33**
 - robustez ante casos límite: **33**
-- manejo de errores y validación de entradas: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `assistant.py`: **19**
-- `duplicates.py`: **17**
-- `quarantine.py`: **16**
+- `duplicates.py`: **18**
+- `diskreport.py`: **17**
 - `settings.py`: **16**
-- `diskreport.py`: **16**
-- `safety.py`: **15**
+- `quarantine.py`: **15**
+- `healthscore.py`: **15**
 - `memory.py`: **15**
-- `healthscore.py`: **14**
-- `scanner.py`: **13**
+- `safety.py`: **14**
 - `startup.py`: **12**
+- `scanner.py`: **12**
 - `branding.py`: **9**
 - `organizer.py`: **7**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T02:15:13` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del cálculo del score ante posibles errores de ejecución en los `scorers` individuales mediante un bloque `try-except` explícito dentro del generador del pipeline, garantizando que un fallo en una métrica específica no invalide el informe completo y manteniendo la integridad del resultado.
+- `2026-12-01T02:14:47` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `group_by_size` y `_collect_candidates` añadiendo validaciones explícitas de tipo `None` y capturando excepciones de sistema de forma más granular para asegurar que el escaneo no se interrumpa ante rutas inválidas o inaccesibles, alineándose con el enfoque de manejo de errores y validación de entradas.
+- `2026-12-01T02:14:24` **diskreport.py** (manejo de errores y validación de entradas): Mejora la robustez del módulo `diskreport.py` mediante la implementación de validaciones de entrada proactivas y manejo explícito de excepciones en `_collect_summary_data`, asegurando que errores inesperados en el sistema de archivos no propaguen estados inválidos ni rompan la ejecución durante el escaneo.
 - `2026-12-01T02:05:38` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `AssistantConfig` y `SystemContext` añadiendo validaciones específicas para detectar valores `NaN`, `Inf` y tipos booleanos inesperados que podrían romper las operaciones aritméticas posteriores, además de asegurar que los mensajes de error en `ProblemCriterion` no excedan los límites de seguridad incluso ante entradas maliciosas.
 - `2026-12-01T00:43:48` **startup.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_valid_registry_path` y `_is_registry_entry_safe` mediante la integración del chequeo `is_protected_path` al validar las rutas extraídas del registro, asegurando que ninguna ruta bloqueada por la política de seguridad del sistema sea siquiera considerada para el listado de inicio.
 - `2026-12-01T00:43:13` **settings.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_read_and_parse_json` al implementar un bloqueo estricto contra el uso de archivos con permisos de escritura globales (o excesivos), mitigando riesgos de manipulación externa en el archivo de configuración mediante una verificación de `stat` antes de la apertura.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T14:42:17` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `_iter_process_memory` para asegurar que el cierre del handle ocurra incluso ante excepciones inesperadas durante la inspección de procesos, evitando fugas de recursos del sistema.
 - `2026-11-30T14:40:38` **healthscore.py** (robustez ante casos límite): Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de acceso mediante una validación de tipo más estricta, asegurando que si los datos provienen de fuentes externas (como un archivo JSON de configuración o un sensor mal formado), el objeto no termine con tipos incorrectos (ej. `None` o `str` en lugar de `float`) que romperían las operaciones aritméticas en el pipeline.
 - `2026-11-30T14:32:50` **duplicates.py** (robustez ante casos límite): Se mejoró la robustez de `_collect_candidates` ante casos límite mediante la validación explícita de `p.exists()` antes de procesar cada entrada del `os.scandir`, evitando errores `FileNotFoundError` si un archivo desaparece durante el escaneo (condición de carrera frecuente en discos dinámicos).
-- `2026-11-30T14:32:41` **diskreport.py** (robustez ante casos límite): Se ha añadido un chequeo de existencia previo al realizar `lstat` en el bucle principal de `walk_files` para evitar `FileNotFoundError` ante condiciones de carrera (archivos borrados por otros procesos durante el escaneo) y se normalizaron los manejos de excepciones para asegurar que el recorrido no se interrumpa ante nombres de archivo inválidos o bloqueados.
-- `2026-11-30T14:30:23` **branding.py** (robustez ante casos límite): Se introdujo una validación defensiva en `draw_logo` y `draw_shield_stripes` para prevenir posibles errores de renderizado cuando los cálculos geométricos resultan en valores no finitos o desbordamientos durante el procesamiento de escalas extremas, asegurando la robustez de la UI.
-- `2026-11-30T14:12:34` **safety.py** (rendimiento): Se ha optimizado `_get_file_id` y `_get_file_attrs` sustituyendo llamadas redundantes a `os.path.exists` y realizando el pre-chequeo de dispositivos solo cuando es estrictamente necesario, reduciendo el número de syscalls durante las validaciones masivas de rutas.
