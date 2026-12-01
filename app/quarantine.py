@@ -293,7 +293,7 @@ class QuarantineItem:
 
     def __post_init__(self) -> None:
         try:
-            self.size_bytes = int(self.size_bytes)
+            self.size_bytes = max(0, int(self.size_bytes))
         except (ValueError, TypeError):
             self.size_bytes = 0
 
@@ -317,11 +317,14 @@ class QuarantineItem:
             orig_path = Path(str(data["original_path"]))
             if not orig_path.is_absolute() or is_protected_path(orig_path): return None
             
+            size = int(data["size_bytes"])
+            if size < 0: return None
+
             return cls(
                 item_id=str(data["item_id"]), 
                 original_path=str(orig_path), 
                 stored_name=str(data["stored_name"]),
-                size_bytes=int(data["size_bytes"]), 
+                size_bytes=size, 
                 reason=str(data["reason"]), 
                 quarantined_at=str(data["quarantined_at"]),
                 sha256=str(data.get("sha256", "")), 
@@ -340,7 +343,7 @@ class QuarantineItem:
             if self.device_id != 0 and st_stat.st_dev != self.device_id: return False
             if st_stat.st_nlink > 1: return False
             if self.mtime_snapshot != 0.0 and abs(st_stat.st_mtime - self.mtime_snapshot) > 1.0: return False
-            return (stored_path.is_file() and st_stat.st_size == self.size_bytes and st_stat.st_size > 0)
+            return (stored_path.is_file() and st_stat.st_size == self.size_bytes and st_stat.st_size >= 0)
         except (OSError, PermissionError): return False
 
     def verify_integrity(self, stored_path: Path) -> bool:

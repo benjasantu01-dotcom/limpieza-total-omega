@@ -945,11 +945,11 @@ def _validate_access_permissions(path: Path) -> None:
     if not isinstance(path, Path): raise UnsafePathError("Tipo de ruta inválido", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
     try:
         if not os.access(path, os.R_OK):
-            raise UnsafePathError("Permisos de lectura denegados.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+            raise UnsafePathError("Permisos de lectura denegados.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
         if not os.access(path, os.W_OK):
-            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     except (OSError, PermissionError, AttributeError):
-        raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
 
 def _validate_volume_integrity(path: Path) -> None:
     """Asegura que la operación no afecte puntos de montaje prohibidos."""
@@ -973,9 +973,10 @@ def _normalize_resolved(path_str: str) -> Path:
     try:
         p = Path(path_str)
         parent = p.parent
+        # Verificación añadida: si es parte de un reparse point, no seguir ciegamente
         if os.name == 'nt' and parent.exists() and _is_system_directory_junction(str(parent)):
-             raise UnsafePathError("Directorio padre es punto de unión.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.STRUCTURE)
-        
+             _validate_symlink_loop_and_traversal(p)
+             
         return p.resolve(strict=False)
     except (OSError, RuntimeError, PermissionError, ValueError, TypeError, AttributeError):
         return p.absolute()
@@ -1210,9 +1211,9 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if is_running_as_admin():
         sd = ctx.guard.get_descriptor()
         if (sd.has_flag(Win32Attr.SYSTEM) or sd.has_flag(Win32Attr.HIDDEN)) and not _is_kernel_managed(ctx.path_str):
-            raise UnsafePathError("Acceso denegado (archivo protegido).", SafetyValidationErrorCode.ADMIN_PRIVILEGE_VIOLATION, SafetyValidationCategory.PERMISSION)
+            raise UnsafePathError("Acceso denegado (archivo protegido).", SafetyValidationErrorCode.ADMIN_PRIVILEGE_VIOLATION, SafetyValidationErrorCode.PERMISSION)
         if _is_file_owned_by_system(ctx.path_str) or _is_kernel_managed(ctx.path_str):
-            raise UnsafePathError("Acceso denegado (recurso del sistema).", SafetyValidationErrorCode.ADMIN_PRIVILEGE_VIOLATION, SafetyValidationCategory.PERMISSION)
+            raise UnsafePathError("Acceso denegado (recurso del sistema).", SafetyValidationErrorCode.ADMIN_PRIVILEGE_VIOLATION, SafetyValidationErrorCode.PERMISSION)
 
     try:
         p = ctx.path
