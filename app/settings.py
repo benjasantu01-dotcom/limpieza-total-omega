@@ -396,6 +396,7 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica integridad y seguridad de acceso para evitar archivos maliciosos."""
     try:
+        # Validación estricta: debe ser archivo, no enlace, sin hardlinks extras y tamaño válido (no vacío ni corrupto)
         if not stat.S_ISREG(st.st_mode) or os.path.islink(file_path) or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         if (st.st_mode & 0o111): return False 

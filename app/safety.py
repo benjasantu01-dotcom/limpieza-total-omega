@@ -1198,7 +1198,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
@@ -1238,6 +1238,8 @@ def _validate_preconditions(ctx: PathContext) -> None:
             _validate_security_descriptor_attributes(sd)
             if sd.has_flag(Win32Attr.COMPRESSED) or sd.has_flag(Win32Attr.ENCRYPTED):
                 raise UnsafePathError("Protección: Archivo comprimido o cifrado.", SafetyValidationErrorCode.ENCRYPTED_OR_COMPRESSED, SafetyValidationCategory.INTEGRITY)
+            if sd.has_flag(Win32Attr.SPARSE_FILE):
+                raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
             if any(p_val and ctx.path_str.lower().startswith(p_val.lower()) for p_val in (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA")) if p_val):
                 raise UnsafePathError("Acceso denegado (archivo de usuario/configuración).", SafetyValidationErrorCode.USER_PROFILE_PROTECTION, SafetyValidationCategory.PERMISSION)
         else:

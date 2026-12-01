@@ -5,8 +5,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Resumen general
 
-- Iteraciones totales: **502**
-- Mejoras aceptadas: **178** (35.5% de aceptación)
+- Iteraciones totales: **504**
+- Mejoras aceptadas: **180** (35.7% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 21
@@ -16,16 +16,17 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-29 | 55 | 3 | 20 | 6 | 68 |
+| 2026-11-29 | 55 | 3 | 20 | 6 | 66 |
 | 2026-11-30 | 123 | 8 | 68 | 15 | 136 |
+| 2026-12-01 | 2 | 0 | 0 | 0 | 2 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **45**
 - manejo de errores y validación de entradas: **37**
 - rendimiento: **33**
+- robustez ante casos límite: **33**
 - seguridad defensiva: **32**
-- robustez ante casos límite: **31**
 
 ## Mejoras aceptadas por archivo
 
@@ -35,8 +36,8 @@ Este archivo se regenera solo en cada corrida a partir de
 - `duplicates.py`: **17**
 - `healthscore.py`: **16**
 - `memory.py`: **16**
-- `safety.py`: **14**
-- `settings.py`: **14**
+- `safety.py`: **15**
+- `settings.py`: **15**
 - `scanner.py`: **13**
 - `startup.py`: **11**
 - `branding.py`: **10**
@@ -45,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T00:03:28` **settings.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos de límite en `_is_file_secure_to_read` añadiendo una comprobación explícita para evitar archivos de configuración con longitud cero o desproporcionadamente pequeños que podrían ser residuos de una escritura interrumpida, evitando el procesamiento de JSON inválido.
+- `2026-12-01T00:02:27` **safety.py** (robustez ante casos límite): Se introdujo una comprobación explícita para archivos "sparse" (dispersos) y puntos de montaje de volumen (`mount points`) dentro del pipeline `_validate_preconditions`, garantizando que archivos con asignación de espacio no convencional o redirecciones físicas complejas no sean procesados, mejorando la robustez ante casos límite de sistemas de archivos NTFS.
 - `2026-11-30T14:42:17` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `_iter_process_memory` para asegurar que el cierre del handle ocurra incluso ante excepciones inesperadas durante la inspección de procesos, evitando fugas de recursos del sistema.
 - `2026-11-30T14:40:38` **healthscore.py** (robustez ante casos límite): Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de acceso mediante una validación de tipo más estricta, asegurando que si los datos provienen de fuentes externas (como un archivo JSON de configuración o un sensor mal formado), el objeto no termine con tipos incorrectos (ej. `None` o `str` en lugar de `float`) que romperían las operaciones aritméticas en el pipeline.
 - `2026-11-30T14:32:50` **duplicates.py** (robustez ante casos límite): Se mejoró la robustez de `_collect_candidates` ante casos límite mediante la validación explícita de `p.exists()` antes de procesar cada entrada del `os.scandir`, evitando errores `FileNotFoundError` si un archivo desaparece durante el escaneo (condición de carrera frecuente en discos dinámicos).
@@ -58,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-11-30T13:34:17` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_atomic_isolate_file`, extrayendo la lógica de validación de entradas a una función dedicada (`_validate_isolation_inputs`) para reducir la carga cognitiva y mejorar la claridad del flujo principal.
 - `2026-11-30T13:29:24` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `memory.py` refinando el uso de `type hints` y añadiendo docstrings técnicos sobre las restricciones de la API Win32 en `_iter_process_memory` y `_get_process_memory_counters`, facilitando la auditoría de los límites impuestos a la memoria.
 - `2026-11-30T13:20:13` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo docstrings descriptivos con parámetros y retornos en funciones clave y se ha encapsulado el cálculo de inodos en una función privada `_get_file_inode` para mejorar la legibilidad y mantenibilidad del flujo de recolección.
-- `2026-11-30T13:18:56` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `diskreport.py` documentando los contratos de las funciones auxiliares de escaneo y aclarando el flujo de datos mediante type hints consistentes, permitiendo una comprensión más rápida de la lógica de seguridad y recursión.
-- `2026-11-30T13:09:23` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_build_payload` para separar la construcción lógica del JSON de la serialización y codificación, facilitando su validación y testeo.

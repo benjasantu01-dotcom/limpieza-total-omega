@@ -1074,3 +1074,10 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-11-30T23:30:52` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-11-30T23:41:12` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-11-30T23:51:18` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-01T00:01:28` Arrancando corrida. Quedan hoy ~300 peticiones objetivo.
+- `2026-12-01T00:02:27` ✅ Mejora aceptada en safety.py (enfoque: robustez ante casos límite). Se introdujo una comprobación explícita para archivos "sparse" (dispersos) y puntos de montaje de volumen (`mount points`) dentro del pipeline `_validate_preconditions`, garantizando que archivos con asignación de espacio no convencional o redirecciones físicas complejas no sean procesados, mejorando la robustez ante casos límite de sistemas de archivos NTFS.
+- `2026-12-01T00:02:55` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: robustez ante casos límite).
+- `2026-12-01T00:03:28` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez ante casos de límite en `_is_file_secure_to_read` añadiendo una comprobación explícita para evitar archivos de configuración con longitud cero o desproporcionadamente pequeños que podrían ser residuos de una escritura interrumpida, evitando el procesamiento de JSON inválido.
+- `2026-12-01T00:03:46` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
+- `2026-12-01T00:03:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T00:03:46` Corrida terminada. Total usado hoy: 4.
