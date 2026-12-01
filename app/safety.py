@@ -1200,6 +1200,10 @@ def _validate_preconditions(ctx: PathContext) -> None:
     
     _check_container_permissions(ctx.path)
     
+    # Nueva validación de seguridad contra reparseos
+    if os.name == 'nt' and _is_system_directory_junction(ctx.path_str):
+        raise UnsafePathError("Protección: No se permite operar sobre puntos de unión.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
+
     try:
         if hasattr(sys, 'executable') and sys.executable:
             app_path = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path.cwd()
@@ -1257,7 +1261,7 @@ def _validate_boundary_conditions(target_path: Path, root_directory: Optional[Pa
             if not rd_path.is_absolute():
                 raise UnsafePathError("Directorio base debe ser absoluto.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
             if not is_within_directory(target_path, rd_path, allow_equal=True):
-                raise UnsafePathError("Fuera de alcance permitido.", SafetyValidationErrorCode.OUT_OF_BOUNDS, SafetyValidationCategory.OUT_OF_BOUNDS)
+                raise UnsafePathError("Fuera de alcance permitido.", SafetyValidationErrorCode.OUT_OF_BOUNDS, SafetyValidationErrorCode.OUT_OF_BOUNDS)
         except (TypeError, ValueError, OSError, AttributeError):
             raise UnsafePathError("Directorio base inválido.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
 
@@ -1443,9 +1447,6 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         _validate_path_components(p)
         _validate_structural_safety(p, ctx.path_str)
         _validate_boundary_conditions(p, base_dir)
-        
-        if os.name == 'nt' and _is_system_directory_junction(ctx.path_str):
-            return PathValidationResult(False, UnsafePathError("Reparseo no permitido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY))
         
         # 4. Precondiciones de acceso y seguridad
         _validate_preconditions(ctx)

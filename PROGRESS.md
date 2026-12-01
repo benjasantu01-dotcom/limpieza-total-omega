@@ -6,24 +6,24 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **182** (36.1% de aceptación)
+- Mejoras aceptadas: **183** (36.3% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 89
+- Rechazadas por guardia de seguridad: 90
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 200
+- Sin respuesta de la IA (error o límite): 198
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 95 | 7 | 54 | 11 | 113 |
-| 2026-12-01 | 87 | 4 | 35 | 11 | 87 |
+| 2026-11-30 | 95 | 7 | 54 | 11 | 109 |
+| 2026-12-01 | 88 | 4 | 36 | 11 | 89 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **41**
-- seguridad defensiva: **36**
+- seguridad defensiva: **37**
 - robustez ante casos límite: **34**
 - rendimiento: **27**
 
@@ -31,8 +31,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - `healthscore.py`: **19**
 - `quarantine.py`: **19**
+- `safety.py`: **19**
 - `diskreport.py`: **18**
-- `safety.py`: **18**
 - `assistant.py`: **16**
 - `duplicates.py`: **16**
 - `settings.py`: **14**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T09:35:13` **safety.py** (seguridad defensiva): Se ha mejorado `_validate_preconditions` para detectar si el archivo es un punto de reparseo (como un punto de unión NTFS o enlace simbólico) antes de realizar operaciones de acceso/escritura, evitando seguirlos ciegamente o intentar operar sobre el archivo destino erróneo, lo cual refuerza la seguridad frente a manipulaciones de estructura de archivos.
 - `2026-12-01T09:25:01` **quarantine.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_create_temp_file` y `_write_temp_to_final` asegurando explícitamente que los archivos temporales de staging no contengan permisos de grupo/otros (máscara 0o600) y verificando la atomicidad de los descriptores de archivo antes de realizar el commit de la operación de aislamiento.
 - `2026-12-01T09:14:07` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad de `SystemMetrics` mediante la implementación de `__slots__`, impidiendo la creación dinámica de atributos arbitrarios y garantizando que el objeto sea un contenedor estrictamente inmutable para los datos de telemetría una vez inicializado, alineándose con el enfoque de seguridad defensiva.
 - `2026-12-01T09:13:52` **duplicates.py** (seguridad defensiva): Se ha robustecido `_safe_path_check` para validar explícitamente que las rutas no sean enlaces simbólicos fuera de la carpeta origen durante el escaneo, previniendo el escape del contexto de búsqueda ("traversal") antes de cualquier operación de I/O.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T08:45:07` **organizer.py** (robustez ante casos límite): Se añadió una validación explícita para evitar que `stage_for_review` intente mover un archivo hacia sí mismo o hacia su propio directorio padre (bucle de recursión lógica), garantizando además que la ruta de destino no sea una ruta de sistema mediante `is_protected_path` antes de iterar.
 - `2026-12-01T08:42:19` **healthscore.py** (robustez ante casos límite): Se ha robustecido el `SystemMetrics.__post_init__` y los métodos de validación para asegurar que el objeto no quede en un estado inconsistente si se intenta instanciar con tipos de datos inválidos (como `None` o strings no numéricos), evitando fallos en tiempo de ejecución durante la fase de cálculo.
 - `2026-12-01T08:33:39` **duplicates.py** (robustez ante casos límite): Se reforzó la robustez de `_collect_candidates` ante errores de I/O y acceso a archivos mediante un bloque `try-except` más granular y la inclusión de `is_file_locked` dentro del proceso de recolección para evitar que el escaneo falle silenciosamente o se bloquee al encontrar recursos inaccesibles durante el recorrido de directorios.
-- `2026-12-01T08:33:30` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `drive_usage` ante bloqueos de sistema operativo o archivos inaccesibles mediante la normalización de la validación de rutas y una gestión más resiliente de `OSError` durante la enumeración de directorios, evitando que el escaneo se detenga ante fallos aislados de lectura.

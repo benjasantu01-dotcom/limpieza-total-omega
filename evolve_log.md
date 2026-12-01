@@ -800,3 +800,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-01T09:25:01` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `_create_temp_file` y `_write_temp_to_final` asegurando explícitamente que los archivos temporales de staging no contengan permisos de grupo/otros (máscara 0o600) y verificando la atomicidad de los descriptores de archivo antes de realizar el commit de la operación de aislamiento.
 - `2026-12-01T09:25:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T09:25:01` Corrida terminada. Total usado hoy: 224.
+- `2026-12-01T09:32:49` Arrancando corrida. Quedan hoy ~76 peticiones objetivo.
+- `2026-12-01T09:33:13` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-01T09:34:13` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T09:35:13` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se ha mejorado `_validate_preconditions` para detectar si el archivo es un punto de reparseo (como un punto de unión NTFS o enlace simbólico) antes de realizar operaciones de acceso/escritura, evitando seguirlos ciegamente o intentar operar sobre el archivo destino erróneo, lo cual refuerza la seguridad frente a manipulaciones de estructura de archivos.
+- `2026-12-01T09:35:42` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: seguridad defensiva).
+- `2026-12-01T09:35:59` Gemini no devolvió un bloque de archivo válido para settings.py (enfoque: seguridad defensiva).
+- `2026-12-01T09:35:59` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T09:35:59` Corrida terminada. Total usado hoy: 228.
