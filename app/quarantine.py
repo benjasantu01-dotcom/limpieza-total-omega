@@ -977,18 +977,18 @@ def purge_item(item_id: str, base: PathLike = DEFAULT_QUARANTINE_DIR) -> bool:
     """Elimina permanentemente un ítem de la cuarentena."""
     if not isinstance(item_id, str) or not item_id.strip():
         raise ValueError("ID inválido.")
-    try: 
-        base_path: Path = quarantine_dir(base)
-    except (OSError, UnsafePathError): return False
+    base_path: Path = quarantine_dir(base)
     items: List[QuarantineItem] = load_manifest(base)
     quarantine_item: Optional[QuarantineItem] = next((i for i in items if i.item_id == item_id), None)
     if quarantine_item is None: return False
+    
     stored_file: Path = base_path / quarantine_item.stored_name
     if not stored_file.exists():
         save_manifest([i for i in items if i.item_id != item_id], base)
         return True
     if not quarantine_item.verify_integrity(stored_file):
         raise UnsafePathError(f"Integridad fallida: {item_id}.")
+    
     if _safe_unlink(stored_file, expected_hash=quarantine_item.sha256, expected_inode=quarantine_item.file_inode, expected_device=quarantine_item.device_id):
         save_manifest([i for i in load_manifest(base, force_reload=True) if i.item_id != item_id], base)
         return True
@@ -1007,8 +1007,7 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
     """Limpia la cuarentena: remueve ítems obsoletos y temporales."""
     try:
         root_path: Path = quarantine_dir(base)
-        if not is_safe_to_modify(root_path):
-            return 0
+        if not is_safe_to_modify(root_path): return 0
         
         items = load_manifest(base)
         if not items: return 0
@@ -1020,20 +1019,15 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         with os.scandir(root_path) as it:
             for entry in it:
                 if entry.name in valid_items_map:
-                    path_entry = Path(entry.path)
-                    item = valid_items_map[entry.name]
-                    if _is_item_purgable(path_entry, item):
-                        purgado_ids.add(item.item_id)
-                elif entry.name.startswith(".tmp_"):
-                    try:
-                        if not entry.is_symlink() and not entry.is_dir():
-                            if now - entry.stat().st_mtime > TEMP_FILE_TTL:
-                                os.unlink(entry.path)
-                    except (OSError, PermissionError): pass
+                    if _is_item_purgable(Path(entry.path), valid_items_map[entry.name]):
+                        purgado_ids.add(valid_items_map[entry.name].item_id)
+                elif entry.name.startswith(".tmp_") and not entry.is_dir():
+                    if now - entry.stat().st_mtime > TEMP_FILE_TTL:
+                        try: os.unlink(entry.path)
+                        except (OSError, PermissionError): pass
         
         if purgado_ids:
-            new_items = [i for i in items if i.item_id not in purgado_ids]
-            save_manifest(new_items, base)
+            save_manifest([i for i in load_manifest(base, force_reload=True) if i.item_id not in purgado_ids], base)
             _sync_directory(root_path)
         return len(purgado_ids)
     except (OSError, PermissionError, UnsafePathError, RuntimeError): return 0
