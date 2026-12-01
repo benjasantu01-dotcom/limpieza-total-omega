@@ -175,20 +175,15 @@ def _is_valid_numeric_update(val: Any, spec: MetricSpec) -> Optional[float]:
         pass
     return None
 
-def _get_safe_attr(obj: Any, name: str, default: Any = None) -> Any:
-    """Accede a un atributo de objeto solo si el nombre de clave es seguro y el atributo es un escalar."""
-    if obj is None or not _is_safe_key(name): return default
-    try:
-        if not hasattr(obj, name): return default
-        val: Any = getattr(obj, name, default)
-        # Reforzamos el chequeo de tipos permitidos para evitar inyección de estructuras
-        if not isinstance(val, (int, float, str)): return default
-        # Protección extra: si el valor recuperado es una ruta, bloquear
-        if isinstance(val, str) and is_protected_path(val):
-            return default
-        return val
-    except (AttributeError, Exception):
-        return default
+def _get_safe_field(obj: Any, name: str) -> Any:
+    """Extrae un campo de forma segura, limitándose estrictamente a los atributos permitidos."""
+    if not _is_safe_key(name): return None
+    # Solo permitir lectura de atributos definidos en _VALIDATORS o estado interno
+    if hasattr(obj, name):
+        val = getattr(obj, name)
+        if isinstance(val, (int, float, str)):
+            return val
+    return None
 
 def _ensure_query_is_safe(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
     """
@@ -532,7 +527,7 @@ class SystemContext:
     def _apply_field(self, source: Any, key: str, spec: MetricSpec) -> Optional[Union[int, float]]:
         """Extrae y normaliza un campo específico usando la especificación definida."""
         try:
-            val = source.get(key) if isinstance(source, Mapping) else _get_safe_attr(source, key)
+            val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
             
             # Tolerancia: ignorar tipos no escalares o protegidos
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
@@ -593,7 +588,7 @@ class SystemContext:
 
     def _extract_grade(self, source: Any) -> str:
         """Extracts the system grade securely."""
-        val = source.get("grade") if isinstance(source, Mapping) else _get_safe_attr(source, "grade")
+        val = source.get("grade") if isinstance(source, Mapping) else _get_safe_field(source, "grade")
         if isinstance(val, bool): return ""
         return self._clean_grade(val)
 

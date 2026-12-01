@@ -20,7 +20,6 @@ import os
 import subprocess
 import csv
 import io
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import (
@@ -91,6 +90,7 @@ HOW_TO_DISABLE: str = (
 def _safe_path_factory(path_str: str) -> Optional[Path]:
     """Crea un objeto Path de forma segura, capturando excepciones de formato del SO."""
     try:
+        if not path_str or len(path_str) > 32767: return None
         return Path(path_str)
     except (ValueError, TypeError, OSError):
         return None
@@ -239,14 +239,12 @@ class StartupEntry:
             return ""
         
         try:
-            if any(ord(c) < MIN_ASCII_VAL for c in raw_cmd):
-                return ""
-                
             end_quote: int = raw_cmd.find('"', 1)
             if end_quote == -1:
                 return ""
                 
             path_str: str = raw_cmd[1:end_quote].strip()
+            # Validar integridad estructural básica antes de convertir a Path
             if not path_str or self._is_path_suspicious(path_str):
                 return ""
             if self._is_reserved_device_name(path_str) or len(path_str) > MAX_PATH_LEN:
