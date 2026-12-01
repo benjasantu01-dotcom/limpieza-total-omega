@@ -1362,3 +1362,4 @@ FAILED evolve/tests/test_modules.py::test_save_logo_svg_writes_the_file - Attrib
 - `2026-12-01T14:53:05` Corrida terminada. Total usado hoy: 350.
 - `2026-12-01T14:59:57` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-01T15:10:12` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-01T15:20:35` Presupuesto diario agotado (350 usados). Corte hasta mañana.
