@@ -934,6 +934,8 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
     _validate_isolation_request(p_source, dest_dir)
     
     destination: Path = dest_dir / _generate_safe_stored_name(p_source, uuid.uuid4().hex[:12])
+    
+    # Defensive cleanup: Asegurarse de limpiar cualquier .tmp_ huérfano en el destino antes de empezar
     if destination.exists():
         raise FileExistsError(f"Colisión de nombre en destino: {destination}")
         

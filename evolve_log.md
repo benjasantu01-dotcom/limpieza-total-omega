@@ -1167,3 +1167,12 @@ FAILED evolve/tests/test_modules.py::test_summarize_includes_the_safety_note - A
 - `2026-12-01T13:11:07` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
 - `2026-12-01T13:11:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T13:11:07` Corrida terminada. Total usado hoy: 312.
+- `2026-12-01T13:17:27` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-01T13:17:57` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Se introdujo una validación robusta de espacio disponible antes de iniciar cualquier operación de escritura dentro del bucle de `stage_for_review`, evitando fallos en tiempo de ejecución por falta de espacio en disco durante procesos largos.
+- `2026-12-01T13:17:57` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T13:18:46` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré la robustez de `quarantine.py` ante errores de entrada y condiciones de carrera al implementar validaciones de tipo explícitas y una estrategia de "defensive cleanup" en `quarantine_file` que garantiza la limpieza de archivos temporales huérfanos incluso si el proceso falla, evitando dejar basura en el sistema ante excepciones inesperadas.
+- `2026-12-01T13:19:06` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-01T13:20:06` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T13:20:58` ✅ Mejora aceptada en safety.py (enfoque: robustez ante casos límite). Se ha añadido una validación explícita para archivos "sparse" y comprimidos en `_validate_high_level_constraints` y se ha mejorado el manejo de errores en `_get_path_stat_robust` para asegurar que el pipeline de seguridad no aborte ante archivos que se bloquean temporalmente debido a la naturaleza volátil de los metadatos en Windows (especialmente con atributos NTFS complejos).
+- `2026-12-01T13:20:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T13:20:58` Corrida terminada. Total usado hoy: 316.

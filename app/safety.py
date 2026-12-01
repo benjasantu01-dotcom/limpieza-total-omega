@@ -913,8 +913,8 @@ def _get_path_stat_robust(path: Path) -> os.stat_result:
         err_code = getattr(e, 'winerror', getattr(e, 'errno', 0))
         if err_code in (errno.ENOENT, ERROR_FILE_NOT_FOUND):
             raise UnsafePathError(f"Archivo inexistente: {path.name}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
-        if err_code in (errno.EACCES, ERROR_ACCESS_DENIED):
-            raise UnsafePathError(f"Acceso denegado: {path.name}", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.INTEGRITY)
+        if err_code in (errno.EACCES, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION):
+            raise UnsafePathError(f"Acceso denegado/bloqueado: {path.name}", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.INTEGRITY)
         raise UnsafePathError(f"Fallo al obtener estado: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
 
 def _check_file_integrity(state: SafetyState) -> None:
@@ -1419,6 +1419,11 @@ def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional
         return PathValidationResult(False, UnsafePathError("Uso de alias 8.3 en zona crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
 
     if os.name == 'nt':
+        attrs = _get_file_attrs(str(p))
+        if attrs != INVALID_FILE_ATTRIBUTES:
+             if bool(attrs & (Win32Attr.SPARSE_FILE | Win32Attr.COMPRESSED)):
+                  return PathValidationResult(False, UnsafePathError("Atributos de archivo no soportados/seguros.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY))
+
         drive_type = _get_drive_type(str(p.anchor))
         if drive_type in (DRIVE_REMOVABLE, DRIVE_REMOTE):
             return PathValidationResult(False, UnsafePathError("Unidad no local denegada.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT))

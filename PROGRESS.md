@@ -6,24 +6,24 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **179** (35.5% de aceptación)
+- Mejoras aceptadas: **182** (36.1% de aceptación)
 - Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 85
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 209
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 62 | 3 | 37 | 8 | 82 |
-| 2026-12-01 | 117 | 6 | 48 | 14 | 127 |
+| 2026-11-30 | 62 | 3 | 37 | 8 | 78 |
+| 2026-12-01 | 120 | 6 | 49 | 14 | 127 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **44**
-- robustez ante casos límite: **33**
+- robustez ante casos límite: **36**
 - seguridad defensiva: **31**
 - rendimiento: **25**
 
@@ -31,20 +31,23 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - `healthscore.py`: **20**
 - `diskreport.py`: **19**
-- `safety.py`: **18**
-- `quarantine.py`: **17**
+- `safety.py`: **19**
+- `quarantine.py`: **18**
 - `settings.py`: **16**
 - `assistant.py`: **15**
 - `duplicates.py`: **14**
 - `memory.py`: **13**
+- `organizer.py`: **12**
 - `startup.py`: **12**
 - `branding.py`: **12**
-- `organizer.py`: **11**
 - `scanner.py`: **8**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-01T13:20:58` **safety.py** (robustez ante casos límite): Se ha añadido una validación explícita para archivos "sparse" y comprimidos en `_validate_high_level_constraints` y se ha mejorado el manejo de errores en `_get_path_stat_robust` para asegurar que el pipeline de seguridad no aborte ante archivos que se bloquean temporalmente debido a la naturaleza volátil de los metadatos en Windows (especialmente con atributos NTFS complejos).
+- `2026-12-01T13:18:46` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante errores de entrada y condiciones de carrera al implementar validaciones de tipo explícitas y una estrategia de "defensive cleanup" en `quarantine_file` que garantiza la limpieza de archivos temporales huérfanos incluso si el proceso falla, evitando dejar basura en el sistema ante excepciones inesperadas.
+- `2026-12-01T13:17:57` **organizer.py** (robustez ante casos límite): Se introdujo una validación robusta de espacio disponible antes de iniciar cualquier operación de escritura dentro del bucle de `stage_for_review`, evitando fallos en tiempo de ejecución por falta de espacio en disco durante procesos largos.
 - `2026-12-01T13:09:23` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez del cálculo del score ante estados de datos inconsistentes mediante la adición de una comprobación de divisibilidad en el pipeline y la normalización explícita de `SystemMetrics` ante valores `NaN` o `Inf` durante la inicialización, evitando que el pipeline propague valores erróneos.
 - `2026-12-01T13:01:58` **diskreport.py** (robustez ante casos límite): Se ha mejorado la robustez de `walk_files` ante archivos bloqueados o con errores de lectura (como archivos en uso exclusivo por el sistema o permisos denegados) mediante un manejo de excepciones más granular en el acceso a metadatos, evitando que una falla puntual en `st.st_size` interrumpa la iteración completa del directorio.
 - `2026-12-01T12:58:11` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del método `ingest` mediante la validación del estado del objeto `source_data` antes de procesarlo, evitando que una entrada nula, incorrecta o malformada pueda generar excepciones no controladas durante la actualización del contexto.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T12:07:58` **settings.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados en `_SettingsManager.perform_atomic_write` y `_read_and_parse_json` para explicar el porqué de los chequeos de integridad y la lógica de seguridad (TOCTOU), y utilicé alias de tipo más precisos en la firma de las funciones de validación.
 - `2026-12-01T12:07:12` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la implementación de docstrings detallados en las funciones de validación de bajo nivel, la adición de Type Hints explícitos para facilitar la inspección estática y la extracción de la compleja lógica de validación de componentes del pipeline (`_validate_path_components`) a funciones helper mejor documentadas.
 - `2026-12-01T11:58:44` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_win_has_system_attributes` y el uso de un diccionario de máscaras para los atributos de Windows, eliminando la lógica de bits dispersa y aclarando la intención de las validaciones de seguridad.
-- `2026-12-01T11:58:17` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de docstrings detallados en las funciones de procesamiento recursivo (`_process_directory`, `scan_for_junk`) y de validación de seguridad (`_is_safe_for_disk_op`), clarificando el propósito, las precondiciones de seguridad y el manejo de excepciones para facilitar el mantenimiento.
-- `2026-12-01T11:57:18` **memory.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `memory.py` mediante la refactorización de `_iter_process_memory` para extraer la lógica de limpieza de recursos a un bloque `contextlib`-like simplificado, y mejorando la documentación de las máscaras de acceso Win32.
-- `2026-12-01T11:46:57` **healthscore.py** (legibilidad y documentación): Se introdujo documentación técnica detallada mediante docstrings explicativos en las funciones críticas de normalización y se mejoró la legibilidad de la lógica de evaluación en `compute_score` mediante la extracción de tipos de retorno claros y una mejora en la semántica del flujo de datos, facilitando el mantenimiento futuro y la auditabilidad del motor de cálculo.

@@ -331,16 +331,18 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                 logger.error(f"No se pudo crear directorio de revisión: {e}")
                 return None
         
-        # Validar ruta destino
         if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base):
             return None
             
         for junk_file in files:
             if not isinstance(junk_file, JunkFile): continue
-            
-            # Prevenir colisión de directorios
             if junk_file.path.parent.resolve(strict=False) == dest_base: continue
             
+            # Verificación proactiva de espacio antes de intentar la operación
+            if not _can_write_to_destination(dest_base, junk_file.size_bytes):
+                logger.warning(f"Espacio insuficiente para mover {junk_file.path.name}")
+                continue
+
             if not _is_safe_for_disk_op(junk_file, dest_base): continue
             try:
                 target = _can_move_file(junk_file, dest_base)
