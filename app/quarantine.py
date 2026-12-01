@@ -76,7 +76,7 @@ _EXCLUSIVITY_CACHE: Dict[Tuple[int, int], Tuple[bool, float]] = {}
 def retry_io(func: Callable[..., T]) -> Callable[..., T]:
     """
     Decora funciones de I/O para reintentar operaciones ante fallos transitorios.
-    Aplica retroceso exponencial (0.05s, 0.1s, 0.2s) para mitigar bloqueos del sistema.
+    Aplica retroceso exponencial para mitigar bloqueos temporales del sistema.
     """
     import functools
     @functools.wraps(func)
@@ -111,7 +111,10 @@ def _get_cache_key(st: os.stat_result) -> Tuple[int, int, float, float]:
     return (st.st_dev, st.st_ino, st.st_mtime, float(st.st_size))
 
 def _is_file_locked(path: Path) -> bool:
-    """Retorna True si el archivo no tiene permisos de escritura accesibles."""
+    """
+    Verifica si un archivo está bloqueado para escritura.
+    Returns: True si no tiene permisos de escritura, False en caso contrario.
+    """
     try:
         return not os.access(path, os.W_OK)
     except OSError:
@@ -250,7 +253,6 @@ def _is_file_exclusive(path: Path) -> bool:
         if st.st_nlink > 1:
             is_exclusive = False
         elif os.name == 'nt':
-            # 0x40000000: GENERIC_WRITE, 0: ShareMode (sin compartir lectura/escritura)
             handle = ctypes.windll.kernel32.CreateFileW(str(path), 0x40000000, 0, None, 3, 0x00000080, None)
             if handle != -1:
                 ctypes.windll.kernel32.CloseHandle(handle)
@@ -290,7 +292,7 @@ class QuarantineItem:
 
     @property
     def size_mb(self) -> float:
-        """Convierte tamaño en bytes a megabytes para reportes de usuario."""
+        """Retorna el tamaño del archivo en MB."""
         return round(self.size_bytes / (1024 * 1024), 2)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -500,11 +502,7 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     if not isinstance(base, (str, Path)) or not str(base).strip():
         raise ValueError("Directorio base vacío o tipo inválido.")
     
-    try:
-        path: Path = _is_path_canonical(Path(str(base)).expanduser())
-    except (OSError, RuntimeError) as e:
-        raise UnsafePathError(f"Error resolviendo: {e}")
-        
+    path: Path = _is_path_canonical(Path(str(base)).expanduser())
     if len(path.parts) <= 1 or path.parent == path:
         raise UnsafePathError("Sandbox en raíz no permitido.")
     if ":" in path.name or any(part.upper() in WINDOWS_RESERVED_NAMES for part in path.parts):
@@ -522,19 +520,13 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
         if not os.access(path, os.W_OK | os.R_OK): raise PermissionError("Inaccesible.")
         if _is_filesystem_read_only(path): raise PermissionError("Read-only.")
     else:
-        try:
-            path.mkdir(parents=True, exist_ok=True)
-        except (OSError, PermissionError) as e:
-            raise RuntimeError(f"Fallo crítico al crear: {e}")
+        path.mkdir(parents=True, exist_ok=True)
             
     try:
         now = time.time()
         for f in path.glob(".tmp_*"):
-            try:
-                if now - f.lstat().st_mtime > TEMP_FILE_TTL:
-                    f.unlink()
-            except (OSError, PermissionError): 
-                pass
+            if now - f.lstat().st_mtime > TEMP_FILE_TTL:
+                f.unlink()
     except (OSError, PermissionError): 
         pass
         
@@ -552,8 +544,6 @@ def _is_within_quarantine_sandbox(path: Path, root: Path) -> bool:
 
 def _check_device_consistency(source: Path, target_directory: Path) -> None:
     """Confirma atomicidad asegurando que origen y destino compartan el volumen físico."""
-    if not isinstance(source, Path) or not isinstance(target_directory, Path):
-        raise TypeError("Rutas deben ser pathlib.Path.")
     if _is_path_canonical(source).lstat().st_dev != _is_path_canonical(target_directory).lstat().st_dev:
         raise UnsafePathError("Operación entre volúmenes distintos no permitida.")
 
@@ -565,8 +555,8 @@ def _check_isolation_safety_strict(source_abs: Path, target_abs: Path) -> None:
     if _is_filesystem_read_only(target_abs): raise PermissionError("Destino read-only.")
     if not _is_file_accessible_for_copy(source_abs) or not _is_file_exclusive(source_abs):
         raise IOError("Origen bloqueado o en uso.")
-    if hasattr(os, 'getuid'):
-        if source_abs.lstat().st_uid != os.getuid(): raise UnsafePathError("Propiedad incorrecta.")
+    if hasattr(os, 'getuid') and source_abs.lstat().st_uid != os.getuid(): 
+        raise UnsafePathError("Propiedad incorrecta.")
     _check_device_consistency(source_abs, target_abs)
 
 def _validate_isolation_request(source_path: Path, target_directory: Path) -> None:
