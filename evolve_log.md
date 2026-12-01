@@ -698,3 +698,12 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-01T08:13:01` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: rendimiento): el archivo se encogió al 1% del original (posible pérdida de código)
 - `2026-12-01T08:13:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T08:13:01` Corrida terminada. Total usado hoy: 196.
+- `2026-12-01T08:21:22` Arrancando corrida. Quedan hoy ~104 peticiones objetivo.
+- `2026-12-01T08:21:49` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._handle_directory, Scanner._is_relevant_extension, Scanner._should_process_file
+- `2026-12-01T08:22:17` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: _Validators._is_safe_path
+- `2026-12-01T08:22:46` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: rendimiento).
+- `2026-12-01T08:23:46` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-01T08:24:01` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-01T08:24:31` ➖ Sin cambios en assistant.py (enfoque: robustez ante casos límite). Motivo: Se reforzó la robustez ante estados inesperados mediante la validación explícita de `metrics_snapshot` antes de la serialización en `context_as_text` y se añadió una validación de seguridad extra en `_is_safe_payload_structure` para descartar explícitamente tipos `bytearray` y `bytes` que pudieran eludir chequeos previos en estructuras anidadas.
+- `2026-12-01T08:24:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T08:24:31` Corrida terminada. Total usado hoy: 200.
