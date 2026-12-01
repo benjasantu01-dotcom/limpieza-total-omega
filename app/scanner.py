@@ -335,17 +335,21 @@ class Scanner:
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
         """Ejecuta en cadena todas las heurísticas registradas sobre un archivo candidato y registra las sospechas halladas."""
-        stats = _safe_stat(entry)
-        if not _is_valid_stat(stats): 
+        try:
+            stats = _safe_stat(entry)
+            if not _is_valid_stat(stats): 
+                return
+                
+            for check in ALL_CHECKS:
+                try:
+                    finding = check(path, entry, self.now_ts, stats)
+                    if isinstance(finding, Suspicion):
+                        self.results.append(finding)
+                except (OSError, ValueError, TypeError, AttributeError, KeyError):
+                    continue
+        except (OSError, PermissionError, ValueError, TypeError):
+            # Silenciar fallos inesperados de acceso durante la ejecución de heurísticas
             return
-            
-        for check in ALL_CHECKS:
-            try:
-                finding = check(path, entry, self.now_ts, stats)
-                if isinstance(finding, Suspicion):
-                    self.results.append(finding)
-            except (OSError, ValueError, TypeError, AttributeError, KeyError):
-                continue
 
 def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) -> ScanResult:
     """

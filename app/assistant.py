@@ -919,6 +919,9 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
         
         # Sanitización de caracteres prohibidos y control en la respuesta bruta
         clean_text = _REGEX_CONTROL_CHARS.sub(" ", text)
+        # Validación extra contra caracteres prohibidos para prevenir inyecciones lógicas
+        if any(c in _FORBIDDEN_CHARS for c in clean_text):
+            return None
         return clean_text if _ensure_safe_text(clean_text) else None
     except (TypeError, KeyError, IndexError):
         return None

@@ -392,9 +392,8 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 
 def _validate_structure(data: Any) -> bool:
     if not isinstance(data, dict): return False
-    if len(data) != len(DEFAULTS): return False
-    for k, default_val in DEFAULTS.items():
-        if k not in data or not isinstance(data[k], type(default_val)): return False
+    # Verificación estricta de estructura
+    if not all(isinstance(k, str) and k in _KEY_TO_ENUM for k in data.keys()): return False
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result, str]]:
@@ -413,12 +412,12 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 content_hash = hashlib.sha256(content).hexdigest()
                 try:
                     data = json.loads(content.decode("utf-8"))
-                except json.JSONDecodeError:
+                except (json.JSONDecodeError, UnicodeDecodeError):
                     return None
                 
                 if not _validate_structure(data): return None
                 return data, st_initial, content_hash
-        except (UnicodeDecodeError, MemoryError, IOError, OSError, PermissionError):
+        except (MemoryError, IOError, OSError, PermissionError):
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
                 continue
@@ -432,10 +431,10 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
-        if val is not None and isinstance(val, _DEFAULT_TYPES[key_enum.value]):
+        # Validación de tipo explícita antes de pasar al validador funcional
+        expected_type = _DEFAULT_TYPES[key_enum.value]
+        if val is not None and isinstance(val, expected_type):
             validated = _VALIDATOR_MAP[key_enum].func(key_enum, val)
-            if key_enum == ConfigKey.ULTIMA_CARPETA and validated is None and val != "":
-                continue
             if validated is not None: 
                 coerced[key_enum.value] = validated
     
