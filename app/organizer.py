@@ -314,17 +314,25 @@ def sort_junk(files: Sequence[JunkFile], by: SortField = "size", ascending: bool
 
 def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> Optional[Path]:
     """Mueve archivos seguros a una carpeta de cuarentena para revisión del usuario."""
+    if not files: return None
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
-        if not dest_base.exists(): dest_base.mkdir(parents=True, exist_ok=True)
+        if not dest_base.exists():
+            try:
+                dest_base.mkdir(parents=True, exist_ok=True)
+            except (OSError, PermissionError) as e:
+                logger.error(f"No se pudo crear directorio de revisión: {e}")
+                return None
         
-        # Validar que no sea ruta protegida, de sistema o circular al propio directorio
+        # Validar ruta destino
         if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base):
             return None
             
         for junk_file in files:
-            # Prevenir mover un archivo hacia su propio directorio si la ruta resulta en colisión o ciclo
-            if junk_file.path.parent.resolve() == dest_base.resolve(): continue
+            if not isinstance(junk_file, JunkFile): continue
+            
+            # Prevenir colisión de directorios
+            if junk_file.path.parent.resolve(strict=False) == dest_base: continue
             
             if not _is_safe_for_disk_op(junk_file, dest_base): continue
             try:
@@ -336,7 +344,9 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                 logger.error(f"Error moviendo {junk_file.path}: {e}")
                 continue
         return dest_base
-    except (OSError, RuntimeError, TypeError, ValueError): return None
+    except (OSError, RuntimeError, TypeError, ValueError) as e:
+        logger.error(f"Error crítico en stage_for_review: {e}")
+        return None
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     """Valida la ruta de destino para prevenir ataques de Path Traversal."""

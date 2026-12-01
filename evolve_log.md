@@ -1023,3 +1023,12 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-01T11:06:27` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
 - `2026-12-01T11:06:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-01T11:06:27` Corrida terminada. Total usado hoy: 264.
+- `2026-12-01T11:14:50` Arrancando corrida. Quedan hoy ~36 peticiones objetivo.
+- `2026-12-01T11:15:20` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez en la generación de recomendaciones mediante la captura de excepciones específicas en el acceso a métricas durante el recorrido del pipeline, asegurando que un fallo inesperado al leer un campo de un objeto no rompa el cálculo global.
+- `2026-12-01T11:16:31` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: ensure_safety_in_task, wrapper
+- `2026-12-01T11:16:31` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T11:17:05` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_safe_int_conversion` y `format_bytes` para manejar entradas no numéricas de forma más elegante, y centralicé la validación de handles en `trim_working_set` para asegurar que el cierre de recursos sea infalible ante errores inesperados.
+- `2026-12-01T11:17:05` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-01T11:17:20` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `stage_for_review` ante entradas de usuario malformadas o rutas inexistentes mediante la validación explícita de `dest_base` y una captura de errores más granular, evitando el silenciamiento genérico de fallos en operaciones críticas de E/S.
+- `2026-12-01T11:17:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-01T11:17:20` Corrida terminada. Total usado hoy: 268.

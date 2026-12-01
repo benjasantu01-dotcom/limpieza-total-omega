@@ -373,9 +373,12 @@ def _generate_pipeline_data(metrics: SystemMetrics) -> Iterator[Tuple[PipelineEn
             recs: RecommendationList = []
             if _is_finite_numeric(ratio):
                 for rule in entry.rules:
-                    if rule.is_triggered(metrics, ratio):
-                        if (msg := rule.msg_factory(metrics)): 
-                            recs.append(msg)
+                    try:
+                        if rule.is_triggered(metrics, ratio):
+                            if (msg := rule.msg_factory(metrics)): 
+                                recs.append(msg)
+                    except (AttributeError, ValueError, TypeError):
+                        continue
             
             yield entry, contribution, recs
         except (AttributeError, TypeError):

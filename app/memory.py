@@ -231,7 +231,8 @@ def _safe_int_conversion(value: Any, multiplier: int = 1) -> BytesValue:
         if isinstance(value, (int, float)):
             numeric_val = float(value)
         elif isinstance(value, str):
-            clean_str = "".join(filter(str.isdigit, value))
+            # Asegurar que limpiamos cualquier espacio o carácter basura
+            clean_str = "".join(c for c in value if c.isdigit())
             numeric_val = float(clean_str) if clean_str else 0.0
         else:
             return BytesValue(0)
@@ -492,5 +493,5 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     except Exception:
         return False, "Error interno al ejecutar la operación."
     finally:
-        if handle:
-            WindowsAPI.kernel32.CloseHandle(handle)
+        # Cerrar siempre el handle obtenido a través de _get_process_handle
+        WindowsAPI.kernel32.CloseHandle(handle)
