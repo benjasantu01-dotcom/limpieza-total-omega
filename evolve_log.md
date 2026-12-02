@@ -897,3 +897,10 @@ FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash 
 - `2026-12-02T06:41:42` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 104): unterminated string literal (detected at line 104)
 - `2026-12-02T06:41:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T06:41:42` Corrida terminada. Total usado hoy: 160.
+- `2026-12-02T06:50:03` Arrancando corrida. Quedan hoy ~140 peticiones objetivo.
+- `2026-12-02T06:51:08` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se ha optimizado `_get_file_id` eliminando la creación innecesaria de objetos `Path` y normalizaciones redundantes dentro del bucle de caché, aprovechando la naturaleza de `ctypes` para obtener la información de archivo de manera directa y eficiente, reduciendo así la sobrecarga de I/O en cada validación.
+- `2026-12-02T06:51:34` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: rendimiento).
+- `2026-12-02T06:52:05` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: _Validators._parse_as_type
+- `2026-12-02T06:52:21` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
+- `2026-12-02T06:52:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T06:52:21` Corrida terminada. Total usado hoy: 164.
