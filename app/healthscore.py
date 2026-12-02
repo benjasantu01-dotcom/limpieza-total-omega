@@ -283,7 +283,7 @@ PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("arranque", 8, _adapt_startup, (RecommendationRule("arranque", WARN_THRESHOLD_LOW, _msg_startup, _check_low),), "Arranque   "),
 )
 
-_TOTAL_POSSIBLE_POINTS: Final[int] = sum(p.weight for p in PIPELINE_DEFINITIONS)
+_TOTAL_POSSIBLE_POINTS: Final[int] = sum(max(0, p.weight) for p in PIPELINE_DEFINITIONS)
 
 @dataclass(slots=True)
 class SystemMetrics:
@@ -379,7 +379,7 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
             ratio = entry.scorer(metrics)
             if not _is_finite_numeric(ratio): continue
             
-            contrib = float(ratio * entry.weight)
+            contrib = float(ratio * max(0, entry.weight))
             metric_breakdown[entry.area] = int(contrib)
             total_points += contrib
             

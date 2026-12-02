@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **174** (34.5% de aceptación)
+- Mejoras aceptadas: **173** (34.3% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 213
+- Sin respuesta de la IA (error o límite): 214
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 63 | 4 | 28 | 8 | 69 |
-| 2026-12-02 | 111 | 9 | 54 | 14 | 144 |
+| 2026-12-01 | 60 | 4 | 27 | 8 | 69 |
+| 2026-12-02 | 113 | 9 | 55 | 14 | 145 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **42**
 - robustez ante casos límite: **40**
-- manejo de errores y validación de entradas: **38**
+- manejo de errores y validación de entradas: **40**
+- legibilidad y documentación: **39**
 - seguridad defensiva: **31**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **17**
-- `safety.py`: **17**
 - `diskreport.py`: **17**
 - `settings.py`: **17**
-- `healthscore.py`: **15**
+- `quarantine.py`: **16**
+- `healthscore.py`: **16**
+- `safety.py`: **16**
 - `startup.py`: **14**
 - `assistant.py`: **14**
 - `memory.py`: **13**
-- `duplicates.py`: **12**
+- `duplicates.py`: **13**
 - `organizer.py`: **12**
-- `scanner.py`: **11**
 - `branding.py`: **11**
+- `scanner.py`: **10**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T14:11:08` **healthscore.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `compute_score` implementando un manejo preventivo de posibles valores nulos o fuera de rango en la configuración de pesos, evitando errores de división por cero y garantizando que las excepciones internas del bucle no comprometan el resultado final.
+- `2026-12-02T14:10:38` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez del procesamiento de rutas y acceso a archivos mediante la validación explícita de `None` y el uso de bloques `try-except` más granulares, evitando que excepciones inesperadas durante la inspección de metadatos interrumpan el flujo de trabajo del módulo.
 - `2026-12-02T14:03:47` **browser.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `directory_size` validando explícitamente que la entrada sea una ruta absoluta antes de intentar operar sobre ella, evitando así errores de resolución relativos y comportamientos inesperados en sistemas con directorios de trabajo cambiantes.
 - `2026-12-02T14:00:54` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando validaciones de tipo explícitas en `_apply_field` y `_apply_updates`, asegurando que no se inyecten valores de tipo `bool` (que en Python heredan de `int`) ni datos de estructuras inesperadas, evitando posibles errores de lógica en las comparaciones de salud.
 - `2026-12-02T12:38:51` **settings.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_file_secure_to_read` incluyendo una validación explícita de `st.st_uid` en Windows para evitar que el proceso lea archivos configurados que pertenezcan a otros usuarios del sistema o grupos privilegiados, además de asegurar que el archivo no sea un enlace simbólico (mediante `st.st_nlink == 1` y `os.lstat` implícito en la lógica de seguridad).
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T11:29:48` **branding.py** (robustez ante casos límite): Se introdujo una validación robusta contra valores NaN o infinitos en las coordenadas y dimensiones de los elementos del Canvas para evitar errores de renderizado en tiempo de ejecución.
 - `2026-12-02T11:29:16` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `_is_safe_payload_structure` y `_is_input_too_deep_or_complex` para prevenir errores de recursión infinita y desbordamiento de pila al procesar entradas maliciosas o inesperadamente profundas, utilizando una gestión explícita de `memo` y un límite de profundidad más estricto, alineado con las reglas de seguridad defensiva.
 - `2026-12-02T11:27:32` **startup.py** (rendimiento): Optimicé el rendimiento reduciendo la cantidad de llamadas al sistema mediante la consolidación de las comprobaciones de seguridad (`is_protected_path` y `is_symlink`) en `_process_folder_entry`, evitando redundancias de I/O dentro de los bucles de escaneo.
-- `2026-12-02T11:18:15` **settings.py** (rendimiento): Se optimizó el rendimiento de la lectura del archivo de configuración eliminando llamadas redundantes a `os.path.stat()` y consolidando la lógica de validación de caché, evitando así operaciones de E/S innecesarias cuando el archivo no ha sido modificado.
-- `2026-12-02T11:17:11` **safety.py** (rendimiento): Se ha optimizado el rendimiento de `is_protected_path` al implementar una caché de rutas ya resueltas en el sistema de archivos (`_CACHE_RESOLVED_PATHS`), evitando múltiples llamadas costosas a `.resolve()` y al sistema de archivos durante iteraciones sobre listas largas de archivos.

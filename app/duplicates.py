@@ -65,6 +65,7 @@ _full_hash_cache: Dict[Path, str] = {}
 
 def is_junction(path: Path) -> bool:
     """Verifica si la ruta es un punto de unión de NTFS (reparse point) usando la API de Windows."""
+    if not isinstance(path, Path): return False
     with suppress(AttributeError, OSError, RuntimeError):
         attrs: int = ctypes.windll.kernel32.GetFileAttributesW(str(path))
         return bool(attrs != -1 and (attrs & Win32Attributes.REPARSE_POINT))
@@ -72,6 +73,7 @@ def is_junction(path: Path) -> bool:
 
 def is_system_or_hidden(path: Path) -> bool:
     """Verifica si la ruta tiene los atributos de sistema o archivo oculto configurados."""
+    if not isinstance(path, Path): return False
     try:
         attrs: int = ctypes.windll.kernel32.GetFileAttributesW(str(path))
         return bool(attrs != -1 and (attrs & (Win32Attributes.HIDDEN | Win32Attributes.SYSTEM)))
@@ -83,6 +85,7 @@ def is_file_locked(path: Path) -> bool:
     Determina si un archivo está en uso exclusivo intentando abrirlo en modo lectura.
     Retorna True si el acceso es denegado o el archivo no existe.
     """
+    if not isinstance(path, Path): return True
     try:
         with open(path, 'rb'):
             return False
@@ -122,21 +125,23 @@ def _safe_path_check(path: Path) -> bool:
     Valida la integridad de la ruta aplicando restricciones de seguridad y de sistema.
     Retorna True solo si la ruta es un archivo estándar y seguro para lectura.
     """
-    if not isinstance(path, Path) or not path.exists(): return False
-    
-    is_too_long: bool = len(str(path)) >= MAX_PATH_LENGTH
-    has_null: bool = "\0" in str(path)
-    
-    if is_too_long or has_null or not path.is_absolute() or path.is_symlink():
-        return False
+    if not isinstance(path, Path): return False
+    try:
+        if not path.exists(): return False
+        
+        is_too_long: bool = len(str(path)) >= MAX_PATH_LENGTH
+        has_null: bool = "\0" in str(path)
+        
+        if is_too_long or has_null or not path.is_absolute() or path.is_symlink():
+            return False
 
-    is_insecure: bool = not is_safe_to_modify(path) or is_protected_path(path) or is_junction(path)
-    
-    return not is_insecure
+        return is_safe_to_modify(path) and not is_protected_path(path) and not is_junction(path)
+    except (OSError, PermissionError):
+        return False
 
 def _is_valid_candidate(path: Path) -> bool:
     """Filtra archivos ocultos, de sistema o rutas restringidas antes de procesar."""
-    return not is_system_or_hidden(path) and _safe_path_check(path)
+    return isinstance(path, Path) and not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """
@@ -187,7 +192,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
                 st = path_obj.stat()
                 if st.st_size > 0 and not is_file_locked(path_obj):
                     groups_by_size[st.st_size].append(path_obj)
-        except (OSError, PermissionError, TypeError):
+        except (OSError, PermissionError, TypeError, ValueError):
             continue
     return dict(groups_by_size)
 
@@ -236,7 +241,7 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     """Aplica una función de hash a las rutas y retorna solo las colisiones encontradas."""
     groups: Dict[str, List[Path]] = defaultdict(list)
     for path in paths:
-        if (digest := hash_func(path)): 
+        if path is not None and (digest := hash_func(path)): 
             groups[digest].append(path)
     return {d: p for d, p in groups.items() if len(p) > 1}
 
@@ -271,17 +276,19 @@ def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> Li
 
 def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
     """Calcula el total de bytes que podrían ser recuperados."""
-    return sum(g.wasted_bytes for g in groups) if groups else 0
+    if not groups: return 0
+    return sum(g.wasted_bytes for g in groups)
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     """Propone el archivo más antiguo como 'keeper' según fecha de modificación (st_mtime)."""
     if not isinstance(group, DuplicateGroup) or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
-        if not isinstance(p, Path) or not p.exists(): continue
+        if not isinstance(p, Path): continue
         try:
-            candidates.append((p.stat().st_mtime, p))
-        except (OSError, PermissionError, FileNotFoundError):
+            if p.exists():
+                candidates.append((p.stat().st_mtime, p))
+        except (OSError, PermissionError):
             continue
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 

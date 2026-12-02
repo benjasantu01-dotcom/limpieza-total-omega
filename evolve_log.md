@@ -554,3 +554,12 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-02T14:03:47` ✅ Mejora aceptada en browser.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `directory_size` validando explícitamente que la entrada sea una ruta absoluta antes de intentar operar sobre ella, evitando así errores de resolución relativos y comportamientos inesperados en sistemas con directorios de trabajo cambiantes.
 - `2026-12-02T14:03:47` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T14:03:47` Corrida terminada. Total usado hoy: 332.
+- `2026-12-02T14:09:19` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-02T14:09:47` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-02T14:10:38` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez del procesamiento de rutas y acceso a archivos mediante la validación explícita de `None` y el uso de bloques `try-except` más granulares, evitando que excepciones inesperadas durante la inspección de metadatos interrumpan el flujo de trabajo del módulo.
+- `2026-12-02T14:11:08` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `compute_score` implementando un manejo preventivo de posibles valores nulos o fuera de rango en la configuración de pesos, evitando errores de división por cero y garantizando que las excepciones internas del bucle no comprometan el resultado final.
+- `2026-12-02T14:11:31` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T14:12:35` Problema de red hablando con Gemini (intento 2/3). Esperando 6s...
+- `2026-12-02T14:13:39` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: ensure_safety_in_task, wrapper
+- `2026-12-02T14:13:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T14:13:39` Corrida terminada. Total usado hoy: 336.
