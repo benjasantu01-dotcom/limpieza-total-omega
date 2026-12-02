@@ -833,3 +833,10 @@ FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash 
 - `2026-12-02T05:20:22` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `stage_for_review` al capturar excepciones específicas durante la iteración y validación, asegurando que un fallo al procesar un archivo individual no impida la continuación del resto de la lista, manteniendo el estado consistente.
 - `2026-12-02T05:20:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T05:20:22` Corrida terminada. Total usado hoy: 128.
+- `2026-12-02T05:28:19` Arrancando corrida. Quedan hoy ~172 peticiones objetivo.
+- `2026-12-02T05:29:07` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Se mejora el manejo de errores en `restore_item` y `purge_item` reemplazando excepciones genéricas por una validación explícita de `item_id`, evitando estados inconsistentes y mejorando la calidad de los mensajes de error.
+- `2026-12-02T05:29:26` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 109): unterminated string literal (detected at line 109)
+- `2026-12-02T05:30:22` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 1447): '(' was never closed
+- `2026-12-02T05:30:35` ✅ Mejora aceptada en scanner.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de las heurísticas centralizando la validación de `path.name` y `path.parent` mediante verificaciones de existencia de atributos, previniendo excepciones innecesarias ante objetos `Path` malformados o estados de archivo volátiles.
+- `2026-12-02T05:30:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T05:30:35` Corrida terminada. Total usado hoy: 132.
