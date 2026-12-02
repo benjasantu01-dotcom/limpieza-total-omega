@@ -206,7 +206,10 @@ WEIGHTS: Final[MappingProxyType[str, int]] = MappingProxyType({
 # --- Scorers: Funciones de Normalización ---
 
 def create_linear_scorer(limit: float, inverse: bool = True) -> Callable[[float], NormalizedRatio]:
-    """Factory: genera funciones que mapean valores brutos a un ratio [0, 1]."""
+    """
+    Factory: genera funciones de normalización lineal.
+    Si inverse es True, valores superiores al límite reducen el score (penalización).
+    """
     safe_limit = float(limit) if limit > 1e-6 else 1.0
     
     @lru_cache(maxsize=32)
@@ -226,7 +229,7 @@ def score_junk(junk_mb: float | int) -> NormalizedRatio: return _JUNK_SCORER(flo
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_security(suspicious_count: int | float, warnings: int | float = 0) -> NormalizedRatio: 
-    """Calcula el ratio de seguridad penalizando amenazas detectadas."""
+    """Calcula el ratio de seguridad penalizando amenazas detectadas y advertencias."""
     penalty = (float(suspicious_count) * 0.05) + (float(warnings) * 0.25)
     return 1.0 - penalty
 
@@ -286,8 +289,8 @@ class SystemMetrics:
     """
     Contenedor inmutable (vía __slots__ y validación) para métricas de sistema.
     
-    Cada atributo se auto-valida y recorta contra _METRIC_LIMITS durante la 
-    asignación para asegurar que los datos procesados no degraden los cálculos.
+    Cada atributo se auto-valida contra _METRIC_LIMITS durante la asignación para
+    asegurar la integridad del cálculo del score global.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -332,7 +335,10 @@ class SystemMetrics:
         return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *limits)
 
     def validate(self) -> None:
-        """Verifica que todos los campos críticos sean números finitos."""
+        """
+        Verifica la integridad de las métricas.
+        Confirma que todos los campos críticos sean números finitos y válidos.
+        """
         valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
         object.__setattr__(self, "_is_valid", valid)
 

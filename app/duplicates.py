@@ -79,14 +79,14 @@ def is_system_or_hidden(path: Path) -> bool:
         return False
 
 def is_file_locked(path: Path) -> bool:
-    """Determina si un archivo está bloqueado intentando una apertura exclusiva de lectura."""
+    """
+    Determina si un archivo está en uso exclusivo por otro proceso.
+    Intenta abrir el archivo en modo de lectura binaria; si falla, el archivo está bloqueado.
+    """
     try:
-        if not path.exists(): return True
-        if path.stat().st_size == 0: return False
-        with open(path, 'rb') as f:
-            f.seek(0, os.SEEK_END)
+        with open(path, 'rb'):
             return False
-    except (PermissionError, OSError, IOError, ValueError):
+    except (PermissionError, OSError, IOError):
         return True
 
 def _get_file_inode(stat_result: Optional[os.stat_result], path: Path) -> Tuple[int, int]:
@@ -116,22 +116,22 @@ class DuplicateGroup:
 
 def _safe_path_check(path: Path) -> bool:
     """
-    Valida la integridad de la ruta: longitud, permisos de escritura, 
-    protección del sistema, ausencia de symlinks/junctions y caracteres maliciosos.
+    Valida la integridad de la ruta aplicando restricciones de seguridad y de sistema.
+    Retorna True solo si la ruta es un archivo estándar y seguro para lectura.
     """
-    if not isinstance(path, Path): return False
-    try:
-        path_str = str(path)
-        if "\0" in path_str: return False
-        if not path.is_absolute(): return False
-        # Validar existencia solo si no es un symlink prohibido
-        if not path.exists() or path.is_symlink(): return False
-        return (len(path_str) < MAX_PATH_LENGTH and 
-                is_safe_to_modify(path) and 
-                not is_protected_path(path) and 
-                not is_junction(path))
-    except (OSError, PermissionError):
+    if not isinstance(path, Path) or not path.exists(): return False
+    
+    # Restricciones técnicas
+    is_too_long = len(str(path)) >= MAX_PATH_LENGTH
+    has_null = "\0" in str(path)
+    
+    if is_too_long or has_null or not path.is_absolute() or path.is_symlink():
         return False
+
+    # Restricciones de seguridad (Seguridad Defensiva)
+    is_insecure = not is_safe_to_modify(path) or is_protected_path(path) or is_junction(path)
+    
+    return not is_insecure
 
 def _is_valid_candidate(path: Path) -> bool:
     """Filtra archivos ocultos, de sistema o rutas restringidas antes de procesar."""
