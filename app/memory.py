@@ -384,7 +384,6 @@ def _get_process_memory_counters(handle: wintypes.HANDLE, pmc: PROCESS_MEMORY_CO
     if not handle or WindowsAPI.psapi is None:
         return None
     
-    pmc.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
     if not WindowsAPI.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb):
         return None
     
@@ -404,6 +403,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
         return
     
     counters = PROCESS_MEMORY_COUNTERS()
+    counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
     name_buffer = ctypes.create_unicode_buffer(256)
     
     for i in range(count):

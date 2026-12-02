@@ -888,3 +888,12 @@ FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash 
 - `2026-12-02T06:32:49` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-02T06:32:49` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T06:32:49` Corrida terminada. Total usado hoy: 156.
+- `2026-12-02T06:39:46` Arrancando corrida. Quedan hoy ~144 peticiones objetivo.
+- `2026-12-02T06:39:51` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T06:40:24` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimicé el rendimiento de `_iter_process_memory` pre-calculando el tamaño del buffer y reutilizando la estructura de contadores, eliminando asignaciones redundantes dentro del bucle de enumeración de procesos.
+- `2026-12-02T06:40:25` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T06:40:55` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: rendimiento).
+- `2026-12-02T06:41:38` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimicé el rendimiento de `load_manifest` y `save_manifest` introduciendo una validación de `st_mtime` y `st_size` más estricta para el `_MANIFEST_CACHE`, evitando deserializaciones JSON innecesarias, y reduje la carga de trabajo en `purge_all` mediante una iteración sobre los archivos del directorio en lugar de recalcular el manifiesto completo repetidamente.
+- `2026-12-02T06:41:42` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 104): unterminated string literal (detected at line 104)
+- `2026-12-02T06:41:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T06:41:42` Corrida terminada. Total usado hoy: 160.
