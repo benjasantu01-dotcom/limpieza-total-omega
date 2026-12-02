@@ -235,25 +235,26 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     """
     Realiza una validación integral de seguridad antes de cualquier operación de movimiento.
-    Verifica: integridad del inodo, persistencia del origen/destino, ausencia de 
-    recursión, límites de longitud de ruta, y bloqueos de exclusividad.
+    Verifica integridad, jerarquía, bloqueos de SO y pertenencia de usuario.
     """
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
         
-        # Validar existencia y jerarquía lógica
-        if not (src.exists() and dst.exists() and dst.is_dir()): return False
+        # Validar jerarquía y existencia
+        if not (src.is_file() and dst.exists() and dst.is_dir()): return False
         if src.stat().st_dev != dst.stat().st_dev: return False
         
-        # Validar límites físicos y heurísticos
-        is_path_too_long = len(str(src)) >= LIMITS.MAX_PATH_LENGTH or len(str(dst)) >= LIMITS.MAX_PATH_LENGTH
-        if _is_junction(dst) or is_path_too_long: return False
+        # Validar límites y tipo de archivo
+        if _is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH: return False
         
-        # Validar contra políticas de seguridad centralizadas
+        # Validación de seguridad centralizada (protegidos y sandbox)
         if is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src): return False
         if _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES: return False
         
-        # Validar permisos y consistencia de identidad
+        # Verificar propiedad: solo procesar si es del usuario actual (en Windows, owner=None suele ser sistema)
+        if os.name == 'nt' and src.owner() is None: return False
+        
+        # Permisos finales y consistencia
         if not (os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)): return False
         
         return not _is_file_locked(src) and _can_write_to_destination(dst, junk_file.size_bytes)
@@ -328,7 +329,6 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
     """Mueve archivos seguros a una carpeta de cuarentena para revisión del usuario."""
     if not files: return None
     try:
-        # Validación robusta de la ruta de destino
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
         if not dest_base.exists():
             dest_base.mkdir(parents=True, exist_ok=True)
@@ -340,14 +340,12 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             if not isinstance(junk_file, JunkFile): continue
             
             try:
-                # Validaciones previas al movimiento
                 if junk_file.path.parent.resolve(strict=False) == dest_base: continue
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
                 
                 target = _can_move_file(junk_file, dest_base)
                 if target and target.parent == dest_base: 
                     ensure_safe_to_modify(junk_file.path)
-                    # Doble check de integridad antes de la operación física
                     if _validate_file_identity(junk_file, junk_file.path):
                         os.replace(str(junk_file.path), str(target))
                         if not target.exists():
@@ -363,16 +361,12 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     """
     Valida la ruta de destino para prevenir ataques de Path Traversal.
-    Genera un nombre seguro derivado de la modificación para evitar conflictos
-    y asegurar que la operación permanezca dentro del sandbox de revisión.
     """
     try:
         timestamp = int(junk_file.modified.timestamp())
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"
         target = (dest_base / safe_name).resolve(strict=False)
         
-        # Verificar que la resolución final no escape del directorio base (Path Traversal)
-        # y que el destino final resuelto no esté protegido
         if not str(target).startswith(str(dest_base)) or is_protected_path(target) or not is_safe_to_modify(target):
             return None
         

@@ -1509,3 +1509,22 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-02T12:20:58` ➖ Sin cambios en memory.py (enfoque: seguridad defensiva). Motivo: Se ha mejorado la seguridad defensiva en `trim_working_set` añadiendo una validación explícita de `is_protected_path` sobre el ejecutable del proceso antes de invocar cualquier operación de administración de memoria, asegurando que la herramienta no interactúe con rutas restringidas por el sistema incluso si se obtiene un handle válido.
 - `2026-12-02T12:20:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T12:20:58` Corrida terminada. Total usado hoy: 292.
+- `2026-12-02T12:27:14` Arrancando corrida. Quedan hoy ~8 peticiones objetivo.
+- `2026-12-02T12:27:45` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Se ha reforzado la seguridad en `_is_safe_for_disk_op` para prevenir que `os.replace` ocurra si el destino ha sido manipulado o si la jerarquía es engañosa, y se añadió una verificación estricta de "Owner" para asegurar que solo se muevan archivos pertenecientes al usuario actual y no archivos de sistema bloqueados por otros privilegios.
+- `2026-12-02T12:28:33` Tests FALLARON:
+```
+sperado en pipeline: type object 'SafetyValidationErrorCode' has no attribute 'PERMISSION'
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - RuntimeError: Falla crítica durante aislamiento: Falla atómica: [INTEGRITY] [IO_ERROR] Error inesperado en pipeline: type object 'SafetyValidationErrorCode' has no attribute 'PERMISSION'
+FAILED evolve/tests/test_safety.py::test_purge_item_cannot_delete_outside_the_quarantine - RuntimeError: Falla crítica durante aislamiento: Falla atómica: [INTEGRITY] [IO_ERROR] Error inesperado en pipeline: type object 'SafetyValidationErrorCode' has no attribute 'PERMISSION'
+FAILED evolve/tests/test_safety.py::test_purge_all_only_deletes_inside_the_quarantine - RuntimeError: Falla crítica durante aislamiento: Falla atómica: [INTEGRITY] [IO_ERROR] Error inesperado en pipeline: type object 'SafetyValidationErrorCode' has no attribute 'PERMISSION'
+FAILED evolve/tests/test_safety.py::test_quarantine_two_files_with_the_same_name_do_not_collide - RuntimeError: Falla crítica durante aislamiento: Falla atómica: [INTEGRITY] [IO_ERROR] Error inesperado en pipeline: type object 'SafetyValidationErrorCode' has no attribute 'PERMISSION'
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - RuntimeError: Falla crítica durante aislamiento: Falla atómica: [INTEGRITY] [IO_ERROR] Error inesperado en pipeline: type object 'SafetyValidationErrorCode' has no attribute 'PERMISSION'
+8 failed, 291 passed in 2.14s
+
+```
+- `2026-12-02T12:28:33` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad de `_atomic_isolate_file` para asegurar que el archivo recién creado en cuarentena mantenga el bit de solo lectura (`READONLY`) en Windows y permisos restrictivos en POSIX, impidiendo que el archivo sea modificado inadvertidamente por otros procesos mientras está en "reposo" en la carpeta de cuarentena.
+- `2026-12-02T12:28:51` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-02T12:28:52` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T12:29:37` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se ha mejorado `safety.py` para detectar y bloquear específicamente los puntos de unión (junctions) y reparse points de forma más robusta, integrando una validación explícita en `_validate_ntfs_reparse_redirection` que compara la ruta final normalizada contra el directorio base, evitando así el escape del ámbito permitido por redirecciones físicas del sistema de archivos.
+- `2026-12-02T12:29:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T12:29:37` Corrida terminada. Total usado hoy: 296.
