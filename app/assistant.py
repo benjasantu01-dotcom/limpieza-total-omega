@@ -418,13 +418,14 @@ def _is_input_too_deep_or_complex(val: Any, depth: int = 0) -> bool:
     """Determina si una estructura de datos excede los límites de complejidad permitidos."""
     if depth > _MAX_NESTING_DEPTH: return True
     if val is None or isinstance(val, (int, float, bool, str)): return False
-    if isinstance(val, (Path, set, bytearray, bytes, type, Callable)): return True
-    
-    if isinstance(val, (list, tuple, dict)):
-        if len(val) > _MAX_COLLECTION_SIZE: return True
-        container = val.values() if isinstance(val, dict) else val
-        return any(_is_input_too_deep_or_complex(item, depth + 1) for item in container)
-    return True
+    # Bloqueo estricto de tipos no serializables o peligrosos
+    if isinstance(val, (Path, set, bytearray, bytes, type, Callable, list, dict, tuple)):
+        if isinstance(val, (list, tuple, dict)):
+            if len(val) > _MAX_COLLECTION_SIZE: return True
+            container = val.values() if isinstance(val, dict) else val
+            return any(_is_input_too_deep_or_complex(item, depth + 1) for item in container)
+        return True
+    return False
 
 def _is_metric_within_bounds(val: float, spec: MetricSpec) -> bool:
     """Valida si un valor numérico está dentro de los límites definidos."""
@@ -607,9 +608,9 @@ class SystemContext:
 
     def _validate_ingestion_source(self, source: Any) -> bool:
         """Valida que el objeto de entrada contenga datos estructurados seguros para procesar."""
-        if source is None or callable(source) or isinstance(source, (Path, bool)): return False
-        # Protección extra: bloquear explícitamente tipos complejos peligrosos
-        if isinstance(source, (set, bytearray, bytes, type)): return False
+        # Protección estricta contra tipos inaceptables
+        if source is None or not isinstance(source, (Mapping, dict, object)): return False
+        if isinstance(source, (set, bytearray, bytes, type, Callable, Path)): return False
         try:
             if self._has_circular_refs(source): return False
             if isinstance(source, Mapping):
@@ -651,10 +652,6 @@ class SystemContext:
 
     def ingest(self, source_data: Any) -> bool:
         """Valida, sanitiza e ingesta los datos proporcionados para actualizar el estado."""
-        # Protección adicional: verificar que sea un contenedor válido antes de ingestión
-        if source_data is None or not isinstance(source_data, (Mapping, object)):
-            return False
-            
         if not self._validate_ingestion_source(source_data): 
             return False
         try:
@@ -708,7 +705,7 @@ def build_context(metrics: Any = None, health: Any = None, **extra: Any) -> Syst
     """Constructor del contexto de sistema. Valida e ingesta fuentes de datos heterogéneas."""
     ctx: SystemContext = SystemContext()
     for source in (metrics, health, extra):
-        if source is not None and isinstance(source, (Mapping, object)): 
+        if source is not None: 
             ctx.ingest(source)
     return ctx
 
