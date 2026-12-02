@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Mejoras aceptadas: **183** (36.3% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 81
+- Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 205
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 31 | 2 | 20 | 4 | 41 |
+| 2026-11-30 | 28 | 2 | 19 | 4 | 41 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 25 | 2 | 10 | 3 | 16 |
+| 2026-12-02 | 26 | 2 | 12 | 3 | 17 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **47**
-- seguridad defensiva: **36**
-- robustez ante casos límite: **32**
+- seguridad defensiva: **33**
+- robustez ante casos límite: **33**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
-- `healthscore.py`: **18**
+- `diskreport.py`: **19**
 - `quarantine.py`: **17**
 - `safety.py`: **17**
 - `settings.py`: **17**
-- `assistant.py`: **16**
-- `duplicates.py`: **15**
+- `assistant.py`: **17**
+- `healthscore.py`: **17**
 - `branding.py`: **14**
+- `duplicates.py`: **14**
 - `startup.py`: **13**
 - `memory.py`: **13**
 - `scanner.py`: **11**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T02:26:37` **assistant.py** (robustez ante casos límite): Se mejoró `SystemContext.ingest` y `_apply_updates` para garantizar que la actualización del estado sea atómica ante fallos parciales, evitando que una entrada parcialmente malformada deje al objeto en un estado inconsistente o con tipos de datos mezclados.
 - `2026-12-02T02:07:46` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` mediante la pre-asignación del buffer de nombres y evitando llamadas redundantes a la API de Windows en cada iteración del bucle principal.
 - `2026-12-02T02:05:17` **healthscore.py** (rendimiento): Optimicé el rendimiento de `compute_score` eliminando cálculos redundantes mediante la pre-computación de una lista de `rules` y moviendo la lógica de validación de `quarantined_count` fuera del loop principal, reduciendo la complejidad de las comparaciones y llamadas a funciones en cada iteración del pipeline.
 - `2026-12-02T01:56:09` **diskreport.py** (rendimiento): Optimizé la performance del escaneo reemplazando las llamadas redundantes a `Path.resolve()` dentro de `walk_files` por un chequeo basado en el prefijo de cadena `root_str`, evitando así miles de llamadas costosas a `os.path.abspath` y al sistema de archivos durante el recorrido.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T01:25:54` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica mediante docstrings explicativos en `SystemMetrics` y `PipelineEntry`, y refiné los tipos de retorno en las funciones del `Pipeline` para clarificar la distinción entre métricas crudas y ratios normalizados, facilitando el mantenimiento y la comprensión de la lógica de evaluación.
 - `2026-12-02T01:25:27` **duplicates.py** (legibilidad y documentación): Documenté con docstrings explicativos la estrategia de cascada en el procesamiento de duplicados y añadí type hints a funciones internas para mejorar la claridad del flujo de datos sin alterar la lógica.
 - `2026-12-02T01:24:50` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo docstrings descriptivos a los métodos de las clases `ExtStats`, `FolderMetrics` y `SummaryData`, asegurando que las responsabilidades de cada componente sean claras para futuros mantenedores.
-- `2026-12-02T01:15:26` **branding.py** (legibilidad y documentación): Se han añadido type hints detallados en las funciones de renderizado y transformaciones geométricas, además de mejorar los docstrings con explicaciones de los parámetros de escala para clarificar la lógica de diseño vectorial, cumpliendo con el enfoque de legibilidad.

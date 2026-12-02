@@ -627,27 +627,30 @@ class SystemContext:
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
             
-        # Validación integral y tipado estricto
+        # 1. Validar integridad de todos los datos antes de modificar el estado
         for k, v in updates.items():
             if k in _VALIDATORS:
                 spec = _VALIDATORS[k]
                 if not spec.is_valid_type(v): raise TypeError(f"Tipo inválido para {k}")
-                # Forzar coherencia de tipo si el destino es int
-                if spec.type_hint is int and not isinstance(v, int):
-                    updates[k] = int(v)
             if isinstance(v, str) and is_protected_path(v): raise ValueError(f"Ruta protegida en {k}")
 
-        # Guardado del estado previo
-        original_state = {k: getattr(self, k) for k in updates if hasattr(self, k)}
+        # 2. Guardar estado original
+        original_state = {k: getattr(self, k) for k in _VALID_METRIC_KEYS if hasattr(self, k)}
+        original_grade = self.grade
+        
         try:
+            # 3. Aplicar cambios
             for k, v in updates.items():
-                if isinstance(k, str) and _is_safe_key(k):
-                    setattr(self, k, v)
+                if _is_safe_key(k): setattr(self, k, v)
             self.analyzed = True
+            
+            # 4. Invalidar cachés
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
+            # 5. Revertir ante error
             for k, v in original_state.items(): setattr(self, k, v)
+            self.grade = original_grade
             logging.error(f"Falla en _apply_updates, estado revertido: {e}")
             raise
 

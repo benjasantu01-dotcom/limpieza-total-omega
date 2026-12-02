@@ -531,3 +531,10 @@ FAILED evolve/tests/test_modules.py::test_suggest_keeper_on_empty_group_returns_
 - `2026-12-02T02:16:12` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: rendimiento): el archivo se encogió al 4% del original (posible pérdida de código)
 - `2026-12-02T02:16:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T02:16:12` Corrida terminada. Total usado hoy: 56.
+- `2026-12-02T02:24:50` Arrancando corrida. Quedan hoy ~244 peticiones objetivo.
+- `2026-12-02T02:25:17` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._should_process_file
+- `2026-12-02T02:25:43` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: _Validators._run_safety_checks
+- `2026-12-02T02:26:11` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: rendimiento).
+- `2026-12-02T02:26:37` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se mejoró `SystemContext.ingest` y `_apply_updates` para garantizar que la actualización del estado sea atómica ante fallos parciales, evitando que una entrada parcialmente malformada deje al objeto en un estado inconsistente o con tipos de datos mezclados.
+- `2026-12-02T02:26:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T02:26:37` Corrida terminada. Total usado hoy: 60.
