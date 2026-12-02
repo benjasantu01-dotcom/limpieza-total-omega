@@ -390,6 +390,7 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
             if st.st_file_attributes & (0x2 | 0x4): return False 
         if is_protected_path(resolved_str) or is_protected_path(str(file_path.parent)): return False
         if _Validators._is_reparse_point(str(file_path)): return False
+        # Validación de propiedad en sistemas POSIX para prevenir inyección de configuración
         if platform.system() != "Windows":
             if (st.st_mode & 0o022) != 0: return False 
             if st.st_uid != os.getuid(): return False

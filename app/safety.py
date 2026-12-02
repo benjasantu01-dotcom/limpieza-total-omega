@@ -1416,6 +1416,10 @@ def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional
             return PathValidationResult(False, UnsafePathError("Uso de alias 8.3 en zona crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
 
     if os.name == 'nt':
+        # Bloqueo explícito de paginación y dump
+        if p.name.lower() in _KERNEL_BLOCKED_FILES:
+             return PathValidationResult(False, UnsafePathError("Modificación de archivos de sistema crítico denegada.", SafetyValidationErrorCode.KERNEL_LOCKED_FILE, SafetyValidationCategory.ENVIRONMENT))
+
         attrs = _get_file_attrs(str(p))
         if attrs != INVALID_FILE_ATTRIBUTES:
              if bool(attrs & (Win32Attr.SPARSE_FILE | Win32Attr.COMPRESSED)):

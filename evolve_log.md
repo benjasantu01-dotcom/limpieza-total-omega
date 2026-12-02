@@ -581,3 +581,10 @@ FAILED evolve/tests/test_modules.py::test_suggest_keeper_on_empty_group_returns_
 - `2026-12-02T03:28:32` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `quarantine.py` reforzando la validación del estado del archivo en el sandbox durante la `purge_all`, asegurando que solo se eliminen los archivos que coincidan estrictamente con los metadatos del manifiesto para evitar condiciones de carrera o eliminación de archivos externos maliciosos colocados en el directorio de cuarentena.
 - `2026-12-02T03:28:32` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T03:28:32` Corrida terminada. Total usado hoy: 84.
+- `2026-12-02T03:36:07` Arrancando corrida. Quedan hoy ~216 peticiones objetivo.
+- `2026-12-02T03:36:31` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-02T03:37:30` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se implementa una validación explícita para archivos de paginación y volcado de memoria (como `pagefile.sys`) dentro de `_validate_high_level_constraints`, asegurando que no solo se dependa de la lista de bloqueo, sino que la validación sea activa ante cualquier intento de operación, reforzando la seguridad defensiva contra archivos críticos del SO.
+- `2026-12-02T03:38:17` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: seguridad defensiva).
+- `2026-12-02T03:38:32` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `_is_file_secure_to_read` para prevenir ataques de sustitución mediante la validación del propietario del archivo y la integridad de los permisos en sistemas tipo Unix, mitigando riesgos de inyección de configuración mediante archivos controlados por otros usuarios.
+- `2026-12-02T03:38:32` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T03:38:32` Corrida terminada. Total usado hoy: 88.
