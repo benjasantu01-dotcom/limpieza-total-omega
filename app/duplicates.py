@@ -123,10 +123,10 @@ def _safe_path_check(path: Path) -> bool:
     try:
         path_str = str(path)
         if "\0" in path_str: return False
-        if not path.exists(): return False
+        if not path.is_absolute(): return False
+        # Validar existencia solo si no es un symlink prohibido
+        if not path.exists() or path.is_symlink(): return False
         return (len(path_str) < MAX_PATH_LENGTH and 
-                path.is_absolute() and
-                not path.is_symlink() and
                 is_safe_to_modify(path) and 
                 not is_protected_path(path) and 
                 not is_junction(path))
@@ -175,8 +175,8 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     for raw_path in paths:
         if raw_path is None: continue
         try:
-            path_obj = Path(raw_path)
-            if _is_valid_candidate(path_obj) and path_obj.is_file() and not path_obj.is_symlink():
+            path_obj = Path(raw_path).resolve()
+            if _is_valid_candidate(path_obj) and path_obj.is_file():
                 st = path_obj.stat()
                 if st.st_size > 0 and not is_file_locked(path_obj):
                     groups_by_size[st.st_size].append(path_obj)
@@ -210,8 +210,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                     try:
                         if not entry.is_dir(follow_symlinks=False) and not entry.is_file(follow_symlinks=False):
                             continue
-                        p = Path(entry.path)
-                        if is_protected_path(p): continue
+                        p = Path(entry.path).resolve()
                         if not _safe_path_check(p): continue
                         if entry.is_dir(follow_symlinks=False):
                             queue.append((p, depth + 1))

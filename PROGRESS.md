@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Mejoras aceptadas: **192** (38.1% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 83
 - Sin cambios (nada sustancial que mejorar): 23
-- Sin respuesta de la IA (error o límite): 197
+- Sin respuesta de la IA (error o límite): 195
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 25 | 2 | 17 | 4 | 30 |
+| 2026-11-30 | 25 | 2 | 17 | 4 | 26 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 36 | 2 | 15 | 4 | 19 |
+| 2026-12-02 | 38 | 2 | 15 | 4 | 21 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **47**
 - robustez ante casos límite: **43**
-- seguridad defensiva: **30**
+- seguridad defensiva: **32**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
-- `healthscore.py`: **18**
+- `healthscore.py`: **19**
 - `assistant.py`: **17**
 - `safety.py`: **17**
 - `settings.py`: **17**
+- `duplicates.py`: **16**
 - `quarantine.py`: **16**
 - `branding.py`: **15**
-- `duplicates.py`: **15**
 - `startup.py`: **14**
 - `memory.py`: **14**
 - `scanner.py`: **12**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T03:17:14` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad del motor de cálculo implementando una capa de validación de identidad para el objeto `SystemMetrics` en `compute_score`, previniendo que una instancia malformada o de tipo erróneo pueda ser procesada, y se reemplazó el acceso directo por `safe_get` dentro del pipeline para asegurar el cumplimiento estricto de las reglas de seguridad defensiva.
+- `2026-12-02T03:17:00` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva mediante la validación estricta de rutas absolutas y la prevención de ataques de path traversal en la recolección de candidatos, asegurando que `Path.resolve()` se ejecute bajo un bloque de protección y verificando la integridad del sistema de archivos antes de cualquier operación de I/O.
 - `2026-12-02T03:06:34` **startup.py** (robustez ante casos límite): Se mejora la robustez ante rutas inexistentes o inaccesibles en `estimate_impact` y `summarize`, eliminando la dependencia de una lista de objetos completa para evitar excepciones si la entrada es `None` o una secuencia vacía, y garantizando la consistencia del conteo.
 - `2026-12-02T03:06:04` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_is_file_secure_to_read` añadiendo una verificación de tamaño mínimo de archivo y mejorando el manejo de errores en `os.stat` para prevenir bloqueos ante archivos inaccesibles o bloqueados por el sistema durante la carga.
 - `2026-12-02T02:57:35` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez de `_get_canonical_path` para prevenir ataques de "Path Traversal" y desbordamientos mediante la implementación de una validación estricta de rutas relativas y una limpieza de caracteres nulos (`\0`) más temprana, evitando excepciones inesperadas que podrían comprometer la estabilidad del escáner en sistemas con rutas complejas.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T02:26:37` **assistant.py** (robustez ante casos límite): Se mejoró `SystemContext.ingest` y `_apply_updates` para garantizar que la actualización del estado sea atómica ante fallos parciales, evitando que una entrada parcialmente malformada deje al objeto en un estado inconsistente o con tipos de datos mezclados.
 - `2026-12-02T02:07:46` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` mediante la pre-asignación del buffer de nombres y evitando llamadas redundantes a la API de Windows en cada iteración del bucle principal.
 - `2026-12-02T02:05:17` **healthscore.py** (rendimiento): Optimicé el rendimiento de `compute_score` eliminando cálculos redundantes mediante la pre-computación de una lista de `rules` y moviendo la lógica de validación de `quarantined_count` fuera del loop principal, reduciendo la complejidad de las comparaciones y llamadas a funciones en cada iteración del pipeline.
-- `2026-12-02T01:56:09` **diskreport.py** (rendimiento): Optimizé la performance del escaneo reemplazando las llamadas redundantes a `Path.resolve()` dentro de `walk_files` por un chequeo basado en el prefijo de cadena `root_str`, evitando así miles de llamadas costosas a `os.path.abspath` y al sistema de archivos durante el recorrido.
-- `2026-12-02T01:55:36` **branding.py** (rendimiento): Optimicé el renderizado de bandas decorativas eliminando la creación de objetos innecesarios y el cálculo redundante dentro del bucle de dibujo, reemplazando la suma iterativa con una pre-calculada y mejorando la eficiencia del caché en `_get_stripe_params`.

@@ -566,3 +566,10 @@ FAILED evolve/tests/test_modules.py::test_suggest_keeper_on_empty_group_returns_
 - `2026-12-02T03:07:31` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
 - `2026-12-02T03:07:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T03:07:31` Corrida terminada. Total usado hoy: 76.
+- `2026-12-02T03:15:43` Arrancando corrida. Quedan hoy ~224 peticiones objetivo.
+- `2026-12-02T03:16:10` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: seguridad defensiva).
+- `2026-12-02T03:16:36` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: seguridad defensiva).
+- `2026-12-02T03:17:00` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva mediante la validación estricta de rutas absolutas y la prevención de ataques de path traversal en la recolección de candidatos, asegurando que `Path.resolve()` se ejecute bajo un bloque de protección y verificando la integridad del sistema de archivos antes de cualquier operación de I/O.
+- `2026-12-02T03:17:14` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se reforzó la seguridad del motor de cálculo implementando una capa de validación de identidad para el objeto `SystemMetrics` en `compute_score`, previniendo que una instancia malformada o de tipo erróneo pueda ser procesada, y se reemplazó el acceso directo por `safe_get` dentro del pipeline para asegurar el cumplimiento estricto de las reglas de seguridad defensiva.
+- `2026-12-02T03:17:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T03:17:14` Corrida terminada. Total usado hoy: 80.
