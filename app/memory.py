@@ -134,7 +134,7 @@ TRIM_WARNING: Final[str] = (
 
 class MEMORYSTATUSEX(ctypes.Structure):
     """
-    Estructura Win32 GlobalMemoryStatusEx.
+    Estructura Win32 GlobalMemoryStatusEx para consultar el estado global del sistema.
     dwMemoryLoad: % de memoria ocupada.
     ullTotalPhys / ullAvailPhys: Memoria física total y disponible.
     """
@@ -152,8 +152,8 @@ class MEMORYSTATUSEX(ctypes.Structure):
 
 class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
     """
-    Estructura Win32 para contadores de memoria por proceso.
-    WorkingSetSize representa la RAM física asignada al proceso actualmente.
+    Estructura Win32 (PSAPI) para contadores de memoria por proceso.
+    WorkingSetSize representa la RAM física real asignada al proceso.
     """
     _fields_: List[Tuple[str, Any]] = [
         ("cb", wintypes.DWORD),

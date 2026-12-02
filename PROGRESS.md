@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **186** (36.9% de aceptación)
+- Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 78
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 209
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 98 | 4 | 41 | 10 | 107 |
-| 2026-12-02 | 88 | 6 | 37 | 11 | 102 |
+| 2026-12-01 | 97 | 4 | 40 | 10 | 105 |
+| 2026-12-02 | 90 | 6 | 38 | 11 | 103 |
 
 ## Mejoras aceptadas por enfoque
 
+- legibilidad y documentación: **46**
 - manejo de errores y validación de entradas: **45**
-- legibilidad y documentación: **44**
 - robustez ante casos límite: **42**
 - seguridad defensiva: **37**
-- rendimiento: **18**
+- rendimiento: **17**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
-- `settings.py`: **18**
+- `healthscore.py`: **18**
 - `quarantine.py`: **17**
 - `safety.py`: **17**
-- `healthscore.py`: **17**
+- `settings.py`: **17**
 - `assistant.py`: **15**
 - `organizer.py`: **15**
+- `memory.py`: **15**
 - `duplicates.py`: **14**
-- `memory.py`: **14**
 - `startup.py`: **13**
 - `scanner.py`: **12**
 - `branding.py`: **12**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T10:26:44` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación interna mediante docstrings detallados que explican el propósito de las estructuras de datos y el flujo de los procesos de bajo nivel, además de añadir type hints explícitos en funciones clave para facilitar la mantenibilidad y claridad del código.
+- `2026-12-02T10:25:00` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante docstrings explicativos y se ha refactorizado la lógica de `PIPELINE_DEFINITIONS` para que sea más legible, permitiendo que el mantenimiento de reglas sea más claro sin alterar el comportamiento.
 - `2026-12-02T10:18:01` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints detallados, la mejora en la claridad de los docstrings (especificando comportamientos ante errores y excepciones) y la clarificación de las responsabilidades en las funciones de hasheo.
 - `2026-12-02T10:17:38` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `walk_files` y `_collect_summary_data`, clarificando mediante comentarios el propósito de la lógica de exclusión y la gestión del heap, además de añadir type hints faltantes en el acumulador global para asegurar la consistencia del tipo en las estructuras de datos.
 - `2026-12-02T10:14:54` **branding.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `branding.py` mediante la adición de docstrings técnicos detallados en los métodos de renderizado y la organización semántica de las estructuras de datos, facilitando el trabajo de futuros colaboradores.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T09:36:22` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `largest_folders` añadiendo chequeos de `None` y excepciones específicas en el manejo de rutas relativas, evitando potenciales `AttributeError` o `ValueError` si las rutas no son válidas durante la iteración del disco.
 - `2026-12-02T09:36:00` **browser.py** (manejo de errores y validación de entradas): Mejoré el manejo de errores en `DirectoryScanner._handle_directory` y `_handle_file` para evitar el uso de `hasattr(entry, 'path')`, sustituyéndolo por un manejo de excepciones explícito más robusto ante fallos de acceso al sistema de archivos durante la iteración.
 - `2026-12-02T08:13:39` **settings.py** (seguridad defensiva): Se reforzó la seguridad de `perform_atomic_write` añadiendo un chequeo explícito de `is_protected_path` sobre el directorio padre inmediato antes de realizar cualquier operación de escritura, previniendo así intentos de escritura en carpetas críticas incluso si el archivo destino parece válido.
-- `2026-12-02T08:04:10` **safety.py** (seguridad defensiva): Se implementó un chequeo preventivo de puntos de reparseo (reparse points) mediante la comparación estricta de las rutas físicas obtenidas por `GetFinalPathNameByHandleW` antes de cualquier operación de modificación, fortaleciendo la defensa contra el "path traversal" a través de uniones de directorios.
-- `2026-12-02T08:02:50` **quarantine.py** (seguridad defensiva): Se ha añadido un chequeo de integridad en `quarantine_file` que verifica que la ruta de origen no se resuelva hacia una ruta protegida mediante `is_protected_path` después de haber sido canonizada, cerrando un potencial hueco de seguridad por manipulación de rutas relativas o symlinks que evadieran los chequeos previos durante el aislamiento.

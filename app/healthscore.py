@@ -273,6 +273,7 @@ def _adapt_junk(m: SystemMetrics) -> NormalizedRatio: return score_junk(m.safe_g
 def _adapt_duplicates(m: SystemMetrics) -> NormalizedRatio: return score_duplicates(m.safe_get('duplicate_mb'))
 def _adapt_startup(m: SystemMetrics) -> NormalizedRatio: return score_startup(m.safe_get('startup_count'))
 
+# Pipeline central para orquestar la evaluación
 PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("seguridad", 30, _adapt_security, (RecommendationRule("seguridad", WARN_THRESHOLD_HIGH, _msg_security, _check_high),), "Seguridad  "),
     PipelineEntry("disco", 20, _adapt_disk, (RecommendationRule("disco", WARN_THRESHOLD_LOW, _msg_disk, _check_low),), "Disco      "),
