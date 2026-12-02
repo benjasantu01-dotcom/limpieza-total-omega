@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **183** (36.3% de aceptación)
+- Mejoras aceptadas: **185** (36.7% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 204
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 28 | 2 | 19 | 4 | 41 |
+| 2026-11-30 | 27 | 2 | 18 | 4 | 39 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 26 | 2 | 12 | 3 | 17 |
+| 2026-12-02 | 29 | 2 | 13 | 3 | 17 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **47**
-- seguridad defensiva: **33**
-- robustez ante casos límite: **33**
+- robustez ante casos límite: **36**
+- seguridad defensiva: **32**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **19**
-- `quarantine.py`: **17**
+- `diskreport.py`: **20**
 - `safety.py`: **17**
 - `settings.py`: **17**
 - `assistant.py`: **17**
 - `healthscore.py`: **17**
-- `branding.py`: **14**
-- `duplicates.py`: **14**
+- `quarantine.py`: **16**
+- `branding.py`: **15**
+- `duplicates.py`: **15**
 - `startup.py`: **13**
 - `memory.py`: **13**
 - `scanner.py`: **11**
@@ -46,6 +46,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T02:36:35` **duplicates.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_safe_path_check` para prevenir el procesamiento de rutas con caracteres nulos (`\0`), una técnica común de evasión en Windows que puede causar comportamientos inesperados en las APIs de C subyacentes, y se robusteció la lógica de `is_file_locked` para manejar archivos vacíos o de tamaño cero sin disparar excepciones innecesarias.
+- `2026-12-02T02:36:27` **diskreport.py** (robustez ante casos límite): Se mejora la resiliencia ante errores de sistema de archivos al añadir una gestión explícita de `OSError` y `PermissionError` en el acceso a metadatos dentro de `_safe_stat`, evitando que fallos de lectura en archivos bloqueados o protegidos interrumpan el flujo de las funciones de reporte.
+- `2026-12-02T02:35:36` **branding.py** (robustez ante casos límite): Se introdujo una validación robusta y segura en `save_logo_svg` para prevenir condiciones de carrera y errores de escritura mediante el uso de `target.parent.exists()` protegido y la verificación explícita de `is_safe_to_modify` antes de cualquier operación de I/O, siguiendo el patrón de diseño defensivo requerido.
 - `2026-12-02T02:26:37` **assistant.py** (robustez ante casos límite): Se mejoró `SystemContext.ingest` y `_apply_updates` para garantizar que la actualización del estado sea atómica ante fallos parciales, evitando que una entrada parcialmente malformada deje al objeto en un estado inconsistente o con tipos de datos mezclados.
 - `2026-12-02T02:07:46` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` mediante la pre-asignación del buffer de nombres y evitando llamadas redundantes a la API de Windows en cada iteración del bucle principal.
 - `2026-12-02T02:05:17` **healthscore.py** (rendimiento): Optimicé el rendimiento de `compute_score` eliminando cálculos redundantes mediante la pre-computación de una lista de `rules` y moviendo la lógica de validación de `quarantined_count` fuera del loop principal, reduciendo la complejidad de las comparaciones y llamadas a funciones en cada iteración del pipeline.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T01:35:24` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_write_temp_to_final` para delegar la lógica de gestión de errores y limpieza de recursos, y añadí docstrings específicos que explican la intención tras las operaciones críticas de I/O y atomicidad.
 - `2026-12-02T01:34:42` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo Docstrings detallados con el "porqué" de las validaciones en `_is_safe_for_disk_op` y `_can_move_file`, y se han extraído las constantes de validación de `_is_safe_for_disk_op` para reflejar mejor su propósito de seguridad técnica, cumpliendo con el enfoque de legibilidad.
 - `2026-12-02T01:34:16` **memory.py** (legibilidad y documentación): Se mejora la legibilidad y mantenibilidad de `memory.py` documentando los umbrales de seguridad, añadiendo type hints faltantes en estructuras de datos complejas y clarificando mediante docstrings el propósito de las constantes críticas para evitar la ambigüedad en el manejo de memoria.
-- `2026-12-02T01:25:54` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica mediante docstrings explicativos en `SystemMetrics` y `PipelineEntry`, y refiné los tipos de retorno en las funciones del `Pipeline` para clarificar la distinción entre métricas crudas y ratios normalizados, facilitando el mantenimiento y la comprensión de la lógica de evaluación.
-- `2026-12-02T01:25:27` **duplicates.py** (legibilidad y documentación): Documenté con docstrings explicativos la estrategia de cascada en el procesamiento de duplicados y añadí type hints a funciones internas para mejorar la claridad del flujo de datos sin alterar la lógica.
-- `2026-12-02T01:24:50` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo docstrings descriptivos a los métodos de las clases `ExtStats`, `FolderMetrics` y `SummaryData`, asegurando que las responsabilidades de cada componente sean claras para futuros mantenedores.

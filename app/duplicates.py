@@ -82,6 +82,7 @@ def is_file_locked(path: Path) -> bool:
     """Determina si un archivo está bloqueado intentando una apertura exclusiva de lectura."""
     try:
         if not path.exists(): return True
+        if path.stat().st_size == 0: return False
         with open(path, 'rb') as f:
             f.seek(0, os.SEEK_END)
             return False
@@ -116,12 +117,13 @@ class DuplicateGroup:
 def _safe_path_check(path: Path) -> bool:
     """
     Valida la integridad de la ruta: longitud, permisos de escritura, 
-    protección del sistema, ausencia de symlinks/junctions fuera de origen.
+    protección del sistema, ausencia de symlinks/junctions y caracteres maliciosos.
     """
     if not isinstance(path, Path): return False
     try:
-        if not path.exists(): return False
         path_str = str(path)
+        if "\0" in path_str: return False
+        if not path.exists(): return False
         return (len(path_str) < MAX_PATH_LENGTH and 
                 path.is_absolute() and
                 not path.is_symlink() and
