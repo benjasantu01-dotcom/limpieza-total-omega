@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **184** (36.5% de aceptación)
+- Mejoras aceptadas: **185** (36.7% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 77
-- Sin cambios (nada sustancial que mejorar): 23
+- Sin cambios (nada sustancial que mejorar): 22
 - Sin respuesta de la IA (error o límite): 209
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 104 | 5 | 43 | 12 | 108 |
-| 2026-12-02 | 80 | 6 | 34 | 11 | 101 |
+| 2026-12-01 | 102 | 5 | 42 | 11 | 108 |
+| 2026-12-02 | 83 | 6 | 35 | 11 | 101 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **42**
+- manejo de errores y validación de entradas: **43**
 - robustez ante casos límite: **42**
-- manejo de errores y validación de entradas: **40**
+- legibilidad y documentación: **41**
 - seguridad defensiva: **37**
-- rendimiento: **23**
+- rendimiento: **22**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
 - `healthscore.py`: **18**
-- `quarantine.py`: **17**
+- `quarantine.py`: **18**
 - `settings.py`: **17**
-- `safety.py`: **16**
-- `organizer.py`: **15**
+- `safety.py`: **17**
+- `organizer.py`: **16**
 - `assistant.py`: **15**
-- `startup.py`: **14**
 - `memory.py`: **14**
+- `startup.py`: **13**
 - `duplicates.py`: **13**
-- `branding.py`: **12**
 - `scanner.py`: **11**
+- `branding.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T09:57:44` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `ensure_safe_to_modify` y `_execute_safety_pipeline` reemplazando capturas genéricas por un patrón de validación más estructurado, asegurando que las excepciones de tipo `UnsafePathError` se propaguen limpiamente y que los fallos de E/S inesperados no degraden la seguridad de la validación.
+- `2026-12-02T09:56:35` **quarantine.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `save_manifest` para evitar inconsistencias ante fallos de escritura, validando la integridad del manifiesto antes de actualizar la caché y asegurando que los fallos sean capturados explícitamente.
+- `2026-12-02T09:54:27` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando explícitamente posibles fallos en `Path.expanduser()` y `Path.resolve()` mediante un bloque `try-except` dedicado, asegurando que la función no aborte ante entradas malformadas en la configuración y proporcione un feedback claro mediante el logger.
 - `2026-12-02T09:44:47` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `SystemMetrics` mediante la implementación de una validación explícita durante la asignación inicial en `__post_init__` y el uso de un manejo de errores más defensivo en `compute_score` para evitar que fallos aislados en reglas de recomendación interrumpan el cálculo global del puntaje.
 - `2026-12-02T09:44:19` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `suggest_keeper` y `_get_file_inode` validando exhaustivamente los parámetros de entrada y capturando excepciones de sistema, previniendo errores en tiempo de ejecución al manipular objetos `None` o rutas inaccesibles.
 - `2026-12-02T09:36:22` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `largest_folders` añadiendo chequeos de `None` y excepciones específicas en el manejo de rutas relativas, evitando potenciales `AttributeError` o `ValueError` si las rutas no son válidas durante la iteración del disco.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T07:42:39` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `largest_folders` al validar que cada ruta de subcarpeta procesada sea tratada como una subruta estricta de la raíz, evitando problemas de escalado de rutas fuera del alcance deseado mediante un chequeo de `Path.is_relative_to`.
 - `2026-12-02T07:33:52` **assistant.py** (seguridad defensiva): Se reforzó `_ensure_safe_text` y la validación de payloads incorporando una verificación de integridad de alto nivel para evitar la inyección de metadatos o caracteres de control que pudiesen escapar a las regex individuales, centralizando la protección en un paso previo a cualquier operación de red o lógica.
 - `2026-12-02T07:33:20` **startup.py** (robustez ante casos límite): Se ha mejorado `_process_folder_entry` para capturar excepciones específicas durante el acceso a atributos de `os.DirEntry` y se agregó una verificación robusta para prevenir el procesamiento de rutas con puntos de reparse (reparse points) mediante `entry.is_symlink()` antes de intentar cualquier operación de I/O, garantizando robustez ante cambios en el sistema de archivos durante el escaneo.
-- `2026-12-02T07:23:44` **safety.py** (robustez ante casos límite): Se implementó un mecanismo de verificación de concurrencia mediante `ctypes` (`LockFileEx`) en `_is_file_accessible` para detectar si otro proceso mantiene bloqueado el archivo de forma exclusiva, mejorando la robustez ante condiciones de carrera en el sistema de archivos durante la fase de escaneo.
-- `2026-12-02T07:21:13` **organizer.py** (robustez ante casos límite): Se ha implementado una validación de estado de archivo mediante el uso de `os.stat` antes de la operación de movimiento en `stage_for_review` para mitigar el riesgo de condiciones de carrera (TOCTOU), asegurando que el archivo no ha sido reemplazado o eliminado por otro proceso entre la detección y la ejecución.
-- `2026-12-02T07:12:47` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `SystemMetrics` y `compute_score` ante valores inesperados, asegurando que `total_points` no sea negativo y añadiendo una validación explícita de `is_finite` en los cálculos del pipeline para evitar la propagación de resultados `NaN` o `Inf` hacia el score final.

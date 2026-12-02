@@ -645,14 +645,20 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
     base_path: Path = quarantine_dir(base)
     if not is_safe_to_modify(base_path): raise UnsafePathError("Directorio inseguro.")
     target_path: Path = _manifest_path(base_path)
-    serializable = [item.to_dict() for item in items if isinstance(item, QuarantineItem)]
+    
+    try:
+        # Serializar y validar integridad antes de escribir
+        serializable = [item.to_dict() for item in items if isinstance(item, QuarantineItem)]
+        json_data = json.dumps(serializable, indent=2, ensure_ascii=False).encode('utf-8')
+    except (TypeError, ValueError) as e:
+        raise RuntimeError(f"Fallo en serialización del manifiesto: {e}")
     
     temp_fd, temp_name = tempfile.mkstemp(dir=base_path, text=False)
     try:
         with os.fdopen(temp_fd, 'wb') as f:
             if hasattr(fcntl, 'flock'):
                 fcntl.flock(f.fileno(), fcntl.LOCK_EX)
-            f.write(json.dumps(serializable, indent=2, ensure_ascii=False).encode('utf-8'))
+            f.write(json_data)
             f.flush()
             os.fsync(f.fileno())
         os.replace(temp_name, target_path)

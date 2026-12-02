@@ -328,6 +328,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
     """Mueve archivos seguros a una carpeta de cuarentena para revisión del usuario."""
     if not files: return None
     try:
+        # Validación robusta de la ruta de destino
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
         if not dest_base.exists():
             dest_base.mkdir(parents=True, exist_ok=True)

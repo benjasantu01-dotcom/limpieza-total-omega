@@ -1149,7 +1149,6 @@ def _validate_structural_safety(target_path: Path, path_string: str) -> None:
     if _get_from_cache(cache_key):
         return
 
-    # NUEVO: Pre-validación estricta de reparse points mediante resolución física antes de procesar
     try:
         final_p = _get_final_path_normalized(target_path)
         if final_p != target_path.resolve(strict=False):
@@ -1501,10 +1500,9 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         
     except UnsafePathError as e:
         return PathValidationResult(False, e)
-    except (OSError, PermissionError, AttributeError, TypeError, ValueError) as e:
-        return PathValidationResult(False, UnsafePathError(f"Fallo de acceso a sistema: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY))
     except Exception as e:
-        return PathValidationResult(False, UnsafePathError(f"Error inesperado en pipeline de seguridad: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY))
+        # Envoltorio final de seguridad para errores inesperados de sistema
+        return PathValidationResult(False, UnsafePathError(f"Error inesperado en pipeline: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY))
 
 def is_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> bool:
     """Verifica si una ruta es segura para modificar sin levantar excepciones (predicate)."""

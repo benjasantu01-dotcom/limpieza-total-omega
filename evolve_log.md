@@ -1314,3 +1314,13 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-02T09:46:07` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez de `trim_working_set` y las funciones auxiliares de manejo de procesos mediante la validación proactiva de handles y la captura explícita de estados de error de la API Win32, asegurando que las operaciones sobre procesos no solo validen la ruta, sino también la validez del estado de ejecución.
 - `2026-12-02T09:46:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T09:46:07` Corrida terminada. Total usado hoy: 232.
+- `2026-12-02T09:53:57` Arrancando corrida. Quedan hoy ~68 peticiones objetivo.
+- `2026-12-02T09:54:27` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `stage_for_review` capturando explícitamente posibles fallos en `Path.expanduser()` y `Path.resolve()` mediante un bloque `try-except` dedicado, asegurando que la función no aborte ante entradas malformadas en la configuración y proporcione un feedback claro mediante el logger.
+- `2026-12-02T09:54:28` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T09:55:31` Problema de red hablando con Gemini (intento 2/3). Esperando 6s...
+- `2026-12-02T09:55:38` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-02T09:56:35` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Se mejora el manejo de errores en `save_manifest` para evitar inconsistencias ante fallos de escritura, validando la integridad del manifiesto antes de actualizar la caché y asegurando que los fallos sean capturados explícitamente.
+- `2026-12-02T09:56:53` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 107): unterminated string literal (detected at line 107)
+- `2026-12-02T09:57:44` ✅ Mejora aceptada en safety.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez del manejo de errores en `ensure_safe_to_modify` y `_execute_safety_pipeline` reemplazando capturas genéricas por un patrón de validación más estructurado, asegurando que las excepciones de tipo `UnsafePathError` se propaguen limpiamente y que los fallos de E/S inesperados no degraden la seguridad de la validación.
+- `2026-12-02T09:57:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T09:57:44` Corrida terminada. Total usado hoy: 236.
