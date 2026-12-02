@@ -366,31 +366,29 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
     metric_breakdown: Dict[str, int] = {}
-    total_points = 0
+    total_points = 0.0
     recommendations: List[str] = []
     
     for entry in PIPELINE_DEFINITIONS:
         try:
-            ratio: NormalizedRatio = entry.scorer(metrics)
-            contrib: int = int(ratio * entry.weight)
-            metric_breakdown[entry.area] = contrib
+            ratio = entry.scorer(metrics)
+            if not _is_finite_numeric(ratio): continue
+            
+            contrib = float(ratio * entry.weight)
+            metric_breakdown[entry.area] = int(contrib)
             total_points += contrib
             
-            if _is_finite_numeric(ratio):
-                for rule in entry.rules:
-                    try:
-                        if rule.is_triggered(metrics, ratio):
-                            if (msg := rule.msg_factory(metrics)): 
-                                recommendations.append(msg)
-                    except Exception:
-                        continue
+            for rule in entry.rules:
+                if rule.is_triggered(metrics, ratio):
+                    if (msg := rule.msg_factory(metrics)): 
+                        recommendations.append(msg)
         except Exception:
             continue
     
     if metrics.safe_get("quarantined_count") > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
-    safe_total = float(_TOTAL_POSSIBLE_POINTS) if _TOTAL_POSSIBLE_POINTS > 0 else 1.0
+    safe_total = float(_TOTAL_POSSIBLE_POINTS) if _TOTAL_POSSIBLE_POINTS > 1e-6 else 1.0
     final_score = int(_clamp((total_points * 100.0) / safe_total, 0.0, 100.0))
             
     return HealthResult(

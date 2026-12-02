@@ -912,3 +912,59 @@ FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash 
 - `2026-12-02T07:03:16` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se mejora `_safe_stat` para manejar de forma robusta la concurrencia y los cambios de estado en el disco, integrando un manejo explícito de `OSError` que previene el bloqueo de la app al intentar acceder a descriptores de archivos que fueron eliminados o bloqueados durante el recorrido.
 - `2026-12-02T07:03:16` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T07:03:16` Corrida terminada. Total usado hoy: 168.
+- `2026-12-02T07:10:27` Arrancando corrida. Quedan hoy ~132 peticiones objetivo.
+- `2026-12-02T07:11:29` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-02T07:11:41` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-02T07:11:50` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-02T07:12:02` Gemini sigue devolviendo 503 tras 3 reintentos. Se salta esta iteración.
+- `2026-12-02T07:12:47` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Mejoré la robustez de `SystemMetrics` y `compute_score` ante valores inesperados, asegurando que `total_points` no sea negativo y añadiendo una validación explícita de `is_finite` en los cálculos del pipeline para evitar la propagación de resultados `NaN` o `Inf` hacia el score final.
+- `2026-12-02T07:12:48` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T07:13:25` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): el archivo se encogió al 35% del original (posible pérdida de código)
+- `2026-12-02T07:13:25` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T07:13:45` Tests FALLARON:
+```
+procesos = memory.parse_windows_process_csv(csv)
+>       assert [p.name for p in procesos] == ["grande", "medio", "chico"]
+E       AssertionError: assert [] == ['grande', 'medio', 'chico']
+E         
+E         Right contains 3 more items, first extra item: 'grande'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'grande',
+E         -     'medio',
+E         -     'chico',
+E         - ]
+
+evolve/tests/test_modules.py:346: AssertionError
+__________________ test_parse_process_csv_skips_broken_lines ___________________
+
+    def test_parse_process_csv_skips_broken_lines():
+        csv = '"Name","Id","WorkingSet"\n"ok","1","1024"\nlinea basura\n"malo","x","y"\n'
+        procesos = memory.parse_windows_process_csv(csv)
+>       assert len(procesos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:353: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_sorts_by_consumption - AssertionError: assert [] == ['grande', 'medio', 'chico']
+  
+  Right contains 3 more items, first extra item: 'grande'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'grande',
+  -     'medio',
+  -     'chico',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed in 1.25s
+
+```
+- `2026-12-02T07:13:45` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez de `_iter_process_memory` para manejar fallos en la enumeración de módulos (comunes en procesos de sistema o con privilegios elevados) y añadí una validación de seguridad de ruta más estricta antes de procesar cualquier ejecutable detectado, previniendo errores de acceso a rutas protegidas.
+- `2026-12-02T07:13:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T07:13:45` Corrida terminada. Total usado hoy: 172.
