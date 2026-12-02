@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **188** (37.3% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 83
 - Sin cambios (nada sustancial que mejorar): 23
-- Sin respuesta de la IA (error o límite): 199
+- Sin respuesta de la IA (error o límite): 197
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 25 | 2 | 17 | 4 | 34 |
+| 2026-11-30 | 25 | 2 | 17 | 4 | 30 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 34 | 2 | 15 | 4 | 17 |
+| 2026-12-02 | 36 | 2 | 15 | 4 | 19 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **47**
-- robustez ante casos límite: **41**
+- robustez ante casos límite: **43**
 - seguridad defensiva: **30**
 - rendimiento: **23**
 
@@ -34,18 +34,20 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **18**
 - `assistant.py`: **17**
 - `safety.py`: **17**
+- `settings.py`: **17**
 - `quarantine.py`: **16**
-- `settings.py`: **16**
 - `branding.py`: **15**
 - `duplicates.py`: **15**
+- `startup.py`: **14**
 - `memory.py`: **14**
-- `startup.py`: **13**
 - `scanner.py`: **12**
 - `organizer.py`: **12**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T03:06:34` **startup.py** (robustez ante casos límite): Se mejora la robustez ante rutas inexistentes o inaccesibles en `estimate_impact` y `summarize`, eliminando la dependencia de una lista de objetos completa para evitar excepciones si la entrada es `None` o una secuencia vacía, y garantizando la consistencia del conteo.
+- `2026-12-02T03:06:04` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_is_file_secure_to_read` añadiendo una verificación de tamaño mínimo de archivo y mejorando el manejo de errores en `os.stat` para prevenir bloqueos ante archivos inaccesibles o bloqueados por el sistema durante la carga.
 - `2026-12-02T02:57:35` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez de `_get_canonical_path` para prevenir ataques de "Path Traversal" y desbordamientos mediante la implementación de una validación estricta de rutas relativas y una limpieza de caracteres nulos (`\0`) más temprana, evitando excepciones inesperadas que podrían comprometer la estabilidad del escáner en sistemas con rutas complejas.
 - `2026-12-02T02:57:23` **safety.py** (robustez ante casos límite): Se implementó un mecanismo de verificación de "paths cortos" (`ShortPath` o nombres 8.3) en `_validate_high_level_constraints` para evitar ataques de ofuscación donde una ruta de sistema es alcanzada a través de su alias 8.3 (ej. `C:\PROGRA~1`), los cuales son omitidos por validaciones de `Path.parts` estándar.
 - `2026-12-02T02:47:23` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` añadiendo una comprobación explícita de `is_protected_path` sobre el directorio de destino final, garantizando que ninguna operación de movimiento pueda ser redirigida hacia una ruta protegida tras la resolución de enlaces simbólicos.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T02:05:17` **healthscore.py** (rendimiento): Optimicé el rendimiento de `compute_score` eliminando cálculos redundantes mediante la pre-computación de una lista de `rules` y moviendo la lógica de validación de `quarantined_count` fuera del loop principal, reduciendo la complejidad de las comparaciones y llamadas a funciones en cada iteración del pipeline.
 - `2026-12-02T01:56:09` **diskreport.py** (rendimiento): Optimizé la performance del escaneo reemplazando las llamadas redundantes a `Path.resolve()` dentro de `walk_files` por un chequeo basado en el prefijo de cadena `root_str`, evitando así miles de llamadas costosas a `os.path.abspath` y al sistema de archivos durante el recorrido.
 - `2026-12-02T01:55:36` **branding.py** (rendimiento): Optimicé el renderizado de bandas decorativas eliminando la creación de objetos innecesarios y el cálculo redundante dentro del bucle de dibujo, reemplazando la suma iterativa con una pre-calculada y mejorando la eficiencia del caché en `_get_stripe_params`.
-- `2026-12-02T01:54:58` **assistant.py** (rendimiento): Se optimizó el acceso a los datos de métricas eliminando el uso de `getattr` en bucles internos y mejorando la eficiencia de las validaciones de claves mediante la eliminación de llamadas redundantes a `is_protected_path` dentro de los métodos de ingestión, utilizando el conjunto pre-calculado `_VALID_METRIC_KEYS`.
-- `2026-12-02T01:46:31` **startup.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `startup.py` reemplazando los nombres de constantes de caché genéricas (ej. `_EXISTS_CACHE`) por nombres semánticamente descriptivos que reflejan su propósito específico dentro del ciclo de vida del objeto o el proceso de validación.

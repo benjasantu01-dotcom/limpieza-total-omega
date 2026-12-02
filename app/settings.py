@@ -382,7 +382,9 @@ def validate(raw_values: Any) -> AppSettings:
 
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     try:
+        # Validación estricta: debe ser archivo regular y no estar en uso por hardlinks
         if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1: return False
+        # Tamaño debe ser coherente (mínimo de bytes para un JSON válido y máximo de seguridad)
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
             if st.st_file_attributes & (0x2 | 0x4): return False 
@@ -411,7 +413,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
             with open(file_path, "rb") as f:
-                # Verificación de identidad mediante fstat
+                # Verificación de identidad mediante fstat para evitar condiciones de carrera
                 st_f = os.fstat(f.fileno())
                 if st_f.st_ino != st_initial.st_ino or st_f.st_dev != st_initial.st_dev: return None
                 

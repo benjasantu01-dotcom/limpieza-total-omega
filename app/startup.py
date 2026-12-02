@@ -616,7 +616,10 @@ def list_startup_entries() -> StartupEntries:
 
 def estimate_impact(entries: Iterable[StartupEntry]) -> str:
     """Clasifica el impacto en el arranque basado en la cantidad de entradas."""
-    count: int = len(entries) if isinstance(entries, list) else sum(1 for _ in entries)
+    try:
+        count: int = sum(1 for _ in entries) if entries is not None else 0
+    except (TypeError, AttributeError):
+        count = 0
     if count <= 5: return "ok"
     if count <= 10: return "info"
     if count <= 18: return "warning"

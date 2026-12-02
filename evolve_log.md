@@ -559,3 +559,10 @@ FAILED evolve/tests/test_modules.py::test_suggest_keeper_on_empty_group_returns_
 - `2026-12-02T02:57:35` ✅ Mejora aceptada en scanner.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `_get_canonical_path` para prevenir ataques de "Path Traversal" y desbordamientos mediante la implementación de una validación estricta de rutas relativas y una limpieza de caracteres nulos (`\0`) más temprana, evitando excepciones inesperadas que podrían comprometer la estabilidad del escáner en sistemas con rutas complejas.
 - `2026-12-02T02:57:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T02:57:35` Corrida terminada. Total usado hoy: 72.
+- `2026-12-02T03:05:32` Arrancando corrida. Quedan hoy ~228 peticiones objetivo.
+- `2026-12-02T03:06:04` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Mejoré la robustez de `_is_file_secure_to_read` añadiendo una verificación de tamaño mínimo de archivo y mejorando el manejo de errores en `os.stat` para prevenir bloqueos ante archivos inaccesibles o bloqueados por el sistema durante la carga.
+- `2026-12-02T03:06:34` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Se mejora la robustez ante rutas inexistentes o inaccesibles en `estimate_impact` y `summarize`, eliminando la dependencia de una lista de objetos completa para evitar excepciones si la entrada es `None` o una secuencia vacía, y garantizando la consistencia del conteo.
+- `2026-12-02T03:07:15` Gemini no devolvió un bloque de archivo válido para assistant.py (enfoque: seguridad defensiva).
+- `2026-12-02T03:07:31` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-02T03:07:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T03:07:31` Corrida terminada. Total usado hoy: 76.
