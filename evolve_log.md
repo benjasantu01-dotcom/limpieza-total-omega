@@ -826,3 +826,10 @@ FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash 
 - `2026-12-02T05:09:40` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `suggest_keeper` y `_collect_candidates` agregando validaciones de entrada (`None`/vacío) y capturas de excepciones más específicas para evitar interrupciones en el flujo de análisis ante archivos inaccesibles.
 - `2026-12-02T05:09:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T05:09:40` Corrida terminada. Total usado hoy: 124.
+- `2026-12-02T05:18:06` Arrancando corrida. Quedan hoy ~176 peticiones objetivo.
+- `2026-12-02T05:18:34` Gemini no devolvió un bloque de archivo válido para healthscore.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-02T05:19:42` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-02T05:20:11` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré `_get_process_handle` para verificar explícitamente el resultado de `OpenProcess` contra `INVALID_HANDLE_VALUE` (comportamiento estándar de Win32), asegurando un manejo de errores robusto al interactuar con el sistema de procesos.
+- `2026-12-02T05:20:22` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `stage_for_review` al capturar excepciones específicas durante la iteración y validación, asegurando que un fallo al procesar un archivo individual no impida la continuación del resto de la lista, manteniendo el estado consistente.
+- `2026-12-02T05:20:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T05:20:22` Corrida terminada. Total usado hoy: 128.

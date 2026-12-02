@@ -337,10 +337,12 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             
         for junk_file in files:
             if not isinstance(junk_file, JunkFile): continue
-            if junk_file.path.parent.resolve(strict=False) == dest_base: continue
-            if not _is_safe_for_disk_op(junk_file, dest_base): continue
             
             try:
+                # Validaciones previas al movimiento
+                if junk_file.path.parent.resolve(strict=False) == dest_base: continue
+                if not _is_safe_for_disk_op(junk_file, dest_base): continue
+                
                 target = _can_move_file(junk_file, dest_base)
                 if target and target.parent == dest_base: 
                     ensure_safe_to_modify(junk_file.path)
@@ -348,7 +350,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                     if not target.exists():
                         raise OSError(f"Falló la confirmación de escritura: {target}")
             except (OSError, PermissionError, ValueError, FileNotFoundError) as e:
-                logger.error(f"Error procesando {junk_file.path}: {e}")
+                logger.error(f"Error procesando archivo {junk_file.path.name}: {e}")
                 continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError) as e:

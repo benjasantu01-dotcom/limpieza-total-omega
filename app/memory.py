@@ -368,7 +368,7 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
         return None
     
     handle_ptr = WindowsAPI.kernel32.OpenProcess(access_mask, False, pid)
-    if not handle_ptr:
+    if not handle_ptr or handle_ptr == INVALID_HANDLE_VALUE:
         return None
     
     handle = wintypes.HANDLE(handle_ptr)

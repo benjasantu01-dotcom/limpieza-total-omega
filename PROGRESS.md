@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **183** (36.3% de aceptación)
-- Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 78
+- Mejoras aceptadas: **184** (36.5% de aceptación)
+- Rechazadas por tests: 11
+- Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 24
-- Sin respuesta de la IA (error o límite): 207
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 10 | 2 | 10 | 3 | 5 |
+| 2026-11-30 | 9 | 1 | 8 | 3 | 5 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 44 | 3 | 17 | 6 | 54 |
+| 2026-12-02 | 46 | 3 | 18 | 6 | 55 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **43**
-- legibilidad y documentación: **42**
-- manejo de errores y validación de entradas: **39**
+- manejo de errores y validación de entradas: **41**
+- legibilidad y documentación: **41**
 - seguridad defensiva: **36**
 - rendimiento: **23**
 
@@ -34,18 +34,20 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **18**
 - `safety.py`: **17**
 - `settings.py`: **17**
+- `memory.py`: **15**
 - `duplicates.py`: **15**
 - `assistant.py`: **15**
 - `quarantine.py`: **15**
 - `branding.py`: **14**
-- `memory.py`: **14**
 - `startup.py`: **13**
-- `organizer.py`: **12**
-- `scanner.py`: **11**
+- `organizer.py`: **13**
+- `scanner.py`: **10**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T05:20:22` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` al capturar excepciones específicas durante la iteración y validación, asegurando que un fallo al procesar un archivo individual no impida la continuación del resto de la lista, manteniendo el estado consistente.
+- `2026-12-02T05:20:11` **memory.py** (manejo de errores y validación de entradas): Mejoré `_get_process_handle` para verificar explícitamente el resultado de `OpenProcess` contra `INVALID_HANDLE_VALUE` (comportamiento estándar de Win32), asegurando un manejo de errores robusto al interactuar con el sistema de procesos.
 - `2026-12-02T05:09:40` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez de `suggest_keeper` y `_collect_candidates` agregando validaciones de entrada (`None`/vacío) y capturas de excepciones más específicas para evitar interrupciones en el flujo de análisis ante archivos inaccesibles.
 - `2026-12-02T05:09:31` **diskreport.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las funciones de reporte capturando excepciones específicas en `walk_files` y `summarize` para evitar que fallos inesperados al acceder al sistema de archivos (como errores de lectura durante el escaneo de disco) provoquen una parada abrupta de la aplicación, reforzando la integridad operativa del bucle de análisis.
 - `2026-12-02T03:38:32` **settings.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_file_secure_to_read` para prevenir ataques de sustitución mediante la validación del propietario del archivo y la integridad de los permisos en sistemas tipo Unix, mitigando riesgos de inyección de configuración mediante archivos controlados por otros usuarios.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T02:57:35` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez de `_get_canonical_path` para prevenir ataques de "Path Traversal" y desbordamientos mediante la implementación de una validación estricta de rutas relativas y una limpieza de caracteres nulos (`\0`) más temprana, evitando excepciones inesperadas que podrían comprometer la estabilidad del escáner en sistemas con rutas complejas.
 - `2026-12-02T02:57:23` **safety.py** (robustez ante casos límite): Se implementó un mecanismo de verificación de "paths cortos" (`ShortPath` o nombres 8.3) en `_validate_high_level_constraints` para evitar ataques de ofuscación donde una ruta de sistema es alcanzada a través de su alias 8.3 (ej. `C:\PROGRA~1`), los cuales son omitidos por validaciones de `Path.parts` estándar.
 - `2026-12-02T02:47:23` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` añadiendo una comprobación explícita de `is_protected_path` sobre el directorio de destino final, garantizando que ninguna operación de movimiento pueda ser redirigida hacia una ruta protegida tras la resolución de enlaces simbólicos.
-- `2026-12-02T02:47:11` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` y `_iter_process_memory` incorporando validaciones de estado de Handle, asegurando que los recursos del sistema se liberen correctamente en casos de fallos intermedios y evitando lecturas de memoria corruptas mediante chequeos de tipo y rango más estrictos al manipular buffers de la API de Windows.
-- `2026-12-02T02:45:38` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `compute_score` ante fallos en el pipeline mediante un manejo explícito de errores por cada regla y una validación de seguridad previa para evitar cálculos con datos inconsistentes.
