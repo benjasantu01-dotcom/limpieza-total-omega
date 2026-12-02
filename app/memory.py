@@ -57,6 +57,9 @@ MegabytesValue = float
 BYTES_IN_MB: Final[int] = 1024 * 1024
 MB_DIVISOR: Final[float] = float(BYTES_IN_MB)
 BYTE_UNITS: Final[Tuple[str, ...]] = ("B", "KB", "MB", "GB", "TB")
+
+# Umbrales para filtrado de procesos: evitamos ruido de procesos inexistentes 
+# o errores de lectura reportando consumos imposibles superiores a 128GB
 MAX_VALID_PROCESS_MEM_BYTES: Final[int] = 128 * 1024 * BYTES_IN_MB 
 MAX_SAFE_INT: Final[int] = 2**63 - 1
 

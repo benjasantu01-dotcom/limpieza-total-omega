@@ -748,6 +748,14 @@ def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_ha
     if post_st.st_nlink != 1: raise UnsafePathError("Integridad temporal comprometida.")
     _verify_copied_data(st, temporary_isolation_path, source_hash)
 
+def _handle_write_failure(e: Exception, temp_path: Path, dest_path: Path, source_path: Path) -> None:
+    """Limpia los recursos tras un fallo de escritura para mantener un estado consistente."""
+    if temp_path.exists():
+        try: os.remove(temp_path)
+        except OSError: pass
+    if dest_path.exists() and not os.path.samefile(source_path, dest_path): _safe_unlink(dest_path)
+    raise RuntimeError(f"Transferencia fallida: {e}")
+
 def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode, DeviceId, float]:
     """Transfiere archivo del staging al destino definitivo y sincroniza."""
     _check_path_syntax_integrity(dest_path)
@@ -759,8 +767,6 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
     
     try:
         _perform_secure_copy(source_path, temp_path, source_hash)
-        
-        # Validar atomicidad antes del commit
         if not temp_path.is_file() or temp_path.stat().st_nlink != 1:
             raise UnsafePathError("Integridad del archivo de staging comprometida.")
             
@@ -774,11 +780,8 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
         if dest_stat.st_nlink > 1: raise UnsafePathError("Enlaces físicos inesperados.")
         return source_hash, dest_stat.st_ino, dest_stat.st_dev, dest_stat.st_mtime
     except (OSError, IOError, UnsafePathError, FileExistsError) as e:
-        if temp_path.exists():
-            try: os.remove(temp_path)
-            except OSError: pass
-        if dest_path.exists() and not os.path.samefile(source_path, dest_path): _safe_unlink(dest_path)
-        raise RuntimeError(f"Transferencia fallida: {e}")
+        _handle_write_failure(e, temp_path, dest_path, source_path)
+        raise # unreachable
 
 class IsolationManager:
     """Gestiona validaciones de estado y atomicidad para el aislamiento."""
