@@ -321,8 +321,9 @@ class Scanner:
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
         """Procesa una entrada del sistema de archivos, delegando a manejo de directorio o heurísticas de archivo."""
+        if not entry or not hasattr(entry, 'path'): return
         try:
-            if not entry or self._has_invalid_name(entry.name): return
+            if self._has_invalid_name(entry.name): return
             norm_path = _get_canonical_path(entry.path)
             if not norm_path or not self._is_safe_entry(entry, norm_path): return
             

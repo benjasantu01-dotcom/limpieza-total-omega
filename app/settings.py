@@ -392,8 +392,11 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 
 def _validate_structure(data: Any) -> bool:
     if not isinstance(data, dict): return False
-    # Verificación estricta de estructura
-    if not all(isinstance(k, str) and k in _KEY_TO_ENUM for k in data.keys()): return False
+    # Verificación estricta de estructura y tipos básicos
+    for k, v in data.items():
+        if not isinstance(k, str) or k not in _KEY_TO_ENUM: return False
+        expected = _DEFAULT_TYPES[k]
+        if not isinstance(v, (expected, type(None))): return False
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result, str]]:

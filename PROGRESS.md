@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **180** (35.7% de aceptación)
+- Mejoras aceptadas: **182** (36.1% de aceptación)
 - Rechazadas por tests: 9
 - Rechazadas por guardia de seguridad: 81
 - Sin cambios (nada sustancial que mejorar): 23
-- Sin respuesta de la IA (error o límite): 211
+- Sin respuesta de la IA (error o límite): 209
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 46 | 2 | 28 | 6 | 48 |
+| 2026-11-30 | 45 | 2 | 27 | 6 | 46 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 5 | 0 | 2 | 2 | 15 |
+| 2026-12-02 | 8 | 0 | 3 | 2 | 15 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **43**
+- manejo de errores y validación de entradas: **46**
 - robustez ante casos límite: **39**
 - seguridad defensiva: **37**
 - legibilidad y documentación: **36**
-- rendimiento: **25**
+- rendimiento: **24**
 
 ## Mejoras aceptadas por archivo
 
+- `safety.py`: **19**
 - `healthscore.py`: **18**
-- `safety.py`: **18**
+- `settings.py`: **18**
 - `diskreport.py`: **18**
-- `settings.py`: **17**
 - `quarantine.py`: **17**
 - `assistant.py`: **16**
 - `duplicates.py`: **15**
-- `branding.py`: **13**
 - `startup.py`: **13**
 - `memory.py`: **12**
+- `branding.py`: **12**
 - `organizer.py`: **11**
-- `scanner.py`: **9**
+- `scanner.py`: **10**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T01:06:44` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de la función `_read_and_parse_json` al implementar una validación de integridad del contenido (esquema y tipos) antes de procesar el JSON, garantizando que una configuración maliciosa o corrompida no inyecte tipos inesperados en `AppSettings`.
+- `2026-12-02T01:06:18` **scanner.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el estado de retorno y el contenido del objeto `entry` en `process_entry` y se mejoró la resiliencia ante fallos en la obtención de metadatos dentro del ciclo de escaneo, evitando procesar entradas malformadas o rutas vacías.
+- `2026-12-02T01:05:48` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `ensure_safe_to_modify` y `_execute_safety_pipeline` reemplazando los bloques `except` genéricos que silenciaban excepciones críticas o devolvían estados ambiguos por una captura específica de `UnsafePathError` y excepciones de E/S, asegurando que el estado del pipeline sea consistente ante fallos inesperados.
 - `2026-12-02T00:55:07` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando errores de `os.replace` y validando la integridad del destino, evitando que fallos parciales en el sistema de archivos (como errores de permisos o bloqueos inesperados durante la copia) detengan el proceso completo de organización o dejen archivos en estados inconsistentes.
 - `2026-12-02T00:54:40` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `trim_working_set` añadiendo validaciones preventivas contra entradas `None` o corruptas, garantizando que el `pid` sea validado estrictamente antes de cualquier llamada a la API Win32 y asegurando que los buffers de memoria sean manejados con tamaños definidos explícitamente.
 - `2026-12-02T00:44:06` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `_get_file_inode` añadiendo validaciones explícitas contra `None` y errores de acceso, asegurando que la función no falle silenciosamente o propague excepciones al intentar operar sobre atributos de archivos que pudieron ser eliminados o bloqueados durante el escaneo.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T13:40:19` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `drive_usage` asegurando que las rutas de acceso no solo sean validadas al inicio, sino que el acceso a metadatos (stat) sea robusto ante la posible presencia de enlaces simbólicos o rutas malintencionadas que apunten fuera del árbol, protegiendo contra *path traversal* lógico durante la enumeración.
 - `2026-12-01T13:29:56` **assistant.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_extract_text_from_gemini_json` implementando una validación explícita de `_FORBIDDEN_CHARS` en el texto recibido de la API, asegurando que cualquier respuesta maliciosa (incluso si pasa los filtros de formato) sea rechazada antes de ser mostrada al usuario.
 - `2026-12-01T13:29:22` **startup.py** (robustez ante casos límite): Se reforzó la robustez de `startup.py` ante errores de entrada y estados inválidos en el registro añadiendo validaciones de tipo y estructura más estrictas en `parse_registry_csv`, evitando que valores inesperados del CSV (como registros corruptos o tipos no string) interrumpan el proceso de escaneo.
-- `2026-12-01T13:28:49` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` ante archivos corruptos o maliciosamente alterados, asegurando que el contenido del JSON sea estrictamente validado contra el esquema de tipos y límites antes de ser aceptado en el sistema, incluso si el archivo existe y es legible.
-- `2026-12-01T13:28:20` **scanner.py** (robustez ante casos límite): Mejora la robustez del escaneo frente a archivos cuyo estado cambia durante la iteración (condiciones de carrera) o que devuelven errores inesperados de I/O, envolviendo la obtención de atributos en `_run_file_heuristics` con un manejo de errores más específico y defensivo.
-- `2026-12-01T13:20:58` **safety.py** (robustez ante casos límite): Se ha añadido una validación explícita para archivos "sparse" y comprimidos en `_validate_high_level_constraints` y se ha mejorado el manejo de errores en `_get_path_stat_robust` para asegurar que el pipeline de seguridad no aborte ante archivos que se bloquean temporalmente debido a la naturaleza volátil de los metadatos en Windows (especialmente con atributos NTFS complejos).
