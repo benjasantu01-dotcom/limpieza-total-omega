@@ -406,7 +406,10 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     )
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Dibuja las bandas interiores del escudo usando segmentos de colores degradados."""
+    """
+    Dibuja las bandas interiores del escudo usando segmentos de colores degradados.
+    Calcula el grosor promediado por segmento para asegurar continuidad visual.
+    """
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     try:
         n = max(6, int(GEOM.stripe_count_factor * scale))
@@ -420,7 +423,6 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
             y_start = base_y + params[seg.start_index][1]
             y_end = base_y + params[seg.end_index - 1][2]
             
-            # El promedio de grosor garantiza continuidad visual en el canvas
             avg_thick = sum(params[i][0] for i in range(seg.start_index, seg.end_index)) / (seg.end_index - seg.start_index)
             canvas.create_rectangle(center_x - avg_thick, y_start, center_x + avg_thick, y_end, fill=seg.hex_color, outline="")
     except (AttributeError, TypeError, ValueError, IndexError): pass
@@ -450,7 +452,10 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
     except (AttributeError, TypeError, ValueError): pass
 
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:
-    """Renderiza el logotipo compuesto mediante la composición de capas (glow, base, stripes, deco)."""
+    """
+    Renderiza el logotipo compuesto mediante la composición de capas (glow, base, stripes, deco).
+    Gestiona internamente la escalabilidad del sistema basándose en el tamaño solicitado.
+    """
     if canvas is None: return
     try:
         s_val = float(size)

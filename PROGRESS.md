@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Mejoras aceptadas: **186** (36.9% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 78
-- Sin cambios (nada sustancial que mejorar): 22
+- Sin cambios (nada sustancial que mejorar): 21
 - Sin respuesta de la IA (error o límite): 209
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 100 | 4 | 42 | 11 | 107 |
-| 2026-12-02 | 85 | 6 | 36 | 11 | 102 |
+| 2026-12-01 | 98 | 4 | 41 | 10 | 107 |
+| 2026-12-02 | 88 | 6 | 37 | 11 | 102 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
+- legibilidad y documentación: **44**
 - robustez ante casos límite: **42**
-- legibilidad y documentación: **41**
 - seguridad defensiva: **37**
-- rendimiento: **20**
+- rendimiento: **18**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **18**
+- `diskreport.py`: **19**
 - `settings.py`: **18**
-- `diskreport.py`: **18**
+- `quarantine.py`: **17**
 - `safety.py`: **17**
 - `healthscore.py`: **17**
-- `organizer.py`: **16**
 - `assistant.py`: **15**
+- `organizer.py`: **15**
+- `duplicates.py`: **14**
 - `memory.py`: **14**
 - `startup.py`: **13**
-- `duplicates.py`: **13**
 - `scanner.py`: **12**
-- `branding.py`: **11**
+- `branding.py`: **12**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T10:18:01` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints detallados, la mejora en la claridad de los docstrings (especificando comportamientos ante errores y excepciones) y la clarificación de las responsabilidades en las funciones de hasheo.
+- `2026-12-02T10:17:38` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `walk_files` y `_collect_summary_data`, clarificando mediante comentarios el propósito de la lógica de exclusión y la gestión del heap, además de añadir type hints faltantes en el acumulador global para asegurar la consistencia del tipo en las estructuras de datos.
+- `2026-12-02T10:14:54` **branding.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `branding.py` mediante la adición de docstrings técnicos detallados en los métodos de renderizado y la organización semántica de las estructuras de datos, facilitando el trabajo de futuros colaboradores.
 - `2026-12-02T10:05:18` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_read_and_parse_json` y `save` mediante una validación explícita de `json.loads` y el manejo de tipos, asegurando que los datos deserializados no solo sean un diccionario, sino que contengan exclusivamente las claves esperadas y tipos correctos antes de cualquier operación.
 - `2026-12-02T10:04:45` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas centralizando la validación de sus parámetros de entrada (`check` functions) y añadiendo una comprobación explícita para evitar procesar objetos nulos o mal formados, previniendo excepciones innecesarias en `_run_file_heuristics`.
 - `2026-12-02T09:57:44` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `ensure_safe_to_modify` y `_execute_safety_pipeline` reemplazando capturas genéricas por un patrón de validación más estructurado, asegurando que las excepciones de tipo `UnsafePathError` se propaguen limpiamente y que los fallos de E/S inesperados no degraden la seguridad de la validación.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T08:13:39` **settings.py** (seguridad defensiva): Se reforzó la seguridad de `perform_atomic_write` añadiendo un chequeo explícito de `is_protected_path` sobre el directorio padre inmediato antes de realizar cualquier operación de escritura, previniendo así intentos de escritura en carpetas críticas incluso si el archivo destino parece válido.
 - `2026-12-02T08:04:10` **safety.py** (seguridad defensiva): Se implementó un chequeo preventivo de puntos de reparseo (reparse points) mediante la comparación estricta de las rutas físicas obtenidas por `GetFinalPathNameByHandleW` antes de cualquier operación de modificación, fortaleciendo la defensa contra el "path traversal" a través de uniones de directorios.
 - `2026-12-02T08:02:50` **quarantine.py** (seguridad defensiva): Se ha añadido un chequeo de integridad en `quarantine_file` que verifica que la ruta de origen no se resuelva hacia una ruta protegida mediante `is_protected_path` después de haber sido canonizada, cerrando un potencial hueco de seguridad por manipulación de rutas relativas o symlinks que evadieran los chequeos previos durante el aislamiento.
-- `2026-12-02T07:54:23` **organizer.py** (seguridad defensiva): Se reforzó la seguridad en `_can_move_file` añadiendo una validación explícita de `is_safe_to_modify` sobre el `target` final antes de retornar la ruta, evitando que operaciones de movimiento apunten accidentalmente a ubicaciones comprometidas o protegidas.
-- `2026-12-02T07:52:12` **healthscore.py** (seguridad defensiva): Se ha endurecido el control de acceso en `SystemMetrics` mediante la implementación de `__delattr__`, impidiendo la eliminación dinámica de atributos críticos de métricas, reforzando la inmutabilidad y la integridad de los datos durante la ejecución del bucle de scoring.
-- `2026-12-02T07:42:39` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `largest_folders` al validar que cada ruta de subcarpeta procesada sea tratada como una subruta estricta de la raíz, evitando problemas de escalado de rutas fuera del alcance deseado mediante un chequeo de `Path.is_relative_to`.

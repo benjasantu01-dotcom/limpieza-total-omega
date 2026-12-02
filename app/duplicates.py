@@ -80,8 +80,8 @@ def is_system_or_hidden(path: Path) -> bool:
 
 def is_file_locked(path: Path) -> bool:
     """
-    Determina si un archivo está en uso exclusivo por otro proceso.
-    Intenta abrir el archivo en modo de lectura binaria; si falla, el archivo está bloqueado.
+    Determina si un archivo está en uso exclusivo intentando abrirlo en modo lectura.
+    Retorna True si el acceso es denegado o el archivo no existe.
     """
     try:
         with open(path, 'rb'):
@@ -90,13 +90,13 @@ def is_file_locked(path: Path) -> bool:
         return True
 
 def _get_file_inode(stat_result: Optional[os.stat_result], path: Path) -> Tuple[int, int]:
-    """Extrae una tupla única (dispositivo, inodo) para identificar físicamente un archivo."""
+    """Extrae una tupla (dispositivo, inodo) única para identificar físicamente un archivo en el FS."""
     if stat_result is None or not isinstance(path, Path):
         return (0, hash(str(path)))
     try:
-        dev = getattr(stat_result, 'st_dev', 0)
-        ino = getattr(stat_result, 'st_ino', hash(str(path)))
-        return (int(dev), int(ino))
+        dev: int = getattr(stat_result, 'st_dev', 0)
+        ino: int = getattr(stat_result, 'st_ino', hash(str(path)))
+        return (dev, ino)
     except (AttributeError, TypeError, ValueError):
         return (0, hash(str(path)))
 
@@ -124,15 +124,13 @@ def _safe_path_check(path: Path) -> bool:
     """
     if not isinstance(path, Path) or not path.exists(): return False
     
-    # Restricciones técnicas
-    is_too_long = len(str(path)) >= MAX_PATH_LENGTH
-    has_null = "\0" in str(path)
+    is_too_long: bool = len(str(path)) >= MAX_PATH_LENGTH
+    has_null: bool = "\0" in str(path)
     
     if is_too_long or has_null or not path.is_absolute() or path.is_symlink():
         return False
 
-    # Restricciones de seguridad (Seguridad Defensiva)
-    is_insecure = not is_safe_to_modify(path) or is_protected_path(path) or is_junction(path)
+    is_insecure: bool = not is_safe_to_modify(path) or is_protected_path(path) or is_junction(path)
     
     return not is_insecure
 
@@ -141,7 +139,10 @@ def _is_valid_candidate(path: Path) -> bool:
     return not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
-    """Calcula el SHA256 completo mediante streaming para archivos grandes sin agotar RAM."""
+    """
+    Calcula el SHA256 completo mediante streaming. 
+    Retorna None si el archivo es inaccesible, está bloqueado o es inseguro.
+    """
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -157,7 +158,10 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
         return None
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
-    """Calcula un hash de los primeros 64KB para descartar no-duplicados rápidamente."""
+    """
+    Calcula un hash de los primeros 64KB.
+    Utilizado como filtro rápido para descartar no-duplicados (O(M)).
+    """
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -172,7 +176,7 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
         return None
 
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
-    """Agrupa rutas por tamaño exacto; paso inicial O(N) para filtrar archivos únicos."""
+    """Agrupa rutas por tamaño exacto (Paso 1: Filtro rápido O(N))."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
     if paths is None: return dict(groups_by_size)
     for raw_path in paths:
@@ -188,7 +192,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """Realiza un recorrido BFS recolectando archivos candidatos y evitando ciclos mediante InodeMap."""
+    """BFS que recolecta archivos candidatos evitando ciclos mediante InodeMap."""
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     queue: deque[Tuple[Path, int]] = deque()
@@ -239,9 +243,8 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     """
     Refina grupos de archivos grandes mediante cascada:
-    1. Agrupa por hash parcial (64KB) para reducir el espacio de búsqueda.
-    2. Aplica hash completo (SHA256) solo a los subgrupos donde hubo colisión parcial,
-       evitando costosas operaciones de I/O en archivos únicos.
+    1. Agrupa por hash parcial (64KB).
+    2. Aplica hash completo (SHA256) solo a las colisiones del paso 1.
     """
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
@@ -249,7 +252,7 @@ def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Selecciona estrategia: hasheo completo directo para archivos pequeños, cascada para grandes."""
+    """Elige estrategia según tamaño: directo para pequeños, cascada para grandes."""
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
@@ -259,7 +262,7 @@ def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[Dupl
     return [DuplicateGroup(d, size, sorted(p)) for d, p in results.items()]
 
 def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> List[DuplicateGroup]:
-    """Flujo principal: limpia caché, recolecta candidatos y procesa grupos de duplicados."""
+    """Flujo principal: limpia caché, recolecta candidatos y procesa grupos."""
     _partial_cache.clear()
     _full_hash_cache.clear()
     size_map: Dict[int, List[Path]] = _collect_candidates(directories, min_size)
@@ -271,7 +274,7 @@ def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
     return sum(g.wasted_bytes for g in groups) if groups else 0
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
-    """Heurística: propone el archivo más antiguo como 'keeper' basándose en la fecha de modificación."""
+    """Propone el archivo más antiguo como 'keeper' según fecha de modificación (st_mtime)."""
     if not isinstance(group, DuplicateGroup) or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
@@ -283,7 +286,7 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:
-    """Genera una representación visual amigable de un grupo de archivos duplicados."""
+    """Genera una representación visual amigable del grupo de archivos."""
     if not isinstance(group, DuplicateGroup) or not group.paths: return []
     keeper = suggest_keeper(group)
     mb: float = group.size_bytes / 1048576

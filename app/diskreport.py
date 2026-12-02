@@ -295,7 +295,7 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
-    """Recorre recursivamente un directorio de forma segura."""
+    """Recorre recursivamente un directorio de forma segura usando un stack para evitar recursión profunda."""
     root_path = _validate_root(directory)
     if root_path is None: 
         return
@@ -317,6 +317,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_excluded_path(entry.name):
                         continue
                     try:
+                        # Gestión de directorios: ignorar enlaces simbólicos/reparse points y rutas protegidas
                         if entry.is_dir(follow_symlinks=False):
                             if not _is_reparse_point(entry):
                                 st = entry.stat(follow_symlinks=False)
@@ -329,6 +330,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     visited_inodes.add(inode)
                                     stack.append(entry.path)
                         
+                        # Procesamiento de archivos
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
@@ -394,12 +396,17 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
-    """Función privada para recolectar métricas en una sola pasada."""
+    """
+    Realiza un escaneo completo utilizando un min-heap para mantener los 'limit' archivos más grandes.
+    Un min-heap permite gestionar el top N eficientemente (O(N log L) donde L es el límite).
+    """
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
     
     for path, size in walk_files(directory, skip_protected):
         stats.register_file(size, _get_extension(path.name))
+        
+        # Mantenimiento del heap: si el nuevo archivo es más grande que el menor de los top, reemplazar.
         if limit > 0:
             if len(top_heap) < limit:
                 heapq.heappush(top_heap, (size, path))
