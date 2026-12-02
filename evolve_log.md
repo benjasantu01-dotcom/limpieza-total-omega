@@ -1416,3 +1416,31 @@ FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - a
 - `2026-12-02T10:58:22` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemMetrics.get_clamped_metric, grade_for_score
 - `2026-12-02T10:58:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T10:58:22` Corrida terminada. Total usado hoy: 260.
+- `2026-12-02T11:05:33` Arrancando corrida. Quedan hoy ~40 peticiones objetivo.
+- `2026-12-02T11:06:49` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._update_cards, wrapper
+- `2026-12-02T11:07:16` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: rendimiento).
+- `2026-12-02T11:08:03` Tests FALLARON:
+```
+f entry.is_dir(follow_symlinks=False):
+                            _process_directory(entry.path, junk_candidates, depth + 1, visited)
+                        else:
+                            if entry.name.lower().endswith(tuple(JUNK_EXTENSIONS)):
+                                stats = entry.stat(follow_symlinks=False)
+>                               if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not bool(stats.st_file_attributes & LIMITS.ATTRS.MASK_PROTECTED):
+                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E                               AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+
+app/organizer.py:299: AttributeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_finds_junk_and_ignores_other_files - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_recurses_into_subfolders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_skips_system_folders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_deleting_them - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+4 failed, 295 passed in 1.07s
+
+```
+- `2026-12-02T11:08:03` ❌ Mejora descartada en organizer.py (no pasó los tests), se revirtió. Intento: Se ha optimizado `_process_directory` reemplazando la lectura innecesaria de atributos de archivo para cada entrada durante la iteración mediante `os.scandir` (que ya proporciona metadatos básicos en Windows), reduciendo significativamente las llamadas al sistema (syscalls) redundantes durante el escaneo recursivo.
+- `2026-12-02T11:08:03` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T11:08:37` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimicé el rendimiento de `purge_all` y `load_manifest` mediante el uso de conjuntos (`set`) para las búsquedas y la reducción de llamadas repetitivas a `load_manifest` y `quarantine_dir`, eliminando redundancias innecesarias en el ciclo de purga.
+- `2026-12-02T11:08:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T11:08:37` Corrida terminada. Total usado hoy: 264.

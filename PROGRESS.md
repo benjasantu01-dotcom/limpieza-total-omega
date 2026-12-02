@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
-- Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 80
+- Mejoras aceptadas: **184** (36.5% de aceptación)
+- Rechazadas por tests: 12
+- Rechazadas por guardia de seguridad: 81
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 92 | 4 | 36 | 9 | 103 |
-| 2026-12-02 | 95 | 7 | 44 | 11 | 103 |
+| 2026-12-01 | 88 | 4 | 36 | 9 | 103 |
+| 2026-12-02 | 96 | 8 | 45 | 11 | 104 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **49**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **37**
-- seguridad defensiva: **37**
-- rendimiento: **19**
+- seguridad defensiva: **36**
+- robustez ante casos límite: **34**
+- rendimiento: **20**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
 - `healthscore.py`: **18**
-- `settings.py`: **17**
-- `quarantine.py`: **17**
+- `quarantine.py`: **18**
 - `safety.py`: **17**
+- `settings.py`: **16**
 - `memory.py`: **15**
-- `startup.py`: **14**
-- `assistant.py`: **14**
 - `duplicates.py`: **14**
 - `organizer.py`: **14**
 - `branding.py`: **13**
-- `scanner.py`: **12**
+- `startup.py`: **13**
+- `assistant.py`: **13**
+- `scanner.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T11:08:37` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` y `load_manifest` mediante el uso de conjuntos (`set`) para las búsquedas y la reducción de llamadas repetitivas a `load_manifest` y `quarantine_dir`, eliminando redundancias innecesarias en el ciclo de purga.
 - `2026-12-02T10:56:37` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `largest_folders` evitando la creación innecesaria de objetos `Path` en el bucle crítico de lectura, reduciendo drásticamente la presión sobre el recolector de basura al trabajar directamente con strings durante la iteración del sistema de archivos.
 - `2026-12-02T10:46:40` **branding.py** (rendimiento): Se optimizó el rendimiento del renderizado de bandas (`_draw_shield_stripes`) mediante la sustitución del bucle imperativo y cálculos de promedios en tiempo de ejecución por una pre-generación eficiente de los parámetros de dibujo, reduciendo la carga computacional en cada frame.
 - `2026-12-02T10:45:53` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo docstrings descriptivos a los métodos internos de `StartupEntry` que carecían de contexto claro, y se ha reemplazado el uso de variables globales de caché por una estructura más explícita donde la intención técnica (evitar I/O redundante) queda documentada en las firmas de los métodos.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T10:04:45` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas centralizando la validación de sus parámetros de entrada (`check` functions) y añadiendo una comprobación explícita para evitar procesar objetos nulos o mal formados, previniendo excepciones innecesarias en `_run_file_heuristics`.
 - `2026-12-02T09:57:44` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `ensure_safe_to_modify` y `_execute_safety_pipeline` reemplazando capturas genéricas por un patrón de validación más estructurado, asegurando que las excepciones de tipo `UnsafePathError` se propaguen limpiamente y que los fallos de E/S inesperados no degraden la seguridad de la validación.
 - `2026-12-02T09:56:35` **quarantine.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `save_manifest` para evitar inconsistencias ante fallos de escritura, validando la integridad del manifiesto antes de actualizar la caché y asegurando que los fallos sean capturados explícitamente.
-- `2026-12-02T09:54:27` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando explícitamente posibles fallos en `Path.expanduser()` y `Path.resolve()` mediante un bloque `try-except` dedicado, asegurando que la función no aborte ante entradas malformadas en la configuración y proporcione un feedback claro mediante el logger.

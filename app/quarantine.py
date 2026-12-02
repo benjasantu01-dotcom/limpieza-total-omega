@@ -1052,12 +1052,13 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         
         with os.scandir(root_path) as it:
             for entry in it:
-                if entry.name in valid_items_map:
-                    if _is_item_purgable(Path(entry.path), valid_items_map[entry.name]):
-                        purgado_ids.add(valid_items_map[entry.name].item_id)
+                item = valid_items_map.get(entry.name)
+                if item and _is_item_purgable(Path(entry.path), item):
+                    purgado_ids.add(item.item_id)
         
         if purgado_ids:
-            save_manifest([i for i in load_manifest(base, force_reload=True) if i.item_id not in purgado_ids], base)
+            new_manifest = [i for i in load_manifest(base, force_reload=True) if i.item_id not in purgado_ids]
+            save_manifest(new_manifest, base)
             _sync_directory(root_path)
         return len(purgado_ids)
     except (OSError, PermissionError, UnsafePathError, RuntimeError):
