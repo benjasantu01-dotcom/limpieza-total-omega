@@ -646,3 +646,4 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-02T17:33:59` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-02T17:44:11` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-02T17:54:20` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-02T18:04:31` Presupuesto diario agotado (350 usados). Corte hasta mañana.
