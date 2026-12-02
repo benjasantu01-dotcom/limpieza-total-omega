@@ -371,10 +371,13 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
             
             if _is_finite_numeric(ratio):
                 for rule in entry.rules:
-                    if rule.is_triggered(metrics, ratio):
-                        if (msg := rule.msg_factory(metrics)): 
-                            recommendations.append(msg)
-        except (Exception, ZeroDivisionError):
+                    try:
+                        if rule.is_triggered(metrics, ratio):
+                            if (msg := rule.msg_factory(metrics)): 
+                                recommendations.append(msg)
+                    except Exception:
+                        continue
+        except Exception:
             continue
     
     if metrics.quarantined_count > 0:

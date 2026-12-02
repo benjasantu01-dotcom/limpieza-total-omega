@@ -417,7 +417,9 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
             ws = _get_process_memory_counters(handle, pmc)
             if ws is not None:
                 if WindowsAPI.psapi.GetModuleBaseNameW(handle, None, name_buf, 256) > 0:
-                    yield ProcessMemory(name_buf.value, pid, BytesValue(ws))
+                    name = str(name_buf.value)
+                    if not _is_invalid_process_name(name):
+                        yield ProcessMemory(name, pid, BytesValue(ws))
                 else:
                     yield ProcessMemory(f"PID-{pid}", pid, BytesValue(ws))
         finally:
@@ -491,7 +493,9 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         buffer_size: Final[int] = 1024
         path_buf = ctypes.create_unicode_buffer(buffer_size)
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
-        if res > 0 and not _is_path_safe(path_buf.value):
+        
+        # Validamos seguridad de la ruta antes de actuar
+        if res > 0 and not _is_path_safe(str(path_buf.value)):
             return False, "Operación denegada por política de seguridad de rutas."
 
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
