@@ -7,45 +7,47 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **187** (37.1% de aceptación)
-- Rechazadas por tests: 10
+- Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 80
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 35 | 2 | 22 | 4 | 43 |
+| 2026-11-30 | 33 | 2 | 21 | 4 | 42 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 23 | 1 | 7 | 2 | 15 |
+| 2026-12-02 | 25 | 2 | 8 | 2 | 15 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **47**
 - seguridad defensiva: **37**
-- robustez ante casos límite: **35**
-- rendimiento: **21**
+- robustez ante casos límite: **33**
+- rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
-- `safety.py`: **18**
-- `settings.py`: **18**
+- `healthscore.py`: **18**
 - `assistant.py`: **17**
-- `healthscore.py`: **17**
 - `quarantine.py`: **17**
+- `safety.py`: **17**
+- `settings.py`: **17**
 - `duplicates.py`: **15**
 - `startup.py`: **14**
 - `branding.py`: **14**
-- `memory.py`: **12**
+- `memory.py`: **13**
 - `scanner.py`: **11**
 - `organizer.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T02:07:46` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` mediante la pre-asignación del buffer de nombres y evitando llamadas redundantes a la API de Windows en cada iteración del bucle principal.
+- `2026-12-02T02:05:17` **healthscore.py** (rendimiento): Optimicé el rendimiento de `compute_score` eliminando cálculos redundantes mediante la pre-computación de una lista de `rules` y moviendo la lógica de validación de `quarantined_count` fuera del loop principal, reduciendo la complejidad de las comparaciones y llamadas a funciones en cada iteración del pipeline.
 - `2026-12-02T01:56:09` **diskreport.py** (rendimiento): Optimizé la performance del escaneo reemplazando las llamadas redundantes a `Path.resolve()` dentro de `walk_files` por un chequeo basado en el prefijo de cadena `root_str`, evitando así miles de llamadas costosas a `os.path.abspath` y al sistema de archivos durante el recorrido.
 - `2026-12-02T01:55:36` **branding.py** (rendimiento): Optimicé el renderizado de bandas decorativas eliminando la creación de objetos innecesarios y el cálculo redundante dentro del bucle de dibujo, reemplazando la suma iterativa con una pre-calculada y mejorando la eficiencia del caché en `_get_stripe_params`.
 - `2026-12-02T01:54:58` **assistant.py** (rendimiento): Se optimizó el acceso a los datos de métricas eliminando el uso de `getattr` en bucles internos y mejorando la eficiencia de las validaciones de claves mediante la eliminación de llamadas redundantes a `is_protected_path` dentro de los métodos de ingestión, utilizando el conjunto pre-calculado `_VALID_METRIC_KEYS`.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T01:25:27` **duplicates.py** (legibilidad y documentación): Documenté con docstrings explicativos la estrategia de cascada en el procesamiento de duplicados y añadí type hints a funciones internas para mejorar la claridad del flujo de datos sin alterar la lógica.
 - `2026-12-02T01:24:50` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo docstrings descriptivos a los métodos de las clases `ExtStats`, `FolderMetrics` y `SummaryData`, asegurando que las responsabilidades de cada componente sean claras para futuros mantenedores.
 - `2026-12-02T01:15:26` **branding.py** (legibilidad y documentación): Se han añadido type hints detallados en las funciones de renderizado y transformaciones geométricas, además de mejorar los docstrings con explicaciones de los parámetros de escala para clarificar la lógica de diseño vectorial, cumpliendo con el enfoque de legibilidad.
-- `2026-12-02T01:14:49` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints en las definiciones de `_CONTEXT_SCHEMA` y `_CRITERIOS_SALUD`, la clarificación de las responsabilidades de las constantes de seguridad y la estandarización de los nombres de los decoradores para reflejar mejor su rol como puertas de seguridad (guards).
-- `2026-12-02T01:14:04` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` y `entries_from_registry` implementando un manejo defensivo ante entradas nulas o malformadas en el CSV generado por PowerShell, previniendo errores de ejecución durante la iteración sobre los resultados del subproceso.

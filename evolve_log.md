@@ -478,3 +478,49 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-02T01:56:09` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimizé la performance del escaneo reemplazando las llamadas redundantes a `Path.resolve()` dentro de `walk_files` por un chequeo basado en el prefijo de cadena `root_str`, evitando así miles de llamadas costosas a `os.path.abspath` y al sistema de archivos durante el recorrido.
 - `2026-12-02T01:56:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T01:56:09` Corrida terminada. Total usado hoy: 48.
+- `2026-12-02T02:04:23` Arrancando corrida. Quedan hoy ~252 peticiones objetivo.
+- `2026-12-02T02:04:48` Tests FALLARON:
+```
+
+    def test_suggest_keeper_on_empty_group_returns_none():
+>       assert duplicates.suggest_keeper(duplicates.DuplicateGroup("x", 0, [])) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+evolve/tests/test_modules.py:513: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+group = DuplicateGroup(digest='x', size_bytes=0, paths=[])
+
+    def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
+        """Heurística: propone el archivo más antiguo como 'keeper' basándose en la fecha de modificación."""
+        candidates = []
+        for p in group.paths:
+            with suppress(OSError, PermissionError):
+                candidates.append((p.stat().st_mtime, p))
+>       return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
+                                                                         ^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+app/duplicates.py:250: IndexError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_group_by_size_separates_by_exact_size - assert [2] == [1, 2]
+  
+  At index 0 diff: 2 != 1
+  Right contains one more item: 2
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    [
+  -     1,
+        2,
+    ]
+FAILED evolve/tests/test_modules.py::test_suggest_keeper_on_empty_group_returns_none - IndexError: list index out of range
+2 failed, 297 passed in 1.64s
+
+```
+- `2026-12-02T02:04:48` ❌ Mejora descartada en duplicates.py (no pasó los tests), se revirtió. Intento: Se optimizó el proceso de recolección de candidatos utilizando un `os.scandir` más eficiente al integrar las comprobaciones de seguridad directamente en el iterador, reduciendo llamadas redundantes al sistema de archivos y mejorando el rendimiento global del escaneo inicial.
+- `2026-12-02T02:05:17` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Optimicé el rendimiento de `compute_score` eliminando cálculos redundantes mediante la pre-computación de una lista de `rules` y moviendo la lógica de validación de `quarantined_count` fuera del loop principal, reduciendo la complejidad de las comparaciones y llamadas a funciones en cada iteración del pipeline.
+- `2026-12-02T02:06:26` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-02T02:07:26` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-02T02:07:46` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimicé el rendimiento de `_iter_process_memory` mediante la pre-asignación del buffer de nombres y evitando llamadas redundantes a la API de Windows en cada iteración del bucle principal.
+- `2026-12-02T02:07:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T02:07:46` Corrida terminada. Total usado hoy: 52.

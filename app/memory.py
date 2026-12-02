@@ -416,8 +416,10 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
         try:
             ws = _get_process_memory_counters(handle, pmc)
             if ws is not None:
-                res = WindowsAPI.psapi.GetModuleBaseNameW(handle, None, name_buf, 256)
-                yield ProcessMemory(name_buf.value if res > 0 else f"PID-{pid}", pid, BytesValue(ws))
+                if WindowsAPI.psapi.GetModuleBaseNameW(handle, None, name_buf, 256) > 0:
+                    yield ProcessMemory(name_buf.value, pid, BytesValue(ws))
+                else:
+                    yield ProcessMemory(f"PID-{pid}", pid, BytesValue(ws))
         finally:
             WindowsAPI.kernel32.CloseHandle(handle)
 

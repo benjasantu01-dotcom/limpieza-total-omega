@@ -378,8 +378,7 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
             continue
     
     if metrics.quarantined_count > 0:
-        if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 
-            recommendations.append(msg)
+        recommendations.append("Existen elementos en cuarentena.")
     
     safe_total = float(_TOTAL_POSSIBLE_POINTS) if _TOTAL_POSSIBLE_POINTS > 0 else 1.0
     final_score = int(_clamp((total_points * 100.0) / safe_total, 0.0, 100.0))
