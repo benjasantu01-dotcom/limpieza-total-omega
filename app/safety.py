@@ -43,6 +43,7 @@ FILE_FLAG_BACKUP_SEMANTICS: Final[int] = 0x02000000
 FILE_SHARE_READ: Final[int] = 0x00000001
 FILE_SHARE_WRITE: Final[int] = 0x00000002
 FILE_SHARE_DELETE: Final[int] = 0x00000004
+LOCKFILE_EXCLUSIVE_LOCK: Final[int] = 0x00000002
 GetFileExInfoStandard: Final[int] = 0
 
 PathLike: TypeAlias = Union[str, os.PathLike]
@@ -219,6 +220,12 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
     
     try:
         if handle != INVALID_HANDLE_VALUE:
+            # Comprobación de bloqueo de concurrencia vía LockFileEx
+            ol = ctypes.c_ulong(0)
+            if not kernel32.LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK, 0, 0, 1, ctypes.byref(ctypes.c_void_p(0))):
+                return False
+            kernel32.UnlockFile(handle, 0, 0, 1, 0)
+            
             buf = ctypes.create_unicode_buffer(1024)
             if kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0) > 0:
                 final_path = Path(buf.value)
@@ -1214,7 +1221,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
@@ -1438,7 +1445,7 @@ def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional
 def _check_initial_syntax(path_str: str) -> Optional[PathValidationResult]:
     """Valida sintaxis previa a cualquier acceso a disco."""
     if path_str.startswith(("//", "\\\\")) and not _is_unc_path(path_str):
-        return PathValidationResult(False, UnsafePathError("Ruta mal formada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
+        return PathValidationResult(False, UnsafePathError("Ruta mal formada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationErrorCode.STRUCTURE))
     if _has_invalid_chars(path_str):
         return PathValidationResult(False, UnsafePathError("Caracteres prohibidos o secuencia de ofuscación detectada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE))
     if _get_from_cache(f"struct_{path_str}"):

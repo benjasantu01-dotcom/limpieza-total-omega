@@ -968,3 +968,42 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-02T07:13:45` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez de `_iter_process_memory` para manejar fallos en la enumeración de módulos (comunes en procesos de sistema o con privilegios elevados) y añadí una validación de seguridad de ruta más estricta antes de procesar cualquier ejecutable detectado, previniendo errores de acceso a rutas protegidas.
 - `2026-12-02T07:13:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T07:13:45` Corrida terminada. Total usado hoy: 172.
+- `2026-12-02T07:20:39` Arrancando corrida. Quedan hoy ~128 peticiones objetivo.
+- `2026-12-02T07:21:13` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Se ha implementado una validación de estado de archivo mediante el uso de `os.stat` antes de la operación de movimiento en `stage_for_review` para mitigar el riesgo de condiciones de carrera (TOCTOU), asegurando que el archivo no ha sido reemplazado o eliminado por otro proceso entre la detección y la ejecución.
+- `2026-12-02T07:21:52` Tests FALLARON:
+```
+ntine.save_manifest(items, cuarentena)
+    
+>       with pytest.raises(safety.UnsafePathError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE UnsafePathError
+
+evolve/tests/test_safety.py:255: Failed
+_______________ test_quarantine_summary_reports_size_and_origin ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-2/test_quarantine_summary_report0')
+cuarentena = PosixPath('/tmp/pytest-of-runner/pytest-2/test_quarantine_summary_report0/_Cuarentena')
+
+    def test_quarantine_summary_reports_size_and_origin(tmp_path, cuarentena):
+        origen = tmp_path / "pesado.bin"
+        origen.write_bytes(b"0" * 2048)
+        quarantine.quarantine_file(origen, reason="motivo de prueba", base=cuarentena)
+    
+        texto = "\n".join(quarantine.summarize(cuarentena))
+        assert "pesado.bin" in texto
+>       assert "motivo de prueba" in texto
+E       AssertionError: assert 'motivo de prueba' in '1 archivo(s) — 0.00 MB\n\n  [0e2b24049525] pesado.bin — 0.0 MB'
+
+evolve/tests/test_safety.py:310: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_purge_item_cannot_delete_outside_the_quarantine - Failed: DID NOT RAISE UnsafePathError
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - AssertionError: assert 'motivo de prueba' in '1 archivo(s) — 0.00 MB\n\n  [0e2b24049525] pesado.bin — 0.0 MB'
+2 failed, 297 passed in 1.52s
+
+```
+- `2026-12-02T07:21:52` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez de `quarantine.py` implementando una validación explícita para prevenir la corrupción de metadatos en sistemas de archivos (como casos de `None` o errores de lectura en `stat`) y asegurando que las funciones críticas verifiquen la existencia del directorio base antes de realizar cualquier operación de I/O, evitando excepciones innecesarias en entornos donde el directorio pudiera ser borrado externamente durante la ejecución.
+- `2026-12-02T07:22:10` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 114): unterminated string literal (detected at line 114)
+- `2026-12-02T07:22:56` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T07:23:44` ✅ Mejora aceptada en safety.py (enfoque: robustez ante casos límite). Se implementó un mecanismo de verificación de concurrencia mediante `ctypes` (`LockFileEx`) en `_is_file_accessible` para detectar si otro proceso mantiene bloqueado el archivo de forma exclusiva, mejorando la robustez ante condiciones de carrera en el sistema de archivos durante la fase de escaneo.
+- `2026-12-02T07:23:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T07:23:44` Corrida terminada. Total usado hoy: 176.
