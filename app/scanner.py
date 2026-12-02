@@ -97,6 +97,14 @@ def _is_valid_stat(stats: Optional[os.stat_result]) -> TypeGuard[os.stat_result]
     if stats is None: return False
     return isinstance(getattr(stats, 'st_size', None), (int, float)) and isinstance(getattr(stats, 'st_mtime', None), (int, float))
 
+def _is_reserved_name(name: str) -> bool:
+    """Valida si un nombre de archivo coincide con dispositivos reservados por el sistema (ej. CON, NUL)."""
+    return name.split('.')[0].upper() in RESERVED_NAMES
+
+def _has_suspicious_chars(name: str) -> bool:
+    """Detecta caracteres inválidos o secuencias de ofuscación RTL en nombres de archivo."""
+    return any(c in name for c in INVALID_CHARS) or bool(RTL_CHAR_RE.search(name))
+
 @lru_cache(maxsize=4096)
 def _cached_is_protected(path_str: str) -> bool:
     """Valida contra lista negra global mediante caché LRU para reducir llamadas a I/O."""
@@ -145,7 +153,7 @@ def _is_valid_file_path(path: Union[Path, str, None]) -> bool:
     
     try:
         target_path = Path(abs_path)
-        if not target_path.name or target_path.name.split('.')[0].upper() in RESERVED_NAMES: return False
+        if not target_path.name or _is_reserved_name(target_path.name): return False
         return target_path.exists() and target_path.is_file() and _is_safe_by_attributes(target_path)
     except (OSError, PermissionError, ValueError, TypeError, FileNotFoundError):
         return False
@@ -192,8 +200,8 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
         return False
     try:
         name = os.path.basename(abs_path_str)
-        if not name or name.split('.')[0].upper() in RESERVED_NAMES: return False
-        if any(c in name for c in INVALID_CHARS) or UNC_PATH_RE.match(abs_path_str) or RTL_CHAR_RE.search(name): return False
+        if not name or _is_reserved_name(name) or _has_suspicious_chars(name) or UNC_PATH_RE.match(abs_path_str):
+            return False
         return True
     except (OSError, ValueError, TypeError, AttributeError):
         return False
@@ -273,9 +281,7 @@ class Scanner:
 
     def _has_invalid_name(self, name: str) -> bool:
         """Valida que el nombre del archivo no contenga caracteres reservados o secuencias de ofuscación (RTL)."""
-        if not name or any(c in name for c in INVALID_CHARS) or RTL_CHAR_RE.search(name):
-            return True
-        return name.split('.')[0].upper() in RESERVED_NAMES
+        return _is_reserved_name(name) or _has_suspicious_chars(name)
 
     def _is_reparse_point(self, entry: os.DirEntry) -> bool:
         """Determina si una entrada es un punto de reanálisis (Junction o Symlink) utilizando atributos de sistema."""

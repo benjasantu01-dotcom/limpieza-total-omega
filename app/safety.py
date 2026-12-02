@@ -460,6 +460,7 @@ class UnsafePathError(Exception):
         self.category = category
 
 class ProtectionReason(Enum):
+    """Motivos de protección para denegar acceso a archivos."""
     INACCESSIBLE = auto()
     REPARSE_POINT = auto()
     READ_ONLY = auto()
@@ -491,6 +492,56 @@ class ProtectionReason(Enum):
     SHADOW_COPY = auto()
     INVALID_PATH_TYPE = auto()
     USER_PROFILE = auto()
+
+# Diccionario central de reglas para la validación de integridad
+_VALIDATOR_MAP: ValidatorMap = {
+    ProtectionReason.SYMLINK: lambda p, st, sd: p.is_symlink(),
+    ProtectionReason.REPARSE_POINT: lambda p, st, sd: sd.is_reparse,
+    ProtectionReason.KERNEL_LOCKED: lambda p, st, sd: _is_kernel_managed(str(p)),
+    ProtectionReason.READ_ONLY: lambda p, st, sd: not bool(st.st_mode & stat.S_IWRITE) or sd.is_readonly,
+    ProtectionReason.VOLUME_READ_ONLY: lambda p, st, sd: _is_volume_readonly(str(p)),
+    ProtectionReason.REMOVABLE_DRIVE: lambda p, st, sd: _is_volume_removable_media(str(p)),
+    ProtectionReason.VOLUME_RESTRICTED: lambda p, st, sd: _is_volume_compressed_or_encrypted(str(p)),
+    ProtectionReason.IN_USE: lambda p, st, sd: sd.is_in_use,
+    ProtectionReason.SYSTEM_HIDDEN: lambda p, st, sd: sd.is_protected_system,
+    ProtectionReason.OFFLINE: lambda p, st, sd: sd.has_flag(Win32Attr.OFFLINE),
+    ProtectionReason.ENCRYPTED_OR_COMPRESSED: lambda p, st, sd: sd.has_flag(Win32Attr.COMPRESSED) or sd.has_flag(Win32Attr.ENCRYPTED),
+    ProtectionReason.SPARSE_FILE: lambda p, st, sd: sd.has_flag(Win32Attr.SPARSE_FILE),
+    ProtectionReason.HARD_LINK: lambda p, st, sd: p.is_file() and st.st_nlink > 1,
+    ProtectionReason.ADS: lambda p, st, sd: _has_alternate_data_stream(p.name),
+    ProtectionReason.EMPTY_FILE: lambda p, st, sd: p.is_file() and st.st_size == 0,
+    ProtectionReason.MOUNT_POINT: lambda p, st, sd: os.path.ismount(p),
+    ProtectionReason.INVALID_TYPE: lambda p, st, sd: not (stat.S_ISREG(st.st_mode) or stat.S_ISDIR(st.st_mode)),
+    ProtectionReason.SYSTEM_OWNER: lambda p, st, sd: _is_file_owned_by_system(str(p)),
+    ProtectionReason.VIRTUAL_DRIVE: lambda p, st, sd: _is_virtual_drive(str(p)),
+    ProtectionReason.SHADOW_COPY: lambda p, st, sd: _is_volume_shadow_copy(str(p)),
+    ProtectionReason.INVALID_PATH_TYPE: lambda p, st, sd: bool(sd.attrs & (Win32Attr.OFFLINE)) and not p.is_file(),
+    ProtectionReason.USER_PROFILE: lambda p, st, sd: any(p_val and str(p).lower().startswith(p_val.lower()) for p_val in (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA")) if p_val)
+}
+
+_REASON_TO_CODE: Final[dict[ProtectionReason, SafetyValidationErrorCode]] = {
+    ProtectionReason.SYMLINK: SafetyValidationErrorCode.REPARSE_POINT_DETECTED,
+    ProtectionReason.HARD_LINK: SafetyValidationErrorCode.HARD_LINK_DETECTED,
+    ProtectionReason.OFFLINE: SafetyValidationErrorCode.OFFLINE_FILE,
+    ProtectionReason.ENCRYPTED_OR_COMPRESSED: SafetyValidationErrorCode.ENCRYPTED_OR_COMPRESSED,
+    ProtectionReason.IN_USE: SafetyValidationErrorCode.FILE_IN_USE,
+    ProtectionReason.REPARSE_POINT: SafetyValidationErrorCode.REPARSE_POINT_DETECTED,
+    ProtectionReason.ADS: SafetyValidationErrorCode.ADS_DETECTED,
+    ProtectionReason.VOLUME_READ_ONLY: SafetyValidationErrorCode.VOLUME_READ_ONLY,
+    ProtectionReason.REMOVABLE_DRIVE: SafetyValidationErrorCode.REMOVABLE_DRIVE_DETECTED,
+    ProtectionReason.VOLUME_RESTRICTED: SafetyValidationErrorCode.VOLUME_RESTRICTED,
+    ProtectionReason.KERNEL_LOCKED: SafetyValidationErrorCode.KERNEL_LOCKED_FILE,
+    ProtectionReason.ACCESS_WRITE: SafetyValidationErrorCode.WRITE_ACCESS_DENIED,
+    ProtectionReason.MOUNT_POINT: SafetyValidationErrorCode.MOUNT_POINT_DETECTED,
+    ProtectionReason.SPARSE_FILE: SafetyValidationErrorCode.SPARSE_FILE_DETECTED,
+    ProtectionReason.EMPTY_FILE: SafetyValidationErrorCode.EMPTY_FILE,
+    ProtectionReason.READ_ONLY: SafetyValidationErrorCode.WRITE_ACCESS_DENIED,
+    ProtectionReason.SYSTEM_OWNER: SafetyValidationErrorCode.SYSTEM_OWNER_PROTECTION,
+    ProtectionReason.VIRTUAL_DRIVE: SafetyValidationErrorCode.VIRTUAL_DRIVE_DETECTED,
+    ProtectionReason.SHADOW_COPY: SafetyValidationErrorCode.VOLUME_SHADOW_COPY,
+    ProtectionReason.INVALID_PATH_TYPE: SafetyValidationErrorCode.INVALID_PATH_TYPE,
+    ProtectionReason.USER_PROFILE: SafetyValidationErrorCode.USER_PROFILE_PROTECTION,
+}
 
 class ValidationContext(Enum):
     STRUCTURAL = auto()
@@ -833,55 +884,6 @@ def _validate_drive_restrictions(target_path: Path) -> None:
     if is_violated:
         raise UnsafePathError(msg, code, SafetyValidationCategory.ENVIRONMENT)
 
-_VALIDATOR_MAP: ValidatorMap = {
-    ProtectionReason.SYMLINK: lambda p, st, sd: p.is_symlink(),
-    ProtectionReason.REPARSE_POINT: lambda p, st, sd: sd.is_reparse,
-    ProtectionReason.KERNEL_LOCKED: lambda p, st, sd: _is_kernel_managed(str(p)),
-    ProtectionReason.READ_ONLY: lambda p, st, sd: not bool(st.st_mode & stat.S_IWRITE) or sd.is_readonly,
-    ProtectionReason.VOLUME_READ_ONLY: lambda p, st, sd: _is_volume_readonly(str(p)),
-    ProtectionReason.REMOVABLE_DRIVE: lambda p, st, sd: _is_volume_removable_media(str(p)),
-    ProtectionReason.VOLUME_RESTRICTED: lambda p, st, sd: _is_volume_compressed_or_encrypted(str(p)),
-    ProtectionReason.IN_USE: lambda p, st, sd: sd.is_in_use,
-    ProtectionReason.SYSTEM_HIDDEN: lambda p, st, sd: sd.is_protected_system,
-    ProtectionReason.OFFLINE: lambda p, st, sd: sd.has_flag(Win32Attr.OFFLINE),
-    ProtectionReason.ENCRYPTED_OR_COMPRESSED: lambda p, st, sd: sd.has_flag(Win32Attr.COMPRESSED) or sd.has_flag(Win32Attr.ENCRYPTED),
-    ProtectionReason.SPARSE_FILE: lambda p, st, sd: sd.has_flag(Win32Attr.SPARSE_FILE),
-    ProtectionReason.HARD_LINK: lambda p, st, sd: p.is_file() and st.st_nlink > 1,
-    ProtectionReason.ADS: lambda p, st, sd: _has_alternate_data_stream(p.name),
-    ProtectionReason.EMPTY_FILE: lambda p, st, sd: p.is_file() and st.st_size == 0,
-    ProtectionReason.MOUNT_POINT: lambda p, st, sd: os.path.ismount(p),
-    ProtectionReason.INVALID_TYPE: lambda p, st, sd: not (stat.S_ISREG(st.st_mode) or stat.S_ISDIR(st.st_mode)),
-    ProtectionReason.SYSTEM_OWNER: lambda p, st, sd: _is_file_owned_by_system(str(p)),
-    ProtectionReason.VIRTUAL_DRIVE: lambda p, st, sd: _is_virtual_drive(str(p)),
-    ProtectionReason.SHADOW_COPY: lambda p, st, sd: _is_volume_shadow_copy(str(p)),
-    ProtectionReason.INVALID_PATH_TYPE: lambda p, st, sd: bool(sd.attrs & (Win32Attr.OFFLINE)) and not p.is_file(),
-    ProtectionReason.USER_PROFILE: lambda p, st, sd: any(p_val and str(p).lower().startswith(p_val.lower()) for p_val in (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA")) if p_val)
-}
-
-_REASON_TO_CODE: Final[dict[ProtectionReason, SafetyValidationErrorCode]] = {
-    ProtectionReason.SYMLINK: SafetyValidationErrorCode.REPARSE_POINT_DETECTED,
-    ProtectionReason.HARD_LINK: SafetyValidationErrorCode.HARD_LINK_DETECTED,
-    ProtectionReason.OFFLINE: SafetyValidationErrorCode.OFFLINE_FILE,
-    ProtectionReason.ENCRYPTED_OR_COMPRESSED: SafetyValidationErrorCode.ENCRYPTED_OR_COMPRESSED,
-    ProtectionReason.IN_USE: SafetyValidationErrorCode.FILE_IN_USE,
-    ProtectionReason.REPARSE_POINT: SafetyValidationErrorCode.REPARSE_POINT_DETECTED,
-    ProtectionReason.ADS: SafetyValidationErrorCode.ADS_DETECTED,
-    ProtectionReason.VOLUME_READ_ONLY: SafetyValidationErrorCode.VOLUME_READ_ONLY,
-    ProtectionReason.REMOVABLE_DRIVE: SafetyValidationErrorCode.REMOVABLE_DRIVE_DETECTED,
-    ProtectionReason.VOLUME_RESTRICTED: SafetyValidationErrorCode.VOLUME_RESTRICTED,
-    ProtectionReason.KERNEL_LOCKED: SafetyValidationErrorCode.KERNEL_LOCKED_FILE,
-    ProtectionReason.ACCESS_WRITE: SafetyValidationErrorCode.WRITE_ACCESS_DENIED,
-    ProtectionReason.MOUNT_POINT: SafetyValidationErrorCode.MOUNT_POINT_DETECTED,
-    ProtectionReason.SPARSE_FILE: SafetyValidationErrorCode.SPARSE_FILE_DETECTED,
-    ProtectionReason.EMPTY_FILE: SafetyValidationErrorCode.EMPTY_FILE,
-    ProtectionReason.READ_ONLY: SafetyValidationErrorCode.WRITE_ACCESS_DENIED,
-    ProtectionReason.SYSTEM_OWNER: SafetyValidationErrorCode.SYSTEM_OWNER_PROTECTION,
-    ProtectionReason.VIRTUAL_DRIVE: SafetyValidationErrorCode.VIRTUAL_DRIVE_DETECTED,
-    ProtectionReason.SHADOW_COPY: SafetyValidationErrorCode.VOLUME_SHADOW_COPY,
-    ProtectionReason.INVALID_PATH_TYPE: SafetyValidationErrorCode.INVALID_PATH_TYPE,
-    ProtectionReason.USER_PROFILE: SafetyValidationErrorCode.USER_PROFILE_PROTECTION,
-}
-
 def _evaluate_security_rules(state: SafetyState) -> None:
     """Ejecuta el conjunto de validadores registrados para asegurar integridad."""
     fid = str(state.file_id)
@@ -1212,7 +1214,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
@@ -1362,7 +1364,7 @@ def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, 
 
     parent = ctx.path.parent
     if parent.exists() and not os.access(parent, os.W_OK):
-        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     
     _validate_access_permissions(ctx.path)
     

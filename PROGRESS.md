@@ -16,36 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 5 | 0 | 3 | 1 | 1 |
+| 2026-11-30 | 2 | 0 | 2 | 1 | 1 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 55 | 3 | 23 | 6 | 57 |
+| 2026-12-02 | 58 | 3 | 24 | 6 | 57 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **46**
+- legibilidad y documentación: **49**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **43**
+- robustez ante casos límite: **40**
 - seguridad defensiva: **36**
 - rendimiento: **19**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **19**
+- `settings.py`: **19**
 - `healthscore.py`: **18**
-- `settings.py`: **18**
+- `diskreport.py`: **18**
+- `safety.py`: **17**
 - `quarantine.py`: **17**
-- `duplicates.py`: **16**
-- `safety.py`: **16**
 - `memory.py`: **15**
 - `assistant.py`: **15**
-- `branding.py`: **14**
+- `duplicates.py`: **15**
 - `startup.py`: **14**
+- `branding.py`: **13**
 - `organizer.py`: **13**
-- `scanner.py`: **11**
+- `scanner.py`: **12**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T06:11:22` **settings.py** (legibilidad y documentación): Documenté con docstrings claros las funciones internas y de validación en `_Validators` y `_SettingsManager`, clarificando el propósito de cada método y el flujo de trabajo de la lógica de persistencia y seguridad.
+- `2026-12-02T06:11:05` **scanner.py** (legibilidad y documentación): He mejorado la legibilidad y la mantenibilidad de `scanner.py` mediante la refactorización de `_is_valid_file_path`, extrayendo la lógica de validación de nombres reservados y extensiones a funciones auxiliares privadas y añadiendo type hints más precisos.
+- `2026-12-02T06:10:37` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la refactorización de `_VALIDATOR_MAP`, extrayendo la lógica dispersa de validación en una estructura de datos clara y centralizada, además de documentar las responsabilidades de los validadores para facilitar su auditoría.
 - `2026-12-02T06:01:25` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones clave, clarificando la lógica de las validaciones de seguridad con comentarios explicativos y organizando las funciones de auditoría para separar claramente la intención (qué se valida) de la ejecución (cómo se valida).
 - `2026-12-02T06:00:28` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación técnica agregando docstrings descriptivos a los métodos de la clase `MemorySnapshot` y `ProcessMemory`, además de renombrar variables internas en `_iter_process_memory` para clarificar la lógica de extracción de procesos y manejo de handles, facilitando la comprensión del flujo sin alterar el comportamiento.
 - `2026-12-02T05:50:27` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación del Pipeline y la semántica del método `SystemMetrics.validate`, aclarando que la validación no solo verifica finitud sino integridad, y se añadieron docstrings explicativos a las funciones de normalización para clarificar el flujo de datos.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T05:20:22` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` al capturar excepciones específicas durante la iteración y validación, asegurando que un fallo al procesar un archivo individual no impida la continuación del resto de la lista, manteniendo el estado consistente.
 - `2026-12-02T05:20:11` **memory.py** (manejo de errores y validación de entradas): Mejoré `_get_process_handle` para verificar explícitamente el resultado de `OpenProcess` contra `INVALID_HANDLE_VALUE` (comportamiento estándar de Win32), asegurando un manejo de errores robusto al interactuar con el sistema de procesos.
 - `2026-12-02T05:09:40` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez de `suggest_keeper` y `_collect_candidates` agregando validaciones de entrada (`None`/vacío) y capturas de excepciones más específicas para evitar interrupciones en el flujo de análisis ante archivos inaccesibles.
-- `2026-12-02T05:09:31` **diskreport.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las funciones de reporte capturando excepciones específicas en `walk_files` y `summarize` para evitar que fallos inesperados al acceder al sistema de archivos (como errores de lectura durante el escaneo de disco) provoquen una parada abrupta de la aplicación, reforzando la integridad operativa del bucle de análisis.
-- `2026-12-02T03:38:32` **settings.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_file_secure_to_read` para prevenir ataques de sustitución mediante la validación del propietario del archivo y la integridad de los permisos en sistemas tipo Unix, mitigando riesgos de inyección de configuración mediante archivos controlados por otros usuarios.
-- `2026-12-02T03:37:30` **safety.py** (seguridad defensiva): Se implementa una validación explícita para archivos de paginación y volcado de memoria (como `pagefile.sys`) dentro de `_validate_high_level_constraints`, asegurando que no solo se dependa de la lista de bloqueo, sino que la validación sea activa ante cualquier intento de operación, reforzando la seguridad defensiva contra archivos críticos del SO.
