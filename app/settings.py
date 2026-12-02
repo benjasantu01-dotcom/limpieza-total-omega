@@ -195,19 +195,15 @@ class _SettingsManager:
         if not target.parent.is_dir() or not self._has_free_space(target.parent): return False
         if target.exists():
             st = target.stat()
-            # Bloquear si no es un archivo regular, tiene hardlinks o permisos inusuales
             if not target.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111): return False
         return True
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
-        """
-        Persiste datos mediante una escritura atómica: escribe en un archivo
-        temporal y realiza un reemplazo de sistema operativo.
-        """
+        """Persiste datos mediante una escritura atómica usando un archivo temporal."""
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         try:
             serialized_bytes: bytes = serialized.encode("utf-8")
-        except UnicodeEncodeError:
+        except (UnicodeEncodeError, AttributeError):
             return False
 
         if not (MIN_SETTINGS_SIZE <= len(serialized_bytes) <= MAX_SETTINGS_SIZE): return False
@@ -231,7 +227,6 @@ class _SettingsManager:
                 fd = -1
                 
                 if _Validators._is_reparse_point(str(resolved_path.parent)): return False
-                if resolved_path.exists() and not os.path.samefile(temporary_file.parent, resolved_path.parent): return False
                 
                 os.replace(temporary_file, resolved_path)
                 self.clear(str(resolved_path))
@@ -262,9 +257,7 @@ def type_check(func: Callable[P, T | None]) -> Callable[P, T | None]:
     return wrapper
 
 class _Validators:
-    """
-    Biblioteca estática de validadores y normalizadores de datos.
-    """
+    """Biblioteca estática de validadores y normalizadores de datos."""
     
     @staticmethod
     def _parse_as_type(val: Any, target_type: type[T]) -> Optional[T]:
@@ -382,15 +375,12 @@ def validate(raw_values: Any) -> AppSettings:
 
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     try:
-        # Validación estricta: debe ser archivo regular y no estar en uso por hardlinks
         if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1: return False
-        # Tamaño debe ser coherente (mínimo de bytes para un JSON válido y máximo de seguridad)
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
             if st.st_file_attributes & (0x2 | 0x4): return False 
         if is_protected_path(resolved_str) or is_protected_path(str(file_path.parent)): return False
         if _Validators._is_reparse_point(str(file_path)): return False
-        # Validación de propiedad en sistemas POSIX para prevenir inyección de configuración
         if platform.system() != "Windows":
             if (st.st_mode & 0o022) != 0: return False 
             if st.st_uid != os.getuid(): return False
@@ -399,7 +389,6 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 
 def _validate_structure(data: Any) -> bool:
     if not isinstance(data, dict): return False
-    # Verificación estricta de estructura y tipos básicos
     for k, v in data.items():
         if not isinstance(k, str) or k not in _KEY_TO_ENUM: return False
         expected = _DEFAULT_TYPES[k]
@@ -414,21 +403,18 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
             with open(file_path, "rb") as f:
-                # Verificación de identidad mediante fstat para evitar condiciones de carrera
                 st_f = os.fstat(f.fileno())
                 if st_f.st_ino != st_initial.st_ino or st_f.st_dev != st_initial.st_dev: return None
                 
                 content = f.read(MAX_SETTINGS_SIZE + 1)
+                if not content: return None
                 
                 content_hash = hashlib.sha256(content).hexdigest()
-                try:
-                    data = json.loads(content.decode("utf-8"))
-                except (json.JSONDecodeError, UnicodeDecodeError):
-                    return None
+                data = json.loads(content.decode("utf-8"))
                 
                 if not _validate_structure(data): return None
-                return data, st_initial, content_hash
-        except (MemoryError, IOError, OSError, PermissionError):
+                return data, st_f, content_hash
+        except (MemoryError, IOError, OSError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
                 continue
@@ -442,9 +428,8 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
-        # Validación de tipo explícita antes de pasar al validador funcional
         expected_type = _DEFAULT_TYPES[key_enum.value]
-        if val is not None and isinstance(val, expected_type):
+        if val is not None and isinstance(val, (expected_type, type(None))):
             validated = _VALIDATOR_MAP[key_enum].func(key_enum, val)
             if validated is not None: 
                 coerced[key_enum.value] = validated

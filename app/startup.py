@@ -548,7 +548,8 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             raw_name = row.get("Name")
             raw_cmd = row.get("Value")
             
-            if raw_name is None or raw_cmd is None:
+            # Validación robusta de tipos: asegurar presencia de cadenas reales antes de procesar
+            if not isinstance(raw_name, str) or not isinstance(raw_cmd, str):
                 continue
             
             clean_name, clean_cmd = raw_name.strip(), raw_cmd.strip()
