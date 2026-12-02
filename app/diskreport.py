@@ -76,7 +76,7 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
         if not is_safe_to_modify(p) or is_protected_path(p):
             return None
         return p.lstat()
-    except (OSError, PermissionError, FileNotFoundError, TypeError, RuntimeError, PermissionError):
+    except (OSError, PermissionError, FileNotFoundError, TypeError, RuntimeError):
         return None
 
 
@@ -367,15 +367,18 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     if not isinstance(root, Path): return []
     
     stats: Dict[str, FolderMetrics] = defaultdict(FolderMetrics)
-    root_str = str(root)
     
     for path, size in walk_files(root, skip_protected):
-        # Evitar crear objetos Path intermedios innecesarios
         try:
-            parts = str(path)[len(root_str):].strip(os.sep).split(os.sep)
-            if parts:
-                target = os.path.join(root_str, parts[0])
-                stats[target].add(size)
+            # Asegurar que el archivo analizado sea hijo de la raíz antes de agrupar
+            target_path = Path(path)
+            if not target_path.is_relative_to(root):
+                continue
+                
+            relative = target_path.relative_to(root)
+            if relative.parts:
+                first_level = root / relative.parts[0]
+                stats[str(first_level)].add(size)
         except (ValueError, TypeError, IndexError):
             continue
             

@@ -1016,3 +1016,11 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-02T07:33:52` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se reforzó `_ensure_safe_text` y la validación de payloads incorporando una verificación de integridad de alto nivel para evitar la inyección de metadatos o caracteres de control que pudiesen escapar a las regex individuales, centralizando la protección en un paso previo a cualquier operación de red o lógica.
 - `2026-12-02T07:33:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T07:33:52` Corrida terminada. Total usado hoy: 180.
+- `2026-12-02T07:41:10` Arrancando corrida. Quedan hoy ~120 peticiones objetivo.
+- `2026-12-02T07:41:42` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-02T07:42:09` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: seguridad defensiva).
+- `2026-12-02T07:42:10` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T07:42:39` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `largest_folders` al validar que cada ruta de subcarpeta procesada sea tratada como una subruta estricta de la raíz, evitando problemas de escalado de rutas fuera del alcance deseado mediante un chequeo de `Path.is_relative_to`.
+- `2026-12-02T07:42:48` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: seguridad defensiva).
+- `2026-12-02T07:42:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T07:42:48` Corrida terminada. Total usado hoy: 184.
