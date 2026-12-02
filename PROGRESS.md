@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **184** (36.5% de aceptación)
+- Mejoras aceptadas: **185** (36.7% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 83
+- Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 204
+- Sin respuesta de la IA (error o límite): 202
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 79 | 4 | 33 | 8 | 96 |
-| 2026-12-02 | 105 | 8 | 50 | 13 | 108 |
+| 2026-12-01 | 79 | 4 | 33 | 8 | 92 |
+| 2026-12-02 | 106 | 8 | 51 | 13 | 110 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **49**
 - manejo de errores y validación de entradas: **45**
 - robustez ante casos límite: **40**
-- seguridad defensiva: **27**
+- seguridad defensiva: **28**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
@@ -34,8 +34,8 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **17**
 - `safety.py`: **17**
 - `settings.py`: **17**
+- `assistant.py`: **15**
 - `memory.py`: **15**
-- `assistant.py`: **14**
 - `startup.py`: **14**
 - `branding.py`: **13**
 - `organizer.py`: **13**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T12:07:34` **assistant.py** (seguridad defensiva): Se endureció la validación de `_is_safe_payload_structure` para asegurar que el diccionario enviado a la API de IA no contenga tipos de datos no primitivos que puedan causar errores de serialización o inyecciones, y se eliminó la posibilidad de que atributos de clase (como `Path` o `Callable`) logren filtrarse al payload mediante la restricción explícita de tipos permitidos.
 - `2026-12-02T11:59:11` **startup.py** (robustez ante casos límite): Se reforzó la robustez de `startup.py` ante errores de entrada y condiciones de carrera al implementar una validación defensiva estricta en el método `_is_path_well_formed` y asegurar que `_safe_path_factory` sea el único punto de entrada para la creación de objetos `Path`, mitigando posibles excepciones por rutas malformadas o tipos inesperados durante el escaneo.
 - `2026-12-02T11:58:48` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_is_file_secure_to_read` añadiendo un chequeo explícito de tamaño mínimo para evitar el procesamiento de archivos vacíos (0 bytes) que podrían corromper la lógica de parsing sin lanzar excepciones, y ajusté la tolerancia a rutas UNC/reparse points para asegurar que `settings.py` siempre priorice la ruta de fábrica en entornos potencialmente ambiguos.
 - `2026-12-02T11:58:07` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la recursión del escáner implementando un control estricto sobre `os.scandir` para asegurar que las excepciones de I/O en subdirectorios no detengan el proceso completo ni generen estados inconsistentes, añadiendo además validaciones de seguridad adicionales en la gestión del stack de travesía.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T10:46:40` **branding.py** (rendimiento): Se optimizó el rendimiento del renderizado de bandas (`_draw_shield_stripes`) mediante la sustitución del bucle imperativo y cálculos de promedios en tiempo de ejecución por una pre-generación eficiente de los parámetros de dibujo, reduciendo la carga computacional en cada frame.
 - `2026-12-02T10:45:53` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo docstrings descriptivos a los métodos internos de `StartupEntry` que carecían de contexto claro, y se ha reemplazado el uso de variables globales de caché por una estructura más explícita donde la intención técnica (evitar I/O redundante) queda documentada en las firmas de los métodos.
 - `2026-12-02T10:36:48` **safety.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del archivo `safety.py` mediante la refactorización de `_validate_high_level_constraints` para utilizar un dictado de reglas más claro, eliminando la duplicación de código y mejorando la documentación de las causas de denegación.
-- `2026-12-02T10:35:29` **quarantine.py** (legibilidad y documentación): Mejora la legibilidad del módulo `quarantine.py` mediante la refactorización de `_safe_unlink`, centralizando la validación de seguridad antes de la operación destructiva y simplificando el flujo de ejecución.

@@ -1488,3 +1488,11 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-02T11:59:11` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `startup.py` ante errores de entrada y condiciones de carrera al implementar una validación defensiva estricta en el método `_is_path_well_formed` y asegurar que `_safe_path_factory` sea el único punto de entrada para la creación de objetos `Path`, mitigando posibles excepciones por rutas malformadas o tipos inesperados durante el escaneo.
 - `2026-12-02T11:59:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T11:59:11` Corrida terminada. Total usado hoy: 284.
+- `2026-12-02T12:06:47` Arrancando corrida. Quedan hoy ~16 peticiones objetivo.
+- `2026-12-02T12:07:34` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se endureció la validación de `_is_safe_payload_structure` para asegurar que el diccionario enviado a la API de IA no contenga tipos de datos no primitivos que puedan causar errores de serialización o inyecciones, y se eliminó la posibilidad de que atributos de clase (como `Path` o `Callable`) logren filtrarse al payload mediante la restricción explícita de tipos permitidos.
+- `2026-12-02T12:08:03` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-02T12:08:27` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-02T12:08:29` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T12:08:52` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: seguridad defensiva).
+- `2026-12-02T12:08:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T12:08:52` Corrida terminada. Total usado hoy: 288.

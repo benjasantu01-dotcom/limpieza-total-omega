@@ -398,9 +398,9 @@ def _is_safe_payload_structure(val: Any, depth: int = 0, memo: Optional[Set[int]
     if depth > _MAX_NESTING_DEPTH: return False
     if memo is None: memo = set()
     
+    # Solo permitir tipos primitivos y estructuras seguras
     if val is None or isinstance(val, (int, float, bool)): return True
     if isinstance(val, str): return _ensure_safe_text(val)
-    if isinstance(val, (Path, type, Callable, set, bytearray, bytes)): return False
     
     val_id = id(val)
     if val_id in memo: return False
