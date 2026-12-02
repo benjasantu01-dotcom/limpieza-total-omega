@@ -396,10 +396,12 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 def _validate_structure(data: Any) -> bool:
     """Comprueba que el diccionario JSON cargado tenga el formato esperado de claves y tipos."""
     if not isinstance(data, dict): return False
+    # Validar claves exactas y tipos
+    if set(data.keys()) > set(_DEFAULT_TYPES.keys()): return False
     for k, v in data.items():
-        if not isinstance(k, str) or k not in _KEY_TO_ENUM: return False
+        if k not in _DEFAULT_TYPES: return False
         expected = _DEFAULT_TYPES[k]
-        if not isinstance(v, (expected, type(None))): return False
+        if v is not None and not isinstance(v, expected): return False
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result, str]]:
@@ -411,9 +413,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
             with open(file_path, "rb") as f:
-                st_f = os.fstat(f.fileno())
-                if st_f.st_ino != st_initial.st_ino or st_f.st_dev != st_initial.st_dev: return None
-                
                 content = f.read(MAX_SETTINGS_SIZE + 1)
                 if not content: return None
                 
@@ -421,7 +420,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 data = json.loads(content.decode("utf-8"))
                 
                 if not _validate_structure(data): return None
-                return data, st_f, content_hash
+                return data, st_initial, content_hash
         except (MemoryError, IOError, OSError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
@@ -437,8 +436,7 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
-        expected_type = _DEFAULT_TYPES[key_enum.value]
-        if val is not None and isinstance(val, (expected_type, type(None))):
+        if val is not None:
             validated = _VALIDATOR_MAP[key_enum].func(key_enum, val)
             if validated is not None: 
                 coerced[key_enum.value] = validated
