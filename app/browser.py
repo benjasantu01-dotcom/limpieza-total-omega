@@ -146,7 +146,7 @@ class DirectoryScanner:
         seguimiento de enlaces que escapen del control parental.
         """
         try:
-            if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
+            if not os.access(entry.path, os.R_OK):
                 return 0
             if not entry.is_dir(follow_symlinks=False):
                 return 0
@@ -154,7 +154,7 @@ class DirectoryScanner:
                 if not is_safe_to_modify(Path(entry.path)):
                     return 0
                 return self.get_size(entry.path, depth + 1).bytes_found
-        except OSError:
+        except (OSError, PermissionError):
             return 0
         return 0
 
@@ -164,14 +164,14 @@ class DirectoryScanner:
         sobredimensionar el reporte cuando existen múltiples enlaces duros.
         """
         try:
-            if not hasattr(entry, 'path') or not os.access(entry.path, os.R_OK):
+            if not os.access(entry.path, os.R_OK):
                 return 0
             st_file = entry.stat(follow_symlinks=False)
             file_id = (st_file.st_dev, st_file.st_ino)
             if file_id not in self.ctx.visited_files:
                 self.ctx.visited_files.add(file_id)
                 return st_file.st_size
-        except (OSError, AttributeError):
+        except (OSError, PermissionError):
             return 0
         return 0
 
@@ -180,9 +180,6 @@ class DirectoryScanner:
         Nodo central de filtrado para `os.scandir`. Coordina la validación de 
         seguridad, detección de tipos y la suma acumulada de bytes encontrada.
         """
-        if entry is None or not hasattr(entry, 'path') or not entry.path or not hasattr(entry, 'name'): 
-            return total_bytes
-        
         try:
             path_obj = Path(entry.path)
             if not path_obj.exists() or not is_safe_to_modify(path_obj) or is_protected_path(path_obj):
@@ -198,7 +195,7 @@ class DirectoryScanner:
                 return total_bytes + self._handle_directory(entry, depth)
             elif entry.is_file(follow_symlinks=False):
                 return total_bytes + self._handle_file(entry)
-        except (OSError, PermissionError, AttributeError, ValueError):
+        except (OSError, PermissionError, ValueError):
             pass
         return total_bytes
 

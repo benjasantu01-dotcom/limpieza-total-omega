@@ -297,7 +297,7 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """Recorre recursivamente un directorio de forma segura."""
     root_path = _validate_root(directory)
-    if not isinstance(root_path, Path): 
+    if root_path is None: 
         return
     
     root_str = str(root_path)
@@ -347,7 +347,7 @@ def _sort_file_records(records: List[FileRecord]) -> List[FileEntry]:
 def largest_files(directory: Union[str, os.PathLike, None], limit: int = 20, skip_protected: bool = True) -> List[FileEntry]:
     """Retorna los archivos más pesados del directorio dado."""
     root = _validate_root(directory)
-    if not isinstance(root, Path): return []
+    if root is None: return []
     data = _collect_summary_data(root, skip_protected, limit=_validate_limit(limit))
     return _sort_file_records(data.top_files)
 
@@ -355,7 +355,7 @@ def largest_files(directory: Union[str, os.PathLike, None], limit: int = 20, ski
 def usage_by_extension(directory: Union[str, os.PathLike, None], limit: int = 15, skip_protected: bool = True) -> List[ExtensionUsage]:
     """Retorna uso de espacio agrupado por extensión."""
     root = _validate_root(directory)
-    if not isinstance(root, Path): return []
+    if root is None: return []
     data = _collect_summary_data(root, skip_protected, limit=0)
     usage_list = [ExtensionUsage(ext, s.total_bytes, s.count) for ext, s in data.ext_stats.items()]
     return heapq.nlargest(_validate_limit(limit), usage_list, key=lambda u: u.size_bytes)
@@ -364,22 +364,21 @@ def usage_by_extension(directory: Union[str, os.PathLike, None], limit: int = 15
 def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, skip_protected: bool = True) -> List[FolderUsage]:
     """Identifica subcarpetas raíz que ocupan más espacio."""
     root = _validate_root(directory)
-    if not isinstance(root, Path): return []
+    if root is None: return []
     
     stats: Dict[str, FolderMetrics] = defaultdict(FolderMetrics)
     
     for path, size in walk_files(root, skip_protected):
         try:
-            # Asegurar que el archivo analizado sea hijo de la raíz antes de agrupar
             target_path = Path(path)
-            if not target_path.is_relative_to(root):
+            if target_path is None or not target_path.is_relative_to(root):
                 continue
                 
             relative = target_path.relative_to(root)
             if relative.parts:
                 first_level = root / relative.parts[0]
                 stats[str(first_level)].add(size)
-        except (ValueError, TypeError, IndexError):
+        except (ValueError, TypeError, IndexError, AttributeError):
             continue
             
     results = [FolderUsage(Path(p), m.size, m.file_count) for p, m in stats.items() if m.size > 0]
@@ -389,7 +388,7 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
 def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Tuple[int, int]:
     """Retorna bytes totales y conteo de archivos en la ruta."""
     root = _validate_root(directory)
-    if not isinstance(root, Path): return (0, 0)
+    if root is None: return (0, 0)
     data = _collect_summary_data(root, skip_protected, limit=0)
     return (data.total_bytes, data.total_files)
 
@@ -413,7 +412,7 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
 def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> List[str]:
     """Genera reporte de texto con métricas de uso de disco."""
     root = _validate_root(directory)
-    if not isinstance(root, Path): return ["Error: Ruta raíz inaccesible o no válida."]
+    if root is None: return ["Error: Ruta raíz inaccesible o no válida."]
     
     try:
         data = _collect_summary_data(root, skip_protected, limit=20)

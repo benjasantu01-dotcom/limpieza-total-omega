@@ -6,33 +6,33 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **183** (36.3% de aceptación)
-- Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 78
-- Sin cambios (nada sustancial que mejorar): 22
+- Mejoras aceptadas: **184** (36.5% de aceptación)
+- Rechazadas por tests: 10
+- Rechazadas por guardia de seguridad: 77
+- Sin cambios (nada sustancial que mejorar): 23
 - Sin respuesta de la IA (error o límite): 210
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 107 | 6 | 45 | 12 | 110 |
-| 2026-12-02 | 76 | 5 | 33 | 10 | 100 |
+| 2026-12-01 | 106 | 5 | 44 | 12 | 109 |
+| 2026-12-02 | 78 | 5 | 33 | 11 | 101 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **45**
+- legibilidad y documentación: **44**
 - robustez ante casos límite: **42**
+- manejo de errores y validación de entradas: **38**
 - seguridad defensiva: **37**
-- manejo de errores y validación de entradas: **36**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **18**
-- `diskreport.py`: **18**
+- `diskreport.py`: **19**
 - `safety.py`: **17**
 - `healthscore.py`: **17**
+- `quarantine.py`: **17**
 - `settings.py`: **17**
 - `organizer.py`: **15**
 - `assistant.py`: **15**
@@ -41,10 +41,12 @@ Este archivo se regenera solo en cada corrida a partir de
 - `scanner.py`: **12**
 - `branding.py`: **12**
 - `duplicates.py`: **12**
-- `browser.py`: **2**
+- `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T09:36:22` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `largest_folders` añadiendo chequeos de `None` y excepciones específicas en el manejo de rutas relativas, evitando potenciales `AttributeError` o `ValueError` si las rutas no son válidas durante la iteración del disco.
+- `2026-12-02T09:36:00` **browser.py** (manejo de errores y validación de entradas): Mejoré el manejo de errores en `DirectoryScanner._handle_directory` y `_handle_file` para evitar el uso de `hasattr(entry, 'path')`, sustituyéndolo por un manejo de excepciones explícito más robusto ante fallos de acceso al sistema de archivos durante la iteración.
 - `2026-12-02T08:13:39` **settings.py** (seguridad defensiva): Se reforzó la seguridad de `perform_atomic_write` añadiendo un chequeo explícito de `is_protected_path` sobre el directorio padre inmediato antes de realizar cualquier operación de escritura, previniendo así intentos de escritura en carpetas críticas incluso si el archivo destino parece válido.
 - `2026-12-02T08:04:10` **safety.py** (seguridad defensiva): Se implementó un chequeo preventivo de puntos de reparseo (reparse points) mediante la comparación estricta de las rutas físicas obtenidas por `GetFinalPathNameByHandleW` antes de cualquier operación de modificación, fortaleciendo la defensa contra el "path traversal" a través de uniones de directorios.
 - `2026-12-02T08:02:50` **quarantine.py** (seguridad defensiva): Se ha añadido un chequeo de integridad en `quarantine_file` que verifica que la ruta de origen no se resuelva hacia una ruta protegida mediante `is_protected_path` después de haber sido canonizada, cerrando un potencial hueco de seguridad por manipulación de rutas relativas o symlinks que evadieran los chequeos previos durante el aislamiento.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T07:12:47` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `SystemMetrics` y `compute_score` ante valores inesperados, asegurando que `total_points` no sea negativo y añadiendo una validación explícita de `is_finite` en los cálculos del pipeline para evitar la propagación de resultados `NaN` o `Inf` hacia el score final.
 - `2026-12-02T07:03:16` **diskreport.py** (robustez ante casos límite): Se mejora `_safe_stat` para manejar de forma robusta la concurrencia y los cambios de estado en el disco, integrando un manejo explícito de `OSError` que previene el bloqueo de la app al intentar acceder a descriptores de archivos que fueron eliminados o bloqueados durante el recorrido.
 - `2026-12-02T07:00:58` **assistant.py** (robustez ante casos límite): Se introdujo una validación robusta contra valores numéricos negativos o inválidos en `_apply_field`, asegurando que `_sanitize_config_value` siempre reciba datos procesables y evitando que el asistente procese métricas fuera de rango o mal formadas.
-- `2026-12-02T06:51:08` **safety.py** (rendimiento): Se ha optimizado `_get_file_id` eliminando la creación innecesaria de objetos `Path` y normalizaciones redundantes dentro del bucle de caché, aprovechando la naturaleza de `ctypes` para obtener la información de archivo de manera directa y eficiente, reduciendo así la sobrecarga de I/O en cada validación.
-- `2026-12-02T06:41:38` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `save_manifest` introduciendo una validación de `st_mtime` y `st_size` más estricta para el `_MANIFEST_CACHE`, evitando deserializaciones JSON innecesarias, y reduje la carga de trabajo en `purge_all` mediante una iteración sobre los archivos del directorio en lugar de recalcular el manifiesto completo repetidamente.
