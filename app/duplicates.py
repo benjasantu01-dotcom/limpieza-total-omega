@@ -88,8 +88,10 @@ def is_file_locked(path: Path) -> bool:
     except (PermissionError, OSError, IOError, ValueError):
         return True
 
-def _get_file_inode(stat_result: os.stat_result, path: Path) -> Tuple[int, int]:
+def _get_file_inode(stat_result: Optional[os.stat_result], path: Path) -> Tuple[int, int]:
     """Extrae una tupla única (dispositivo, inodo) para identificar físicamente un archivo."""
+    if stat_result is None:
+        return (0, hash(str(path)))
     dev = getattr(stat_result, 'st_dev', 0)
     ino = getattr(stat_result, 'st_ino', hash(str(path)))
     return (dev, ino)
@@ -266,6 +268,7 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     if not group or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
+        if p is None: continue
         try:
             candidates.append((p.stat().st_mtime, p))
         except (OSError, PermissionError, FileNotFoundError):

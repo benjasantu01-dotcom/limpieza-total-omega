@@ -402,3 +402,10 @@ FAILED evolve/tests/test_modules.py::test_save_logo_svg_writes_the_file - Attrib
 - `2026-12-02T00:36:28` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez de `_hex_to_rgb` y `_rgb_to_hex` ante entradas mal formadas o tipos inesperados, garantizando que el sistema de colores nunca falle silenciosamente con valores por defecto inseguros o errores no capturados durante el renderizado.
 - `2026-12-02T00:36:28` Rotación — log: 1111 líneas archivadas; metrics: 4 registros archivados; 2 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T00:36:28` Corrida terminada. Total usado hoy: 16.
+- `2026-12-02T00:42:53` Arrancando corrida. Quedan hoy ~284 peticiones objetivo.
+- `2026-12-02T00:43:19` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-02T00:43:42` ➖ Sin cambios en diskreport.py (enfoque: manejo de errores y validación de entradas). Motivo: Mejoré la robustez de las funciones públicas de `diskreport.py` implementando validaciones de entrada consistentes para los parámetros `limit`, asegurando que valores negativos o inválidos no causen errores de ejecución en los métodos de ordenamiento y heapq.
+- `2026-12-02T00:44:06` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `suggest_keeper` y `_get_file_inode` añadiendo validaciones explícitas contra `None` y errores de acceso, asegurando que la función no falle silenciosamente o propague excepciones al intentar operar sobre atributos de archivos que pudieron ser eliminados o bloqueados durante el escaneo.
+- `2026-12-02T00:44:18` Gemini no devolvió un bloque de archivo válido para healthscore.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-02T00:44:18` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T00:44:18` Corrida terminada. Total usado hoy: 20.

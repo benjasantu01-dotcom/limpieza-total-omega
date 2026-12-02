@@ -6,46 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **181** (35.9% de aceptación)
+- Mejoras aceptadas: **179** (35.5% de aceptación)
 - Rechazadas por tests: 9
 - Rechazadas por guardia de seguridad: 82
-- Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 210
+- Sin cambios (nada sustancial que mejorar): 23
+- Sin respuesta de la IA (error o límite): 211
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 50 | 2 | 31 | 7 | 48 |
+| 2026-11-30 | 47 | 2 | 30 | 7 | 48 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 2 | 0 | 0 | 0 | 14 |
+| 2026-12-02 | 3 | 0 | 1 | 1 | 15 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **40**
-- manejo de errores y validación de entradas: **40**
+- manejo de errores y validación de entradas: **41**
 - robustez ante casos límite: **39**
+- legibilidad y documentación: **37**
 - seguridad defensiva: **37**
 - rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **19**
-- `quarantine.py`: **18**
 - `healthscore.py`: **18**
+- `safety.py`: **18**
 - `diskreport.py`: **18**
 - `settings.py`: **17**
+- `quarantine.py`: **17**
 - `assistant.py`: **16**
-- `duplicates.py`: **14**
+- `duplicates.py`: **15**
 - `branding.py`: **13**
 - `startup.py`: **13**
-- `organizer.py`: **11**
 - `memory.py`: **11**
 - `scanner.py`: **10**
+- `organizer.py`: **10**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T00:44:06` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `_get_file_inode` añadiendo validaciones explícitas contra `None` y errores de acceso, asegurando que la función no falle silenciosamente o propague excepciones al intentar operar sobre atributos de archivos que pudieron ser eliminados o bloqueados durante el escaneo.
 - `2026-12-02T00:36:28` **branding.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `_hex_to_rgb` y `_rgb_to_hex` ante entradas mal formadas o tipos inesperados, garantizando que el sistema de colores nunca falle silenciosamente con valores por defecto inseguros o errores no capturados durante el renderizado.
 - `2026-12-02T00:35:46` **assistant.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_validate_ingestion_source` agregando una comprobación de tipo más estricta para evitar que instancias de tipos complejos o no permitidos (como objetos generadores, archivos abiertos u objetos de sistema) intenten ser procesados como datos, centralizando así la validación antes de que el motor de ingesta intente acceder a sus atributos.
 - `2026-12-01T14:10:43` **startup.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_path_well_formed` para incluir una validación estricta contra caracteres prohibidos en el sistema de archivos de Windows (como `:` fuera de la letra de unidad) y prevenir el uso de rutas relativas peligrosas que podrían evadir los filtros de seguridad.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T13:20:58` **safety.py** (robustez ante casos límite): Se ha añadido una validación explícita para archivos "sparse" y comprimidos en `_validate_high_level_constraints` y se ha mejorado el manejo de errores en `_get_path_stat_robust` para asegurar que el pipeline de seguridad no aborte ante archivos que se bloquean temporalmente debido a la naturaleza volátil de los metadatos en Windows (especialmente con atributos NTFS complejos).
 - `2026-12-01T13:18:46` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante errores de entrada y condiciones de carrera al implementar validaciones de tipo explícitas y una estrategia de "defensive cleanup" en `quarantine_file` que garantiza la limpieza de archivos temporales huérfanos incluso si el proceso falla, evitando dejar basura en el sistema ante excepciones inesperadas.
 - `2026-12-01T13:17:57` **organizer.py** (robustez ante casos límite): Se introdujo una validación robusta de espacio disponible antes de iniciar cualquier operación de escritura dentro del bucle de `stage_for_review`, evitando fallos en tiempo de ejecución por falta de espacio en disco durante procesos largos.
-- `2026-12-01T13:09:23` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez del cálculo del score ante estados de datos inconsistentes mediante la adición de una comprobación de divisibilidad en el pipeline y la normalización explícita de `SystemMetrics` ante valores `NaN` o `Inf` durante la inicialización, evitando que el pipeline propague valores erróneos.
