@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **183** (36.3% de aceptación)
+- Mejoras aceptadas: **184** (36.5% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 82
-- Sin cambios (nada sustancial que mejorar): 20
+- Sin cambios (nada sustancial que mejorar): 19
 - Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 85 | 4 | 35 | 9 | 103 |
-| 2026-12-02 | 98 | 8 | 47 | 11 | 104 |
+| 2026-12-01 | 83 | 4 | 34 | 8 | 103 |
+| 2026-12-02 | 101 | 8 | 48 | 11 | 104 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **49**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **34**
-- seguridad defensiva: **33**
-- rendimiento: **22**
+- robustez ante casos límite: **36**
+- seguridad defensiva: **31**
+- rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
-- `healthscore.py`: **18**
 - `quarantine.py`: **18**
 - `safety.py`: **18**
 - `diskreport.py`: **18**
 - `settings.py`: **17**
+- `healthscore.py`: **17**
 - `memory.py`: **15**
-- `organizer.py`: **14**
-- `startup.py`: **13**
-- `assistant.py`: **13**
+- `startup.py`: **14**
+- `assistant.py`: **14**
+- `branding.py`: **13**
+- `organizer.py`: **13**
 - `duplicates.py`: **13**
-- `branding.py`: **12**
 - `scanner.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T11:29:48` **branding.py** (robustez ante casos límite): Se introdujo una validación robusta contra valores NaN o infinitos en las coordenadas y dimensiones de los elementos del Canvas para evitar errores de renderizado en tiempo de ejecución.
+- `2026-12-02T11:29:16` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `_is_safe_payload_structure` y `_is_input_too_deep_or_complex` para prevenir errores de recursión infinita y desbordamiento de pila al procesar entradas maliciosas o inesperadamente profundas, utilizando una gestión explícita de `memo` y un límite de profundidad más estricto, alineado con las reglas de seguridad defensiva.
+- `2026-12-02T11:27:32` **startup.py** (rendimiento): Optimicé el rendimiento reduciendo la cantidad de llamadas al sistema mediante la consolidación de las comprobaciones de seguridad (`is_protected_path` y `is_symlink`) en `_process_folder_entry`, evitando redundancias de I/O dentro de los bucles de escaneo.
 - `2026-12-02T11:18:15` **settings.py** (rendimiento): Se optimizó el rendimiento de la lectura del archivo de configuración eliminando llamadas redundantes a `os.path.stat()` y consolidando la lógica de validación de caché, evitando así operaciones de E/S innecesarias cuando el archivo no ha sido modificado.
 - `2026-12-02T11:17:11` **safety.py** (rendimiento): Se ha optimizado el rendimiento de `is_protected_path` al implementar una caché de rutas ya resueltas en el sistema de archivos (`_CACHE_RESOLVED_PATHS`), evitando múltiples llamadas costosas a `.resolve()` y al sistema de archivos durante iteraciones sobre listas largas de archivos.
 - `2026-12-02T11:08:37` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` y `load_manifest` mediante el uso de conjuntos (`set`) para las búsquedas y la reducción de llamadas repetitivas a `load_manifest` y `quarantine_dir`, eliminando redundancias innecesarias en el ciclo de purga.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T10:25:00` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante docstrings explicativos y se ha refactorizado la lógica de `PIPELINE_DEFINITIONS` para que sea más legible, permitiendo que el mantenimiento de reglas sea más claro sin alterar el comportamiento.
 - `2026-12-02T10:18:01` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints detallados, la mejora en la claridad de los docstrings (especificando comportamientos ante errores y excepciones) y la clarificación de las responsabilidades en las funciones de hasheo.
 - `2026-12-02T10:17:38` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `walk_files` y `_collect_summary_data`, clarificando mediante comentarios el propósito de la lógica de exclusión y la gestión del heap, además de añadir type hints faltantes en el acumulador global para asegurar la consistencia del tipo en las estructuras de datos.
-- `2026-12-02T10:14:54` **branding.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `branding.py` mediante la adición de docstrings técnicos detallados en los métodos de renderizado y la organización semántica de las estructuras de datos, facilitando el trabajo de futuros colaboradores.
-- `2026-12-02T10:05:18` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_read_and_parse_json` y `save` mediante una validación explícita de `json.loads` y el manejo de tipos, asegurando que los datos deserializados no solo sean un diccionario, sino que contengan exclusivamente las claves esperadas y tipos correctos antes de cualquier operación.
-- `2026-12-02T10:04:45` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas centralizando la validación de sus parámetros de entrada (`check` functions) y añadiendo una comprobación explícita para evitar procesar objetos nulos o mal formados, previniendo excepciones innecesarias en `_run_file_heuristics`.

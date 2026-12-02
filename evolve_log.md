@@ -1451,3 +1451,12 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-02T11:18:15` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Se optimizó el rendimiento de la lectura del archivo de configuración eliminando llamadas redundantes a `os.path.stat()` y consolidando la lógica de validación de caché, evitando así operaciones de E/S innecesarias cuando el archivo no ha sido modificado.
 - `2026-12-02T11:18:15` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T11:18:15` Corrida terminada. Total usado hoy: 268.
+- `2026-12-02T11:25:56` Arrancando corrida. Quedan hoy ~32 peticiones objetivo.
+- `2026-12-02T11:26:58` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-02T11:27:32` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Optimicé el rendimiento reduciendo la cantidad de llamadas al sistema mediante la consolidación de las comprobaciones de seguridad (`is_protected_path` y `is_symlink`) en `_process_folder_entry`, evitando redundancias de I/O dentro de los bucles de escaneo.
+- `2026-12-02T11:28:32` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-02T11:29:16` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se mejoró la robustez de `_is_safe_payload_structure` y `_is_input_too_deep_or_complex` para prevenir errores de recursión infinita y desbordamiento de pila al procesar entradas maliciosas o inesperadamente profundas, utilizando una gestión explícita de `memo` y un límite de profundidad más estricto, alineado con las reglas de seguridad defensiva.
+- `2026-12-02T11:29:48` ✅ Mejora aceptada en branding.py (enfoque: robustez ante casos límite). Se introdujo una validación robusta contra valores NaN o infinitos en las coordenadas y dimensiones de los elementos del Canvas para evitar errores de renderizado en tiempo de ejecución.
+- `2026-12-02T11:29:57` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-02T11:29:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T11:29:57` Corrida terminada. Total usado hoy: 272.

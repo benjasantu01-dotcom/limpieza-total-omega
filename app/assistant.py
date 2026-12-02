@@ -414,18 +414,20 @@ def _is_safe_payload_structure(val: Any, depth: int = 0, memo: Optional[Set[int]
         return all(isinstance(k, str) and _ensure_safe_text(k) and _is_safe_payload_structure(v, depth + 1, memo) for k, v in val.items())
     return False
 
-def _is_input_too_deep_or_complex(val: Any, depth: int = 0) -> bool:
+def _is_input_too_deep_or_complex(val: Any, depth: int = 0, memo: Optional[Set[int]] = None) -> bool:
     """Determina si una estructura de datos excede los límites de complejidad permitidos."""
     if depth > _MAX_NESTING_DEPTH: return True
+    if memo is None: memo = set()
+    if id(val) in memo: return True
+    
     if val is None or isinstance(val, (int, float, bool, str)): return False
-    # Bloqueo estricto de tipos no serializables o peligrosos
-    if isinstance(val, (Path, set, bytearray, bytes, type, Callable, list, dict, tuple)):
-        if isinstance(val, (list, tuple, dict)):
-            if len(val) > _MAX_COLLECTION_SIZE: return True
-            container = val.values() if isinstance(val, dict) else val
-            return any(_is_input_too_deep_or_complex(item, depth + 1) for item in container)
-        return True
-    return False
+    
+    memo.add(id(val))
+    if isinstance(val, (list, tuple, dict)):
+        if len(val) > _MAX_COLLECTION_SIZE: return True
+        container = val.values() if isinstance(val, dict) else val
+        return any(_is_input_too_deep_or_complex(item, depth + 1, memo) for item in container)
+    return True
 
 def _is_metric_within_bounds(val: float, spec: MetricSpec) -> bool:
     """Valida si un valor numérico está dentro de los límites definidos."""

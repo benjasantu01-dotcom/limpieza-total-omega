@@ -469,6 +469,7 @@ def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int
         val = max(0.0, min(100.0, float(percent)))
         d, t = max(20, min(2048, int(size))), max(1, int(thickness))
         x_val, y_val = float(canvas_x), float(canvas_y)
+        if not all(math.isfinite(v) for v in (x_val, y_val)): return
         pad = t / 2.0
         bb = (x_val + pad, y_val + pad, x_val + d - pad, y_val + d - pad)
         canvas.create_arc(*bb, start=0.0, extent=359.9, style="arc", outline=track or PALETTE["surface_alt"], width=t)
