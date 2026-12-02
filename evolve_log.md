@@ -1460,3 +1460,14 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-02T11:29:57` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-02T11:29:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T11:29:57` Corrida terminada. Total usado hoy: 272.
+- `2026-12-02T11:36:09` Arrancando corrida. Quedan hoy ~28 peticiones objetivo.
+- `2026-12-02T11:36:36` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: robustez ante casos límite).
+- `2026-12-02T11:36:54` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T11:36:58` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-02T11:37:04` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-02T11:37:17` Gemini sigue devolviendo 503 tras 3 reintentos. Se salta esta iteración.
+- `2026-12-02T11:37:58` ➖ Sin cambios en healthscore.py (enfoque: robustez ante casos límite). Motivo: Mejoré la robustez de `SystemMetrics` ante la inicialización con tipos de datos incorrectos o nulos, añadiendo una conversión explícita en `__post_init__` y asegurando que las reglas del pipeline manejen valores de retorno neutros (0.0) mediante la validación del objeto de métricas.
+- `2026-12-02T11:38:03` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T11:39:03` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-02T11:39:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T11:39:03` Corrida terminada. Total usado hoy: 276.
