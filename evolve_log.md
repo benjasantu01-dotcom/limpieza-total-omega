@@ -794,3 +794,35 @@ FAILED evolve/tests/test_modules.py::test_suggest_keeper_on_empty_group_returns_
 - `2026-12-02T05:01:28` ➖ Sin cambios en assistant.py (enfoque: manejo de errores y validación de entradas). Motivo: Mejora la robustez del manejo de errores en `SystemContext.ingest` y `_apply_updates` al asegurar que cualquier fallo en la validación o aplicación de métricas resulte en un estado coherente y un log informativo, evitando excepciones propagadas que podrían romper el bucle principal.
 - `2026-12-02T05:01:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T05:01:28` Corrida terminada. Total usado hoy: 120.
+- `2026-12-02T05:07:58` Arrancando corrida. Quedan hoy ~180 peticiones objetivo.
+- `2026-12-02T05:08:37` Tests FALLARON:
+```
+96%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________________ test_blend_on_invalid_color_does_not_crash __________________
+
+    def test_blend_on_invalid_color_does_not_crash():
+>       assert branding.blend("no-es-color", "#ffffff", 0.5).startswith("#")
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x75320c53a470>('#')
+E        +    where <built-in method startswith of str object at 0x75320c53a470> = 'no-es-color'.startswith
+E        +      where 'no-es-color' = <functools._lru_cache_wrapper object at 0x75320c54aa30>('no-es-color', '#ffffff', 0.5)
+E        +        where <functools._lru_cache_wrapper object at 0x75320c54aa30> = branding.blend
+
+evolve/tests/test_modules.py:202: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash - AssertionError: assert False
+ +  where False = <built-in method startswith of str object at 0x75320c53a470>('#')
+ +    where <built-in method startswith of str object at 0x75320c53a470> = 'no-es-color'.startswith
+ +      where 'no-es-color' = <functools._lru_cache_wrapper object at 0x75320c54aa30>('no-es-color', '#ffffff', 0.5)
+ +        where <functools._lru_cache_wrapper object at 0x75320c54aa30> = branding.blend
+1 failed, 298 passed in 2.70s
+
+```
+- `2026-12-02T05:08:37` ❌ Mejora descartada en branding.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez de `_hex_to_rgb` y `_rgb_to_hex` reemplazando los chequeos manuales de longitud y tipos por validaciones explícitas que lanzan excepciones específicas, asegurando que cualquier entrada malformada sea capturada por los bloques `try-except` existentes y devuelva el valor por defecto (`#000000` o `(0, 0, 0)`) en lugar de procesar datos inválidos.
+- `2026-12-02T05:09:04` ➖ Sin cambios en browser.py (enfoque: manejo de errores y validación de entradas). Motivo: Mejora la robustez de `DirectoryScanner._process_entry` al añadir una validación de `entry.is_dir()` y `entry.is_file()` basada en excepciones, evitando que errores de acceso durante la iteración de `os.scandir` rompan el flujo de escaneo silenciosamente.
+- `2026-12-02T05:09:31` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de las funciones de reporte capturando excepciones específicas en `walk_files` y `summarize` para evitar que fallos inesperados al acceder al sistema de archivos (como errores de lectura durante el escaneo de disco) provoquen una parada abrupta de la aplicación, reforzando la integridad operativa del bucle de análisis.
+- `2026-12-02T05:09:40` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `suggest_keeper` y `_collect_candidates` agregando validaciones de entrada (`None`/vacío) y capturas de excepciones más específicas para evitar interrupciones en el flujo de análisis ante archivos inaccesibles.
+- `2026-12-02T05:09:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T05:09:40` Corrida terminada. Total usado hoy: 124.

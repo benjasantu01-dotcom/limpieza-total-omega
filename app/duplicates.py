@@ -208,8 +208,6 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_dir) as it:
                 for entry in it:
                     try:
-                        if not entry.is_dir(follow_symlinks=False) and not entry.is_file(follow_symlinks=False):
-                            continue
                         p = Path(entry.path).resolve()
                         if not _safe_path_check(p): continue
                         if entry.is_dir(follow_symlinks=False):
@@ -274,7 +272,7 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     if not group or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
-        if p is None: continue
+        if not p or not isinstance(p, Path): continue
         try:
             candidates.append((p.stat().st_mtime, p))
         except (OSError, PermissionError, FileNotFoundError):

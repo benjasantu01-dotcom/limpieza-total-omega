@@ -316,7 +316,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_excluded_path(entry.name):
                         continue
                     try:
-                        # Chequeo lógico rápido de prefijo sin llamar a resolve()
                         if not entry.path.startswith(root_str):
                             continue
 
@@ -338,7 +337,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                 yield Path(entry.path), st.st_size
                     except (OSError, PermissionError):
                         continue
-        except (PermissionError, OSError):
+        except (PermissionError, OSError, FileNotFoundError):
             continue
 
 
@@ -413,7 +412,10 @@ def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = T
     root = _validate_root(directory)
     if not isinstance(root, Path): return ["Error: Ruta raíz inaccesible o no válida."]
     
-    data = _collect_summary_data(root, skip_protected, limit=20)
+    try:
+        data = _collect_summary_data(root, skip_protected, limit=20)
+    except Exception:
+        return ["Error: Fallo al analizar el disco."]
         
     if data.total_files == 0: return ["Aviso: No se encontraron archivos procesables."]
     

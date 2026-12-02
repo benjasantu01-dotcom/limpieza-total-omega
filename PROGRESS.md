@@ -7,38 +7,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **183** (36.3% de aceptación)
-- Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 79
-- Sin cambios (nada sustancial que mejorar): 23
-- Sin respuesta de la IA (error o límite): 208
+- Rechazadas por tests: 12
+- Rechazadas por guardia de seguridad: 78
+- Sin cambios (nada sustancial que mejorar): 24
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 12 | 2 | 11 | 3 | 6 |
+| 2026-11-30 | 10 | 2 | 10 | 3 | 5 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 42 | 2 | 17 | 5 | 54 |
+| 2026-12-02 | 44 | 3 | 17 | 6 | 54 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **44**
 - robustez ante casos límite: **43**
-- manejo de errores y validación de entradas: **37**
+- legibilidad y documentación: **42**
+- manejo de errores y validación de entradas: **39**
 - seguridad defensiva: **36**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
+- `diskreport.py`: **19**
 - `healthscore.py`: **18**
-- `diskreport.py`: **18**
 - `safety.py`: **17**
 - `settings.py`: **17**
-- `quarantine.py`: **16**
-- `memory.py`: **15**
+- `duplicates.py`: **15**
 - `assistant.py`: **15**
+- `quarantine.py`: **15**
 - `branding.py`: **14**
-- `duplicates.py`: **14**
+- `memory.py`: **14**
 - `startup.py`: **13**
 - `organizer.py`: **12**
 - `scanner.py`: **11**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T05:09:40` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez de `suggest_keeper` y `_collect_candidates` agregando validaciones de entrada (`None`/vacío) y capturas de excepciones más específicas para evitar interrupciones en el flujo de análisis ante archivos inaccesibles.
+- `2026-12-02T05:09:31` **diskreport.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las funciones de reporte capturando excepciones específicas en `walk_files` y `summarize` para evitar que fallos inesperados al acceder al sistema de archivos (como errores de lectura durante el escaneo de disco) provoquen una parada abrupta de la aplicación, reforzando la integridad operativa del bucle de análisis.
 - `2026-12-02T03:38:32` **settings.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_file_secure_to_read` para prevenir ataques de sustitución mediante la validación del propietario del archivo y la integridad de los permisos en sistemas tipo Unix, mitigando riesgos de inyección de configuración mediante archivos controlados por otros usuarios.
 - `2026-12-02T03:37:30` **safety.py** (seguridad defensiva): Se implementa una validación explícita para archivos de paginación y volcado de memoria (como `pagefile.sys`) dentro de `_validate_high_level_constraints`, asegurando que no solo se dependa de la lista de bloqueo, sino que la validación sea activa ante cualquier intento de operación, reforzando la seguridad defensiva contra archivos críticos del SO.
 - `2026-12-02T03:28:32` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `quarantine.py` reforzando la validación del estado del archivo en el sandbox durante la `purge_all`, asegurando que solo se eliminen los archivos que coincidan estrictamente con los metadatos del manifiesto para evitar condiciones de carrera o eliminación de archivos externos maliciosos colocados en el directorio de cuarentena.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T02:47:23` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` añadiendo una comprobación explícita de `is_protected_path` sobre el directorio de destino final, garantizando que ninguna operación de movimiento pueda ser redirigida hacia una ruta protegida tras la resolución de enlaces simbólicos.
 - `2026-12-02T02:47:11` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` y `_iter_process_memory` incorporando validaciones de estado de Handle, asegurando que los recursos del sistema se liberen correctamente en casos de fallos intermedios y evitando lecturas de memoria corruptas mediante chequeos de tipo y rango más estrictos al manipular buffers de la API de Windows.
 - `2026-12-02T02:45:38` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `compute_score` ante fallos en el pipeline mediante un manejo explícito de errores por cada regla y una validación de seguridad previa para evitar cálculos con datos inconsistentes.
-- `2026-12-02T02:36:35` **duplicates.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_safe_path_check` para prevenir el procesamiento de rutas con caracteres nulos (`\0`), una técnica común de evasión en Windows que puede causar comportamientos inesperados en las APIs de C subyacentes, y se robusteció la lógica de `is_file_locked` para manejar archivos vacíos o de tamaño cero sin disparar excepciones innecesarias.
-- `2026-12-02T02:36:27` **diskreport.py** (robustez ante casos límite): Se mejora la resiliencia ante errores de sistema de archivos al añadir una gestión explícita de `OSError` y `PermissionError` en el acceso a metadatos dentro de `_safe_stat`, evitando que fallos de lectura en archivos bloqueados o protegidos interrumpan el flujo de las funciones de reporte.
