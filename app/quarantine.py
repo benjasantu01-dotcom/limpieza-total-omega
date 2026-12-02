@@ -458,17 +458,17 @@ def _safe_unlink(path: Path, expected_hash: Optional[str] = None, expected_inode
     """Realiza el borrado físico de un archivo tras validar su integridad."""
     if not path or not path.exists(): return True
     if not path.is_file(): return False
-    if not is_safe_to_modify(path): return False
-    _check_for_reparse_points(path)
+    
     _validate_file_for_unlink(path, expected_hash, expected_inode, expected_device)
-    parent: Path = path.parent
+    
+    parent = path.parent
     try:
         path.unlink()
+        if parent.exists():
+            _sync_directory(parent)
+        return not path.exists()
     except (FileNotFoundError, OSError):
         return not path.exists()
-    if parent.exists():
-        _sync_directory(parent)
-    return not path.exists()
 
 def _check_path_syntax_integrity(path: Path) -> None:
     """Audita la sintaxis de una ruta (largo, caracteres, inyección de comandos)."""

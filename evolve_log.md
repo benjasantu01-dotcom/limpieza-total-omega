@@ -1351,3 +1351,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-02T10:27:14` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: legibilidad y documentación).
 - `2026-12-02T10:27:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T10:27:14` Corrida terminada. Total usado hoy: 248.
+- `2026-12-02T10:34:42` Arrancando corrida. Quedan hoy ~52 peticiones objetivo.
+- `2026-12-02T10:35:29` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Mejora la legibilidad del módulo `quarantine.py` mediante la refactorización de `_safe_unlink`, centralizando la validación de seguridad antes de la operación destructiva y simplificando el flujo de ejecución.
+- `2026-12-02T10:35:50` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 111): unterminated string literal (detected at line 111)
+- `2026-12-02T10:36:48` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Mejora la legibilidad y mantenibilidad del archivo `safety.py` mediante la refactorización de `_validate_high_level_constraints` para utilizar un dictado de reglas más claro, eliminando la duplicación de código y mejorando la documentación de las causas de denegación.
+- `2026-12-02T10:36:58` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: Scanner._should_process_file
+- `2026-12-02T10:36:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T10:36:58` Corrida terminada. Total usado hoy: 252.

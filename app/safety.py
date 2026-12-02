@@ -1411,33 +1411,29 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
 
 def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
     """Evalúa reglas de alto nivel para abortar rápidamente ante entornos peligrosos."""
-    rules: List[HighLevelRule] = [
-        HighLevelRule(is_protected_path(str(p)), "Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
-        HighLevelRule(len(p.parts) <= 1, "Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS),
-        HighLevelRule(p.name.lower() in _KERNEL_PROTECTED_FILES, "Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
-        HighLevelRule(_is_volume_busy_or_invalid(str(p)), "Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR),
-        HighLevelRule(not allow_sensitive and is_sensitive_file(p), "Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS),
-        HighLevelRule(any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts), "Ofuscación detectada en directorio.", SafetyValidationErrorCode.INVALID_CHARS)
-    ]
+    rules = {
+        "Ruta de sistema bloqueada.": (is_protected_path(str(p)), SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
+        "Operación raíz no permitida.": (len(p.parts) <= 1, SafetyValidationErrorCode.ROOT_ACCESS),
+        "Archivo crítico del sistema.": (p.name.lower() in _KERNEL_PROTECTED_FILES, SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
+        "Volumen inaccesible.": (_is_volume_busy_or_invalid(str(p)), SafetyValidationErrorCode.IO_ERROR),
+        "Extensión de archivo bloqueada.": (not allow_sensitive and is_sensitive_file(p), SafetyValidationErrorCode.SENSITIVE_EXTENSIONS),
+        "Ofuscación detectada en directorio.": (any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts), SafetyValidationErrorCode.INVALID_CHARS)
+    }
     
-    for rule in rules:
-        if rule.condition:
-            return PathValidationResult(False, UnsafePathError(rule.msg, rule.code, SafetyValidationCategory.ENVIRONMENT))
+    for msg, (condition, code) in rules.items():
+        if condition:
+            return PathValidationResult(False, UnsafePathError(msg, code, SafetyValidationCategory.ENVIRONMENT))
             
-    # Detección de alias 8.3 (Short Paths) en zonas críticas
-    if "~" in p.name:
-        if any(protected.upper() in str(p).upper() for protected in PROTECTED_DIR_NAMES):
-            return PathValidationResult(False, UnsafePathError("Uso de alias 8.3 en zona crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
+    if "~" in p.name and any(protected.upper() in str(p).upper() for protected in PROTECTED_DIR_NAMES):
+        return PathValidationResult(False, UnsafePathError("Uso de alias 8.3 en zona crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
 
     if os.name == 'nt':
-        # Bloqueo explícito de paginación y dump
         if p.name.lower() in _KERNEL_BLOCKED_FILES:
              return PathValidationResult(False, UnsafePathError("Modificación de archivos de sistema crítico denegada.", SafetyValidationErrorCode.KERNEL_LOCKED_FILE, SafetyValidationCategory.ENVIRONMENT))
 
         attrs = _get_file_attrs(str(p))
-        if attrs != INVALID_FILE_ATTRIBUTES:
-             if bool(attrs & (Win32Attr.SPARSE_FILE | Win32Attr.COMPRESSED)):
-                  return PathValidationResult(False, UnsafePathError("Atributos de archivo no soportados/seguros.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY))
+        if attrs != INVALID_FILE_ATTRIBUTES and bool(attrs & (Win32Attr.SPARSE_FILE | Win32Attr.COMPRESSED)):
+             return PathValidationResult(False, UnsafePathError("Atributos de archivo no soportados/seguros.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY))
 
         drive_type = _get_drive_type(str(p.anchor))
         if drive_type in (DRIVE_REMOVABLE, DRIVE_REMOTE):

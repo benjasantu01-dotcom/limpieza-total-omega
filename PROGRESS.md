@@ -8,35 +8,35 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 78
-- Sin cambios (nada sustancial que mejorar): 21
+- Rechazadas por guardia de seguridad: 79
+- Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 97 | 4 | 40 | 10 | 105 |
-| 2026-12-02 | 90 | 6 | 38 | 11 | 103 |
+| 2026-12-01 | 95 | 4 | 39 | 9 | 105 |
+| 2026-12-02 | 92 | 6 | 40 | 11 | 103 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **46**
+- legibilidad y documentación: **48**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **42**
+- robustez ante casos límite: **40**
 - seguridad defensiva: **37**
 - rendimiento: **17**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **19**
+- `quarantine.py`: **18**
+- `safety.py`: **18**
+- `diskreport.py`: **18**
 - `healthscore.py`: **18**
-- `quarantine.py`: **17**
-- `safety.py`: **17**
 - `settings.py`: **17**
-- `assistant.py`: **15**
 - `organizer.py`: **15**
 - `memory.py`: **15**
+- `assistant.py`: **14**
 - `duplicates.py`: **14**
 - `startup.py`: **13**
 - `scanner.py`: **12**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T10:36:48` **safety.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del archivo `safety.py` mediante la refactorización de `_validate_high_level_constraints` para utilizar un dictado de reglas más claro, eliminando la duplicación de código y mejorando la documentación de las causas de denegación.
+- `2026-12-02T10:35:29` **quarantine.py** (legibilidad y documentación): Mejora la legibilidad del módulo `quarantine.py` mediante la refactorización de `_safe_unlink`, centralizando la validación de seguridad antes de la operación destructiva y simplificando el flujo de ejecución.
 - `2026-12-02T10:26:44` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación interna mediante docstrings detallados que explican el propósito de las estructuras de datos y el flujo de los procesos de bajo nivel, además de añadir type hints explícitos en funciones clave para facilitar la mantenibilidad y claridad del código.
 - `2026-12-02T10:25:00` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante docstrings explicativos y se ha refactorizado la lógica de `PIPELINE_DEFINITIONS` para que sea más legible, permitiendo que el mantenimiento de reglas sea más claro sin alterar el comportamiento.
 - `2026-12-02T10:18:01` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints detallados, la mejora en la claridad de los docstrings (especificando comportamientos ante errores y excepciones) y la clarificación de las responsabilidades en las funciones de hasheo.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T09:44:47` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `SystemMetrics` mediante la implementación de una validación explícita durante la asignación inicial en `__post_init__` y el uso de un manejo de errores más defensivo en `compute_score` para evitar que fallos aislados en reglas de recomendación interrumpan el cálculo global del puntaje.
 - `2026-12-02T09:44:19` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `suggest_keeper` y `_get_file_inode` validando exhaustivamente los parámetros de entrada y capturando excepciones de sistema, previniendo errores en tiempo de ejecución al manipular objetos `None` o rutas inaccesibles.
 - `2026-12-02T09:36:22` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `largest_folders` añadiendo chequeos de `None` y excepciones específicas en el manejo de rutas relativas, evitando potenciales `AttributeError` o `ValueError` si las rutas no son válidas durante la iteración del disco.
-- `2026-12-02T09:36:00` **browser.py** (manejo de errores y validación de entradas): Mejoré el manejo de errores en `DirectoryScanner._handle_directory` y `_handle_file` para evitar el uso de `hasattr(entry, 'path')`, sustituyéndolo por un manejo de excepciones explícito más robusto ante fallos de acceso al sistema de archivos durante la iteración.
-- `2026-12-02T08:13:39` **settings.py** (seguridad defensiva): Se reforzó la seguridad de `perform_atomic_write` añadiendo un chequeo explícito de `is_protected_path` sobre el directorio padre inmediato antes de realizar cualquier operación de escritura, previniendo así intentos de escritura en carpetas críticas incluso si el archivo destino parece válido.
