@@ -383,10 +383,13 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
             total_points += contrib
             
             for rule in entry.rules:
-                if rule.is_triggered(metrics, ratio):
-                    if (msg := rule.msg_factory(metrics)): 
-                        recommendations.append(msg)
-        except Exception:
+                try:
+                    if rule.is_triggered(metrics, ratio):
+                        if (msg := rule.msg_factory(metrics)): 
+                            recommendations.append(msg)
+                except (ValueError, TypeError, AttributeError, ZeroDivisionError):
+                    continue
+        except (ValueError, TypeError, AttributeError, ZeroDivisionError):
             continue
     
     if metrics.safe_get("quarantined_count") > 0:

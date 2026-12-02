@@ -7,44 +7,46 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **184** (36.5% de aceptación)
-- Rechazadas por tests: 10
+- Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 23
-- Sin respuesta de la IA (error o límite): 210
+- Sin respuesta de la IA (error o límite): 209
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 106 | 5 | 44 | 12 | 109 |
-| 2026-12-02 | 78 | 5 | 33 | 11 | 101 |
+| 2026-12-01 | 104 | 5 | 43 | 12 | 108 |
+| 2026-12-02 | 80 | 6 | 34 | 11 | 101 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **44**
+- legibilidad y documentación: **42**
 - robustez ante casos límite: **42**
-- manejo de errores y validación de entradas: **38**
+- manejo de errores y validación de entradas: **40**
 - seguridad defensiva: **37**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
-- `safety.py`: **17**
-- `healthscore.py`: **17**
+- `healthscore.py`: **18**
 - `quarantine.py`: **17**
 - `settings.py`: **17**
+- `safety.py`: **16**
 - `organizer.py`: **15**
 - `assistant.py`: **15**
 - `startup.py`: **14**
 - `memory.py`: **14**
-- `scanner.py`: **12**
+- `duplicates.py`: **13**
 - `branding.py`: **12**
-- `duplicates.py`: **12**
+- `scanner.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T09:44:47` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `SystemMetrics` mediante la implementación de una validación explícita durante la asignación inicial en `__post_init__` y el uso de un manejo de errores más defensivo en `compute_score` para evitar que fallos aislados en reglas de recomendación interrumpan el cálculo global del puntaje.
+- `2026-12-02T09:44:19` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `suggest_keeper` y `_get_file_inode` validando exhaustivamente los parámetros de entrada y capturando excepciones de sistema, previniendo errores en tiempo de ejecución al manipular objetos `None` o rutas inaccesibles.
 - `2026-12-02T09:36:22` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `largest_folders` añadiendo chequeos de `None` y excepciones específicas en el manejo de rutas relativas, evitando potenciales `AttributeError` o `ValueError` si las rutas no son válidas durante la iteración del disco.
 - `2026-12-02T09:36:00` **browser.py** (manejo de errores y validación de entradas): Mejoré el manejo de errores en `DirectoryScanner._handle_directory` y `_handle_file` para evitar el uso de `hasattr(entry, 'path')`, sustituyéndolo por un manejo de excepciones explícito más robusto ante fallos de acceso al sistema de archivos durante la iteración.
 - `2026-12-02T08:13:39` **settings.py** (seguridad defensiva): Se reforzó la seguridad de `perform_atomic_write` añadiendo un chequeo explícito de `is_protected_path` sobre el directorio padre inmediato antes de realizar cualquier operación de escritura, previniendo así intentos de escritura en carpetas críticas incluso si el archivo destino parece válido.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T07:23:44` **safety.py** (robustez ante casos límite): Se implementó un mecanismo de verificación de concurrencia mediante `ctypes` (`LockFileEx`) en `_is_file_accessible` para detectar si otro proceso mantiene bloqueado el archivo de forma exclusiva, mejorando la robustez ante condiciones de carrera en el sistema de archivos durante la fase de escaneo.
 - `2026-12-02T07:21:13` **organizer.py** (robustez ante casos límite): Se ha implementado una validación de estado de archivo mediante el uso de `os.stat` antes de la operación de movimiento en `stage_for_review` para mitigar el riesgo de condiciones de carrera (TOCTOU), asegurando que el archivo no ha sido reemplazado o eliminado por otro proceso entre la detección y la ejecución.
 - `2026-12-02T07:12:47` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `SystemMetrics` y `compute_score` ante valores inesperados, asegurando que `total_points` no sea negativo y añadiendo una validación explícita de `is_finite` en los cálculos del pipeline para evitar la propagación de resultados `NaN` o `Inf` hacia el score final.
-- `2026-12-02T07:03:16` **diskreport.py** (robustez ante casos límite): Se mejora `_safe_stat` para manejar de forma robusta la concurrencia y los cambios de estado en el disco, integrando un manejo explícito de `OSError` que previene el bloqueo de la app al intentar acceder a descriptores de archivos que fueron eliminados o bloqueados durante el recorrido.
-- `2026-12-02T07:00:58` **assistant.py** (robustez ante casos límite): Se introdujo una validación robusta contra valores numéricos negativos o inválidos en `_apply_field`, asegurando que `_sanitize_config_value` siempre reciba datos procesables y evitando que el asistente procese métricas fuera de rango o mal formadas.

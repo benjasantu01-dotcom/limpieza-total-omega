@@ -91,11 +91,14 @@ def is_file_locked(path: Path) -> bool:
 
 def _get_file_inode(stat_result: Optional[os.stat_result], path: Path) -> Tuple[int, int]:
     """Extrae una tupla única (dispositivo, inodo) para identificar físicamente un archivo."""
-    if stat_result is None:
+    if stat_result is None or not isinstance(path, Path):
         return (0, hash(str(path)))
-    dev = getattr(stat_result, 'st_dev', 0)
-    ino = getattr(stat_result, 'st_ino', hash(str(path)))
-    return (dev, ino)
+    try:
+        dev = getattr(stat_result, 'st_dev', 0)
+        ino = getattr(stat_result, 'st_ino', hash(str(path)))
+        return (int(dev), int(ino))
+    except (AttributeError, TypeError, ValueError):
+        return (0, hash(str(path)))
 
 @dataclass
 class DuplicateGroup:
@@ -139,7 +142,7 @@ def _is_valid_candidate(path: Path) -> bool:
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """Calcula el SHA256 completo mediante streaming para archivos grandes sin agotar RAM."""
-    if path in _full_hash_cache: return _full_hash_cache[path]
+    if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
@@ -155,7 +158,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """Calcula un hash de los primeros 64KB para descartar no-duplicados rápidamente."""
-    if path in _partial_cache: return _partial_cache[path]
+    if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
@@ -269,10 +272,10 @@ def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     """Heurística: propone el archivo más antiguo como 'keeper' basándose en la fecha de modificación."""
-    if not group or not group.paths: return None
+    if not isinstance(group, DuplicateGroup) or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
-        if not p or not isinstance(p, Path): continue
+        if not isinstance(p, Path) or not p.exists(): continue
         try:
             candidates.append((p.stat().st_mtime, p))
         except (OSError, PermissionError, FileNotFoundError):
@@ -281,7 +284,7 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
 
 def format_group(group: DuplicateGroup) -> List[str]:
     """Genera una representación visual amigable de un grupo de archivos duplicados."""
-    if not group or not group.paths: return []
+    if not isinstance(group, DuplicateGroup) or not group.paths: return []
     keeper = suggest_keeper(group)
     mb: float = group.size_bytes / 1048576
     wasted: float = group.wasted_bytes / 1048576

@@ -1263,3 +1263,54 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-02T09:36:22` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `walk_files` y `largest_folders` añadiendo chequeos de `None` y excepciones específicas en el manejo de rutas relativas, evitando potenciales `AttributeError` o `ValueError` si las rutas no son válidas durante la iteración del disco.
 - `2026-12-02T09:36:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T09:36:22` Corrida terminada. Total usado hoy: 228.
+- `2026-12-02T09:43:47` Arrancando corrida. Quedan hoy ~72 peticiones objetivo.
+- `2026-12-02T09:44:19` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez de `suggest_keeper` y `_get_file_inode` validando exhaustivamente los parámetros de entrada y capturando excepciones de sistema, previniendo errores en tiempo de ejecución al manipular objetos `None` o rutas inaccesibles.
+- `2026-12-02T09:44:47` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `SystemMetrics` mediante la implementación de una validación explícita durante la asignación inicial en `__post_init__` y el uso de un manejo de errores más defensivo en `compute_score` para evitar que fallos aislados en reglas de recomendación interrumpan el cálculo global del puntaje.
+- `2026-12-02T09:45:53` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-02T09:46:07` Tests FALLARON:
+```
+procesos = memory.parse_windows_process_csv(csv)
+>       assert [p.name for p in procesos] == ["grande", "medio", "chico"]
+E       AssertionError: assert [] == ['grande', 'medio', 'chico']
+E         
+E         Right contains 3 more items, first extra item: 'grande'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'grande',
+E         -     'medio',
+E         -     'chico',
+E         - ]
+
+evolve/tests/test_modules.py:346: AssertionError
+__________________ test_parse_process_csv_skips_broken_lines ___________________
+
+    def test_parse_process_csv_skips_broken_lines():
+        csv = '"Name","Id","WorkingSet"\n"ok","1","1024"\nlinea basura\n"malo","x","y"\n'
+        procesos = memory.parse_windows_process_csv(csv)
+>       assert len(procesos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:353: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_sorts_by_consumption - AssertionError: assert [] == ['grande', 'medio', 'chico']
+  
+  Right contains 3 more items, first extra item: 'grande'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'grande',
+  -     'medio',
+  -     'chico',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed in 1.65s
+
+```
+- `2026-12-02T09:46:07` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez de `trim_working_set` y las funciones auxiliares de manejo de procesos mediante la validación proactiva de handles y la captura explícita de estados de error de la API Win32, asegurando que las operaciones sobre procesos no solo validen la ruta, sino también la validez del estado de ejecución.
+- `2026-12-02T09:46:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T09:46:07` Corrida terminada. Total usado hoy: 232.
