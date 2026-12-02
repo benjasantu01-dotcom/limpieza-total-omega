@@ -533,7 +533,11 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
         if not os.access(path, os.W_OK | os.R_OK): raise PermissionError("Inaccesible.")
         if _is_filesystem_read_only(path): raise PermissionError("Read-only.")
     else:
-        path.mkdir(parents=True, exist_ok=True)
+        try:
+            path.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            # En caso de race condition, re-validar existencia
+            if not path.exists(): raise
             
     try:
         now = time.time()
@@ -641,13 +645,12 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
 
 @retry_io
 def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
-    """Persistencia atómica del estado actual del manifiesto."""
+    """Persistencia atómica del estado actual del manifiesto usando os.replace."""
     base_path: Path = quarantine_dir(base)
     if not is_safe_to_modify(base_path): raise UnsafePathError("Directorio inseguro.")
     target_path: Path = _manifest_path(base_path)
     
     try:
-        # Serializar y validar integridad antes de escribir
         serializable = [item.to_dict() for item in items if isinstance(item, QuarantineItem)]
         json_data = json.dumps(serializable, indent=2, ensure_ascii=False).encode('utf-8')
     except (TypeError, ValueError) as e:

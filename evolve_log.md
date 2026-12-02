@@ -1471,3 +1471,11 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-02T11:39:03` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-02T11:39:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T11:39:03` Corrida terminada. Total usado hoy: 276.
+- `2026-12-02T11:46:23` Arrancando corrida. Quedan hoy ~24 peticiones objetivo.
+- `2026-12-02T11:46:53` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
+- `2026-12-02T11:46:54` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T11:47:23` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-12-02T11:48:14` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se introdujo una validación robusta contra race conditions en la creación de directorios y se protegió la integridad de `save_manifest` mediante el uso de `os.replace` (atomic operation) en lugar de escrituras directas sobre el archivo destino, evitando estados corruptos ante fallos de I/O.
+- `2026-12-02T11:48:17` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-02T11:48:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T11:48:17` Corrida terminada. Total usado hoy: 280.

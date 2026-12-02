@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **182** (36.1% de aceptación)
+- Mejoras aceptadas: **181** (35.9% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 82
+- Rechazadas por guardia de seguridad: 83
 - Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 208
 
@@ -16,35 +16,36 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 81 | 4 | 33 | 8 | 102 |
-| 2026-12-02 | 101 | 8 | 49 | 12 | 106 |
+| 2026-12-01 | 79 | 4 | 33 | 8 | 100 |
+| 2026-12-02 | 102 | 8 | 50 | 12 | 108 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **49**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **36**
-- seguridad defensiva: **29**
+- robustez ante casos límite: **37**
+- seguridad defensiva: **27**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
+- `quarantine.py`: **18**
 - `diskreport.py`: **18**
-- `settings.py`: **17**
 - `healthscore.py`: **17**
-- `quarantine.py`: **17**
 - `safety.py`: **17**
+- `settings.py`: **16**
 - `memory.py`: **15**
-- `startup.py`: **14**
 - `assistant.py`: **14**
 - `branding.py`: **13**
 - `organizer.py`: **13**
 - `duplicates.py`: **13**
+- `startup.py`: **13**
 - `scanner.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T11:48:14` **quarantine.py** (robustez ante casos límite): Se introdujo una validación robusta contra race conditions en la creación de directorios y se protegió la integridad de `save_manifest` mediante el uso de `os.replace` (atomic operation) en lugar de escrituras directas sobre el archivo destino, evitando estados corruptos ante fallos de I/O.
 - `2026-12-02T11:29:48` **branding.py** (robustez ante casos límite): Se introdujo una validación robusta contra valores NaN o infinitos en las coordenadas y dimensiones de los elementos del Canvas para evitar errores de renderizado en tiempo de ejecución.
 - `2026-12-02T11:29:16` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `_is_safe_payload_structure` y `_is_input_too_deep_or_complex` para prevenir errores de recursión infinita y desbordamiento de pila al procesar entradas maliciosas o inesperadamente profundas, utilizando una gestión explícita de `memo` y un límite de profundidad más estricto, alineado con las reglas de seguridad defensiva.
 - `2026-12-02T11:27:32` **startup.py** (rendimiento): Optimicé el rendimiento reduciendo la cantidad de llamadas al sistema mediante la consolidación de las comprobaciones de seguridad (`is_protected_path` y `is_symlink`) en `_process_folder_entry`, evitando redundancias de I/O dentro de los bucles de escaneo.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T10:26:44` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación interna mediante docstrings detallados que explican el propósito de las estructuras de datos y el flujo de los procesos de bajo nivel, además de añadir type hints explícitos en funciones clave para facilitar la mantenibilidad y claridad del código.
 - `2026-12-02T10:25:00` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante docstrings explicativos y se ha refactorizado la lógica de `PIPELINE_DEFINITIONS` para que sea más legible, permitiendo que el mantenimiento de reglas sea más claro sin alterar el comportamiento.
 - `2026-12-02T10:18:01` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints detallados, la mejora en la claridad de los docstrings (especificando comportamientos ante errores y excepciones) y la clarificación de las responsabilidades en las funciones de hasheo.
-- `2026-12-02T10:17:38` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `walk_files` y `_collect_summary_data`, clarificando mediante comentarios el propósito de la lógica de exclusión y la gestión del heap, además de añadir type hints faltantes en el acumulador global para asegurar la consistencia del tipo en las estructuras de datos.
