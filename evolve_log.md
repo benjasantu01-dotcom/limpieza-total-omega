@@ -573,3 +573,11 @@ FAILED evolve/tests/test_modules.py::test_suggest_keeper_on_empty_group_returns_
 - `2026-12-02T03:17:14` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se reforzó la seguridad del motor de cálculo implementando una capa de validación de identidad para el objeto `SystemMetrics` en `compute_score`, previniendo que una instancia malformada o de tipo erróneo pueda ser procesada, y se reemplazó el acceso directo por `safe_get` dentro del pipeline para asegurar el cumplimiento estricto de las reglas de seguridad defensiva.
 - `2026-12-02T03:17:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T03:17:14` Corrida terminada. Total usado hoy: 80.
+- `2026-12-02T03:25:56` Arrancando corrida. Quedan hoy ~220 peticiones objetivo.
+- `2026-12-02T03:27:03` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-02T03:27:04` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T03:27:37` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `trim_working_set` al asegurar que, además de la validación de ruta mediante `is_path_safe`, se verifique la integridad del proceso mediante su nombre de archivo antes de ejecutar la llamada sensible `EmptyWorkingSet`, evitando posibles manipulaciones de procesos que no exponen un binario válido.
+- `2026-12-02T03:28:02` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
+- `2026-12-02T03:28:32` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `quarantine.py` reforzando la validación del estado del archivo en el sandbox durante la `purge_all`, asegurando que solo se eliminen los archivos que coincidan estrictamente con los metadatos del manifiesto para evitar condiciones de carrera o eliminación de archivos externos maliciosos colocados en el directorio de cuarentena.
+- `2026-12-02T03:28:32` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T03:28:32` Corrida terminada. Total usado hoy: 84.

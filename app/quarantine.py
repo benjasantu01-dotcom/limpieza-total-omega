@@ -1025,6 +1025,11 @@ def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
     if not file_path.exists():
         return True
     try:
+        # Verificación estricta: el archivo debe coincidir con los metadatos del manifiesto
+        # para prevenir que archivos no gestionados sean eliminados.
+        st = file_path.lstat()
+        if st.st_ino != item.file_inode or st.st_dev != item.device_id:
+            return False
         _validate_file_for_unlink(file_path, item.sha256, item.file_inode, item.device_id)
         return _safe_unlink(file_path, expected_hash=item.sha256, expected_inode=item.file_inode, expected_device=item.device_id)
     except (OSError, PermissionError, UnsafePathError): return False
