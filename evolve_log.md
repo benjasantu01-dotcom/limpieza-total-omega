@@ -878,3 +878,13 @@ FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash 
 - `2026-12-02T06:21:05` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-02T06:21:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T06:21:05` Corrida terminada. Total usado hoy: 152.
+- `2026-12-02T06:29:35` Arrancando corrida. Quedan hoy ~148 peticiones objetivo.
+- `2026-12-02T06:30:02` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimizé el rendimiento de `walk_files` y las funciones de recolección al reducir las llamadas repetitivas a `path.relative_to` y `path.suffix`, además de usar `os.path.join` y operaciones de string más directas para minimizar la creación de objetos `Path` pesados dentro del bucle de escaneo.
+- `2026-12-02T06:30:24` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
+- `2026-12-02T06:30:25` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T06:30:29` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-02T06:30:35` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-02T06:31:47` Red inestable tras 3 reintentos (HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)). Se salta esta iteración.
+- `2026-12-02T06:32:49` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-02T06:32:49` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T06:32:49` Corrida terminada. Total usado hoy: 156.

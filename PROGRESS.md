@@ -9,32 +9,31 @@ Este archivo se regenera solo en cada corrida a partir de
 - Mejoras aceptadas: **188** (37.3% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 77
-- Sin cambios (nada sustancial que mejorar): 23
-- Sin respuesta de la IA (error o límite): 206
+- Sin cambios (nada sustancial que mejorar): 22
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 0 | 0 | 1 | 1 | 0 |
-| 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 59 | 3 | 25 | 7 | 58 |
+| 2026-12-01 | 128 | 7 | 51 | 15 | 147 |
+| 2026-12-02 | 60 | 3 | 26 | 7 | 60 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **50**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **38**
+- robustez ante casos límite: **37**
 - seguridad defensiva: **36**
-- rendimiento: **19**
+- rendimiento: **20**
 
 ## Mejoras aceptadas por archivo
 
 - `settings.py`: **19**
-- `diskreport.py`: **18**
-- `safety.py`: **17**
+- `diskreport.py`: **19**
 - `healthscore.py`: **17**
 - `quarantine.py`: **17**
+- `safety.py`: **16**
 - `assistant.py`: **15**
 - `duplicates.py`: **15**
 - `startup.py`: **15**
@@ -46,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T06:30:02` **diskreport.py** (rendimiento): Optimizé el rendimiento de `walk_files` y las funciones de recolección al reducir las llamadas repetitivas a `path.relative_to` y `path.suffix`, además de usar `os.path.join` y operaciones de string más directas para minimizar la creación de objetos `Path` pesados dentro del bucle de escaneo.
 - `2026-12-02T06:19:47` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en los métodos privados de `StartupEntry` que carecían de ellos, aclarando el propósito y las restricciones de seguridad aplicadas.
 - `2026-12-02T06:11:22` **settings.py** (legibilidad y documentación): Documenté con docstrings claros las funciones internas y de validación en `_Validators` y `_SettingsManager`, clarificando el propósito de cada método y el flujo de trabajo de la lógica de persistencia y seguridad.
 - `2026-12-02T06:11:05` **scanner.py** (legibilidad y documentación): He mejorado la legibilidad y la mantenibilidad de `scanner.py` mediante la refactorización de `_is_valid_file_path`, extrayendo la lógica de validación de nombres reservados y extensiones a funciones auxiliares privadas y añadiendo type hints más precisos.
@@ -60,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T05:30:35` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas centralizando la validación de `path.name` y `path.parent` mediante verificaciones de existencia de atributos, previniendo excepciones innecesarias ante objetos `Path` malformados o estados de archivo volátiles.
 - `2026-12-02T05:29:07` **quarantine.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `restore_item` y `purge_item` reemplazando excepciones genéricas por una validación explícita de `item_id`, evitando estados inconsistentes y mejorando la calidad de los mensajes de error.
 - `2026-12-02T05:20:22` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` al capturar excepciones específicas durante la iteración y validación, asegurando que un fallo al procesar un archivo individual no impida la continuación del resto de la lista, manteniendo el estado consistente.
-- `2026-12-02T05:20:11` **memory.py** (manejo de errores y validación de entradas): Mejoré `_get_process_handle` para verificar explícitamente el resultado de `OpenProcess` contra `INVALID_HANDLE_VALUE` (comportamiento estándar de Win32), asegurando un manejo de errores robusto al interactuar con el sistema de procesos.

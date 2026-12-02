@@ -90,9 +90,10 @@ def _is_reparse_point(entry: os.DirEntry) -> bool:
         return False
 
 
-def _get_extension(path: Path) -> str:
+def _get_extension(name: str) -> str:
     """Retorna la extensión del archivo en minúsculas, normalizando casos sin extensión."""
-    return path.suffix.lower() or "(sin extensión)"
+    idx = name.rfind('.')
+    return name[idx:].lower() if idx != -1 else "(sin extensión)"
 
 
 class ExtStats:
@@ -299,9 +300,9 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     if not isinstance(root_path, Path): 
         return
     
-    root_str = str(root_path) + os.sep
+    root_str = str(root_path)
     visited_inodes: set[Inode] = set()
-    stack: List[Path] = [root_path]
+    stack: List[str] = [root_str]
     
     try:
         st = root_path.lstat()
@@ -316,20 +317,17 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_excluded_path(entry.name):
                         continue
                     try:
-                        if not entry.path.startswith(root_str):
-                            continue
-
                         if entry.is_dir(follow_symlinks=False):
                             if not _is_reparse_point(entry):
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
-                                    child_path = Path(entry.path)
                                     if skip_protected:
-                                        if not is_safe_to_modify(child_path) or is_protected_path(child_path):
+                                        p_entry = Path(entry.path)
+                                        if not is_safe_to_modify(p_entry) or is_protected_path(p_entry):
                                             continue
                                     visited_inodes.add(inode)
-                                    stack.append(child_path)
+                                    stack.append(entry.path)
                         
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
@@ -368,18 +366,20 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     root = _validate_root(directory)
     if not isinstance(root, Path): return []
     
-    stats: Dict[Path, FolderMetrics] = defaultdict(FolderMetrics)
+    stats: Dict[str, FolderMetrics] = defaultdict(FolderMetrics)
+    root_str = str(root)
     
     for path, size in walk_files(root, skip_protected):
+        # Evitar crear objetos Path intermedios innecesarios
         try:
-            rel = path.relative_to(root)
-            if rel.parts:
-                target = root / rel.parts[0]
+            parts = str(path)[len(root_str):].strip(os.sep).split(os.sep)
+            if parts:
+                target = os.path.join(root_str, parts[0])
                 stats[target].add(size)
         except (ValueError, TypeError, IndexError):
             continue
             
-    results = [FolderUsage(p, m.size, m.file_count) for p, m in stats.items() if m.size > 0]
+    results = [FolderUsage(Path(p), m.size, m.file_count) for p, m in stats.items() if m.size > 0]
     return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
 
 
@@ -397,7 +397,7 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     top_heap: List[FileRecord] = []
     
     for path, size in walk_files(directory, skip_protected):
-        stats.register_file(size, _get_extension(path))
+        stats.register_file(size, _get_extension(path.name))
         if limit > 0:
             if len(top_heap) < limit:
                 heapq.heappush(top_heap, (size, path))
