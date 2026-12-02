@@ -327,13 +327,13 @@ def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STO
 
 @lru_cache(maxsize=64)
 def _get_scaled_poly(scale: float) -> CoordinateSequence:
-    """Calcula polígono escalado del escudo."""
+    """Calcula polígono escalado del escudo (viewBox base multiplicado por scale)."""
     if not (math.isfinite(scale) and scale > 0): return ()
     return tuple(v * scale for v in GEOM.base_outline)
 
 @lru_cache(maxsize=256)
 def _get_translated_poly(scale: float, x: float, y: float) -> CoordinateSequence:
-    """Calcula polígono escalado y trasladado."""
+    """Calcula polígono escalado (scale) y trasladado (x, y) para posicionamiento en canvas."""
     base = _get_scaled_poly(scale)
     if not base: return ()
     return tuple(v + (x if i % 2 == 0 else y) for i, v in enumerate(base))
@@ -370,7 +370,7 @@ def logo_ascii() -> str: return _ASCII_LOGO
 _STRIPE_PARAMS_CACHE: dict[Tuple[float, int], Tuple[StripeParams, ...]] = {}
 
 def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
-    """Calcula parámetros de las bandas internas (grosor, y_start, y_end)."""
+    """Calcula parámetros de las bandas internas (grosor, y_start, y_end) según el factor de escala."""
     if not math.isfinite(scale) or scale <= 0 or n < 1: return ()
     cache_key = (scale, n)
     if cache_key in _STRIPE_PARAMS_CACHE: return _STRIPE_PARAMS_CACHE[cache_key]
@@ -388,7 +388,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     return res
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza el resplandor de fondo del escudo."""
+    """Renderiza el resplandor de fondo del escudo en la posición (x, y) con factor de escala scale."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     p_surf, p_glow = PALETTE["surface"], PALETTE["glow"]
     radius = GEOM.glow_offset * scale
@@ -399,7 +399,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     )
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Dibuja bandas cromáticas en el interior del escudo."""
+    """Dibuja bandas cromáticas en el interior del escudo (x, y) con factor de escala scale."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     try:
         n = max(6, int(GEOM.stripe_count_factor * scale))
@@ -420,7 +420,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     except (AttributeError, TypeError, ValueError, IndexError): pass
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza detalles visuales (líneas y glifo omega) sobre el escudo."""
+    """Renderiza detalles visuales (líneas y glifo omega) sobre el escudo en (x, y) con factor scale."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     try:
         p_back = PALETTE["background"]
@@ -444,7 +444,7 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
     except (AttributeError, TypeError, ValueError): pass
 
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:
-    """Renderiza el logotipo compuesto en el canvas."""
+    """Renderiza el logotipo compuesto en las coordenadas (canvas_x, canvas_y) del canvas con tamaño size."""
     if canvas is None: return
     try:
         s_val = float(size)
@@ -462,7 +462,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
     except (AttributeError, TypeError, ValueError, ZeroDivisionError): pass
 
 def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas_x: float = 0.0, canvas_y: float = 0.0, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> None:
-    """Renderiza una barra con degradado dinámico."""
+    """Renderiza una barra con degradado dinámico de ancho width y alto height en (canvas_x, canvas_y)."""
     if canvas is None or not isinstance(width, int) or width < 1: return
     if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (canvas_x, canvas_y, height)): return
     try:
@@ -475,7 +475,7 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
     except (AttributeError, TypeError, ValueError): pass
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:
-    """Dibuja un indicador circular de progreso."""
+    """Dibuja un indicador circular de progreso (percent 0-100) de diámetro size en (canvas_x, canvas_y)."""
     if canvas is None or percent is None: return
     try:
         val = float(percent)

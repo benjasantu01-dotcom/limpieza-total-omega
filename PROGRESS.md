@@ -16,36 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 45 | 2 | 27 | 6 | 46 |
+| 2026-11-30 | 42 | 2 | 26 | 6 | 46 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 8 | 0 | 3 | 2 | 15 |
+| 2026-12-02 | 11 | 0 | 4 | 2 | 15 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **46**
+- manejo de errores y validación de entradas: **47**
 - robustez ante casos límite: **39**
+- legibilidad y documentación: **38**
 - seguridad defensiva: **37**
-- legibilidad y documentación: **36**
-- rendimiento: **24**
+- rendimiento: **21**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **19**
-- `healthscore.py`: **18**
 - `settings.py`: **18**
 - `diskreport.py`: **18**
+- `assistant.py`: **17**
+- `healthscore.py`: **17**
 - `quarantine.py`: **17**
-- `assistant.py`: **16**
 - `duplicates.py`: **15**
-- `startup.py`: **13**
-- `memory.py`: **12**
-- `branding.py`: **12**
-- `organizer.py`: **11**
+- `startup.py`: **14**
+- `branding.py`: **13**
+- `memory.py`: **11**
 - `scanner.py`: **10**
+- `organizer.py`: **10**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T01:15:26` **branding.py** (legibilidad y documentación): Se han añadido type hints detallados en las funciones de renderizado y transformaciones geométricas, además de mejorar los docstrings con explicaciones de los parámetros de escala para clarificar la lógica de diseño vectorial, cumpliendo con el enfoque de legibilidad.
+- `2026-12-02T01:14:49` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints en las definiciones de `_CONTEXT_SCHEMA` y `_CRITERIOS_SALUD`, la clarificación de las responsabilidades de las constantes de seguridad y la estandarización de los nombres de los decoradores para reflejar mejor su rol como puertas de seguridad (guards).
+- `2026-12-02T01:14:04` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` y `entries_from_registry` implementando un manejo defensivo ante entradas nulas o malformadas en el CSV generado por PowerShell, previniendo errores de ejecución durante la iteración sobre los resultados del subproceso.
 - `2026-12-02T01:06:44` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de la función `_read_and_parse_json` al implementar una validación de integridad del contenido (esquema y tipos) antes de procesar el JSON, garantizando que una configuración maliciosa o corrompida no inyecte tipos inesperados en `AppSettings`.
 - `2026-12-02T01:06:18` **scanner.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el estado de retorno y el contenido del objeto `entry` en `process_entry` y se mejoró la resiliencia ante fallos en la obtención de metadatos dentro del ciclo de escaneo, evitando procesar entradas malformadas o rutas vacías.
 - `2026-12-02T01:05:48` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `ensure_safe_to_modify` y `_execute_safety_pipeline` reemplazando los bloques `except` genéricos que silenciaban excepciones críticas o devolvían estados ambiguos por una captura específica de `UnsafePathError` y excepciones de E/S, asegurando que el estado del pipeline sea consistente ante fallos inesperados.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T14:10:11` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_read_and_parse_json` al verificar explícitamente el estado del archivo mediante `os.fstat` antes de procesar el contenido, garantizando que el archivo leído no haya sido modificado externamente (TOCTOU) y validando que el descriptor de archivo no sea un enlace simbólico o apunte a un dispositivo inusual.
 - `2026-12-01T14:09:20` **scanner.py** (seguridad defensiva): Se ha añadido una validación explícita mediante `is_protected_path` en `Scanner._handle_directory` antes de añadir nuevas rutas a la pila de exploración, reforzando el aislamiento del escáner dentro de los límites seguros definidos y evitando que errores de navegación permitan el acceso a rutas protegidas.
 - `2026-12-01T13:40:33` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_path_check` para validar explícitamente que los archivos no sean puntos de reparse (junctions/symlinks) mediante una verificación más robusta y se añadió una validación de existencia inmediata antes de cualquier acceso, previniendo condiciones de carrera (TOCTOU).
-- `2026-12-01T13:40:19` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `drive_usage` asegurando que las rutas de acceso no solo sean validadas al inicio, sino que el acceso a metadatos (stat) sea robusto ante la posible presencia de enlaces simbólicos o rutas malintencionadas que apunten fuera del árbol, protegiendo contra *path traversal* lógico durante la enumeración.
-- `2026-12-01T13:29:56` **assistant.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_extract_text_from_gemini_json` implementando una validación explícita de `_FORBIDDEN_CHARS` en el texto recibido de la API, asegurando que cualquier respuesta maliciosa (incluso si pasa los filtros de formato) sea rechazada antes de ser mostrada al usuario.
-- `2026-12-01T13:29:22` **startup.py** (robustez ante casos límite): Se reforzó la robustez de `startup.py` ante errores de entrada y estados inválidos en el registro añadiendo validaciones de tipo y estructura más estrictas en `parse_registry_csv`, evitando que valores inesperados del CSV (como registros corruptos o tipos no string) interrumpan el proceso de escaneo.
