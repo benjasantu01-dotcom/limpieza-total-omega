@@ -530,7 +530,7 @@ class SystemContext:
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
             
-            # Filtrar tipos no escalares o no permitidos explícitamente
+            # Rechazar explícitamente booleanos (subclases de int en Python)
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
             
             # Conversión segura y validación preliminar
@@ -543,7 +543,7 @@ class SystemContext:
             validated = _is_valid_numeric_update(val, spec)
             if validated is None: return None
             
-            # Normalizar asegurando que no haya valores negativos inesperados (especialmente para ints)
+            # Normalizar asegurando que no haya valores negativos inesperados
             f_val = float(validated)
             if f_val < 0: return None
             
@@ -636,7 +636,7 @@ class SystemContext:
         for k, v in updates.items():
             if k in _VALIDATORS:
                 spec = _VALIDATORS[k]
-                if not spec.is_valid_type(v): raise TypeError(f"Tipo inválido para {k}")
+                if not spec.is_valid_type(v) or isinstance(v, bool): raise TypeError(f"Tipo inválido para {k}")
             if isinstance(v, str) and is_protected_path(v): raise ValueError(f"Ruta protegida en {k}")
 
         # 2. Guardar estado original

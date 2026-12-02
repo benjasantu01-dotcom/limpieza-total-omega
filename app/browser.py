@@ -343,7 +343,7 @@ def directory_size(path: Optional[OSPath]) -> int:
     
     try:
         abs_path = os.path.abspath(path_str)
-        if not os.path.exists(abs_path) or not os.path.isdir(abs_path) or not os.access(abs_path, os.R_OK): 
+        if not os.path.isabs(abs_path) or not os.path.exists(abs_path) or not os.path.isdir(abs_path) or not os.access(abs_path, os.R_OK): 
             return 0
         
         ctx = ScanContext(abs_path, _get_kernel32(), _IS_JUNCTION_FN, set(), set(), NEVER_TOUCH, MAX_SCAN_DEPTH)
