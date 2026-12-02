@@ -6,34 +6,34 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
+- Mejoras aceptadas: **188** (37.3% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 195
+- Sin respuesta de la IA (error o límite): 194
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 79 | 4 | 33 | 8 | 84 |
-| 2026-12-02 | 108 | 9 | 54 | 14 | 111 |
+| 2026-12-01 | 79 | 4 | 33 | 8 | 80 |
+| 2026-12-02 | 109 | 9 | 54 | 14 | 114 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **49**
 - manejo de errores y validación de entradas: **45**
 - robustez ante casos límite: **40**
-- seguridad defensiva: **30**
+- seguridad defensiva: **31**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **18**
 - `safety.py`: **18**
+- `settings.py`: **18**
 - `diskreport.py`: **18**
 - `healthscore.py`: **17**
-- `settings.py`: **17**
 - `assistant.py`: **15**
 - `memory.py`: **15**
 - `organizer.py`: **14**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T12:38:51` **settings.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_file_secure_to_read` incluyendo una validación explícita de `st.st_uid` en Windows para evitar que el proceso lea archivos configurados que pertenezcan a otros usuarios del sistema o grupos privilegiados, además de asegurar que el archivo no sea un enlace simbólico (mediante `st.st_nlink == 1` y `os.lstat` implícito en la lógica de seguridad).
 - `2026-12-02T12:29:37` **safety.py** (seguridad defensiva): Se ha mejorado `safety.py` para detectar y bloquear específicamente los puntos de unión (junctions) y reparse points de forma más robusta, integrando una validación explícita en `_validate_ntfs_reparse_redirection` que compara la ruta final normalizada contra el directorio base, evitando así el escape del ámbito permitido por redirecciones físicas del sistema de archivos.
 - `2026-12-02T12:27:45` **organizer.py** (seguridad defensiva): Se ha reforzado la seguridad en `_is_safe_for_disk_op` para prevenir que `os.replace` ocurra si el destino ha sido manipulado o si la jerarquía es engañosa, y se añadió una verificación estricta de "Owner" para asegurar que solo se muevan archivos pertenecientes al usuario actual y no archivos de sistema bloqueados por otros privilegios.
 - `2026-12-02T12:07:34` **assistant.py** (seguridad defensiva): Se endureció la validación de `_is_safe_payload_structure` para asegurar que el diccionario enviado a la API de IA no contenga tipos de datos no primitivos que puedan causar errores de serialización o inyecciones, y se eliminó la posibilidad de que atributos de clase (como `Path` o `Callable`) logren filtrarse al payload mediante la restricción explícita de tipos permitidos.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T11:17:11` **safety.py** (rendimiento): Se ha optimizado el rendimiento de `is_protected_path` al implementar una caché de rutas ya resueltas en el sistema de archivos (`_CACHE_RESOLVED_PATHS`), evitando múltiples llamadas costosas a `.resolve()` y al sistema de archivos durante iteraciones sobre listas largas de archivos.
 - `2026-12-02T11:08:37` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` y `load_manifest` mediante el uso de conjuntos (`set`) para las búsquedas y la reducción de llamadas repetitivas a `load_manifest` y `quarantine_dir`, eliminando redundancias innecesarias en el ciclo de purga.
 - `2026-12-02T10:56:37` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `largest_folders` evitando la creación innecesaria de objetos `Path` en el bucle crítico de lectura, reduciendo drásticamente la presión sobre el recolector de basura al trabajar directamente con strings durante la iteración del sistema de archivos.
-- `2026-12-02T10:46:40` **branding.py** (rendimiento): Se optimizó el rendimiento del renderizado de bandas (`_draw_shield_stripes`) mediante la sustitución del bucle imperativo y cálculos de promedios en tiempo de ejecución por una pre-generación eficiente de los parámetros de dibujo, reduciendo la carga computacional en cada frame.
