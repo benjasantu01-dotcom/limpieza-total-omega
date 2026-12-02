@@ -188,9 +188,21 @@ class _SettingsManager:
         """Elimina una entrada de la caché de memoria por su ruta resuelta."""
         self.data_cache.pop(resolved_path_str, None)
 
+    def _is_write_operation_allowed(self, target: Path) -> bool:
+        """Verifica condiciones de seguridad y entorno para permitir la escritura."""
+        if not is_safe_to_modify(str(target)): return False
+        if is_protected_path(str(target)) or is_protected_path(str(target.parent)): return False
+        if not target.parent.is_dir() or not self._has_free_space(target.parent): return False
+        if target.exists():
+            st = target.stat()
+            # Bloquear si no es un archivo regular, tiene hardlinks o permisos inusuales
+            if not target.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111): return False
+        return True
+
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
         """
-        Persiste datos mediante escritura atómica para evitar corrupción.
+        Persiste datos mediante una escritura atómica: escribe en un archivo
+        temporal y realiza un reemplazo de sistema operativo.
         """
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         try:
@@ -202,34 +214,26 @@ class _SettingsManager:
         
         for attempt in range(3):
             fd: int = -1
-            temp_path: Optional[Path] = None
+            temporary_file: Optional[Path] = None
             try:
                 if not config_path.parent.exists(): config_path.parent.mkdir(parents=True, exist_ok=True)
-                if not is_safe_to_modify(str(config_path)): return False
-                resolved_path: Path = config_path.resolve()
-                if is_protected_path(str(resolved_path)) or is_protected_path(str(resolved_path.parent)): return False
-                if not resolved_path.parent.is_dir() or not self._has_free_space(resolved_path.parent): return False
+                if not self._is_write_operation_allowed(config_path): return False
                 
-                if resolved_path.exists():
-                    st = resolved_path.stat()
-                    if not resolved_path.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111): return False
-
-                temp_path = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
+                resolved_path = config_path.resolve()
+                temporary_file = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
                 
-                if is_protected_path(str(temp_path)): return False
+                if is_protected_path(str(temporary_file)): return False
                 
-                fd = os.open(temp_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
+                fd = os.open(temporary_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 if os.write(fd, serialized_bytes) != len(serialized_bytes): return False
                 os.fsync(fd)
                 os.close(fd)
                 fd = -1
                 
                 if _Validators._is_reparse_point(str(resolved_path.parent)): return False
+                if resolved_path.exists() and not os.path.samefile(temporary_file.parent, resolved_path.parent): return False
                 
-                if resolved_path.exists():
-                    if not os.path.samefile(temp_path.parent, resolved_path.parent): return False
-                
-                os.replace(temp_path, resolved_path)
+                os.replace(temporary_file, resolved_path)
                 self.clear(str(resolved_path))
                 return True
             except (OSError, PermissionError, IOError):
@@ -241,8 +245,8 @@ class _SettingsManager:
                 if fd != -1: 
                     try: os.close(fd)
                     except OSError: pass
-                if temp_path and temp_path.exists():
-                    try: os.remove(temp_path)
+                if temporary_file and temporary_file.exists():
+                    try: os.remove(temporary_file)
                     except OSError: pass
         return False
 

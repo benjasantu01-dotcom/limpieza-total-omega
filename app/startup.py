@@ -67,16 +67,16 @@ MAX_PATH_PART_LIMIT: int = 64
 MIN_PRINTABLE_ASCII: int = 32
 
 # --- Cachés globales para optimización de I/O ---
-_EXISTS_CACHE: EntryCache = {}
-_COMMAND_CACHE: Dict[str, str] = {}
+_FILE_EXISTS_CACHE: EntryCache = {}
+_COMMAND_RESOLUTION_CACHE: Dict[str, str] = {}
 _RESOLVED_PATH_CACHE: Dict[str, str] = {}
 _FULL_SCAN_CACHE: Optional[StartupEntries] = None
 _FOLDERS_CACHE: Optional[List[Path]] = None
-_VALIDATION_CACHE: EntryCache = {}
-_PROCESS_CACHE: EntryCache = {}
-_REGISTRY_PATH_CACHE: EntryCache = {}
+_PATH_VALIDATION_CACHE: EntryCache = {}
+_FOLDER_SCAN_PROCESS_CACHE: EntryCache = {}
+_REGISTRY_PATH_VALIDATION_CACHE: EntryCache = {}
 _EXECUTABLE_VALIDATION_CACHE: Dict[str, bool] = {}
-_SUSPICIOUS_CACHE: EntryCache = {}
+_SUSPICIOUS_PATH_CACHE: EntryCache = {}
 _EXCLUDED_PATH_CACHE: Set[str] = set()
 
 HOW_TO_DISABLE: str = (
@@ -164,16 +164,16 @@ class StartupEntry:
 
     def _is_path_suspicious(self, path_raw: str) -> bool:
         """Identifica rutas con navegación de directorio (..) o sintaxis de red peligrosa."""
-        if path_raw in _SUSPICIOUS_CACHE: return _SUSPICIOUS_CACHE[path_raw]
+        if path_raw in _SUSPICIOUS_PATH_CACHE: return _SUSPICIOUS_PATH_CACHE[path_raw]
         
         if not isinstance(path_raw, str) or "\0" in path_raw:
-            _SUSPICIOUS_CACHE[path_raw] = True
+            _SUSPICIOUS_PATH_CACHE[path_raw] = True
             return True
         if ".." in path_raw or path_raw.startswith(r"\\"):
-            _SUSPICIOUS_CACHE[path_raw] = True
+            _SUSPICIOUS_PATH_CACHE[path_raw] = True
             return True
         result: bool = any(c in path_raw for c in SUSPICIOUS_CHARS)
-        _SUSPICIOUS_CACHE[path_raw] = result
+        _SUSPICIOUS_PATH_CACHE[path_raw] = result
         return result
 
     def _is_file_accessible(self, path: Path) -> bool:
@@ -275,8 +275,8 @@ class StartupEntry:
     def _validate_file_access(self, p: Path) -> bool:
         """Validación de alto nivel de un objeto Path contra políticas de acceso."""
         p_str: str = str(p)
-        if p_str in _VALIDATION_CACHE:
-            return _VALIDATION_CACHE[p_str]
+        if p_str in _PATH_VALIDATION_CACHE:
+            return _PATH_VALIDATION_CACHE[p_str]
         if p_str in _EXCLUDED_PATH_CACHE:
             return False
             
@@ -289,10 +289,10 @@ class StartupEntry:
                 os.access(p, os.R_OK) and
                 self._is_valid_executable(p)
             )
-            _VALIDATION_CACHE[p_str] = is_valid
+            _PATH_VALIDATION_CACHE[p_str] = is_valid
             return is_valid
         except (OSError, PermissionError, RuntimeError):
-            _VALIDATION_CACHE[p_str] = False
+            _PATH_VALIDATION_CACHE[p_str] = False
             return False
 
     def _check_structural_integrity(self, p: Path) -> bool:
@@ -313,7 +313,7 @@ class StartupEntry:
             p = _safe_path_factory(norm)
             
             if not p or not p.is_absolute() or not p.anchor or not _is_safe_path_structure(p):
-                _EXISTS_CACHE[path_raw] = False
+                _FILE_EXISTS_CACHE[path_raw] = False
                 return ""
             
             resolved: Path = p.resolve(strict=False)
@@ -321,20 +321,20 @@ class StartupEntry:
                 return ""
 
             if not self._validate_file_access(resolved):
-                _EXISTS_CACHE[path_raw] = False
+                _FILE_EXISTS_CACHE[path_raw] = False
                 return path_raw
             
             _RESOLVED_PATH_CACHE[path_raw] = str(resolved)
-            _EXISTS_CACHE[str(resolved)] = True
+            _FILE_EXISTS_CACHE[str(resolved)] = True
             return str(resolved)
         except (OSError, PermissionError, FileNotFoundError, RuntimeError, ValueError, TypeError, AttributeError):
-            _EXISTS_CACHE[path_raw] = False
+            _FILE_EXISTS_CACHE[path_raw] = False
             return ""
 
     def _resolve_path_from_command(self, cmd_line: str) -> str:
         """Extrae el ejecutable principal de una línea de comandos, gestionando argumentos."""
-        if not cmd_line or cmd_line in _COMMAND_CACHE:
-            return _COMMAND_CACHE.get(cmd_line, "")
+        if not cmd_line or cmd_line in _COMMAND_RESOLUTION_CACHE:
+            return _COMMAND_RESOLUTION_CACHE.get(cmd_line, "")
         
         result: str = ""
         try:
@@ -350,7 +350,7 @@ class StartupEntry:
         except (AttributeError, ValueError, IndexError, OSError, TypeError):
             result = ""
         
-        _COMMAND_CACHE[cmd_line] = result
+        _COMMAND_RESOLUTION_CACHE[cmd_line] = result
         return result
     
     def _initialize_executable(self) -> None:
@@ -425,28 +425,28 @@ def startup_folders() -> List[Path]:
 
 def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
     """Transforma una entrada de directorio en StartupEntry si es un ejecutable válido."""
-    if not entry or entry.path in _PROCESS_CACHE: return None
+    if not entry or entry.path in _FOLDER_SCAN_PROCESS_CACHE: return None
     
     try:
         if entry.name.upper() in RESERVED_DEVICE_NAMES:
-            _PROCESS_CACHE[entry.path] = False
+            _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
 
-        if not entry.is_file() or entry.path in _EXISTS_CACHE:
-            _PROCESS_CACHE[entry.path] = False
+        if not entry.is_file() or entry.path in _FILE_EXISTS_CACHE:
+            _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
 
         _, ext = os.path.splitext(entry.name)
         if not ext or ext.lower() not in EXECUTABLE_EXTS:
-            _PROCESS_CACHE[entry.path] = False
+            _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
             
         path_obj = _safe_path_factory(entry.path)
         if not path_obj:
-            _PROCESS_CACHE[entry.path] = False
+            _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
             
-        _PROCESS_CACHE[entry.path] = True
+        _FOLDER_SCAN_PROCESS_CACHE[entry.path] = True
         return StartupEntry(name=path_obj.stem, command=entry.path, source="carpeta")
     except (OSError, PermissionError, ValueError, TypeError, AttributeError):
         return None
@@ -485,33 +485,33 @@ def _is_path_syntax_safe(path_str: str) -> bool:
 def _is_valid_registry_path(path_str: str) -> bool:
     """Valida la integridad de una ruta leída desde el registro."""
     if not isinstance(path_str, str) or not _is_path_syntax_safe(path_str): return False
-    if path_str in _REGISTRY_PATH_CACHE: return _REGISTRY_PATH_CACHE[path_str]
+    if path_str in _REGISTRY_PATH_VALIDATION_CACHE: return _REGISTRY_PATH_VALIDATION_CACHE[path_str]
     if path_str in _EXCLUDED_PATH_CACHE: return False
         
     try:
         clean_str: str = path_str.strip(' "')
         if any(c in clean_str for c in SUSPICIOUS_CHARS):
-            _REGISTRY_PATH_CACHE[path_str] = False
+            _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
             return False
         if clean_str.startswith(("\\\\.\\", "\\\\?\\")):
-            _REGISTRY_PATH_CACHE[path_str] = False
+            _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
             return False
             
         target = _safe_path_factory(clean_str)
         if not target or target.stem.upper() in RESERVED_DEVICE_NAMES:
-            _REGISTRY_PATH_CACHE[path_str] = False
+            _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
             return False
         
         target_res: Path = target.resolve(strict=False)
         if is_protected_path(target_res) or target_res.is_symlink():
             _EXCLUDED_PATH_CACHE.add(path_str)
-            _REGISTRY_PATH_CACHE[path_str] = False
+            _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
             return False
         
-        _REGISTRY_PATH_CACHE[path_str] = True
+        _REGISTRY_PATH_VALIDATION_CACHE[path_str] = True
         return True
     except (OSError, ValueError, RuntimeError, TypeError, AttributeError, PermissionError):
-        _REGISTRY_PATH_CACHE[path_str] = False
+        _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
         return False
 
 

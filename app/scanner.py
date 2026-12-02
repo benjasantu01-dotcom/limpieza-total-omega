@@ -320,7 +320,10 @@ class Scanner:
         return ext.lower() in self._relevant_exts
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
-        """Procesa una entrada del sistema de archivos, delegando a manejo de directorio o heurísticas de archivo."""
+        """
+        Procesa una entrada del sistema de archivos, delegando el manejo a directorios o ejecutando 
+        las heurísticas de seguridad registradas para archivos.
+        """
         if not entry or not hasattr(entry, 'path'): return
         try:
             if self._has_invalid_name(entry.name): return

@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **184** (36.5% de aceptación)
-- Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 81
+- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Rechazadas por tests: 10
+- Rechazadas por guardia de seguridad: 80
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 209
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 38 | 2 | 24 | 4 | 46 |
+| 2026-11-30 | 36 | 2 | 23 | 4 | 45 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 17 | 0 | 6 | 2 | 15 |
+| 2026-12-02 | 20 | 1 | 6 | 2 | 15 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
-- legibilidad y documentación: **44**
-- robustez ante casos límite: **38**
+- legibilidad y documentación: **47**
 - seguridad defensiva: **37**
+- robustez ante casos límite: **36**
 - rendimiento: **18**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
-- `healthscore.py`: **18**
 - `quarantine.py`: **18**
 - `safety.py`: **18**
-- `settings.py`: **17**
-- `duplicates.py`: **16**
+- `settings.py`: **18**
+- `healthscore.py`: **17**
 - `assistant.py`: **16**
-- `startup.py`: **13**
+- `duplicates.py`: **15**
+- `startup.py`: **14**
 - `branding.py`: **13**
 - `memory.py`: **12**
+- `scanner.py`: **11**
 - `organizer.py`: **11**
-- `scanner.py`: **10**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T01:46:31` **startup.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `startup.py` reemplazando los nombres de constantes de caché genéricas (ej. `_EXISTS_CACHE`) por nombres semánticamente descriptivos que reflejan su propósito específico dentro del ciclo de vida del objeto o el proceso de validación.
+- `2026-12-02T01:46:10` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `_SettingsManager.perform_atomic_write` mediante docstrings detallados, unificación de nombres de variables para mayor claridad (ej. `temp_path` -> `temporary_file`) y la extracción del bloque de validación de escritura a una función privada más descriptiva para facilitar su mantenimiento.
+- `2026-12-02T01:45:28` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings precisos en métodos clave y la estandarización de las descripciones de los parámetros, facilitando la comprensión de la lógica de seguridad implementada sin alterar el comportamiento.
 - `2026-12-02T01:35:24` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_write_temp_to_final` para delegar la lógica de gestión de errores y limpieza de recursos, y añadí docstrings específicos que explican la intención tras las operaciones críticas de I/O y atomicidad.
 - `2026-12-02T01:34:42` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo Docstrings detallados con el "porqué" de las validaciones en `_is_safe_for_disk_op` y `_can_move_file`, y se han extraído las constantes de validación de `_is_safe_for_disk_op` para reflejar mejor su propósito de seguridad técnica, cumpliendo con el enfoque de legibilidad.
 - `2026-12-02T01:34:16` **memory.py** (legibilidad y documentación): Se mejora la legibilidad y mantenibilidad de `memory.py` documentando los umbrales de seguridad, añadiendo type hints faltantes en estructuras de datos complejas y clarificando mediante docstrings el propósito de las constantes críticas para evitar la ambigüedad en el manejo de memoria.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T01:06:44` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de la función `_read_and_parse_json` al implementar una validación de integridad del contenido (esquema y tipos) antes de procesar el JSON, garantizando que una configuración maliciosa o corrompida no inyecte tipos inesperados en `AppSettings`.
 - `2026-12-02T01:06:18` **scanner.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el estado de retorno y el contenido del objeto `entry` en `process_entry` y se mejoró la resiliencia ante fallos en la obtención de metadatos dentro del ciclo de escaneo, evitando procesar entradas malformadas o rutas vacías.
 - `2026-12-02T01:05:48` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `ensure_safe_to_modify` y `_execute_safety_pipeline` reemplazando los bloques `except` genéricos que silenciaban excepciones críticas o devolvían estados ambiguos por una captura específica de `UnsafePathError` y excepciones de E/S, asegurando que el estado del pipeline sea consistente ante fallos inesperados.
-- `2026-12-02T00:55:07` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando errores de `os.replace` y validando la integridad del destino, evitando que fallos parciales en el sistema de archivos (como errores de permisos o bloqueos inesperados durante la copia) detengan el proceso completo de organización o dejen archivos en estados inconsistentes.
-- `2026-12-02T00:54:40` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `trim_working_set` añadiendo validaciones preventivas contra entradas `None` o corruptas, garantizando que el `pid` sea validado estrictamente antes de cualquier llamada a la API Win32 y asegurando que los buffers de memoria sean manejados con tamaños definidos explícitamente.
-- `2026-12-02T00:44:06` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `_get_file_inode` añadiendo validaciones explícitas contra `None` y errores de acceso, asegurando que la función no falle silenciosamente o propague excepciones al intentar operar sobre atributos de archivos que pudieron ser eliminados o bloqueados durante el escaneo.

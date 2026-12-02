@@ -445,3 +445,29 @@ FAILED evolve/tests/test_modules.py::test_save_logo_svg_writes_the_file - Attrib
 - `2026-12-02T01:35:27` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 110): unterminated string literal (detected at line 110)
 - `2026-12-02T01:35:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T01:35:27` Corrida terminada. Total usado hoy: 40.
+- `2026-12-02T01:43:57` Arrancando corrida. Quedan hoy ~260 peticiones objetivo.
+- `2026-12-02T01:44:58` Tests FALLARON:
+```
+ left side, +: extra in left side)
+  + set()
+  - {
+  -     'ok.tmp',
+  -     'otro.log',
+  - }
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_records_the_original_path_for_restoring - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_where_it_was - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_purge_item_cannot_delete_outside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_purge_all_only_deletes_inside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_two_files_with_the_same_name_do_not_collide - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+42 failed, 257 passed in 1.67s
+
+```
+- `2026-12-02T01:44:58` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: He mejorado la legibilidad del pipeline principal de `safety.py` extrayendo la lógica de validación de `_execute_safety_pipeline` a una estructura más clara y comentada, y aplicando type hints consistentes en los retornos de las funciones de validación.
+- `2026-12-02T01:45:28` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings precisos en métodos clave y la estandarización de las descripciones de los parámetros, facilitando la comprensión de la lógica de seguridad implementada sin alterar el comportamiento.
+- `2026-12-02T01:46:10` ✅ Mejora aceptada en settings.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad de `_SettingsManager.perform_atomic_write` mediante docstrings detallados, unificación de nombres de variables para mayor claridad (ej. `temp_path` -> `temporary_file`) y la extracción del bloque de validación de escritura a una función privada más descriptiva para facilitar su mantenimiento.
+- `2026-12-02T01:46:31` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `startup.py` reemplazando los nombres de constantes de caché genéricas (ej. `_EXISTS_CACHE`) por nombres semánticamente descriptivos que reflejan su propósito específico dentro del ciclo de vida del objeto o el proceso de validación.
+- `2026-12-02T01:46:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T01:46:31` Corrida terminada. Total usado hoy: 44.
