@@ -900,6 +900,8 @@ def _validate_input_path(source: PathLike) -> Path:
         if p_source.lstat().st_size <= 0: raise ValueError("Archivo vacío.")
     except OSError: raise ValueError("Error auditoría tamaño.")
     if not os.access(p_source, os.R_OK): raise PermissionError("Sin permisos de lectura.")
+    # Validación extra de seguridad post-canonización
+    if is_protected_path(p_source): raise UnsafePathError("Ruta resuelta a zona protegida.")
     return p_source
 
 def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", base: PathLike = DEFAULT_QUARANTINE_DIR) -> QuarantineItem:

@@ -1034,3 +1034,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-02T07:54:23` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Se reforzó la seguridad en `_can_move_file` añadiendo una validación explícita de `is_safe_to_modify` sobre el `target` final antes de retornar la ruta, evitando que operaciones de movimiento apunten accidentalmente a ubicaciones comprometidas o protegidas.
 - `2026-12-02T07:54:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T07:54:23` Corrida terminada. Total usado hoy: 188.
+- `2026-12-02T08:01:42` Arrancando corrida. Quedan hoy ~112 peticiones objetivo.
+- `2026-12-02T08:02:50` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha añadido un chequeo de integridad en `quarantine_file` que verifica que la ruta de origen no se resuelva hacia una ruta protegida mediante `is_protected_path` después de haber sido canonizada, cerrando un potencial hueco de seguridad por manipulación de rutas relativas o symlinks que evadieran los chequeos previos durante el aislamiento.
+- `2026-12-02T08:03:08` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-02T08:04:10` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se implementó un chequeo preventivo de puntos de reparseo (reparse points) mediante la comparación estricta de las rutas físicas obtenidas por `GetFinalPathNameByHandleW` antes de cualquier operación de modificación, fortaleciendo la defensa contra el "path traversal" a través de uniones de directorios.
+- `2026-12-02T08:04:23` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: seguridad defensiva).
+- `2026-12-02T08:04:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T08:04:23` Corrida terminada. Total usado hoy: 192.

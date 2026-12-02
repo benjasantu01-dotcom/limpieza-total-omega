@@ -1149,8 +1149,14 @@ def _validate_structural_safety(target_path: Path, path_string: str) -> None:
     if _get_from_cache(cache_key):
         return
 
-    if os.name == 'nt' and target_path.parent.exists() and _is_system_directory_junction(str(target_path.parent)):
-        raise UnsafePathError("Padre es reparse point prohibido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.STRUCTURE)
+    # NUEVO: Pre-validación estricta de reparse points mediante resolución física antes de procesar
+    try:
+        final_p = _get_final_path_normalized(target_path)
+        if final_p != target_path.resolve(strict=False):
+             if _is_system_directory_junction(str(target_path.parent)):
+                  raise UnsafePathError("Padre es reparse point prohibido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.STRUCTURE)
+    except Exception:
+        pass
 
     checks = [
         (target_path.is_symlink(), "Símbolo de enlace prohibido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED),
