@@ -9,15 +9,15 @@ Este archivo se regenera solo en cada corrida a partir de
 - Mejoras aceptadas: **173** (34.3% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 82
-- Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 214
+- Sin cambios (nada sustancial que mejorar): 20
+- Sin respuesta de la IA (error o límite): 216
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 60 | 4 | 27 | 8 | 69 |
-| 2026-12-02 | 113 | 9 | 55 | 14 | 145 |
+| 2026-12-01 | 60 | 4 | 26 | 6 | 68 |
+| 2026-12-02 | 113 | 9 | 56 | 14 | 148 |
 
 ## Mejoras aceptadas por enfoque
 
