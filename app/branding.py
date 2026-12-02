@@ -144,6 +144,7 @@ class ColorSegment(NamedTuple):
     hex_color: ColorHex
     start_index: int
     end_index: int
+    avg_thickness: float
 
 class FontSizesDict(TypedDict):
     """Mapeo estandarizado de niveles semánticos de texto a tamaños de fuente (px)."""
@@ -319,9 +320,9 @@ def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STO
             current = colors[0]
             for i in range(1, len(colors)):
                 if colors[i] != current:
-                    yield ColorSegment(current, start, i)
+                    yield ColorSegment(current, start, i, 0.0)
                     start, current = i, colors[i]
-            yield ColorSegment(current, start, len(colors))
+            yield ColorSegment(current, start, len(colors), 0.0)
         return tuple(_gen())
     except (TypeError, ValueError, IndexError): return ()
 
@@ -373,26 +374,18 @@ _ASCII_LOGO: Final[str] = (
 
 def logo_ascii() -> str: return _ASCII_LOGO
 
-# Cache para parámetros de bandas pre-calculados y validados
-_STRIPE_PARAMS_CACHE: dict[Tuple[float, int], Tuple[StripeParams, ...]] = {}
-
+@lru_cache(maxsize=16)
 def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
-    """Calcula parámetros (grosor, y_start, y_end) para las bandas internas del escudo."""
+    """Precalcula parámetros para bandas internas del escudo."""
     if not math.isfinite(scale) or scale <= 0 or n < 1: return ()
-    key = (scale, n)
-    if key in _STRIPE_PARAMS_CACHE: return _STRIPE_PARAMS_CACHE[key]
-    
     total_thick = GEOM.stripe_thickness_scale * scale
     step = total_thick / n
-    res: List[StripeParams] = []
+    res = []
     for i in range(n):
         rel = i / (n - 1) if n > 1 else 0
         thick = total_thick * (1.0 if rel < 0.55 else 1.0 - ((rel - 0.55) * 1.9))
         res.append((max(0.1, thick), i * step, (i + 1) * step))
-    
-    final = tuple(res)
-    _STRIPE_PARAMS_CACHE[key] = final
-    return final
+    return tuple(res)
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza el resplandor radial de fondo posicionado detrás del escudo."""
@@ -406,66 +399,52 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     )
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """
-    Dibuja las bandas interiores del escudo usando segmentos de colores degradados.
-    Calcula el grosor promediado por segmento para asegurar continuidad visual.
-    """
+    """Dibuja las bandas interiores del escudo usando parámetros precalculados."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
-    try:
-        n = max(6, int(GEOM.stripe_count_factor * scale))
-        params = _get_stripe_params(scale, n)
-        if not params: return
-        base_y = y + GEOM.base_y_offset * scale
-        center_x = x + GEOM.center_x * scale
-        
-        for seg in get_gradient_segments(n):
-            if seg.end_index > len(params): continue
-            y_start = base_y + params[seg.start_index][1]
-            y_end = base_y + params[seg.end_index - 1][2]
-            
-            avg_thick = sum(params[i][0] for i in range(seg.start_index, seg.end_index)) / (seg.end_index - seg.start_index)
-            canvas.create_rectangle(center_x - avg_thick, y_start, center_x + avg_thick, y_end, fill=seg.hex_color, outline="")
-    except (AttributeError, TypeError, ValueError, IndexError): pass
+    n = max(6, int(GEOM.stripe_count_factor * scale))
+    params = _get_stripe_params(scale, n)
+    if not params: return
+    base_y, center_x = y + GEOM.base_y_offset * scale, x + GEOM.center_x * scale
+    
+    for seg in get_gradient_segments(n):
+        if seg.end_index > len(params): continue
+        y_start = base_y + params[seg.start_index][1]
+        y_end = base_y + params[seg.end_index - 1][2]
+        avg_thick = sum(params[i][0] for i in range(seg.start_index, seg.end_index)) / (seg.end_index - seg.start_index)
+        canvas.create_rectangle(center_x - avg_thick, y_start, center_x + avg_thick, y_end, fill=seg.hex_color, outline="")
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza los elementos gráficos (línea, flecha y glifo omega) sobre el escudo."""
     if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
-    try:
-        p_back = PALETTE["background"]
-        ts = max(8, int(UI_CONFIG.header_size * scale))
-        canvas.create_line(
-            x + GEOM.line_x1 * scale, y + GEOM.line_y1 * scale,
-            x + GEOM.line_x2 * scale, y + GEOM.line_y2 * scale,
-            fill=p_back, width=max(2, int(GEOM.stroke_width * scale)), capstyle="round"
-        )
-        canvas.create_polygon(
-            x + GEOM.line_x2 * scale, y + GEOM.line_y2 * scale,
-            x + GEOM.tri_x3 * scale, y + GEOM.tri_y3 * scale,
-            x + GEOM.tri_x4 * scale, y + GEOM.tri_y4 * scale,
-            fill=p_back, outline=""
-        )
-        canvas.create_text(
-            x + GEOM.center_x * scale, y + (GEOM.center_y + 40) * scale,
-            text="\u03a9", fill=p_back,
-            font=(UI_CONFIG.font_family, ts, UI_CONFIG.bold_weight), anchor="center"
-        )
-    except (AttributeError, TypeError, ValueError): pass
+    p_back = PALETTE["background"]
+    ts = max(8, int(UI_CONFIG.header_size * scale))
+    canvas.create_line(
+        x + GEOM.line_x1 * scale, y + GEOM.line_y1 * scale,
+        x + GEOM.line_x2 * scale, y + GEOM.line_y2 * scale,
+        fill=p_back, width=max(2, int(GEOM.stroke_width * scale)), capstyle="round"
+    )
+    canvas.create_polygon(
+        x + GEOM.line_x2 * scale, y + GEOM.line_y2 * scale,
+        x + GEOM.tri_x3 * scale, y + GEOM.tri_y3 * scale,
+        x + GEOM.tri_x4 * scale, y + GEOM.tri_y4 * scale,
+        fill=p_back, outline=""
+    )
+    canvas.create_text(
+        x + GEOM.center_x * scale, y + (GEOM.center_y + 40) * scale,
+        text="\u03a9", fill=p_back,
+        font=(UI_CONFIG.font_family, ts, UI_CONFIG.bold_weight), anchor="center"
+    )
 
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:
-    """
-    Renderiza el logotipo compuesto mediante la composición de capas (glow, base, stripes, deco).
-    Gestiona internamente la escalabilidad del sistema basándose en el tamaño solicitado.
-    """
+    """Renderiza el logotipo compuesto mediante la composición de capas."""
     if canvas is None: return
     try:
         s_val = float(size)
         x_off, y_off = float(canvas_x), float(canvas_y)
         if not all(math.isfinite(v) for v in (s_val, x_off, y_off)): return
-        
         scale = max(MIN_SCALE_FACTOR, min(MAX_SCALE_FACTOR, s_val / GEOM.width))
         poly = _get_translated_poly(scale, x_off, y_off)
         if not poly: return
-        
         _draw_shield_glow(canvas, x_off, y_off, scale)
         canvas.create_polygon(*poly, fill=GRADIENT_STOPS[1], outline="")
         _draw_shield_stripes(canvas, x_off, y_off, scale)
@@ -476,26 +455,20 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
     """Renderiza una barra horizontal con degradado, dividida en segmentos por optimización de dibujado."""
     if canvas is None or not isinstance(width, int) or width < 1: return
     if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (canvas_x, canvas_y, height)): return
-    try:
-        for segment in get_gradient_segments(width, stops):
-            canvas.create_line(
-                canvas_x + segment.start_index, canvas_y, 
-                canvas_x + segment.end_index, canvas_y, 
-                fill=segment.hex_color, width=max(1, int(height))
-            )
-    except (AttributeError, TypeError, ValueError): pass
+    for segment in get_gradient_segments(width, stops):
+        canvas.create_line(
+            canvas_x + segment.start_index, canvas_y, 
+            canvas_x + segment.end_index, canvas_y, 
+            fill=segment.hex_color, width=max(1, int(height))
+        )
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:
     """Dibuja un indicador de progreso circular (anillo) basado en un porcentaje de salud/progreso."""
     if canvas is None or percent is None: return
     try:
-        val = float(percent)
-        d = max(20, min(2048, int(size)))
-        t = max(1, int(thickness))
+        val = max(0.0, min(100.0, float(percent)))
+        d, t = max(20, min(2048, int(size))), max(1, int(thickness))
         x_val, y_val = float(canvas_x), float(canvas_y)
-        if not all(math.isfinite(v) for v in (val, x_val, y_val)): return
-        
-        val = max(0.0, min(100.0, val))
         pad = t / 2.0
         bb = (x_val + pad, y_val + pad, x_val + d - pad, y_val + d - pad)
         canvas.create_arc(*bb, start=0.0, extent=359.9, style="arc", outline=track or PALETTE["surface_alt"], width=t)

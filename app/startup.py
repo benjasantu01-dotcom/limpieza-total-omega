@@ -66,7 +66,7 @@ MAX_PATH_LIMIT: int = 260
 MAX_PATH_PART_LIMIT: int = 64
 MIN_PRINTABLE_ASCII: int = 32
 
-# --- Cachés globales para optimización de I/O ---
+# --- Cachés globales para optimización de I/O (evita llamadas repetitivas al sistema de archivos) ---
 _FILE_EXISTS_CACHE: EntryCache = {}
 _COMMAND_RESOLUTION_CACHE: Dict[str, str] = {}
 _RESOLVED_PATH_CACHE: Dict[str, str] = {}
@@ -114,8 +114,8 @@ class StartupEntry:
 
     def _is_path_well_formed(self, path_str: str) -> bool:
         """
-        Validación léxica: verifica límites de longitud, caracteres prohibidos,
-        y asegura que la ruta no sea relativa o contenga dos puntos en posiciones inválidas.
+        Valida que la cadena cumpla con restricciones de longitud y caracteres
+        para evitar rutas maliciosas o desbordamientos al interactuar con el SO.
         """
         if not path_str or len(path_str) > MAX_PATH_LIMIT:
             return False
@@ -123,7 +123,6 @@ class StartupEntry:
             return False
         if any(c in path_str for c in SUSPICIOUS_CHARS):
             return False
-        # Evitar rutas relativas y chequeo de sintaxis de unidad (ej: C:)
         if ":" in path_str and path_str.find(":") != 1:
             return False
         if path_str.startswith(("..", ".")):
@@ -131,7 +130,7 @@ class StartupEntry:
         return True
 
     def _is_path_safe(self, path_str: str) -> bool:
-        """Valida que la ruta no sea un dispositivo reservado tras verificar su sintaxis."""
+        """Determina si la ruta está libre de nombres reservados del sistema."""
         if not self._is_path_well_formed(path_str):
             return False
         if path_str.upper() in RESERVED_DEVICE_NAMES:
@@ -147,8 +146,8 @@ class StartupEntry:
 
     def _is_reserved_device_name(self, path_raw: str) -> bool:
         """
-        Determina si una cadena representa un dispositivo del sistema reservado.
-        Previene errores de E/S al interactuar con nombres como 'NUL' o 'CON'.
+        Bloquea nombres como 'NUL' o 'CON' que el sistema operativo puede malinterpretar
+        como dispositivos en lugar de archivos, evitando excepciones de E/S.
         """
         if not isinstance(path_raw, str) or "\0" in path_raw:
             return True
@@ -164,8 +163,8 @@ class StartupEntry:
 
     def _is_path_suspicious(self, path_raw: str) -> bool:
         """
-        Detecta rutas que utilizan navegación de directorios (..) o esquemas UNC.
-        Marcado como sospechoso para evitar desbordamiento de contexto de seguridad.
+        Identifica patrones de 'path traversal' (..) o rutas UNC potencialmente inseguras,
+        restringiendo la exposición del sistema a recursos de red no deseados.
         """
         if path_raw in _SUSPICIOUS_PATH_CACHE: return _SUSPICIOUS_PATH_CACHE[path_raw]
         
@@ -181,8 +180,8 @@ class StartupEntry:
 
     def _is_file_accessible(self, path: Path) -> bool:
         """
-        Verifica permisos de lectura y excluye enlaces simbólicos (junctions/links).
-        Asegura que el objeto sea un archivo real antes de procesar su contenido.
+        Confirma que la ruta es un archivo accesible y no un enlace simbólico,
+        reduciendo la superficie de ataque por redirección de rutas.
         """
         try:
             if not path.is_absolute() or str(path).startswith(r"\\"):
@@ -198,8 +197,8 @@ class StartupEntry:
 
     def _is_valid_executable(self, path: Path) -> bool:
         """
-        Realiza una validación profunda de la ruta del ejecutable.
-        Filtra contra políticas de seguridad (is_protected_path) y extensiones permitidas.
+        Verifica que el ejecutable pase las políticas de seguridad (is_protected_path)
+        y pertenezca a la lista blanca de extensiones permitidas.
         """
         p_str: str = str(path)
         if p_str in _EXECUTABLE_VALIDATION_CACHE:
@@ -234,15 +233,15 @@ class StartupEntry:
             return False
 
     def _sanitize_command(self, raw_command: str) -> str:
-        """Limpia caracteres no imprimibles de la línea de comando original."""
+        """Filtra caracteres de control y no imprimibles de una línea de comando."""
         if not isinstance(raw_command, str):
             return ""
         return "".join(c for c in raw_command.strip() if ord(c) >= MIN_PRINTABLE_ASCII)
 
     def _extract_quoted_path(self, raw_cmd: str) -> str:
         """
-        Extrae y normaliza rutas que se encuentran entrecomilladas en la cadena original.
-        Aplica los chequeos de `is_safe_path_structure` antes de aceptar la ruta.
+        Parses paths enclosed in quotes, a common technique in Windows shortcuts.
+        Valida que la ruta extraída no sea sospechosa ni bloqueada por políticas.
         """
         if not isinstance(raw_cmd, str) or len(raw_cmd) < 3 or not raw_cmd.startswith('"'):
             return ""
