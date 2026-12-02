@@ -706,6 +706,8 @@ def _ensure_safe_text(text: Any) -> bool:
     if not _is_safe_text_length(text): return False
     if _has_invalid_meta_characters(text) or _contains_forbidden_patterns(text): return False
     if not _is_safe_path_input(text): return False
+    # Verificación de integridad adicional: prevenir inyección mediante metadatos combinados
+    if any(ord(c) < 32 and c not in '\n\r\t' for c in text): return False
     return True
 
 def build_context(metrics: Any = None, health: Any = None, **extra: Any) -> SystemContext:

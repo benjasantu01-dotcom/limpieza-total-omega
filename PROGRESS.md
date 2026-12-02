@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
+- Mejoras aceptadas: **191** (37.9% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 80
-- Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 203
+- Sin cambios (nada sustancial que mejorar): 22
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 121 | 7 | 49 | 12 | 139 |
-| 2026-12-02 | 68 | 5 | 31 | 8 | 64 |
+| 2026-12-01 | 121 | 7 | 49 | 12 | 135 |
+| 2026-12-02 | 70 | 5 | 31 | 10 | 64 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **50**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **41**
-- seguridad defensiva: **30**
+- robustez ante casos límite: **42**
+- seguridad defensiva: **31**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
@@ -34,10 +34,10 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **18**
 - `safety.py`: **17**
 - `settings.py`: **17**
-- `assistant.py`: **15**
+- `assistant.py`: **16**
 - `memory.py`: **15**
+- `startup.py`: **15**
 - `duplicates.py`: **14**
-- `startup.py`: **14**
 - `organizer.py`: **14**
 - `branding.py`: **13**
 - `scanner.py`: **12**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T07:33:52` **assistant.py** (seguridad defensiva): Se reforzó `_ensure_safe_text` y la validación de payloads incorporando una verificación de integridad de alto nivel para evitar la inyección de metadatos o caracteres de control que pudiesen escapar a las regex individuales, centralizando la protección en un paso previo a cualquier operación de red o lógica.
+- `2026-12-02T07:33:20` **startup.py** (robustez ante casos límite): Se ha mejorado `_process_folder_entry` para capturar excepciones específicas durante el acceso a atributos de `os.DirEntry` y se agregó una verificación robusta para prevenir el procesamiento de rutas con puntos de reparse (reparse points) mediante `entry.is_symlink()` antes de intentar cualquier operación de I/O, garantizando robustez ante cambios en el sistema de archivos durante el escaneo.
 - `2026-12-02T07:23:44` **safety.py** (robustez ante casos límite): Se implementó un mecanismo de verificación de concurrencia mediante `ctypes` (`LockFileEx`) en `_is_file_accessible` para detectar si otro proceso mantiene bloqueado el archivo de forma exclusiva, mejorando la robustez ante condiciones de carrera en el sistema de archivos durante la fase de escaneo.
 - `2026-12-02T07:21:13` **organizer.py** (robustez ante casos límite): Se ha implementado una validación de estado de archivo mediante el uso de `os.stat` antes de la operación de movimiento en `stage_for_review` para mitigar el riesgo de condiciones de carrera (TOCTOU), asegurando que el archivo no ha sido reemplazado o eliminado por otro proceso entre la detección y la ejecución.
 - `2026-12-02T07:12:47` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `SystemMetrics` y `compute_score` ante valores inesperados, asegurando que `total_points` no sea negativo y añadiendo una validación explícita de `is_finite` en los cálculos del pipeline para evitar la propagación de resultados `NaN` o `Inf` hacia el score final.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T06:11:22` **settings.py** (legibilidad y documentación): Documenté con docstrings claros las funciones internas y de validación en `_Validators` y `_SettingsManager`, clarificando el propósito de cada método y el flujo de trabajo de la lógica de persistencia y seguridad.
 - `2026-12-02T06:11:05` **scanner.py** (legibilidad y documentación): He mejorado la legibilidad y la mantenibilidad de `scanner.py` mediante la refactorización de `_is_valid_file_path`, extrayendo la lógica de validación de nombres reservados y extensiones a funciones auxiliares privadas y añadiendo type hints más precisos.
 - `2026-12-02T06:10:37` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la refactorización de `_VALIDATOR_MAP`, extrayendo la lógica dispersa de validación en una estructura de datos clara y centralizada, además de documentar las responsabilidades de los validadores para facilitar su auditoría.
-- `2026-12-02T06:01:25` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones clave, clarificando la lógica de las validaciones de seguridad con comentarios explicativos y organizando las funciones de auditoría para separar claramente la intención (qué se valida) de la ejecución (cómo se valida).
-- `2026-12-02T06:00:28` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación técnica agregando docstrings descriptivos a los métodos de la clase `MemorySnapshot` y `ProcessMemory`, además de renombrar variables internas en `_iter_process_memory` para clarificar la lógica de extracción de procesos y manejo de handles, facilitando la comprensión del flujo sin alterar el comportamiento.

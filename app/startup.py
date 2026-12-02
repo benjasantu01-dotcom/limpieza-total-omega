@@ -440,6 +440,11 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
     if not entry or entry.path in _FOLDER_SCAN_PROCESS_CACHE: return None
     
     try:
+        # Prevenir acceso a reparse points para evitar bucles o I/O inesperado
+        if entry.is_symlink():
+            _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
+            return None
+
         if entry.name.upper() in RESERVED_DEVICE_NAMES:
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
