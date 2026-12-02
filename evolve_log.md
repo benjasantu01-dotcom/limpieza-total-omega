@@ -1365,3 +1365,54 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-02T10:46:40` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Se optimizó el rendimiento del renderizado de bandas (`_draw_shield_stripes`) mediante la sustitución del bucle imperativo y cálculos de promedios en tiempo de ejecución por una pre-generación eficiente de los parámetros de dibujo, reduciendo la carga computacional en cada frame.
 - `2026-12-02T10:46:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T10:46:40` Corrida terminada. Total usado hoy: 256.
+- `2026-12-02T10:55:12` Arrancando corrida. Quedan hoy ~44 peticiones objetivo.
+- `2026-12-02T10:55:24` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T10:55:30` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-02T10:56:00` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-02T10:56:00` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T10:56:04` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-02T10:56:37` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el rendimiento de `walk_files` y `largest_folders` evitando la creación innecesaria de objetos `Path` en el bucle crítico de lectura, reduciendo drásticamente la presión sobre el recolector de basura al trabajar directamente con strings durante la iteración del sistema de archivos.
+- `2026-12-02T10:57:37` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-02T10:58:05` Tests FALLARON:
+```
+RES ===================================
+__________________________ test_finds_identical_files __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-2/test_finds_identical_files0')
+
+    def test_finds_identical_files(tmp_path):
+        (tmp_path / "a.txt").write_text("mismo contenido" * 100)
+        (tmp_path / "b.txt").write_text("mismo contenido" * 100)
+        grupos = duplicates.find_duplicates([tmp_path], min_size=1)
+>       assert len(grupos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:426: AssertionError
+___________________ test_finds_duplicates_across_subfolders ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-2/test_finds_duplicates_across_s0')
+
+    def test_finds_duplicates_across_subfolders(tmp_path):
+        for sub in ("x", "y"):
+            carpeta = tmp_path / sub
+            carpeta.mkdir()
+            (carpeta / "igual.dat").write_bytes(b"A" * 5000)
+        grupos = duplicates.find_duplicates([tmp_path], min_size=1)
+>       assert len(grupos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:442: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_finds_identical_files - assert 0 == 1
+ +  where 0 = len([])
+FAILED evolve/tests/test_modules.py::test_finds_duplicates_across_subfolders - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed in 1.05s
+
+```
+- `2026-12-02T10:58:05` ❌ Mejora descartada en duplicates.py (no pasó los tests), se revirtió. Intento: Optimizé la performance del escaneo inicial en `_collect_candidates` integrando la verificación de archivos bloqueados dentro de la llamada a `entry.stat()`, evitando realizar dos llamadas al sistema de archivos (`os.stat` y apertura de archivo) por cada archivo candidato, y reduciendo la redundancia en las validaciones de seguridad al centralizarlas.
+- `2026-12-02T10:58:22` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemMetrics.get_clamped_metric, grade_for_score
+- `2026-12-02T10:58:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T10:58:22` Corrida terminada. Total usado hoy: 260.

@@ -297,8 +297,7 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """Recorre recursivamente un directorio de forma segura usando un stack para evitar recursión profunda."""
     root_path = _validate_root(directory)
-    if root_path is None: 
-        return
+    if root_path is None: return
     
     root_str = str(root_path)
     visited_inodes: set[Inode] = set()
@@ -317,7 +316,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_excluded_path(entry.name):
                         continue
                     try:
-                        # Gestión de directorios: ignorar enlaces simbólicos/reparse points y rutas protegidas
                         if entry.is_dir(follow_symlinks=False):
                             if not _is_reparse_point(entry):
                                 st = entry.stat(follow_symlinks=False)
@@ -329,8 +327,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                             continue
                                     visited_inodes.add(inode)
                                     stack.append(entry.path)
-                        
-                        # Procesamiento de archivos
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
@@ -367,19 +363,20 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     """Identifica subcarpetas raíz que ocupan más espacio."""
     root = _validate_root(directory)
     if root is None: return []
+    root_str = str(root)
     
     stats: Dict[str, FolderMetrics] = defaultdict(FolderMetrics)
     
     for path, size in walk_files(root, skip_protected):
         try:
-            target_path = Path(path)
-            if target_path is None or not target_path.is_relative_to(root):
+            p_str = str(path)
+            if not p_str.startswith(root_str):
                 continue
-                
-            relative = target_path.relative_to(root)
-            if relative.parts:
-                first_level = root / relative.parts[0]
-                stats[str(first_level)].add(size)
+            
+            relative_parts = p_str[len(root_str):].strip(os.sep).split(os.sep)
+            if relative_parts and relative_parts[0]:
+                first_level = os.path.join(root_str, relative_parts[0])
+                stats[first_level].add(size)
         except (ValueError, TypeError, IndexError, AttributeError):
             continue
             
