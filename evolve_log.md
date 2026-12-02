@@ -1024,3 +1024,13 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-02T07:42:48` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: seguridad defensiva).
 - `2026-12-02T07:42:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T07:42:48` Corrida terminada. Total usado hoy: 184.
+- `2026-12-02T07:51:30` Arrancando corrida. Quedan hoy ~116 peticiones objetivo.
+- `2026-12-02T07:52:12` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se ha endurecido el control de acceso en `SystemMetrics` mediante la implementación de `__delattr__`, impidiendo la eliminación dinámica de atributos críticos de métricas, reforzando la inmutabilidad y la integridad de los datos durante la ejecución del bucle de scoring.
+- `2026-12-02T07:52:20` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T07:53:31` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: ensure_safety_in_task, wrapper
+- `2026-12-02T07:53:31` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T07:53:37` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-02T07:54:13` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: seguridad defensiva).
+- `2026-12-02T07:54:23` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Se reforzó la seguridad en `_can_move_file` añadiendo una validación explícita de `is_safe_to_modify` sobre el `target` final antes de retornar la ruta, evitando que operaciones de movimiento apunten accidentalmente a ubicaciones comprometidas o protegidas.
+- `2026-12-02T07:54:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T07:54:23` Corrida terminada. Total usado hoy: 188.

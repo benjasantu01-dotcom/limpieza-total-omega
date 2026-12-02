@@ -323,6 +323,10 @@ class SystemMetrics:
             object.__setattr__(self, name, value)
         else:
             raise AttributeError(f"Campo protegido o inexistente: {name}")
+    
+    def __delattr__(self, name: str) -> None:
+        """Bloqueo de eliminación para prevenir inconsistencias de estado."""
+        raise AttributeError(f"La eliminación de métricas ({name}) está estrictamente prohibida.")
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 

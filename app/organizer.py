@@ -372,7 +372,7 @@ def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
         
         # Verificar que la resolución final no escape del directorio base (Path Traversal)
         # y que el destino final resuelto no esté protegido
-        if not str(target).startswith(str(dest_base)) or is_protected_path(target):
+        if not str(target).startswith(str(dest_base)) or is_protected_path(target) or not is_safe_to_modify(target):
             return None
         
         if not target.parent.exists() or len(str(target)) >= LIMITS.MAX_PATH_LENGTH or _has_forbidden_chars(target):
