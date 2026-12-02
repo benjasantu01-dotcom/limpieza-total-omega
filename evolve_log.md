@@ -471,3 +471,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-02T01:46:31` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `startup.py` reemplazando los nombres de constantes de caché genéricas (ej. `_EXISTS_CACHE`) por nombres semánticamente descriptivos que reflejan su propósito específico dentro del ciclo de vida del objeto o el proceso de validación.
 - `2026-12-02T01:46:31` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T01:46:31` Corrida terminada. Total usado hoy: 44.
+- `2026-12-02T01:54:16` Arrancando corrida. Quedan hoy ~256 peticiones objetivo.
+- `2026-12-02T01:54:58` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Se optimizó el acceso a los datos de métricas eliminando el uso de `getattr` en bucles internos y mejorando la eficiencia de las validaciones de claves mediante la eliminación de llamadas redundantes a `is_protected_path` dentro de los métodos de ingestión, utilizando el conjunto pre-calculado `_VALID_METRIC_KEYS`.
+- `2026-12-02T01:55:36` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Optimicé el renderizado de bandas decorativas eliminando la creación de objetos innecesarios y el cálculo redundante dentro del bucle de dibujo, reemplazando la suma iterativa con una pre-calculada y mejorando la eficiencia del caché en `_get_stripe_params`.
+- `2026-12-02T01:55:59` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-02T01:56:09` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimizé la performance del escaneo reemplazando las llamadas redundantes a `Path.resolve()` dentro de `walk_files` por un chequeo basado en el prefijo de cadena `root_str`, evitando así miles de llamadas costosas a `os.path.abspath` y al sistema de archivos durante el recorrido.
+- `2026-12-02T01:56:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T01:56:09` Corrida terminada. Total usado hoy: 48.

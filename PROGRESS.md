@@ -6,39 +6,39 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 80
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 208
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 36 | 2 | 23 | 4 | 45 |
+| 2026-11-30 | 35 | 2 | 22 | 4 | 43 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 20 | 1 | 6 | 2 | 15 |
+| 2026-12-02 | 23 | 1 | 7 | 2 | 15 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **47**
 - seguridad defensiva: **37**
-- robustez ante casos límite: **36**
-- rendimiento: **18**
+- robustez ante casos límite: **35**
+- rendimiento: **21**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **19**
-- `quarantine.py`: **18**
+- `diskreport.py`: **20**
 - `safety.py`: **18**
 - `settings.py`: **18**
+- `assistant.py`: **17**
 - `healthscore.py`: **17**
-- `assistant.py`: **16**
+- `quarantine.py`: **17**
 - `duplicates.py`: **15**
 - `startup.py`: **14**
-- `branding.py`: **13**
+- `branding.py`: **14**
 - `memory.py`: **12**
 - `scanner.py`: **11**
 - `organizer.py`: **11**
@@ -46,6 +46,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T01:56:09` **diskreport.py** (rendimiento): Optimizé la performance del escaneo reemplazando las llamadas redundantes a `Path.resolve()` dentro de `walk_files` por un chequeo basado en el prefijo de cadena `root_str`, evitando así miles de llamadas costosas a `os.path.abspath` y al sistema de archivos durante el recorrido.
+- `2026-12-02T01:55:36` **branding.py** (rendimiento): Optimicé el renderizado de bandas decorativas eliminando la creación de objetos innecesarios y el cálculo redundante dentro del bucle de dibujo, reemplazando la suma iterativa con una pre-calculada y mejorando la eficiencia del caché en `_get_stripe_params`.
+- `2026-12-02T01:54:58` **assistant.py** (rendimiento): Se optimizó el acceso a los datos de métricas eliminando el uso de `getattr` en bucles internos y mejorando la eficiencia de las validaciones de claves mediante la eliminación de llamadas redundantes a `is_protected_path` dentro de los métodos de ingestión, utilizando el conjunto pre-calculado `_VALID_METRIC_KEYS`.
 - `2026-12-02T01:46:31` **startup.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `startup.py` reemplazando los nombres de constantes de caché genéricas (ej. `_EXISTS_CACHE`) por nombres semánticamente descriptivos que reflejan su propósito específico dentro del ciclo de vida del objeto o el proceso de validación.
 - `2026-12-02T01:46:10` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `_SettingsManager.perform_atomic_write` mediante docstrings detallados, unificación de nombres de variables para mayor claridad (ej. `temp_path` -> `temporary_file`) y la extracción del bloque de validación de escritura a una función privada más descriptiva para facilitar su mantenimiento.
 - `2026-12-02T01:45:28` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings precisos en métodos clave y la estandarización de las descripciones de los parámetros, facilitando la comprensión de la lógica de seguridad implementada sin alterar el comportamiento.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T01:15:26` **branding.py** (legibilidad y documentación): Se han añadido type hints detallados en las funciones de renderizado y transformaciones geométricas, además de mejorar los docstrings con explicaciones de los parámetros de escala para clarificar la lógica de diseño vectorial, cumpliendo con el enfoque de legibilidad.
 - `2026-12-02T01:14:49` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints en las definiciones de `_CONTEXT_SCHEMA` y `_CRITERIOS_SALUD`, la clarificación de las responsabilidades de las constantes de seguridad y la estandarización de los nombres de los decoradores para reflejar mejor su rol como puertas de seguridad (guards).
 - `2026-12-02T01:14:04` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` y `entries_from_registry` implementando un manejo defensivo ante entradas nulas o malformadas en el CSV generado por PowerShell, previniendo errores de ejecución durante la iteración sobre los resultados del subproceso.
-- `2026-12-02T01:06:44` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de la función `_read_and_parse_json` al implementar una validación de integridad del contenido (esquema y tipos) antes de procesar el JSON, garantizando que una configuración maliciosa o corrompida no inyecte tipos inesperados en `AppSettings`.
-- `2026-12-02T01:06:18` **scanner.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el estado de retorno y el contenido del objeto `entry` en `process_entry` y se mejoró la resiliencia ante fallos en la obtención de metadatos dentro del ciclo de escaneo, evitando procesar entradas malformadas o rutas vacías.
-- `2026-12-02T01:05:48` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `ensure_safe_to_modify` y `_execute_safety_pipeline` reemplazando los bloques `except` genéricos que silenciaban excepciones críticas o devolvían estados ambiguos por una captura específica de `UnsafePathError` y excepciones de E/S, asegurando que el estado del pipeline sea consistente ante fallos inesperados.

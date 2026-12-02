@@ -299,7 +299,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     if not isinstance(root_path, Path): 
         return
     
-    root_str = str(root_path)
+    root_str = str(root_path) + os.sep
     visited_inodes: set[Inode] = set()
     stack: List[Path] = [root_path]
     
@@ -316,9 +316,8 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_excluded_path(entry.name):
                         continue
                     try:
-                        child_path = Path(entry.path)
-                        # Validar contención lógica frente a symbolic links engañosos
-                        if not str(child_path.resolve()).startswith(root_str):
+                        # Chequeo lógico rápido de prefijo sin llamar a resolve()
+                        if not entry.path.startswith(root_str):
                             continue
 
                         if entry.is_dir(follow_symlinks=False):
@@ -326,6 +325,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
+                                    child_path = Path(entry.path)
                                     if skip_protected:
                                         if not is_safe_to_modify(child_path) or is_protected_path(child_path):
                                             continue
@@ -335,7 +335,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
-                                yield child_path, st.st_size
+                                yield Path(entry.path), st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):

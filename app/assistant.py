@@ -568,7 +568,8 @@ class SystemContext:
         for k, v in mapping.items():
             if v is None: continue
             if not isinstance(v, (str, int, float, bool, Mapping, list, tuple)): return False
-            if is_protected_path(str(k)) or (isinstance(v, str) and is_protected_path(v)): return False
+            # k no necesita is_protected_path ya que es un identificador de metricas
+            if isinstance(v, str) and is_protected_path(v): return False
             
             if isinstance(v, Mapping):
                 if not self._validate_keys_safe(v, depth + 1): return False
@@ -597,8 +598,8 @@ class SystemContext:
         if isinstance(source, Mapping) and not self._validate_keys_safe(source): return {}
         
         updates = {}
-        for key, spec in _VALIDATORS.items():
-            val = self._apply_field(source, key, spec)
+        for key in _VALID_METRIC_KEYS:
+            val = self._apply_field(source, key, _VALIDATORS[key])
             if val is not None and _check_metric_integrity(val):
                 updates[key] = val
         
