@@ -871,3 +871,10 @@ FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash 
 - `2026-12-02T06:11:22` ✅ Mejora aceptada en settings.py (enfoque: legibilidad y documentación). Documenté con docstrings claros las funciones internas y de validación en `_Validators` y `_SettingsManager`, clarificando el propósito de cada método y el flujo de trabajo de la lógica de persistencia y seguridad.
 - `2026-12-02T06:11:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T06:11:22` Corrida terminada. Total usado hoy: 148.
+- `2026-12-02T06:19:14` Arrancando corrida. Quedan hoy ~152 peticiones objetivo.
+- `2026-12-02T06:19:47` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en los métodos privados de `StartupEntry` que carecían de ellos, aclarando el propósito y las restricciones de seguridad aplicadas.
+- `2026-12-02T06:20:25` ➖ Sin cambios en assistant.py (enfoque: rendimiento). Motivo: Optimicé el acceso a `SystemContext.metrics_snapshot` y `active_problems` mediante la eliminación de llamadas repetitivas a `getattr` dentro de los bucles de ingesta y validación, además de reemplazar la serialización de métricas por un acceso directo al diccionario `metrics_snapshot` ya cacheado, reduciendo la complejidad computacional en el bucle de validación y respuesta.
+- `2026-12-02T06:20:55` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
+- `2026-12-02T06:21:05` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-02T06:21:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T06:21:05` Corrida terminada. Total usado hoy: 152.

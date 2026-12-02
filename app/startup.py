@@ -147,8 +147,8 @@ class StartupEntry:
 
     def _is_reserved_device_name(self, path_raw: str) -> bool:
         """
-        Detecta si el path es un dispositivo de hardware reservado (ej. 'CON').
-        Evita errores de E/S al intentar acceder a estos nombres en Windows.
+        Determina si una cadena representa un dispositivo del sistema reservado.
+        Previene errores de E/S al interactuar con nombres como 'NUL' o 'CON'.
         """
         if not isinstance(path_raw, str) or "\0" in path_raw:
             return True
@@ -163,7 +163,10 @@ class StartupEntry:
             return True
 
     def _is_path_suspicious(self, path_raw: str) -> bool:
-        """Identifica rutas con navegación de directorio (..) o sintaxis de red peligrosa."""
+        """
+        Detecta rutas que utilizan navegación de directorios (..) o esquemas UNC.
+        Marcado como sospechoso para evitar desbordamiento de contexto de seguridad.
+        """
         if path_raw in _SUSPICIOUS_PATH_CACHE: return _SUSPICIOUS_PATH_CACHE[path_raw]
         
         if not isinstance(path_raw, str) or "\0" in path_raw:
@@ -178,8 +181,8 @@ class StartupEntry:
 
     def _is_file_accessible(self, path: Path) -> bool:
         """
-        Valida que un archivo sea accesible para lectura sin modificarlo.
-        Excluye explícitamente enlaces simbólicos para evitar recorridos fuera de control.
+        Verifica permisos de lectura y excluye enlaces simbólicos (junctions/links).
+        Asegura que el objeto sea un archivo real antes de procesar su contenido.
         """
         try:
             if not path.is_absolute() or str(path).startswith(r"\\"):
@@ -195,8 +198,8 @@ class StartupEntry:
 
     def _is_valid_executable(self, path: Path) -> bool:
         """
-        Verifica que la ruta sea un ejecutable legítimo y no esté en una zona protegida.
-        Utiliza cache para evitar accesos repetidos innecesarios al sistema de archivos.
+        Realiza una validación profunda de la ruta del ejecutable.
+        Filtra contra políticas de seguridad (is_protected_path) y extensiones permitidas.
         """
         p_str: str = str(path)
         if p_str in _EXECUTABLE_VALIDATION_CACHE:
@@ -231,15 +234,15 @@ class StartupEntry:
             return False
 
     def _sanitize_command(self, raw_command: str) -> str:
-        """Filtra caracteres no imprimibles del comando de inicio."""
+        """Limpia caracteres no imprimibles de la línea de comando original."""
         if not isinstance(raw_command, str):
             return ""
         return "".join(c for c in raw_command.strip() if ord(c) >= MIN_PRINTABLE_ASCII)
 
     def _extract_quoted_path(self, raw_cmd: str) -> str:
         """
-        Parsea y extrae rutas entrecomilladas, aplicando filtros de seguridad
-        antes de validar la existencia del archivo.
+        Extrae y normaliza rutas que se encuentran entrecomilladas en la cadena original.
+        Aplica los chequeos de `is_safe_path_structure` antes de aceptar la ruta.
         """
         if not isinstance(raw_cmd, str) or len(raw_cmd) < 3 or not raw_cmd.startswith('"'):
             return ""
@@ -273,7 +276,10 @@ class StartupEntry:
             return ""
 
     def _validate_file_access(self, p: Path) -> bool:
-        """Validación de alto nivel de un objeto Path contra políticas de acceso."""
+        """
+        Valida el acceso a un archivo comparándolo con las políticas de protección global.
+        Usa caché interno para evitar llamadas redundantes a `os.access`.
+        """
         p_str: str = str(p)
         if p_str in _PATH_VALIDATION_CACHE:
             return _PATH_VALIDATION_CACHE[p_str]
@@ -296,11 +302,14 @@ class StartupEntry:
             return False
 
     def _check_structural_integrity(self, p: Path) -> bool:
-        """Wrapper para verificar la seguridad estructural de una ruta."""
+        """Wrapper para verificar la seguridad estructural de una ruta mediante `_is_safe_path_structure`."""
         return _is_safe_path_structure(p)
 
     def _resolve_and_cache_path(self, path_raw: str) -> str:
-        """Resuelve, canoniza y cachea rutas para evitar duplicación y ataques de Path Traversal."""
+        """
+        Canoniza y resuelve rutas relativas o cortas, verificando su integridad contra
+        Path Traversal. Si la ruta pasa las validaciones, se guarda en caché.
+        """
         if path_raw in _RESOLVED_PATH_CACHE: return _RESOLVED_PATH_CACHE[path_raw]
         if not self._is_path_well_formed(path_raw) or self._is_path_suspicious(path_raw):
             return ""
@@ -332,7 +341,10 @@ class StartupEntry:
             return ""
 
     def _resolve_path_from_command(self, cmd_line: str) -> str:
-        """Extrae el ejecutable principal de una línea de comandos, gestionando argumentos."""
+        """
+        Analiza una línea de comando completa, separando el ejecutable de sus argumentos.
+        Gestiona tanto rutas directas como rutas entrecomilladas con espacios.
+        """
         if not cmd_line or cmd_line in _COMMAND_RESOLUTION_CACHE:
             return _COMMAND_RESOLUTION_CACHE.get(cmd_line, "")
         

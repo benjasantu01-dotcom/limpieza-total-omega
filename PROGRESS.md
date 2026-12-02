@@ -6,39 +6,39 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
+- Mejoras aceptadas: **188** (37.3% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 77
-- Sin cambios (nada sustancial que mejorar): 22
+- Sin cambios (nada sustancial que mejorar): 23
 - Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 2 | 0 | 2 | 1 | 1 |
+| 2026-11-30 | 0 | 0 | 1 | 1 | 0 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 58 | 3 | 24 | 6 | 57 |
+| 2026-12-02 | 59 | 3 | 25 | 7 | 58 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **49**
+- legibilidad y documentación: **50**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **40**
+- robustez ante casos límite: **38**
 - seguridad defensiva: **36**
 - rendimiento: **19**
 
 ## Mejoras aceptadas por archivo
 
 - `settings.py`: **19**
-- `healthscore.py`: **18**
 - `diskreport.py`: **18**
 - `safety.py`: **17**
+- `healthscore.py`: **17**
 - `quarantine.py`: **17**
-- `memory.py`: **15**
 - `assistant.py`: **15**
 - `duplicates.py`: **15**
-- `startup.py`: **14**
+- `startup.py`: **15**
+- `memory.py`: **14**
 - `branding.py`: **13**
 - `organizer.py`: **13**
 - `scanner.py`: **12**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T06:19:47` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en los métodos privados de `StartupEntry` que carecían de ellos, aclarando el propósito y las restricciones de seguridad aplicadas.
 - `2026-12-02T06:11:22` **settings.py** (legibilidad y documentación): Documenté con docstrings claros las funciones internas y de validación en `_Validators` y `_SettingsManager`, clarificando el propósito de cada método y el flujo de trabajo de la lógica de persistencia y seguridad.
 - `2026-12-02T06:11:05` **scanner.py** (legibilidad y documentación): He mejorado la legibilidad y la mantenibilidad de `scanner.py` mediante la refactorización de `_is_valid_file_path`, extrayendo la lógica de validación de nombres reservados y extensiones a funciones auxiliares privadas y añadiendo type hints más precisos.
 - `2026-12-02T06:10:37` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la refactorización de `_VALIDATOR_MAP`, extrayendo la lógica dispersa de validación en una estructura de datos clara y centralizada, además de documentar las responsabilidades de los validadores para facilitar su auditoría.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T05:29:07` **quarantine.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `restore_item` y `purge_item` reemplazando excepciones genéricas por una validación explícita de `item_id`, evitando estados inconsistentes y mejorando la calidad de los mensajes de error.
 - `2026-12-02T05:20:22` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` al capturar excepciones específicas durante la iteración y validación, asegurando que un fallo al procesar un archivo individual no impida la continuación del resto de la lista, manteniendo el estado consistente.
 - `2026-12-02T05:20:11` **memory.py** (manejo de errores y validación de entradas): Mejoré `_get_process_handle` para verificar explícitamente el resultado de `OpenProcess` contra `INVALID_HANDLE_VALUE` (comportamiento estándar de Win32), asegurando un manejo de errores robusto al interactuar con el sistema de procesos.
-- `2026-12-02T05:09:40` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez de `suggest_keeper` y `_collect_candidates` agregando validaciones de entrada (`None`/vacío) y capturas de excepciones más específicas para evitar interrupciones en el flujo de análisis ante archivos inaccesibles.
