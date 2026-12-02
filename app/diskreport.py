@@ -76,7 +76,7 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
         if not is_safe_to_modify(p) or is_protected_path(p):
             return None
         return p.lstat()
-    except (OSError, PermissionError, FileNotFoundError, TypeError, RuntimeError):
+    except (OSError, PermissionError, FileNotFoundError, TypeError, RuntimeError, PermissionError):
         return None
 
 

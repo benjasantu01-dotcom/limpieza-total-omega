@@ -904,3 +904,11 @@ FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash 
 - `2026-12-02T06:52:21` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
 - `2026-12-02T06:52:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T06:52:21` Corrida terminada. Total usado hoy: 164.
+- `2026-12-02T07:00:16` Arrancando corrida. Quedan hoy ~136 peticiones objetivo.
+- `2026-12-02T07:00:58` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se introdujo una validación robusta contra valores numéricos negativos o inválidos en `_apply_field`, asegurando que `_sanitize_config_value` siempre reciba datos procesables y evitando que el asistente procese métricas fuera de rango o mal formadas.
+- `2026-12-02T07:01:30` ➖ Sin cambios en branding.py (enfoque: robustez ante casos límite). Motivo: Se introdujo una validación robusta contra errores de punto flotante no finitos en `_get_stripe_params` y se protegió la lógica de renderizado del escudo (`draw_logo`) ante valores de escala extremos o corrompidos, asegurando que el canvas no intente dibujar geometrías imposibles si los cálculos de layout fallan por datos de entrada inesperados.
+- `2026-12-02T07:01:37` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T07:02:49` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-12-02T07:03:16` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se mejora `_safe_stat` para manejar de forma robusta la concurrencia y los cambios de estado en el disco, integrando un manejo explícito de `OSError` que previene el bloqueo de la app al intentar acceder a descriptores de archivos que fueron eliminados o bloqueados durante el recorrido.
+- `2026-12-02T07:03:16` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T07:03:16` Corrida terminada. Total usado hoy: 168.

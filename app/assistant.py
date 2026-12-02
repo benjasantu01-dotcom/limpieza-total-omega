@@ -528,19 +528,24 @@ class SystemContext:
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
             
-            # Tolerancia: ignorar tipos no escalares o protegidos
+            # Filtrar tipos no escalares o no permitidos explícitamente
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
             
-            # Conversión segura y validación
+            # Conversión segura y validación preliminar
             if isinstance(val, str):
                 if is_protected_path(val): return None
                 try: val = float(val)
                 except (ValueError, TypeError): return None
             
+            # Validar rango y tipo
             validated = _is_valid_numeric_update(val, spec)
             if validated is None: return None
             
-            return int(validated) if spec.type_hint is int else _sanitize_config_value(validated)
+            # Normalizar asegurando que no haya valores negativos inesperados (especialmente para ints)
+            f_val = float(validated)
+            if f_val < 0: return None
+            
+            return int(f_val) if spec.type_hint is int else _sanitize_config_value(f_val)
         except (AttributeError, TypeError):
             return None
 
@@ -568,7 +573,6 @@ class SystemContext:
         for k, v in mapping.items():
             if v is None: continue
             if not isinstance(v, (str, int, float, bool, Mapping, list, tuple)): return False
-            # k no necesita is_protected_path ya que es un identificador de metricas
             if isinstance(v, str) and is_protected_path(v): return False
             
             if isinstance(v, Mapping):
@@ -609,7 +613,6 @@ class SystemContext:
 
     def _validate_ingestion_source(self, source: Any) -> bool:
         """Valida que el objeto de entrada contenga datos estructurados seguros para procesar."""
-        # Protección estricta contra tipos inaceptables
         if source is None or not isinstance(source, (Mapping, dict, object)): return False
         if isinstance(source, (set, bytearray, bytes, type, Callable, Path)): return False
         try:

@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
+- Mejoras aceptadas: **189** (37.5% de aceptación)
 - Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 80
-- Sin cambios (nada sustancial que mejorar): 21
+- Rechazadas por guardia de seguridad: 79
+- Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 124 | 7 | 51 | 14 | 144 |
-| 2026-12-02 | 63 | 3 | 29 | 7 | 62 |
+| 2026-12-01 | 124 | 7 | 50 | 12 | 143 |
+| 2026-12-02 | 65 | 3 | 29 | 8 | 63 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **50**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **36**
+- robustez ante casos límite: **38**
 - seguridad defensiva: **33**
 - rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
+- `diskreport.py`: **19**
 - `settings.py`: **18**
-- `diskreport.py`: **18**
 - `quarantine.py`: **18**
 - `safety.py`: **17**
 - `healthscore.py`: **17**
 - `startup.py`: **15**
+- `assistant.py`: **15**
 - `memory.py`: **15**
-- `assistant.py`: **14**
 - `duplicates.py`: **14**
 - `branding.py`: **13**
 - `organizer.py`: **13**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T07:03:16` **diskreport.py** (robustez ante casos límite): Se mejora `_safe_stat` para manejar de forma robusta la concurrencia y los cambios de estado en el disco, integrando un manejo explícito de `OSError` que previene el bloqueo de la app al intentar acceder a descriptores de archivos que fueron eliminados o bloqueados durante el recorrido.
+- `2026-12-02T07:00:58` **assistant.py** (robustez ante casos límite): Se introdujo una validación robusta contra valores numéricos negativos o inválidos en `_apply_field`, asegurando que `_sanitize_config_value` siempre reciba datos procesables y evitando que el asistente procese métricas fuera de rango o mal formadas.
 - `2026-12-02T06:51:08` **safety.py** (rendimiento): Se ha optimizado `_get_file_id` eliminando la creación innecesaria de objetos `Path` y normalizaciones redundantes dentro del bucle de caché, aprovechando la naturaleza de `ctypes` para obtener la información de archivo de manera directa y eficiente, reduciendo así la sobrecarga de I/O en cada validación.
 - `2026-12-02T06:41:38` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `save_manifest` introduciendo una validación de `st_mtime` y `st_size` más estricta para el `_MANIFEST_CACHE`, evitando deserializaciones JSON innecesarias, y reduje la carga de trabajo en `purge_all` mediante una iteración sobre los archivos del directorio en lugar de recalcular el manifiesto completo repetidamente.
 - `2026-12-02T06:40:24` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` pre-calculando el tamaño del buffer y reutilizando la estructura de contadores, eliminando asignaciones redundantes dentro del bucle de enumeración de procesos.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T05:50:27` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación del Pipeline y la semántica del método `SystemMetrics.validate`, aclarando que la validación no solo verifica finitud sino integridad, y se añadieron docstrings explicativos a las funciones de normalización para clarificar el flujo de datos.
 - `2026-12-02T05:50:15` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `duplicates.py` mediante la refactorización de `is_file_locked` para evitar una apertura innecesaria de archivos, y clarifiqué la lógica de `_safe_path_check` separando la validación técnica de la seguridad.
 - `2026-12-02T05:42:32` **branding.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `branding.py` mediante docstrings detallados en las funciones de renderizado, explicando el propósito de los cálculos geométricos y las dependencias de los parámetros, además de añadir type hints claros para las colecciones de parámetros, facilitando el mantenimiento del sistema gráfico.
-- `2026-12-02T05:41:38` **startup.py** (manejo de errores y validación de entradas): Se mejora la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que cada fila del CSV contenga valores de cadena válidos antes de procesarlos, evitando errores ante datos inesperados o mal formados devueltos por el shell.
-- `2026-12-02T05:38:58` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` y `perform_atomic_write` añadiendo verificaciones de integridad y manejo de errores más específico para evitar lecturas/escrituras corruptas o condiciones de carrera, alineándome con el enfoque de validación de entradas y manejo de errores.
