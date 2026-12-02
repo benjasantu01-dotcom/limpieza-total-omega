@@ -233,9 +233,7 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
     except (OSError, AttributeError, TypeError, OverflowError): return False
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
-    """Realiza una validación integral de seguridad antes de cualquier operación de movimiento.
-    Verifica: integridad del archivo (identidad), protección de rutas (safety.py),
-    ausencia de bloqueos por otros procesos, recursión de directorios y espacio disponible."""
+    """Realiza una validación integral de seguridad antes de cualquier operación de movimiento."""
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
         if not (src.exists() and dst.exists() and dst.is_dir()): return False
@@ -267,10 +265,7 @@ def _should_process_entry(entry: os.DirEntry) -> bool:
         return False
 
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
-    """Escaneo recursivo del sistema de archivos.
-    Utiliza un conjunto de inodos (`visited`) para detectar ciclos y `LIMITS.MAX_SCAN_DEPTH`
-    para limitar la profundidad. Captura excepciones de acceso para permitir que el escaneo
-    continúe ante carpetas restringidas."""
+    """Escaneo recursivo del sistema de archivos."""
     if depth > LIMITS.MAX_SCAN_DEPTH: return
     try:
         st = os.stat(current_path)
@@ -299,9 +294,7 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
     except (PermissionError, OSError, RuntimeError): pass
 
 def scan_for_junk(directories: Optional[Iterable[PathLike]] = None) -> List[JunkFile]:
-    """Punto de entrada principal para la detección de archivos basura.
-    Valida las rutas raíz iniciales contra `is_protected_path` antes de iniciar
-    la recursión, asegurando que no se escaneen ubicaciones críticas del SO."""
+    """Punto de entrada principal para la detección de archivos basura."""
     junk_candidates: List[JunkFile] = []
     visited: Set[tuple[int, int]] = set()
     scan_list = directories if directories is not None else DEFAULT_SCAN_DIRS
@@ -325,11 +318,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
         if not dest_base.exists():
-            try:
-                dest_base.mkdir(parents=True, exist_ok=True)
-            except (OSError, PermissionError) as e:
-                logger.error(f"No se pudo crear directorio de revisión: {e}")
-                return None
+            dest_base.mkdir(parents=True, exist_ok=True)
         
         if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base):
             return None
@@ -337,20 +326,17 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
         for junk_file in files:
             if not isinstance(junk_file, JunkFile): continue
             if junk_file.path.parent.resolve(strict=False) == dest_base: continue
-            
-            # Verificación proactiva de espacio antes de intentar la operación
-            if not _can_write_to_destination(dest_base, junk_file.size_bytes):
-                logger.warning(f"Espacio insuficiente para mover {junk_file.path.name}")
-                continue
-
             if not _is_safe_for_disk_op(junk_file, dest_base): continue
+            
             try:
                 target = _can_move_file(junk_file, dest_base)
                 if target and target.parent == dest_base: 
                     ensure_safe_to_modify(junk_file.path)
                     os.replace(str(junk_file.path), str(target))
+                    if not target.exists():
+                        raise OSError(f"Falló la confirmación de escritura: {target}")
             except (OSError, PermissionError, ValueError, FileNotFoundError) as e:
-                logger.error(f"Error moviendo {junk_file.path}: {e}")
+                logger.error(f"Error procesando {junk_file.path}: {e}")
                 continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError) as e:

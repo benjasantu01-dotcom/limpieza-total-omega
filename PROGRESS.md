@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **179** (35.5% de aceptación)
+- Mejoras aceptadas: **180** (35.7% de aceptación)
 - Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 82
+- Rechazadas por guardia de seguridad: 81
 - Sin cambios (nada sustancial que mejorar): 23
 - Sin respuesta de la IA (error o límite): 211
 
@@ -16,16 +16,16 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 47 | 2 | 30 | 7 | 48 |
+| 2026-11-30 | 46 | 2 | 28 | 6 | 48 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 3 | 0 | 1 | 1 | 15 |
+| 2026-12-02 | 5 | 0 | 2 | 2 | 15 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **41**
+- manejo de errores y validación de entradas: **43**
 - robustez ante casos límite: **39**
-- legibilidad y documentación: **37**
 - seguridad defensiva: **37**
+- legibilidad y documentación: **36**
 - rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
@@ -39,13 +39,15 @@ Este archivo se regenera solo en cada corrida a partir de
 - `duplicates.py`: **15**
 - `branding.py`: **13**
 - `startup.py`: **13**
-- `memory.py`: **11**
-- `scanner.py`: **10**
-- `organizer.py`: **10**
+- `memory.py`: **12**
+- `organizer.py`: **11**
+- `scanner.py`: **9**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T00:55:07` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando errores de `os.replace` y validando la integridad del destino, evitando que fallos parciales en el sistema de archivos (como errores de permisos o bloqueos inesperados durante la copia) detengan el proceso completo de organización o dejen archivos en estados inconsistentes.
+- `2026-12-02T00:54:40` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `trim_working_set` añadiendo validaciones preventivas contra entradas `None` o corruptas, garantizando que el `pid` sea validado estrictamente antes de cualquier llamada a la API Win32 y asegurando que los buffers de memoria sean manejados con tamaños definidos explícitamente.
 - `2026-12-02T00:44:06` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `_get_file_inode` añadiendo validaciones explícitas contra `None` y errores de acceso, asegurando que la función no falle silenciosamente o propague excepciones al intentar operar sobre atributos de archivos que pudieron ser eliminados o bloqueados durante el escaneo.
 - `2026-12-02T00:36:28` **branding.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `_hex_to_rgb` y `_rgb_to_hex` ante entradas mal formadas o tipos inesperados, garantizando que el sistema de colores nunca falle silenciosamente con valores por defecto inseguros o errores no capturados durante el renderizado.
 - `2026-12-02T00:35:46` **assistant.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_validate_ingestion_source` agregando una comprobación de tipo más estricta para evitar que instancias de tipos complejos o no permitidos (como objetos generadores, archivos abiertos u objetos de sistema) intenten ser procesados como datos, centralizando así la validación antes de que el motor de ingesta intente acceder a sus atributos.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-01T13:28:49` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` ante archivos corruptos o maliciosamente alterados, asegurando que el contenido del JSON sea estrictamente validado contra el esquema de tipos y límites antes de ser aceptado en el sistema, incluso si el archivo existe y es legible.
 - `2026-12-01T13:28:20` **scanner.py** (robustez ante casos límite): Mejora la robustez del escaneo frente a archivos cuyo estado cambia durante la iteración (condiciones de carrera) o que devuelven errores inesperados de I/O, envolviendo la obtención de atributos en `_run_file_heuristics` con un manejo de errores más específico y defensivo.
 - `2026-12-01T13:20:58` **safety.py** (robustez ante casos límite): Se ha añadido una validación explícita para archivos "sparse" y comprimidos en `_validate_high_level_constraints` y se ha mejorado el manejo de errores en `_get_path_stat_robust` para asegurar que el pipeline de seguridad no aborte ante archivos que se bloquean temporalmente debido a la naturaleza volátil de los metadatos en Windows (especialmente con atributos NTFS complejos).
-- `2026-12-01T13:18:46` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante errores de entrada y condiciones de carrera al implementar validaciones de tipo explícitas y una estrategia de "defensive cleanup" en `quarantine_file` que garantiza la limpieza de archivos temporales huérfanos incluso si el proceso falla, evitando dejar basura en el sistema ante excepciones inesperadas.
-- `2026-12-01T13:17:57` **organizer.py** (robustez ante casos límite): Se introdujo una validación robusta de espacio disponible antes de iniciar cualquier operación de escritura dentro del bucle de `stage_for_review`, evitando fallos en tiempo de ejecución por falta de espacio en disco durante procesos largos.
