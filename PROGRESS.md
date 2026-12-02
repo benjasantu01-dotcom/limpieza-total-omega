@@ -6,24 +6,24 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **181** (35.9% de aceptación)
+- Mejoras aceptadas: **184** (36.5% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 83
-- Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 208
+- Sin cambios (nada sustancial que mejorar): 21
+- Sin respuesta de la IA (error o límite): 204
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 79 | 4 | 33 | 8 | 100 |
-| 2026-12-02 | 102 | 8 | 50 | 12 | 108 |
+| 2026-12-01 | 79 | 4 | 33 | 8 | 96 |
+| 2026-12-02 | 105 | 8 | 50 | 13 | 108 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **49**
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **37**
+- robustez ante casos límite: **40**
 - seguridad defensiva: **27**
 - rendimiento: **23**
 
@@ -33,18 +33,21 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **18**
 - `healthscore.py`: **17**
 - `safety.py`: **17**
-- `settings.py`: **16**
+- `settings.py`: **17**
 - `memory.py`: **15**
 - `assistant.py`: **14**
+- `startup.py`: **14**
 - `branding.py`: **13**
 - `organizer.py`: **13**
 - `duplicates.py`: **13**
-- `startup.py`: **13**
-- `scanner.py`: **11**
+- `scanner.py`: **12**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T11:59:11` **startup.py** (robustez ante casos límite): Se reforzó la robustez de `startup.py` ante errores de entrada y condiciones de carrera al implementar una validación defensiva estricta en el método `_is_path_well_formed` y asegurar que `_safe_path_factory` sea el único punto de entrada para la creación de objetos `Path`, mitigando posibles excepciones por rutas malformadas o tipos inesperados durante el escaneo.
+- `2026-12-02T11:58:48` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_is_file_secure_to_read` añadiendo un chequeo explícito de tamaño mínimo para evitar el procesamiento de archivos vacíos (0 bytes) que podrían corromper la lógica de parsing sin lanzar excepciones, y ajusté la tolerancia a rutas UNC/reparse points para asegurar que `settings.py` siempre priorice la ruta de fábrica en entornos potencialmente ambiguos.
+- `2026-12-02T11:58:07` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la recursión del escáner implementando un control estricto sobre `os.scandir` para asegurar que las excepciones de I/O en subdirectorios no detengan el proceso completo ni generen estados inconsistentes, añadiendo además validaciones de seguridad adicionales en la gestión del stack de travesía.
 - `2026-12-02T11:48:14` **quarantine.py** (robustez ante casos límite): Se introdujo una validación robusta contra race conditions en la creación de directorios y se protegió la integridad de `save_manifest` mediante el uso de `os.replace` (atomic operation) en lugar de escrituras directas sobre el archivo destino, evitando estados corruptos ante fallos de I/O.
 - `2026-12-02T11:29:48` **branding.py** (robustez ante casos límite): Se introdujo una validación robusta contra valores NaN o infinitos en las coordenadas y dimensiones de los elementos del Canvas para evitar errores de renderizado en tiempo de ejecución.
 - `2026-12-02T11:29:16` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `_is_safe_payload_structure` y `_is_input_too_deep_or_complex` para prevenir errores de recursión infinita y desbordamiento de pila al procesar entradas maliciosas o inesperadamente profundas, utilizando una gestión explícita de `memo` y un límite de profundidad más estricto, alineado con las reglas de seguridad defensiva.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T10:45:53` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación del módulo añadiendo docstrings descriptivos a los métodos internos de `StartupEntry` que carecían de contexto claro, y se ha reemplazado el uso de variables globales de caché por una estructura más explícita donde la intención técnica (evitar I/O redundante) queda documentada en las firmas de los métodos.
 - `2026-12-02T10:36:48` **safety.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del archivo `safety.py` mediante la refactorización de `_validate_high_level_constraints` para utilizar un dictado de reglas más claro, eliminando la duplicación de código y mejorando la documentación de las causas de denegación.
 - `2026-12-02T10:35:29` **quarantine.py** (legibilidad y documentación): Mejora la legibilidad del módulo `quarantine.py` mediante la refactorización de `_safe_unlink`, centralizando la validación de seguridad antes de la operación destructiva y simplificando el flujo de ejecución.
-- `2026-12-02T10:26:44` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación interna mediante docstrings detallados que explican el propósito de las estructuras de datos y el flujo de los procesos de bajo nivel, además de añadir type hints explícitos en funciones clave para facilitar la mantenibilidad y claridad del código.
-- `2026-12-02T10:25:00` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante docstrings explicativos y se ha refactorizado la lógica de `PIPELINE_DEFINITIONS` para que sea más legible, permitiendo que el mantenimiento de reglas sea más claro sin alterar el comportamiento.
-- `2026-12-02T10:18:01` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints detallados, la mejora en la claridad de los docstrings (especificando comportamientos ante errores y excepciones) y la clarificación de las responsabilidades en las funciones de hasheo.

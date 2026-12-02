@@ -359,6 +359,7 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
         visited: VisitedNodes = {(st.st_dev, st.st_ino)}
         while stack:
             current_dir, depth = stack.pop()
+            if not current_dir: continue
             try:
                 with os.scandir(current_dir) as it:
                     for entry in it:

@@ -92,7 +92,7 @@ def _safe_path_factory(path_str: str) -> Optional[Path]:
     Captura excepciones de sistema comunes ante strings inválidos o demasiado largos.
     """
     try:
-        if not path_str or len(path_str) > 32767: return None
+        if not isinstance(path_str, str) or not path_str or len(path_str) > 32767: return None
         return Path(path_str)
     except (ValueError, TypeError, OSError):
         return None
@@ -117,13 +117,14 @@ class StartupEntry:
         Valida que la cadena cumpla con restricciones de longitud y caracteres
         para evitar rutas maliciosas o desbordamientos al interactuar con el SO.
         """
-        if not path_str or len(path_str) > MAX_PATH_LIMIT:
+        if not isinstance(path_str, str) or not path_str or len(path_str) > MAX_PATH_LIMIT:
             return False
         if any(ord(c) < MIN_PRINTABLE_ASCII for c in path_str) or "\0" in path_str:
             return False
         if any(c in path_str for c in SUSPICIOUS_CHARS):
             return False
-        if ":" in path_str and path_str.find(":") != 1:
+        # Validar formato de unidad en Windows (C:\)
+        if ":" in path_str and (len(path_str) < 2 or path_str[1] != ":"):
             return False
         if path_str.startswith(("..", ".")):
             return False
@@ -388,6 +389,7 @@ class StartupEntry:
 def _is_safe_path_structure(p: Path) -> bool:
     """Valida la integridad de una ruta: prohíbe enlaces simbólicos y rutas UNC sospechosas."""
     try:
+        if not isinstance(p, Path): return False
         p_str: str = str(p)
         if ".." in p_str or p.is_symlink() or p_str.startswith(r"\\"):
             return False
@@ -443,7 +445,6 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
 
-        # Prevenir reparse points y rutas protegidas antes de instanciar paths complejos
         if entry.is_symlink() or entry.name.upper() in RESERVED_DEVICE_NAMES:
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
@@ -453,8 +454,8 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
             
-        path_obj = Path(entry.path)
-        if is_protected_path(path_obj):
+        path_obj = _safe_path_factory(entry.path)
+        if not path_obj or is_protected_path(path_obj):
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
             
@@ -560,7 +561,6 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             raw_name = row.get("Name")
             raw_cmd = row.get("Value")
             
-            # Validación robusta de tipos: asegurar presencia de cadenas reales antes de procesar
             if not isinstance(raw_name, str) or not isinstance(raw_cmd, str):
                 continue
             

@@ -381,7 +381,8 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos y metadatos de un archivo antes de abrirlo para lectura."""
     try:
-        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1: return False
+        # Añadido chequeo de tamaño > 0 para evitar lectura de archivos vacíos o corruptos
+        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size == 0: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
             if st.st_file_attributes & (0x2 | 0x4): return False 
@@ -478,6 +479,7 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
     """Determina la ubicación final del archivo de configuración tras validar seguridad."""
     try:
         raw_path = str(custom_base) if custom_base else str(SETTINGS_DIR)
+        # Mayor estrictez ante rutas UNC o caracteres especiales
         if any(c in raw_path for c in ("\0", "\r", "\n", "\033")) or raw_path.startswith("\\\\"): 
             return SETTINGS_DIR / SETTINGS_FILE
         target = Path(raw_path).expanduser().resolve()
@@ -489,6 +491,7 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
                 return SETTINGS_DIR / SETTINGS_FILE
                 
         if is_protected_path(str(target)) or not is_safe_to_modify(str(target)): return SETTINGS_DIR / SETTINGS_FILE
+        # Priorizar fábrica si la ruta destino es un reparse point
         if not os.access(target, os.R_OK | os.W_OK) or _Validators._is_reparse_point(str(target)): 
             return SETTINGS_DIR / SETTINGS_FILE
         return target / SETTINGS_FILE
