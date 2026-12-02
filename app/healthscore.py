@@ -16,7 +16,7 @@ Los cálculos utilizan decoradores para asegurar que solo se procesen métricas 
 
 from __future__ import annotations
 from dataclasses import dataclass, field
-from typing import Dict, List, Any, Final, NamedTuple, Annotated, Callable, TypeAlias, Protocol, Tuple, Iterator
+from typing import Dict, List, Any, Final, NamedTuple, Annotated, Callable, TypeAlias, Protocol, Tuple
 from types import MappingProxyType
 from enum import Enum
 from pathlib import Path
@@ -54,7 +54,6 @@ _BLOCKED_TERMS: Final[frozenset[str]] = frozenset([
 _MAX_MSG_LEN: Final[int] = 128
 
 # Límites físicos para validar la integridad de las métricas recibidas (Inmutables)
-# Se definen rangos aceptables para evitar que datos corruptos degraden el cálculo del score.
 _METRIC_LIMITS: Final[MappingProxyType[str, Tuple[float, float]]] = MappingProxyType({
     "junk_mb": (0.0, 1048576.0),
     "duplicate_mb": (0.0, 1048576.0),
@@ -82,11 +81,7 @@ def _is_finite_numeric(val: Any) -> bool:
     return math.isfinite(float(val))
 
 def _validate_numeric(value: Any, default: float, min_val: float, max_val: float) -> float:
-    """
-    Aplica límites físicos: Recorta valores fuera de rango.
-    Esta función previene que valores extremos causen comportamientos inesperados 
-    en las funciones de normalización.
-    """
+    """Aplica límites físicos: Recorta valores fuera de rango para evitar inestabilidad."""
     try:
         val = float(value) if value is not None else default
         if not math.isfinite(val): return default
@@ -108,10 +103,7 @@ def _is_potentially_unsafe(text: str) -> bool:
 # --- Decoradores de Seguridad ---
 
 def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
-    """
-    Interceptor para funciones de scoring. Garantiza que errores matemáticos 
-    (división por cero, NaN) resulten en un score neutro (0.0) en lugar de fallar.
-    """
+    """Interceptor para funciones de scoring: garantiza retorno neutro (0.0) ante errores."""
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> float:
         try:
@@ -122,10 +114,7 @@ def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
     return wrapper
 
 def _guard_metric_access(func: Callable[[Any, str, Any], Any]) -> Callable[[Any, str, Any], Any]:
-    """
-    Interceptor de acceso a datos. Limita el acceso a los atributos 
-    definidos en _ALL_METRICS para evitar consultas a atributos internos.
-    """
+    """Interceptor de acceso a datos: limita lecturas a campos explícitamente permitidos."""
     @wraps(func)
     def wrapper(instance: Any, field_name: str, default: Any = 0.0) -> Any:
         if not isinstance(field_name, str) or field_name not in _ALL_METRICS:
@@ -141,10 +130,8 @@ def _is_sensitive_input(data: Any) -> bool:
 
 def _sanitize_msg(msg: str | Any) -> str:
     """
-    Limpieza profunda de mensajes para la interfaz:
-    1. Normaliza caracteres (NFKC).
-    2. Aplica filtro de inyección (caracteres de control).
-    3. Trunca y filtra términos sensibles para evitar fugas de datos.
+    Limpieza profunda de mensajes para la interfaz: normaliza caracteres, 
+    filtra inyecciones y términos sensibles, y trunca para seguridad UI.
     """
     if not isinstance(msg, str): return ""
     if len(msg) > (_MAX_MSG_LEN * 2) or _is_potentially_unsafe(msg): return ""
@@ -177,7 +164,7 @@ class Grade(Enum):
         return cls._get_letter(float(score))
 
 class RecommendationRule(NamedTuple):
-    """Regla lógica: decide si emitir una recomendación según el umbral de una métrica."""
+    """Regla lógica: determina si emitir una recomendación según umbrales de métricas."""
     area: MetricKey
     threshold: float
     msg_factory: Callable[[SystemMetrics], str]
@@ -189,10 +176,10 @@ class PipelineEntry(NamedTuple):
     
     Attributes:
         area: Identificador único de la categoría.
-        weight: Peso relativo (1-100) para el cálculo de la media ponderada.
-        scorer: Función que normaliza los datos brutos a un ratio [0, 1].
-        rules: Conjunto de reglas de recomendación asociadas a este nodo.
-        formatted_label: Etiqueta textual para reportes.
+        weight: Peso relativo (1-100) usado para la media ponderada del score.
+        scorer: Función de normalización (Raw -> [0.0, 1.0]).
+        rules: Reglas asociadas para emitir alertas o consejos.
+        formatted_label: Nombre para visualización en reportes.
     """
     area: MetricKey
     weight: int
@@ -200,7 +187,7 @@ class PipelineEntry(NamedTuple):
     rules: Tuple[RecommendationRule, ...]
     formatted_label: str = ""
 
-# --- Parámetros de Configuración de Umbrales ---
+# --- Parámetros de Configuración ---
 
 _LIMIT_JUNK_MB: Final[float] = 5000.0        
 _LIMIT_DUPLICATE_MB: Final[float] = 2000.0   
@@ -216,10 +203,10 @@ WEIGHTS: Final[MappingProxyType[str, int]] = MappingProxyType({
     "seguridad": 30, "disco": 20, "memoria": 18, "basura": 14, "duplicados": 10, "arranque": 8,
 })
 
-# --- Scorers: Normalización de métricas ---
+# --- Scorers: Funciones de Normalización ---
 
 def create_linear_scorer(limit: float, inverse: bool = True) -> Callable[[float], NormalizedRatio]:
-    """Factory: genera un scorer lineal que convierte magnitudes en un ratio [0, 1]."""
+    """Factory: genera funciones que mapean valores brutos a un ratio [0, 1]."""
     safe_limit = float(limit) if limit > 1e-6 else 1.0
     
     @lru_cache(maxsize=32)
@@ -239,21 +226,21 @@ def score_junk(junk_mb: float | int) -> NormalizedRatio: return _JUNK_SCORER(flo
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_security(suspicious_count: int | float, warnings: int | float = 0) -> NormalizedRatio: 
-    """Normaliza riesgos mediante penalización aditiva basada en amenazas detectadas."""
+    """Calcula el ratio de seguridad penalizando amenazas detectadas."""
     penalty = (float(suspicious_count) * 0.05) + (float(warnings) * 0.25)
     return 1.0 - penalty
 
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_memory(available_percent: float | int) -> NormalizedRatio: 
-    """Calcula salud de memoria relativo al límite de presión de RAM definido."""
+    """Calcula ratio de salud de memoria (crítico si < _LIMIT_RAM_PERCENT)."""
     denom = float(_LIMIT_RAM_PERCENT)
     return float(available_percent) / denom if denom > 0 else 0.0
 
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_disk(free_percent: float | int) -> NormalizedRatio: 
-    """Calcula salud de disco relativo al umbral crítico de espacio libre."""
+    """Calcula ratio de salud de disco (crítico si < _LIMIT_DISK_PERCENT)."""
     denom = float(_LIMIT_DISK_PERCENT)
     return float(free_percent) / denom if denom > 0 else 0.0
 
@@ -297,8 +284,10 @@ _TOTAL_POSSIBLE_POINTS: Final[int] = sum(p.weight for p in PIPELINE_DEFINITIONS)
 @dataclass(slots=True)
 class SystemMetrics:
     """
-    Contenedor inmutable (estructuralmente) de telemetría del sistema.
-    Uso de __slots__ para evitar inserciones dinámicas de atributos inseguros.
+    Contenedor inmutable (vía __slots__ y validación) para métricas de sistema.
+    
+    Cada atributo se auto-valida y recorta contra _METRIC_LIMITS durante la 
+    asignación para asegurar que los datos procesados no degraden los cálculos.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -311,7 +300,6 @@ class SystemMetrics:
     _is_valid: bool = True
 
     def __post_init__(self) -> None: 
-        # Asegurar que incluso con valores erróneos de tipo, el objeto sea estable
         for f in _ALL_METRICS:
             val = getattr(self, f, 0.0)
             self._set_validated_field(f, val)
@@ -324,7 +312,7 @@ class SystemMetrics:
         object.__setattr__(self, name, clean_val)
 
     def __setattr__(self, name: str, value: Any) -> None:
-        """Interceptor estricto para proteger la integridad de las métricas."""
+        """Interceptor estricto para proteger la integridad del objeto."""
         if name in _ALL_METRICS:
             self._set_validated_field(name, value)
             self.validate()
@@ -339,12 +327,12 @@ class SystemMetrics:
         return getattr(self, field_name, default)
 
     def get_clamped_metric(self, field_name: str) -> float:
-        """Recupera la métrica garantizando que esté dentro del rango físico configurado."""
+        """Recupera la métrica garantizando que esté dentro del rango configurado."""
         limits = _METRIC_LIMITS.get(field_name, (0.0, 0.0))
         return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *limits)
 
     def validate(self) -> None:
-        """Valida que todos los campos críticos sean números finitos."""
+        """Verifica que todos los campos críticos sean números finitos."""
         valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
         object.__setattr__(self, "_is_valid", valid)
 
@@ -366,10 +354,7 @@ class HealthResult:
 def grade_for_score(score: float | int) -> str: return Grade.from_score(score)
 
 def compute_score(metrics: SystemMetrics | None) -> HealthResult:
-    """
-    Coordina la ejecución completa del Pipeline.
-    Calcula el puntaje final basado en la suma ponderada de cada área evaluada.
-    """
+    """Coordina el Pipeline: normaliza métricas y evalúa reglas de salud."""
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
@@ -377,11 +362,10 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
     total_points = 0
     recommendations: List[str] = []
     
-    # Procesamiento del Pipeline: Normalización y Evaluación de reglas
     for entry in PIPELINE_DEFINITIONS:
         try:
-            ratio = entry.scorer(metrics)
-            contrib = int(ratio * entry.weight)
+            ratio: NormalizedRatio = entry.scorer(metrics)
+            contrib: int = int(ratio * entry.weight)
             metric_breakdown[entry.area] = contrib
             total_points += contrib
             
@@ -397,7 +381,6 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
         if (msg := _sanitize_msg("Existen elementos en cuarentena.")): 
             recommendations.append(msg)
     
-    # Cálculo del Score normalizado a base 100, verificando total_points divisor seguro
     safe_total = float(_TOTAL_POSSIBLE_POINTS) if _TOTAL_POSSIBLE_POINTS > 0 else 1.0
     final_score = int(_clamp((total_points * 100.0) / safe_total, 0.0, 100.0))
             
@@ -408,7 +391,7 @@ def compute_score(metrics: SystemMetrics | None) -> HealthResult:
 
 @lru_cache(maxsize=128)
 def _render_bar(points: int, max_val: int) -> str:
-    """Crea una representación visual (barra de caracteres) de la puntuación."""
+    """Crea una representación visual de la puntuación para la UI."""
     if max_val <= 0: return ""
     progress = max(0, min(points, max_val))
     return "#" * progress + "." * (max_val - progress)

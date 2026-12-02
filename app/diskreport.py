@@ -104,21 +104,21 @@ class ExtStats:
         self.count: int = 0
 
     def add(self, size: int) -> None:
-        """Suma bytes y cuenta ocurrencias."""
+        """Suma bytes y actualiza el contador de archivos para la extensión."""
         if isinstance(size, int) and size >= 0:
             self.total_bytes += size
             self.count += 1
 
 
 class GlobalStats:
-    """Acumulador global para el escaneo recursivo."""
+    """Acumulador global que rastrea totales y métricas por extensión durante un escaneo."""
     def __init__(self) -> None:
         self.total_bytes: int = 0
         self.total_files: int = 0
         self.ext_stats: Dict[str, ExtStats] = defaultdict(ExtStats)
 
     def register_file(self, size: int, ext: str) -> None:
-        """Registra métricas de un archivo individual."""
+        """Registra el peso y tipo de un archivo individual en las estadísticas globales."""
         if isinstance(size, int) and size >= 0:
             self.total_bytes += size
             self.total_files += 1
@@ -126,7 +126,7 @@ class GlobalStats:
 
 
 class FolderMetrics:
-    """Métricas acumuladas para un directorio."""
+    """Métricas acumuladas para un directorio, incluyendo tamaño total y conteo de archivos."""
     __slots__ = ('size', 'file_count')
     
     def __init__(self) -> None:
@@ -134,18 +134,19 @@ class FolderMetrics:
         self.file_count: int = 0
 
     def add(self, size: int) -> None:
-        """Incrementa el contador de tamaño y archivos."""
+        """Incrementa el total de bytes y el contador de archivos del directorio."""
         if isinstance(size, int) and size >= 0:
             self.size += size
             self.file_count += 1
 
     @property
     def size_mb(self) -> float:
+        """Retorna el tamaño acumulado convertido a Megabytes."""
         return _bytes_to_mb(self.size)
 
 
 class SummaryData(NamedTuple):
-    """Contenedor inmutable con resultados del escaneo."""
+    """Contenedor inmutable que agrupa los resultados de una pasada completa de escaneo."""
     total_bytes: int
     total_files: int
     ext_stats: Dict[str, ExtStats]

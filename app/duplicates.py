@@ -235,7 +235,12 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """Refina grupos mediante cascada: hash parcial -> hash completo solo si hay colisión previa."""
+    """
+    Refina grupos de archivos grandes mediante cascada:
+    1. Agrupa por hash parcial (64KB) para reducir el espacio de búsqueda.
+    2. Aplica hash completo (SHA256) solo a los subgrupos donde hubo colisión parcial,
+       evitando costosas operaciones de I/O en archivos únicos.
+    """
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
