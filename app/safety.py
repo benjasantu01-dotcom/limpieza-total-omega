@@ -52,6 +52,7 @@ ValidatorMap: TypeAlias = Dict["ProtectionReason", ViolationPredicate]
 
 # Caché centralizado y simplificado
 _CACHE: Final[dict[str, tuple[Any, float]]] = {}
+_CACHE_RESOLVED_PATHS: Final[dict[str, str]] = {}
 _CACHE_TTL: float = 2.0
 
 def _get_from_cache(key: str) -> Any:
@@ -1061,8 +1062,11 @@ def is_protected_path(path: PathLike) -> bool:
     if cached is not None: return cached
 
     try:
-        norm_p = Path(path_str).resolve()
-        norm_str = str(norm_p).lower()
+        # Optimización: uso de caché de resolución para evitar llamadas repetidas al sistema
+        if path_str not in _CACHE_RESOLVED_PATHS:
+            _CACHE_RESOLVED_PATHS[path_str] = str(Path(path_str).resolve())
+        norm_str = _CACHE_RESOLVED_PATHS[path_str].lower()
+        norm_p = Path(norm_str)
         
         is_protected = any(part.lower() in PROTECTED_DIR_NAMES for part in norm_p.parts)
         

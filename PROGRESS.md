@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **184** (36.5% de aceptación)
+- Mejoras aceptadas: **183** (36.3% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 81
+- Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 207
 
@@ -16,35 +16,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 88 | 4 | 36 | 9 | 103 |
-| 2026-12-02 | 96 | 8 | 45 | 11 | 104 |
+| 2026-12-01 | 85 | 4 | 35 | 9 | 103 |
+| 2026-12-02 | 98 | 8 | 47 | 11 | 104 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **49**
 - manejo de errores y validación de entradas: **45**
-- seguridad defensiva: **36**
 - robustez ante casos límite: **34**
-- rendimiento: **20**
+- seguridad defensiva: **33**
+- rendimiento: **22**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **19**
 - `healthscore.py`: **18**
 - `quarantine.py`: **18**
-- `safety.py`: **17**
-- `settings.py`: **16**
+- `safety.py`: **18**
+- `diskreport.py`: **18**
+- `settings.py`: **17**
 - `memory.py`: **15**
-- `duplicates.py`: **14**
 - `organizer.py`: **14**
-- `branding.py`: **13**
 - `startup.py`: **13**
 - `assistant.py`: **13**
+- `duplicates.py`: **13**
+- `branding.py`: **12**
 - `scanner.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T11:18:15` **settings.py** (rendimiento): Se optimizó el rendimiento de la lectura del archivo de configuración eliminando llamadas redundantes a `os.path.stat()` y consolidando la lógica de validación de caché, evitando así operaciones de E/S innecesarias cuando el archivo no ha sido modificado.
+- `2026-12-02T11:17:11` **safety.py** (rendimiento): Se ha optimizado el rendimiento de `is_protected_path` al implementar una caché de rutas ya resueltas en el sistema de archivos (`_CACHE_RESOLVED_PATHS`), evitando múltiples llamadas costosas a `.resolve()` y al sistema de archivos durante iteraciones sobre listas largas de archivos.
 - `2026-12-02T11:08:37` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` y `load_manifest` mediante el uso de conjuntos (`set`) para las búsquedas y la reducción de llamadas repetitivas a `load_manifest` y `quarantine_dir`, eliminando redundancias innecesarias en el ciclo de purga.
 - `2026-12-02T10:56:37` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `largest_folders` evitando la creación innecesaria de objetos `Path` en el bucle crítico de lectura, reduciendo drásticamente la presión sobre el recolector de basura al trabajar directamente con strings durante la iteración del sistema de archivos.
 - `2026-12-02T10:46:40` **branding.py** (rendimiento): Se optimizó el rendimiento del renderizado de bandas (`_draw_shield_stripes`) mediante la sustitución del bucle imperativo y cálculos de promedios en tiempo de ejecución por una pre-generación eficiente de los parámetros de dibujo, reduciendo la carga computacional en cada frame.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T10:14:54` **branding.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `branding.py` mediante la adición de docstrings técnicos detallados en los métodos de renderizado y la organización semántica de las estructuras de datos, facilitando el trabajo de futuros colaboradores.
 - `2026-12-02T10:05:18` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_read_and_parse_json` y `save` mediante una validación explícita de `json.loads` y el manejo de tipos, asegurando que los datos deserializados no solo sean un diccionario, sino que contengan exclusivamente las claves esperadas y tipos correctos antes de cualquier operación.
 - `2026-12-02T10:04:45` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas centralizando la validación de sus parámetros de entrada (`check` functions) y añadiendo una comprobación explícita para evitar procesar objetos nulos o mal formados, previniendo excepciones innecesarias en `_run_file_heuristics`.
-- `2026-12-02T09:57:44` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del manejo de errores en `ensure_safe_to_modify` y `_execute_safety_pipeline` reemplazando capturas genéricas por un patrón de validación más estructurado, asegurando que las excepciones de tipo `UnsafePathError` se propaguen limpiamente y que los fallos de E/S inesperados no degraden la seguridad de la validación.
-- `2026-12-02T09:56:35` **quarantine.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `save_manifest` para evitar inconsistencias ante fallos de escritura, validando la integridad del manifiesto antes de actualizar la caché y asegurando que los fallos sean capturados explícitamente.

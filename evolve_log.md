@@ -1444,3 +1444,10 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-02T11:08:37` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimicé el rendimiento de `purge_all` y `load_manifest` mediante el uso de conjuntos (`set`) para las búsquedas y la reducción de llamadas repetitivas a `load_manifest` y `quarantine_dir`, eliminando redundancias innecesarias en el ciclo de purga.
 - `2026-12-02T11:08:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T11:08:37` Corrida terminada. Total usado hoy: 264.
+- `2026-12-02T11:15:45` Arrancando corrida. Quedan hoy ~36 peticiones objetivo.
+- `2026-12-02T11:16:06` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 99): unterminated string literal (detected at line 99)
+- `2026-12-02T11:17:11` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se ha optimizado el rendimiento de `is_protected_path` al implementar una caché de rutas ya resueltas en el sistema de archivos (`_CACHE_RESOLVED_PATHS`), evitando múltiples llamadas costosas a `.resolve()` y al sistema de archivos durante iteraciones sobre listas largas de archivos.
+- `2026-12-02T11:17:41` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._should_process_file
+- `2026-12-02T11:18:15` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Se optimizó el rendimiento de la lectura del archivo de configuración eliminando llamadas redundantes a `os.path.stat()` y consolidando la lógica de validación de caché, evitando así operaciones de E/S innecesarias cuando el archivo no ha sido modificado.
+- `2026-12-02T11:18:15` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T11:18:15` Corrida terminada. Total usado hoy: 268.

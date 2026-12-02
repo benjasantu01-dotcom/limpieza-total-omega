@@ -404,12 +404,10 @@ def _validate_structure(data: Any) -> bool:
         if v is not None and not isinstance(v, expected): return False
     return True
 
-def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result, str]]:
+def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat_result) -> Optional[tuple[SettingsDict, os.stat_result, str]]:
     """Lee el archivo de configuración con reintentos y verificaciones de integridad."""
     for attempt in range(3):
         try:
-            if not file_path.exists(): return None
-            st_initial = file_path.stat()
             if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
             
             with open(file_path, "rb") as f:
@@ -460,12 +458,11 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
         if not primary_path.exists(): return dict(DEFAULTS) # type: ignore
         st = primary_path.stat()
         
-        if key_id in _MANAGER.data_cache:
-            cached = _MANAGER.data_cache[key_id]
-            if cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
-                return cached[0] # type: ignore
+        cached = _MANAGER.data_cache.get(key_id)
+        if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
+            return cached[0] # type: ignore
             
-        result = _read_and_parse_json(primary_path, key_id)
+        result = _read_and_parse_json(primary_path, key_id, st)
         if result is not None:
             data, st_meta, content_hash = result
             settings = _coerce_and_verify(data)
