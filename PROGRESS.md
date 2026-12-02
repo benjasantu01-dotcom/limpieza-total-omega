@@ -6,24 +6,24 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
+- Mejoras aceptadas: **189** (37.5% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 77
-- Sin cambios (nada sustancial que mejorar): 23
-- Sin respuesta de la IA (error o límite): 207
+- Sin cambios (nada sustancial que mejorar): 22
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 5 | 0 | 4 | 2 | 3 |
+| 2026-11-30 | 5 | 0 | 3 | 1 | 1 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 53 | 3 | 22 | 6 | 56 |
+| 2026-12-02 | 55 | 3 | 23 | 6 | 57 |
 
 ## Mejoras aceptadas por enfoque
 
+- legibilidad y documentación: **46**
 - manejo de errores y validación de entradas: **45**
-- legibilidad y documentación: **44**
 - robustez ante casos límite: **43**
 - seguridad defensiva: **36**
 - rendimiento: **19**
@@ -33,12 +33,12 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **19**
 - `healthscore.py`: **18**
 - `settings.py`: **18**
+- `quarantine.py`: **17**
 - `duplicates.py`: **16**
 - `safety.py`: **16**
-- `quarantine.py`: **16**
+- `memory.py`: **15**
 - `assistant.py`: **15**
 - `branding.py`: **14**
-- `memory.py`: **14**
 - `startup.py`: **14**
 - `organizer.py`: **13**
 - `scanner.py`: **11**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T06:01:25` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones clave, clarificando la lógica de las validaciones de seguridad con comentarios explicativos y organizando las funciones de auditoría para separar claramente la intención (qué se valida) de la ejecución (cómo se valida).
+- `2026-12-02T06:00:28` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación técnica agregando docstrings descriptivos a los métodos de la clase `MemorySnapshot` y `ProcessMemory`, además de renombrar variables internas en `_iter_process_memory` para clarificar la lógica de extracción de procesos y manejo de handles, facilitando la comprensión del flujo sin alterar el comportamiento.
 - `2026-12-02T05:50:27` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación del Pipeline y la semántica del método `SystemMetrics.validate`, aclarando que la validación no solo verifica finitud sino integridad, y se añadieron docstrings explicativos a las funciones de normalización para clarificar el flujo de datos.
 - `2026-12-02T05:50:15` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `duplicates.py` mediante la refactorización de `is_file_locked` para evitar una apertura innecesaria de archivos, y clarifiqué la lógica de `_safe_path_check` separando la validación técnica de la seguridad.
 - `2026-12-02T05:42:32` **branding.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `branding.py` mediante docstrings detallados en las funciones de renderizado, explicando el propósito de los cálculos geométricos y las dependencias de los parámetros, además de añadir type hints claros para las colecciones de parámetros, facilitando el mantenimiento del sistema gráfico.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T05:09:31` **diskreport.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las funciones de reporte capturando excepciones específicas en `walk_files` y `summarize` para evitar que fallos inesperados al acceder al sistema de archivos (como errores de lectura durante el escaneo de disco) provoquen una parada abrupta de la aplicación, reforzando la integridad operativa del bucle de análisis.
 - `2026-12-02T03:38:32` **settings.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_file_secure_to_read` para prevenir ataques de sustitución mediante la validación del propietario del archivo y la integridad de los permisos en sistemas tipo Unix, mitigando riesgos de inyección de configuración mediante archivos controlados por otros usuarios.
 - `2026-12-02T03:37:30` **safety.py** (seguridad defensiva): Se implementa una validación explícita para archivos de paginación y volcado de memoria (como `pagefile.sys`) dentro de `_validate_high_level_constraints`, asegurando que no solo se dependa de la lista de bloqueo, sino que la validación sea activa ante cualquier intento de operación, reforzando la seguridad defensiva contra archivos críticos del SO.
-- `2026-12-02T03:28:32` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `quarantine.py` reforzando la validación del estado del archivo en el sandbox durante la `purge_all`, asegurando que solo se eliminen los archivos que coincidan estrictamente con los metadatos del manifiesto para evitar condiciones de carrera o eliminación de archivos externos maliciosos colocados en el directorio de cuarentena.
-- `2026-12-02T03:27:37` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` al asegurar que, además de la validación de ruta mediante `is_path_safe`, se verifique la integridad del proceso mediante su nombre de archivo antes de ejecutar la llamada sensible `EmptyWorkingSet`, evitando posibles manipulaciones de procesos que no exponen un binario válido.

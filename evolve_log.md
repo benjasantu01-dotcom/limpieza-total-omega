@@ -856,3 +856,11 @@ FAILED evolve/tests/test_modules.py::test_blend_on_invalid_color_does_not_crash 
 - `2026-12-02T05:50:27` ✅ Mejora aceptada en healthscore.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación del Pipeline y la semántica del método `SystemMetrics.validate`, aclarando que la validación no solo verifica finitud sino integridad, y se añadieron docstrings explicativos a las funciones de normalización para clarificar el flujo de datos.
 - `2026-12-02T05:50:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-02T05:50:27` Corrida terminada. Total usado hoy: 140.
+- `2026-12-02T05:58:50` Arrancando corrida. Quedan hoy ~160 peticiones objetivo.
+- `2026-12-02T05:58:54` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-02T05:59:58` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-02T06:00:28` ✅ Mejora aceptada en memory.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación técnica agregando docstrings descriptivos a los métodos de la clase `MemorySnapshot` y `ProcessMemory`, además de renombrar variables internas en `_iter_process_memory` para clarificar la lógica de extracción de procesos y manejo de handles, facilitando la comprensión del flujo sin alterar el comportamiento.
+- `2026-12-02T06:00:53` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: legibilidad y documentación).
+- `2026-12-02T06:01:25` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `quarantine.py` documentando los parámetros y retornos de las funciones clave, clarificando la lógica de las validaciones de seguridad con comentarios explicativos y organizando las funciones de auditoría para separar claramente la intención (qué se valida) de la ejecución (cómo se valida).
+- `2026-12-02T06:01:25` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-02T06:01:25` Corrida terminada. Total usado hoy: 144.

@@ -177,24 +177,24 @@ class MemorySnapshot:
 
     @property
     def used(self) -> BytesValue:
-        """Calcula memoria en uso: Total menos Disponible (excluyendo caché)."""
+        """Calcula memoria en uso como la diferencia entre el total y lo disponible."""
         return BytesValue(max(0, self.total - self.available))
 
     @property
     def used_percent(self) -> float:
-        """Porcentaje relativo de memoria ocupada por procesos."""
+        """Calcula el porcentaje de uso de memoria física respecto al total."""
         if self.total <= 0: return 0.0
         return round((float(self.used) / float(self.total)) * 100, 1)
 
     @property
     def available_percent(self) -> float:
-        """Porcentaje relativo de memoria libre para uso inmediato."""
+        """Calcula el porcentaje de memoria libre disponible para el sistema."""
         if self.total <= 0: return 0.0
         return round((float(self.available) / float(self.total)) * 100, 1)
 
 @dataclass
 class ProcessMemory:
-    """Datos de memoria para un proceso individual."""
+    """Datos de memoria para un proceso individual identificado por nombre y PID."""
     name: str
     pid: int
     working_set: BytesValue
@@ -202,11 +202,11 @@ class ProcessMemory:
 
     @property
     def working_set_mb(self) -> MegabytesValue:
-        """Retorna el tamaño actual del set de memoria en MB."""
+        """Retorna el consumo del set de trabajo del proceso convertido a MB."""
         return bytes_to_mb(self.working_set)
 
     def __lt__(self, other: ProcessMemory) -> bool:
-        """Ordenamiento por consumo de RAM (descendente al usar heapq)."""
+        """Define el orden para estructuras tipo heap basándose en el working_set."""
         return self.working_set < other.working_set
 
 def format_bytes(num: Optional[Union[int, float]]) -> str:
@@ -399,31 +399,31 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     WindowsAPI.psapi.EnumProcesses(None, 0, ctypes.byref(needed))
     
     count = needed.value // ctypes.sizeof(wintypes.DWORD)
-    pids = (wintypes.DWORD * count)()
-    if not WindowsAPI.psapi.EnumProcesses(ctypes.byref(pids), ctypes.sizeof(pids), ctypes.byref(needed)):
+    pids_array = (wintypes.DWORD * count)()
+    if not WindowsAPI.psapi.EnumProcesses(ctypes.byref(pids_array), ctypes.sizeof(pids_array), ctypes.byref(needed)):
         return
     
-    pmc = PROCESS_MEMORY_COUNTERS()
-    name_buf = ctypes.create_unicode_buffer(256)
+    counters = PROCESS_MEMORY_COUNTERS()
+    name_buffer = ctypes.create_unicode_buffer(256)
     
     for i in range(count):
-        pid = int(pids[i])
+        pid = int(pids_array[i])
         if _is_system_process(pid): continue
         
-        handle = _get_process_handle(pid, WinAccessMasks.QUERY_FULL)
-        if not handle: continue
+        proc_handle = _get_process_handle(pid, WinAccessMasks.QUERY_FULL)
+        if not proc_handle: continue
         
         try:
-            ws = _get_process_memory_counters(handle, pmc)
-            if ws is not None:
-                if WindowsAPI.psapi.GetModuleBaseNameW(handle, None, name_buf, 256) > 0:
-                    name = str(name_buf.value)
-                    if not _is_invalid_process_name(name):
-                        yield ProcessMemory(name, pid, BytesValue(ws))
+            ws_size = _get_process_memory_counters(proc_handle, counters)
+            if ws_size is not None:
+                if WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
+                    proc_name = str(name_buffer.value)
+                    if not _is_invalid_process_name(proc_name):
+                        yield ProcessMemory(proc_name, pid, BytesValue(ws_size))
                 else:
-                    yield ProcessMemory(f"PID-{pid}", pid, BytesValue(ws))
+                    yield ProcessMemory(f"PID-{pid}", pid, BytesValue(ws_size))
         finally:
-            WindowsAPI.kernel32.CloseHandle(handle)
+            WindowsAPI.kernel32.CloseHandle(proc_handle)
 
 def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
     """Captura los procesos con mayor impacto en RAM."""
