@@ -371,7 +371,7 @@ _VALIDATOR_MAP: Final[MappingProxyType[ConfigKey, _ValidatorEntry]] = MappingPro
 def validate(raw_values: Any) -> AppSettings:
     """Valida un objeto arbitrario contra el esquema; retorna DEFAULTS en caso de error."""
     if not _is_dict(raw_values): return DEFAULTS.copy()
-    config = dict(DEFAULTS)
+    config = DEFAULTS.copy()
     for k, v in raw_values.items():
         if isinstance(k, str) and k in _KEY_TO_ENUM:
             val = _VALIDATOR_MAP[_KEY_TO_ENUM[k]].func(_KEY_TO_ENUM[k], v)
@@ -395,14 +395,14 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
     except (OSError, PermissionError, AttributeError, ValueError): return False
 
 def _validate_structure(data: Any) -> bool:
-    """Comprueba que el diccionario JSON cargado tenga el formato esperado de claves y tipos."""
+    """Comprueba que el diccionario JSON cargado tenga todas las claves y tipos correctos."""
     if not isinstance(data, dict): return False
-    # Validar claves exactas y tipos
-    if set(data.keys()) > set(_DEFAULT_TYPES.keys()): return False
+    # Validar que contenga todas las claves requeridas
+    if not set(_DEFAULT_TYPES.keys()).issubset(set(data.keys())): return False
+    # Validar tipos
     for k, v in data.items():
-        if k not in _DEFAULT_TYPES: return False
-        expected = _DEFAULT_TYPES[k]
-        if v is not None and not isinstance(v, expected): return False
+        if k in _DEFAULT_TYPES:
+            if v is not None and not isinstance(v, _DEFAULT_TYPES[k]): return False
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat_result) -> Optional[tuple[SettingsDict, os.stat_result, str]]:
@@ -430,7 +430,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat
 @type_check
 def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     """Asegura que los datos cargados cumplan con las reglas de negocio de la aplicación."""
-    coerced = dict(DEFAULTS)
+    coerced = DEFAULTS.copy()
     if not isinstance(settings, dict): return coerced # type: ignore
     
     for key_enum in ConfigKey:
@@ -456,7 +456,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     key_id = str(primary_path)
     
     try:
-        if not primary_path.exists(): return dict(DEFAULTS) # type: ignore
+        if not primary_path.exists(): return DEFAULTS.copy() # type: ignore
         st = primary_path.stat()
         
         cached = _MANAGER.data_cache.get(key_id)
@@ -467,13 +467,13 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
         if result is not None:
             data, st_meta, content_hash = result
             settings = _coerce_and_verify(data)
-            if settings is None: return dict(DEFAULTS) # type: ignore
+            if settings is None: return DEFAULTS.copy() # type: ignore
             if len(_MANAGER.data_cache) >= _MANAGER.max_cache_size:
                 _MANAGER.data_cache.popitem(last=False)
             _MANAGER.data_cache[key_id] = (MappingProxyType(settings), st_meta.st_mtime, st_meta.st_size, st_meta.st_ino, content_hash)
             return settings
     except (OSError, PermissionError, Exception): pass
-    return dict(DEFAULTS) # type: ignore
+    return DEFAULTS.copy() # type: ignore
 
 def settings_path(custom_base: PathLike | None = None) -> Path:
     """Determina la ubicación final del archivo de configuración tras validar seguridad."""
@@ -531,7 +531,7 @@ def reset(custom_base: PathLike | None = None) -> AppSettings:
     config_path = _get_resolved_path(str(custom_base) if custom_base else None)
     if is_safe_to_modify(str(config_path)):
         save(DEFAULTS, custom_base)
-    return dict(DEFAULTS) # type: ignore
+    return DEFAULTS.copy() # type: ignore
 
 def get(key: str, custom_base: PathLike | None = None) -> Any:
     """Obtiene una clave de configuración específica desde el estado cargado."""

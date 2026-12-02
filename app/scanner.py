@@ -311,6 +311,7 @@ class Scanner:
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
         try:
+            if not path.exists(): return
             stats = _safe_stat(entry)
             if not _is_valid_stat(stats): 
                 return

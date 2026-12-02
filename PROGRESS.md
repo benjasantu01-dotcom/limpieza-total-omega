@@ -6,32 +6,32 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **173** (34.3% de aceptación)
+- Mejoras aceptadas: **174** (34.5% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 82
+- Rechazadas por guardia de seguridad: 80
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 216
+- Sin respuesta de la IA (error o límite): 217
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 60 | 4 | 26 | 6 | 68 |
-| 2026-12-02 | 113 | 9 | 56 | 14 | 148 |
+| 2026-12-01 | 59 | 4 | 24 | 6 | 67 |
+| 2026-12-02 | 115 | 9 | 56 | 14 | 150 |
 
 ## Mejoras aceptadas por enfoque
 
+- manejo de errores y validación de entradas: **42**
 - robustez ante casos límite: **40**
-- manejo de errores y validación de entradas: **40**
 - legibilidad y documentación: **39**
 - seguridad defensiva: **31**
-- rendimiento: **23**
+- rendimiento: **22**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **17**
-- `settings.py`: **17**
+- `settings.py`: **18**
 - `quarantine.py`: **16**
+- `diskreport.py`: **16**
 - `healthscore.py`: **16**
 - `safety.py`: **16**
 - `startup.py`: **14**
@@ -40,11 +40,13 @@ Este archivo se regenera solo en cada corrida a partir de
 - `duplicates.py`: **13**
 - `organizer.py`: **12**
 - `branding.py`: **11**
-- `scanner.py`: **10**
+- `scanner.py`: **11**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T14:34:07` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de la carga inicial al reemplazar el uso de `dict(DEFAULTS)` por `DEFAULTS.copy()` para evitar mutaciones accidentales del diccionario base, y añadí una validación explícita para asegurar que la estructura del JSON cargado contenga todas las claves necesarias antes de procesarlo, evitando errores de `KeyError` en aplicaciones downstream.
+- `2026-12-02T14:33:25` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas agregando validaciones de entrada para detectar rutas inexistentes o inaccesibles, evitando así el procesamiento de objetos `path` malformados o que ya no existen, lo cual previene excepciones innecesarias durante el escaneo.
 - `2026-12-02T14:11:08` **healthscore.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `compute_score` implementando un manejo preventivo de posibles valores nulos o fuera de rango en la configuración de pesos, evitando errores de división por cero y garantizando que las excepciones internas del bucle no comprometan el resultado final.
 - `2026-12-02T14:10:38` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez del procesamiento de rutas y acceso a archivos mediante la validación explícita de `None` y el uso de bloques `try-except` más granulares, evitando que excepciones inesperadas durante la inspección de metadatos interrumpan el flujo de trabajo del módulo.
 - `2026-12-02T14:03:47` **browser.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `directory_size` validando explícitamente que la entrada sea una ruta absoluta antes de intentar operar sobre ella, evitando así errores de resolución relativos y comportamientos inesperados en sistemas con directorios de trabajo cambiantes.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T11:58:07` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la recursión del escáner implementando un control estricto sobre `os.scandir` para asegurar que las excepciones de I/O en subdirectorios no detengan el proceso completo ni generen estados inconsistentes, añadiendo además validaciones de seguridad adicionales en la gestión del stack de travesía.
 - `2026-12-02T11:48:14` **quarantine.py** (robustez ante casos límite): Se introdujo una validación robusta contra race conditions en la creación de directorios y se protegió la integridad de `save_manifest` mediante el uso de `os.replace` (atomic operation) en lugar de escrituras directas sobre el archivo destino, evitando estados corruptos ante fallos de I/O.
 - `2026-12-02T11:29:48` **branding.py** (robustez ante casos límite): Se introdujo una validación robusta contra valores NaN o infinitos en las coordenadas y dimensiones de los elementos del Canvas para evitar errores de renderizado en tiempo de ejecución.
-- `2026-12-02T11:29:16` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `_is_safe_payload_structure` y `_is_input_too_deep_or_complex` para prevenir errores de recursión infinita y desbordamiento de pila al procesar entradas maliciosas o inesperadamente profundas, utilizando una gestión explícita de `memo` y un límite de profundidad más estricto, alineado con las reglas de seguridad defensiva.
-- `2026-12-02T11:27:32` **startup.py** (rendimiento): Optimicé el rendimiento reduciendo la cantidad de llamadas al sistema mediante la consolidación de las comprobaciones de seguridad (`is_protected_path` y `is_symlink`) en `_process_folder_entry`, evitando redundancias de I/O dentro de los bucles de escaneo.
