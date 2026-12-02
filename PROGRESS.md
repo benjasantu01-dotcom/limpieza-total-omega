@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **186** (36.9% de aceptación)
+- Mejoras aceptadas: **188** (37.3% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 82
-- Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 203
+- Rechazadas por guardia de seguridad: 83
+- Sin cambios (nada sustancial que mejorar): 23
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-11-30 | 25 | 2 | 17 | 4 | 38 |
+| 2026-11-30 | 25 | 2 | 17 | 4 | 34 |
 | 2026-12-01 | 129 | 7 | 51 | 15 | 148 |
-| 2026-12-02 | 32 | 2 | 14 | 3 | 17 |
+| 2026-12-02 | 34 | 2 | 15 | 4 | 17 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **47**
-- robustez ante casos límite: **39**
+- robustez ante casos límite: **41**
 - seguridad defensiva: **30**
 - rendimiento: **23**
 
@@ -33,19 +33,21 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **20**
 - `healthscore.py`: **18**
 - `assistant.py`: **17**
+- `safety.py`: **17**
 - `quarantine.py`: **16**
-- `safety.py`: **16**
 - `settings.py`: **16**
 - `branding.py`: **15**
 - `duplicates.py`: **15**
 - `memory.py`: **14**
 - `startup.py`: **13**
+- `scanner.py`: **12**
 - `organizer.py`: **12**
-- `scanner.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-02T02:57:35` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez de `_get_canonical_path` para prevenir ataques de "Path Traversal" y desbordamientos mediante la implementación de una validación estricta de rutas relativas y una limpieza de caracteres nulos (`\0`) más temprana, evitando excepciones inesperadas que podrían comprometer la estabilidad del escáner en sistemas con rutas complejas.
+- `2026-12-02T02:57:23` **safety.py** (robustez ante casos límite): Se implementó un mecanismo de verificación de "paths cortos" (`ShortPath` o nombres 8.3) en `_validate_high_level_constraints` para evitar ataques de ofuscación donde una ruta de sistema es alcanzada a través de su alias 8.3 (ej. `C:\PROGRA~1`), los cuales son omitidos por validaciones de `Path.parts` estándar.
 - `2026-12-02T02:47:23` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` añadiendo una comprobación explícita de `is_protected_path` sobre el directorio de destino final, garantizando que ninguna operación de movimiento pueda ser redirigida hacia una ruta protegida tras la resolución de enlaces simbólicos.
 - `2026-12-02T02:47:11` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` y `_iter_process_memory` incorporando validaciones de estado de Handle, asegurando que los recursos del sistema se liberen correctamente en casos de fallos intermedios y evitando lecturas de memoria corruptas mediante chequeos de tipo y rango más estrictos al manipular buffers de la API de Windows.
 - `2026-12-02T02:45:38` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `compute_score` ante fallos en el pipeline mediante un manejo explícito de errores por cada regla y una validación de seguridad previa para evitar cálculos con datos inconsistentes.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T01:55:36` **branding.py** (rendimiento): Optimicé el renderizado de bandas decorativas eliminando la creación de objetos innecesarios y el cálculo redundante dentro del bucle de dibujo, reemplazando la suma iterativa con una pre-calculada y mejorando la eficiencia del caché en `_get_stripe_params`.
 - `2026-12-02T01:54:58` **assistant.py** (rendimiento): Se optimizó el acceso a los datos de métricas eliminando el uso de `getattr` en bucles internos y mejorando la eficiencia de las validaciones de claves mediante la eliminación de llamadas redundantes a `is_protected_path` dentro de los métodos de ingestión, utilizando el conjunto pre-calculado `_VALID_METRIC_KEYS`.
 - `2026-12-02T01:46:31` **startup.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `startup.py` reemplazando los nombres de constantes de caché genéricas (ej. `_EXISTS_CACHE`) por nombres semánticamente descriptivos que reflejan su propósito específico dentro del ciclo de vida del objeto o el proceso de validación.
-- `2026-12-02T01:46:10` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `_SettingsManager.perform_atomic_write` mediante docstrings detallados, unificación de nombres de variables para mayor claridad (ej. `temp_path` -> `temporary_file`) y la extracción del bloque de validación de escritura a una función privada más descriptiva para facilitar su mantenimiento.
-- `2026-12-02T01:45:28` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings precisos en métodos clave y la estandarización de las descripciones de los parámetros, facilitando la comprensión de la lógica de seguridad implementada sin alterar el comportamiento.

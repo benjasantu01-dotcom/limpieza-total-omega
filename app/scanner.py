@@ -109,12 +109,9 @@ def _cached_is_protected(path_str: str) -> bool:
 def _get_canonical_path(path_str: str) -> str:
     """
     Normaliza rutas para comparaciones seguras.
-    Bloquea rutas UNC que no se pueden manejar de forma determinista 
-    y verifica límites de MAX_PATH de Windows.
+    Bloquea rutas UNC, caracteres nulos y valida límites de MAX_PATH.
     """
-    if not isinstance(path_str, str) or not path_str:
-        return ""
-    if "\0" in path_str:
+    if not isinstance(path_str, str) or not path_str or "\0" in path_str:
         return ""
     try:
         if UNC_PATH_RE.match(path_str):
