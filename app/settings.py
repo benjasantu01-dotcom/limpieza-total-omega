@@ -195,6 +195,7 @@ class _SettingsManager:
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
         """Persiste el JSON mediante un archivo temporal para asegurar integridad ante fallos."""
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
+        if is_protected_path(str(config_path.parent)): return False
         try:
             serialized_bytes: bytes = serialized.encode("utf-8")
         except (UnicodeEncodeError, AttributeError):
