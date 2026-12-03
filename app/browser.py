@@ -172,6 +172,7 @@ class DirectoryScanner:
         sobredimensionar el reporte cuando existen múltiples enlaces duros.
         """
         try:
+            # Si el archivo está en uso exclusivo, os.access fallará o no será posible leerlo
             if not os.access(entry.path, os.R_OK):
                 return 0
             st_file = entry.stat(follow_symlinks=False)

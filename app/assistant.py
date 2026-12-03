@@ -634,9 +634,11 @@ class SystemContext:
         # 1. Validar integridad de todos los datos antes de modificar el estado
         for k, v in updates.items():
             if k in _VALIDATORS:
-                spec = _VALIDATORS[k]
-                if not spec.is_valid_type(v) or isinstance(v, bool): raise TypeError(f"Tipo inválido para {k}")
-            if isinstance(v, str) and is_protected_path(v): raise ValueError(f"Ruta protegida en {k}")
+                # Verificación estricta: int/float válidos pero nunca booleanos
+                if not isinstance(v, (int, float)) or isinstance(v, bool):
+                    raise TypeError(f"Tipo inválido para {k}")
+            if isinstance(v, str) and is_protected_path(v):
+                raise ValueError(f"Ruta protegida en {k}")
 
         # 2. Guardar snapshot del estado original
         original_values = {k: getattr(self, k) for k in _VALID_METRIC_KEYS if hasattr(self, k)}

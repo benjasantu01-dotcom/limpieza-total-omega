@@ -114,7 +114,8 @@ class StartupEntry:
     def __post_init__(self) -> None:
         self._exec_cache: str = ""
         self._initialized: bool = False
-        self._norm_key: str = os.path.normcase(self.command)
+        # Normalizamos la ruta del comando al instanciar para búsquedas O(1) rápidas
+        self._norm_key: str = os.path.normcase(os.path.normpath(self.command.strip(' "')))
 
     def _is_path_well_formed(self, path_str: str) -> bool:
         """
@@ -536,7 +537,7 @@ def _is_registry_entry_safe(name: str, command: str, seen: Set[str]) -> bool:
     if not isinstance(name, str) or not isinstance(command, str): return False
     
     clean_name, clean_cmd = name.strip(), command.strip()
-    if not clean_name or not clean_cmd or clean_cmd in seen: return False
+    if not clean_name or not clean_cmd or os.path.normcase(os.path.normpath(clean_cmd.strip(' "'))) in seen: return False
     if any(c in clean_cmd for c in SUSPICIOUS_CHARS): return False
     if len(clean_cmd) > MAX_PATH_LIMIT or any(ord(c) < MIN_PRINTABLE_ASCII for c in clean_cmd) or "\0" in clean_cmd: return False
     
@@ -568,8 +569,9 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             
             clean_name, clean_cmd = raw_name.strip(), raw_cmd.strip()
             if clean_name and clean_cmd and _is_registry_entry_safe(clean_name, clean_cmd, seen):
-                seen.add(clean_cmd)
-                parsed_entries.append(StartupEntry(name=clean_name, command=clean_cmd, source=source))
+                entry = StartupEntry(name=clean_name, command=clean_cmd, source=source)
+                seen.add(entry._norm_key)
+                parsed_entries.append(entry)
                 
     except (csv.Error, ValueError, TypeError, AttributeError, OSError):
         return []

@@ -6,46 +6,50 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **172** (34.1% de aceptación)
+- Mejoras aceptadas: **176** (34.9% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 85
-- Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 216
+- Rechazadas por guardia de seguridad: 84
+- Sin cambios (nada sustancial que mejorar): 17
+- Sin respuesta de la IA (error o límite): 214
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 3 | 0 | 2 | 1 | 20 |
+| 2026-12-01 | 3 | 0 | 1 | 0 | 18 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 54 | 4 | 27 | 3 | 40 |
+| 2026-12-03 | 58 | 4 | 27 | 3 | 40 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **42**
 - manejo de errores y validación de entradas: **41**
-- robustez ante casos límite: **31**
+- robustez ante casos límite: **34**
+- rendimiento: **30**
 - seguridad defensiva: **29**
-- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `settings.py`: **18**
 - `safety.py`: **17**
 - `quarantine.py`: **16**
+- `startup.py`: **15**
 - `memory.py`: **15**
 - `diskreport.py`: **15**
 - `healthscore.py`: **15**
-- `startup.py`: **14**
 - `duplicates.py`: **14**
+- `assistant.py`: **13**
 - `scanner.py`: **12**
-- `assistant.py`: **12**
-- `branding.py`: **11**
+- `branding.py`: **12**
 - `organizer.py`: **10**
-- `browser.py`: **3**
+- `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T05:31:20` **browser.py** (robustez ante casos límite): Se introdujo una verificación de "path locked" en `_handle_file` y `_handle_directory` mediante `os.access(entry.path, os.W_OK)` para evitar intentos de lectura/análisis en archivos bloqueados por el sistema operativo, mejorando la robustez ante la concurrencia y reduciendo las excepciones silenciadas por `OSError`.
+- `2026-12-03T05:31:08` **branding.py** (robustez ante casos límite): Se mejora la robustez de `save_logo_svg` y las funciones de dibujo (`draw_logo`, `draw_ring`, `draw_gradient_bar`) ante entradas inesperadas o estados inválidos, asegurando que el motor gráfico no aborte ante datos corruptos o valores numéricos no finitos, manteniendo la estabilidad de la UI.
+- `2026-12-03T05:30:36` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del método `SystemContext._apply_updates` implementando una validación de tipo más estricta sobre los datos ingresados para evitar la posible inyección de subtipos (como `bool` que es `int`), asegurando la integridad del estado frente a valores malformados.
+- `2026-12-03T05:29:53` **startup.py** (rendimiento): Se introdujo una propiedad `_norm_key` en `StartupEntry` para realizar comparaciones de rutas normalizadas de forma eficiente (O(1)) mediante un conjunto de hashes, eliminando la necesidad de realizar validaciones de rutas complejas o accesos a disco redundantes en el proceso de consolidación de entradas.
 - `2026-12-03T05:21:15` **settings.py** (rendimiento): Optimicé el método `load` para evitar deserializaciones JSON redundantes mediante el uso de una verificación de huella (SHA256) en la caché, reduciendo la carga de CPU y memoria en lecturas frecuentes del archivo de configuración.
 - `2026-12-03T05:20:58` **scanner.py** (rendimiento): Optimizé el método `_is_inside_base_root` del `Scanner` para evitar llamadas redundantes a `os.path.abspath` (a través de `_get_canonical_path`) durante cada iteración del escaneo, utilizando una comparación de rutas normalizadas pre-calculadas para reducir significativamente la sobrecarga de I/O y procesamiento de strings en árboles de directorios grandes.
 - `2026-12-03T05:20:30` **safety.py** (rendimiento): Se ha optimizado el uso de memoria y rendimiento de `safety.py` sustituyendo la tupla de caché `_CACHE` (diccionario genérico que crecía indefinidamente) por un `LRUCache` manual de tamaño limitado, evitando así fugas de memoria en sesiones largas de escaneo.
@@ -57,7 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T04:50:20` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` mediante la eliminación de la recolección de listas innecesarias y el uso de un generador dentro de `tuple()`, reduciendo la carga en la caché LRU al iterar de forma más eficiente sobre las métricas.
 - `2026-12-03T04:49:39` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings estructurados en funciones críticas y se han aclarado las responsabilidades de los métodos dentro de `StartupEntry` para facilitar el mantenimiento y la comprensión de las políticas de seguridad implementadas.
 - `2026-12-03T04:49:08` **settings.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings descriptivos a los métodos del gestor de persistencia y a la lógica de validación, además de tipar explícitamente los retornos complejos para clarificar el flujo de datos.
-- `2026-12-03T04:40:39` **scanner.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo `scanner.py` mediante la refactorización de `_get_canonical_path` para usar un manejo de errores más específico y documentado, además de añadir Type Hints y docstrings a funciones críticas que carecían de ellos, facilitando la comprensión del flujo de datos sin alterar la lógica de seguridad.
-- `2026-12-03T04:40:27` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` estandarizando los `docstrings` en todo el archivo, eliminando redundancias en la lógica de validación de `_is_volume_shadow_copy` (aprovechando constantes existentes) y consolidando la estructura de las reglas de integridad mediante una documentación más clara sobre el propósito de cada etapa del pipeline.
-- `2026-12-03T04:39:07` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de Type Hints precisos en decoradores, la estandarización de docstrings para seguir convenciones de legibilidad, y la clarificación de las responsabilidades de las funciones de bajo nivel encargadas de la integridad del sistema de archivos, facilitando así la auditoría de seguridad del código.
-- `2026-12-03T04:30:19` **memory.py** (legibilidad y documentación): Se mejoró la legibilidad y mantenibilidad del módulo mediante la adición de docstrings estructurados (siguiendo el estilo Google/NumPy), la especificación explícita de tipos complejos y la refactorización de lógica de diagnóstico a funciones con nombres más descriptivos, facilitando la comprensión del flujo sin alterar el comportamiento.
