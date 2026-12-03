@@ -28,7 +28,7 @@ import unicodedata
 from dataclasses import dataclass, asdict
 from datetime import datetime
 from pathlib import Path
-from typing import List, Union, Dict, Any, TypeAlias, Set, Tuple, Optional, Callable, TypeVar
+from typing import List, Union, Dict, Any, TypeAlias, Set, Tuple, Optional, Callable, TypeVar, ParamSpec
 
 from safety import (
     UnsafePathError,
@@ -44,6 +44,7 @@ ManifestData: TypeAlias = List[Dict[str, Any]]
 Inode: TypeAlias = int
 DeviceId: TypeAlias = int
 T = TypeVar("T")
+P = ParamSpec("P")
 
 # --- Constantes de Configuración ---
 DEFAULT_QUARANTINE_DIR: str = "~/LimpiezaTotalOmega/_Cuarentena"
@@ -75,19 +76,16 @@ _INODE_USE_CACHE: Dict[Tuple[int, int], Tuple[bool, float]] = {}
 _EXCLUSIVITY_CACHE: Dict[Tuple[int, int], Tuple[bool, float]] = {}
 
 # --- Decoradores de Robustez ---
-def retry_io(func: Callable[..., T]) -> Callable[..., T]:
+def retry_io(func: Callable[P, T]) -> Callable[P, T]:
     """
     Decora funciones de I/O con una estrategia de reintento exponencial.
     
-    Args:
-        func: La función de I/O a decorar.
-        
-    Returns:
-        Función decorada que reintenta hasta 3 veces ante fallos de acceso.
+    Implementa hasta 3 intentos con backoff para mitigar errores transitorios 
+    de bloqueo de archivos en sistemas operativos.
     """
     import functools
     @functools.wraps(func)
-    def wrapper(*args: Any, **kwargs: Any) -> T:
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
         last_ex: Optional[Exception] = None
         for i in range(3):
             try:
@@ -249,12 +247,6 @@ def _is_filesystem_read_only(path: Path) -> bool:
 def _is_file_exclusive(path: Path) -> bool:
     """
     Confirma si el archivo puede ser bloqueado exclusivamente para manipulación.
-    
-    Args:
-        path: La ruta del archivo a validar.
-        
-    Returns:
-        True si el archivo no está en uso y permite acceso exclusivo.
     """
     if path is None or not path.exists():
         return False
@@ -548,7 +540,6 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
         try:
             path.mkdir(parents=True, exist_ok=True)
         except OSError:
-            # En caso de race condition, re-validar existencia
             if not path.exists(): raise
             
     try:
@@ -733,11 +724,9 @@ def _create_temp_file(source: Path, destination: Path) -> Path:
     """Crea una copia temporal con permisos restrictivos (600)."""
     parent = destination.parent
     ensure_safe_to_modify(parent)
-    # mkstemp crea el archivo con permisos 600 en Unix automáticamente
     fd, temp_path_str = tempfile.mkstemp(dir=parent, prefix=".tmp_", text=False)
     temp_path = Path(temp_path_str)
     try:
-        # Validación extra de seguridad anti-symlink
         if temp_path.is_symlink():
             raise UnsafePathError("Ataque de enlace simbólico detectado.")
         os.close(fd)
@@ -764,13 +753,11 @@ def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_ha
     _ensure_disk_space(temporary_isolation_path.parent, st.st_size)
     ensure_safe_to_modify(temporary_isolation_path.parent)
     
-    # Validar que no se haya reemplazado el archivo temporal por un enlace
     if temporary_isolation_path.is_symlink() or (_get_win_attributes(temporary_isolation_path) & WIN_FILE_ATTRIBUTES["REPARSE_POINT"]):
         raise UnsafePathError("Inyección de enlace durante creación temporal.")
         
     with open(source, "rb") as f_src:
         with open(temporary_isolation_path, "wb") as f_dst:
-            # Re-asegurar permisos
             if os.name == 'posix':
                 os.chmod(temporary_isolation_path, 0o600)
             shutil.copyfileobj(f_src, f_dst)
@@ -813,7 +800,7 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
         return source_hash, dest_stat.st_ino, dest_stat.st_dev, dest_stat.st_mtime
     except (OSError, IOError, UnsafePathError, FileExistsError) as e:
         _handle_write_failure(e, temp_path, dest_path, source_path)
-        raise # unreachable
+        raise
 
 class IsolationManager:
     """Clase gestora de validaciones para el aislamiento de archivos."""
@@ -932,7 +919,6 @@ def _validate_input_path(source: PathLike) -> Path:
         if p_source.lstat().st_size <= 0: raise ValueError("Archivo vacío.")
     except OSError: raise ValueError("Error auditoría tamaño.")
     if not os.access(p_source, os.R_OK): raise PermissionError("Sin permisos de lectura.")
-    # Validación extra de seguridad post-canonización
     if is_protected_path(p_source): raise UnsafePathError("Ruta resuelta a zona protegida.")
     return p_source
 
@@ -1083,7 +1069,6 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
                     purgado_ids.add(item.item_id)
         
         if purgado_ids:
-            # Recarga forzada para asegurar sincronización antes de guardar
             new_manifest = [i for i in load_manifest(base, force_reload=True) if i.item_id not in purgado_ids]
             save_manifest(new_manifest, base)
             _sync_directory(root_path)
