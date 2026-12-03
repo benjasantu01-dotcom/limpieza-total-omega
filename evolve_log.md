@@ -424,3 +424,34 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-12-03T10:18:40` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré la robustez de `quarantine_file` ante fallos transitorios durante la fase de registro en el manifiesto, implementando un mecanismo de reversión ("rollback") que elimina el archivo aislado si la actualización del JSON falla, evitando dejar "huérfanos" en el disco.
 - `2026-12-03T10:18:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T10:18:40` Corrida terminada. Total usado hoy: 244.
+- `2026-12-03T10:25:20` Arrancando corrida. Quedan hoy ~56 peticiones objetivo.
+- `2026-12-03T10:25:39` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-03T10:26:44` Tests FALLARON:
+```
+o_modify at 0x764cc9d40f40>(PosixPath('/tmp/pytest-of-runner/pytest-1/test_the_two_functions_agree0/ok.log'))
+ +    where <function is_safe_to_modify at 0x764cc9d40f40> = <module 'safety' from '/home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py'>.is_safe_to_modify
+FAILED evolve/tests/test_modules.py::test_save_logo_svg_writes_the_file - AttributeError: 'NoneType' object has no attribute 'is_file'
+FAILED evolve/tests/test_safety.py::test_ensure_safe_allows_sensitive_extension_when_explicitly_requested - safety.UnsafePathError: [INTEGRITY] [IO_ERROR] Error inesperado en pipeline: type object 'SafetyValidationErrorCode' has no attribute 'PERMISSION'
+FAILED evolve/tests/test_safety.py::test_ensure_safe_allows_a_normal_user_file - safety.UnsafePathError: [INTEGRITY] [IO_ERROR] Error inesperado en pipeline: type object 'SafetyValidationErrorCode' has no attribute 'PERMISSION'
+FAILED evolve/tests/test_safety.py::test_filter_safe_paths_keeps_only_the_safe_ones - AssertionError: assert set() == {'ok.tmp', 'otro.log'}
+  
+  Extra items in the right set:
+  'otro.log'
+  'ok.tmp'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + set()
+  - {
+  -     'ok.tmp',
+  -     'otro.log',
+  - }
+FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_where_it_was - safety.UnsafePathError: [INTEGRITY] [IO_ERROR] Error inesperado en pipeline: type object 'SafetyValidationErrorCode' has no attribute 'PERMISSION'
+18 failed, 281 passed in 1.20s
+
+```
+- `2026-12-03T10:26:44` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Se introdujo una validación robusta de existencia de archivos utilizando `ctypes` (`GetFileAttributesW`) para reemplazar `path.exists()` dentro del bucle de seguridad; esto evita falsos negativos cuando el sistema operativo bloquea el acceso de Python a archivos mediante `pathlib` pero sí permite consultas de atributos de bajo nivel.
+- `2026-12-03T10:27:33` ✅ Mejora aceptada en scanner.py (enfoque: robustez ante casos límite). Se mejoró la robustez de `scan_directory` implementando un control de profundidad más seguro y manejando explícitamente el caso de rutas con permisos denegados o inexistentes que fallaban silenciosamente, asegurando que la pila de escaneo no se bloquee.
+- `2026-12-03T10:27:34` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-03T10:27:52` ➖ Sin cambios en settings.py (enfoque: robustez ante casos límite). Motivo: Mejoré la robustez de `_is_file_secure_to_read` ante archivos malformados o con metadatos atípicos, añadiendo una verificación explícita de `st.st_mode` para asegurar que solo se lean archivos regulares (no dispositivos, pipes o sockets), protegiendo así la app de intentos de lectura en rutas que podrían bloquear la ejecución.
+- `2026-12-03T10:27:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T10:27:52` Corrida terminada. Total usado hoy: 248.

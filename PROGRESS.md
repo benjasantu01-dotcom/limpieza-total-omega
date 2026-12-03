@@ -6,24 +6,24 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **175** (34.7% de aceptación)
-- Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 81
-- Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 215
+- Mejoras aceptadas: **176** (34.9% de aceptación)
+- Rechazadas por tests: 13
+- Rechazadas por guardia de seguridad: 82
+- Sin cambios (nada sustancial que mejorar): 22
+- Sin respuesta de la IA (error o límite): 211
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 73 | 7 | 39 | 10 | 131 |
-| 2026-12-03 | 102 | 5 | 42 | 11 | 84 |
+| 2026-12-02 | 73 | 7 | 39 | 10 | 127 |
+| 2026-12-03 | 103 | 6 | 43 | 12 | 84 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **39**
-- robustez ante casos límite: **34**
+- robustez ante casos límite: **35**
 - rendimiento: **32**
 - seguridad defensiva: **29**
 
@@ -37,14 +37,15 @@ Este archivo se regenera solo en cada corrida a partir de
 - `memory.py`: **15**
 - `duplicates.py`: **14**
 - `startup.py`: **13**
+- `scanner.py`: **11**
 - `assistant.py`: **11**
 - `organizer.py`: **10**
-- `scanner.py`: **10**
 - `branding.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T10:27:33` **scanner.py** (robustez ante casos límite): Se mejoró la robustez de `scan_directory` implementando un control de profundidad más seguro y manejando explícitamente el caso de rutas con permisos denegados o inexistentes que fallaban silenciosamente, asegurando que la pila de escaneo no se bloquee.
 - `2026-12-03T10:18:40` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine_file` ante fallos transitorios durante la fase de registro en el manifiesto, implementando un mecanismo de reversión ("rollback") que elimina el archivo aislado si la actualización del JSON falla, evitando dejar "huérfanos" en el disco.
 - `2026-12-03T10:17:44` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` ante errores de concurrencia y limpieza de recursos, asegurando que el cierre del handle ocurra incluso ante excepciones inesperadas, y validando explícitamente que `EmptyWorkingSet` sea invocado solo si el proceso es legítimo tras verificar su estado actual.
 - `2026-12-03T10:06:49` **healthscore.py** (robustez ante casos límite): Se introdujo una validación robusta contra `ZeroDivisionError` en el cálculo de `total_points` dentro de `compute_score`, previniendo una caída del sistema si `_TOTAL_POSSIBLE_POINTS` llegara a ser cero por una mala configuración en `PIPELINE_DEFINITIONS`.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T09:14:56` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación mediante docstrings extendidos y tipado claro para clarificar la lógica de las funciones internas del gestor de persistencia y validadores, facilitando el mantenimiento a largo plazo sin alterar la lógica de seguridad ni el comportamiento observable.
 - `2026-12-03T09:14:20` **scanner.py** (legibilidad y documentación): Se introdujeron type hints en los métodos de la clase `Scanner` y se clarificaron los nombres de variables internas en el bucle de recorrido para mejorar la mantenibilidad y legibilidad del motor de escaneo.
 - `2026-12-03T09:04:57` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la inclusión de docstrings detallados en funciones críticas y se han renombrado variables ambiguas (como `p` a `path` o `it` a `iterator`) para cumplir con el enfoque de legibilidad, facilitando la comprensión del flujo de seguridad sin alterar la lógica.
-- `2026-12-03T09:04:09` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `organizer.py` mediante la implementación de Type Hints explícitos en funciones de recursión y utilidades de atributos, eliminé redundancias lógicas en las comprobaciones de seguridad (`_is_safe_for_disk_op`) para mejorar la claridad del flujo de control, y unifiqué la nomenclatura de las constantes de configuración para reflejar su propósito inmutable.
