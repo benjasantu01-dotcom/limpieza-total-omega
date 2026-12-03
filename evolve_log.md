@@ -775,3 +775,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-03T12:40:28` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez del `PipelineEntry` y el cálculo de `total_points` añadiendo validaciones específicas de tipos y manejo de errores ante posibles configuraciones inconsistentes en el pipeline, asegurando que las reglas y scorers no propaguen fallos de ejecución.
 - `2026-12-03T12:40:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T12:40:28` Corrida terminada. Total usado hoy: 300.
+- `2026-12-03T12:48:23` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-03T12:49:08` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): el archivo se encogió al 24% del original (posible pérdida de código)
+- `2026-12-03T12:49:38` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `_get_process_snapshot` agregando una validación explícita para evitar errores en llamadas concurrentes o fallidas a `_iter_process_memory`, asegurando que `heapq.nlargest` siempre reciba una lista iterable válida y evitando excepciones inesperadas.
+- `2026-12-03T12:50:05` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-03T12:50:52` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez de `quarantine_file` envolviendo la llamada crítica a `_register_quarantine_item` en un bloque `try-except` más granular, y añadiendo validaciones de estado previas explícitas para evitar condiciones de carrera antes de intentar la escritura en el manifiesto.
+- `2026-12-03T12:50:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T12:50:52` Corrida terminada. Total usado hoy: 304.

@@ -408,7 +408,11 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
 
 def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
     """Obtiene una lista de los N procesos con mayor consumo RAM."""
-    return heapq.nlargest(limit, _iter_process_memory())
+    try:
+        data = list(_iter_process_memory())
+        return heapq.nlargest(limit, data) if data else []
+    except Exception:
+        return []
 
 def top_memory_processes(limit: int = 10) -> List[ProcessMemory]:
     """Lista top procesos con refresco de cache de 60 segundos."""

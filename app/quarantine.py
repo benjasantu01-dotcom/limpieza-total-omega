@@ -972,7 +972,14 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
         
     try:
         file_hash, file_inode, dev_id, mtime = _atomic_isolate_file(p_source, destination, initial_stat.st_size)
-        item: QuarantineItem = _register_quarantine_item(destination, p_source, file_hash, file_inode, dev_id, mtime, reason, initial_stat.st_size, base)
+        try:
+            item: QuarantineItem = _register_quarantine_item(destination, p_source, file_hash, file_inode, dev_id, mtime, reason, initial_stat.st_size, base)
+        except Exception as e:
+            # Reintento mínimo o limpieza tras fallo de registro
+            if destination.exists():
+                try: os.remove(destination)
+                except OSError: pass
+            raise RuntimeError(f"Error fatal registrando item: {e}")
     except (RuntimeError, PermissionError, OSError) as e:
         if destination.exists():
             try: os.remove(destination)
