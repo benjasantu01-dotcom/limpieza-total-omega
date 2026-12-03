@@ -1069,7 +1069,7 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
                     purgado_ids.add(item.item_id)
         
         if purgado_ids:
-            new_manifest = [i for i in load_manifest(base, force_reload=True) if i.item_id not in purgado_ids]
+            new_manifest = [i for i in items if i.item_id not in purgado_ids]
             save_manifest(new_manifest, base)
             _sync_directory(root_path)
         return len(purgado_ids)

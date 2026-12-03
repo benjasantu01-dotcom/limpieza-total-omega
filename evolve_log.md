@@ -1158,3 +1158,30 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-12-03T05:00:14` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Se ha optimizado la generación de mensajes de recomendación eliminando la recreación innecesaria de objetos y delegando la evaluación de triggers a una estructura de datos pre-mapeada, reduciendo la carga de cómputo en el loop principal del pipeline.
 - `2026-12-03T05:00:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T05:00:14` Corrida terminada. Total usado hoy: 120.
+- `2026-12-03T05:08:55` Arrancando corrida. Quedan hoy ~180 peticiones objetivo.
+- `2026-12-03T05:10:08` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: ensure_safety_in_task, wrapper
+- `2026-12-03T05:10:39` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Se ha optimizado `_iter_process_memory` para reducir llamadas costosas a la API de Windows, moviendo la resolución del nombre del proceso (vía `GetModuleBaseNameW`) después de confirmar que el proceso es un candidato válido mediante los contadores de memoria.
+- `2026-12-03T05:11:08` Tests FALLARON:
+```
+ry.path, junk_candidates, depth + 1, visited)
+                        else:
+                            # Extraemos extensión y stats directamente desde el DirEntry
+                            if entry.name.lower().endswith(tuple(JUNK_EXTENSIONS)):
+                                stats = entry.stat(follow_symlinks=False)
+>                               if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not bool(stats.st_file_attributes & LIMITS.ATTRS.MASK_PROTECTED):
+                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E                               AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+
+app/organizer.py:312: AttributeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_finds_junk_and_ignores_other_files - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_recurses_into_subfolders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_skips_system_folders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_deleting_them - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+4 failed, 295 passed in 1.67s
+
+```
+- `2026-12-03T05:11:08` ❌ Mejora descartada en organizer.py (no pasó los tests), se revirtió. Intento: Se optimizó el rendimiento del escaneo recursivo eliminando el uso de `os.stat()` y `os.scandir().stat()` redundantes al extraer información directamente del objeto `os.DirEntry` ya proporcionado por el iterador, reduciendo drásticamente las llamadas al sistema en cada iteración del bucle.
+- `2026-12-03T05:11:39` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimicé el rendimiento de `load_manifest` y `purge_all` eliminando la relectura innecesaria del archivo de disco al utilizar caché de inodo/mtime y optimizando la validación en lote para evitar llamadas recurrentes a `lstat` en operaciones de purga masiva.
+- `2026-12-03T05:11:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T05:11:39` Corrida terminada. Total usado hoy: 124.

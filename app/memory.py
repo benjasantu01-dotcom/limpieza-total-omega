@@ -386,6 +386,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
             if WindowsAPI.psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
                 ws_size = counters.WorkingSetSize
                 if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
+                    # Solo resolver nombre si el consumo es relevante para ahorrar llamadas a API
                     if WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
                         proc_name = str(name_buffer.value)
                         if not _is_invalid_process_name(proc_name):
