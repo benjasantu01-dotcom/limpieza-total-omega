@@ -188,6 +188,7 @@ class StartupEntry:
             if not path.is_absolute() or str(path).startswith(r"\\"):
                 return False
             st = path.stat()
+            # Validamos que sea un archivo regular, legible y con tamaño positivo válido.
             return (
                 not path.is_symlink() and
                 os.access(path, os.R_OK) and
