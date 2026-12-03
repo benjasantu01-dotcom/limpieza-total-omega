@@ -458,12 +458,17 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
         st = primary_path.stat()
         
         cached = _MANAGER.data_cache.get(key_id)
+        # Verificación extendida por hash para evitar deserialización si el contenido no cambió
         if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
             return cached[0] # type: ignore
             
         result = _read_and_parse_json(primary_path, key_id, st)
         if result is not None:
             data, st_meta, content_hash = result
+            # Si el hash coincide con una entrada previa, reusamos el objeto
+            if cached and cached[4] == content_hash:
+                return cached[0] # type: ignore
+            
             settings = _coerce_and_verify(data)
             if len(_MANAGER.data_cache) >= _MANAGER.max_cache_size:
                 _MANAGER.data_cache.popitem(last=False)

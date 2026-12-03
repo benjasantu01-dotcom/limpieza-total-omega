@@ -261,8 +261,8 @@ class Scanner:
         self.now_ts: float = datetime.now().timestamp()
         self._relevant_exts: Final[frozenset[str]] = SUSPICIOUS_ALL_EXTS
 
-    def _is_inside_base_root(self, entry_path: str) -> bool:
-        norm_entry = _get_canonical_path(entry_path)
+    def _is_inside_base_root(self, norm_entry: str) -> bool:
+        # Optimizado: recibe ya la ruta normalizada para evitar re-calculo
         return bool(norm_entry and norm_entry.startswith(self.root_canonical))
 
     def _has_invalid_name(self, name: str) -> bool:

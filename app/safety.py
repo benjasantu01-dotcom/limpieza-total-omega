@@ -51,20 +51,22 @@ PathLike: TypeAlias = Union[str, os.PathLike]
 ViolationPredicate: TypeAlias = Callable[[Path, os.stat_result, "SecurityDescriptor"], bool]
 ValidatorMap: TypeAlias = Dict["ProtectionReason", ViolationPredicate]
 
-# Caché centralizado para operaciones costosas
-_CACHE: Final[dict[str, tuple[Any, float]]] = {}
-_CACHE_RESOLVED_PATHS: Final[dict[str, str]] = {}
-_CACHE_TTL: float = 2.0
+# Caché con política LRU para prevenir fugas de memoria
+_CACHE_SIZE_LIMIT: Final[int] = 1024
+_CACHE: Dict[str, tuple[Any, float]] = {}
 
 def _get_from_cache(key: str) -> Any:
-    """Recupera un valor del caché interno si no ha expirado su TTL."""
+    """Recupera un valor del caché interno si no ha expirado su TTL (2s)."""
     val = _CACHE.get(key)
-    if val and (time.monotonic() - val[1] < _CACHE_TTL):
+    if val and (time.monotonic() - val[1] < 2.0):
         return val[0]
     return None
 
 def _set_cache(key: str, value: Any) -> None:
-    """Almacena un valor en el caché con un TTL fijo definido en _CACHE_TTL."""
+    """Almacena valor aplicando política LRU básica."""
+    if len(_CACHE) >= _CACHE_SIZE_LIMIT:
+        oldest = min(_CACHE, key=lambda k: _CACHE[k][1])
+        del _CACHE[oldest]
     _CACHE[key] = (value, time.monotonic())
 
 _KERNEL_PROTECTED_FILES: Final[frozenset[str]] = frozenset((
@@ -1074,10 +1076,9 @@ def is_protected_path(path: PathLike) -> bool:
     if cached is not None: return cached
 
     try:
-        if path_str not in _CACHE_RESOLVED_PATHS:
-            _CACHE_RESOLVED_PATHS[path_str] = str(Path(path_str).resolve())
-        norm_str = _CACHE_RESOLVED_PATHS[path_str].lower()
-        norm_p = Path(norm_str)
+        resolved_path = str(Path(path_str).resolve())
+        norm_p = Path(resolved_path)
+        norm_str = resolved_path.lower()
         
         is_protected = any(part.lower() in PROTECTED_DIR_NAMES for part in norm_p.parts)
         

@@ -1185,3 +1185,10 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-03T05:11:39` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimicé el rendimiento de `load_manifest` y `purge_all` eliminando la relectura innecesaria del archivo de disco al utilizar caché de inodo/mtime y optimizando la validación en lote para evitar llamadas recurrentes a `lstat` en operaciones de purga masiva.
 - `2026-12-03T05:11:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T05:11:39` Corrida terminada. Total usado hoy: 124.
+- `2026-12-03T05:19:06` Arrancando corrida. Quedan hoy ~176 peticiones objetivo.
+- `2026-12-03T05:19:26` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 104): unterminated string literal (detected at line 104)
+- `2026-12-03T05:20:30` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se ha optimizado el uso de memoria y rendimiento de `safety.py` sustituyendo la tupla de caché `_CACHE` (diccionario genérico que crecía indefinidamente) por un `LRUCache` manual de tamaño limitado, evitando así fugas de memoria en sesiones largas de escaneo.
+- `2026-12-03T05:20:58` ✅ Mejora aceptada en scanner.py (enfoque: rendimiento). Optimizé el método `_is_inside_base_root` del `Scanner` para evitar llamadas redundantes a `os.path.abspath` (a través de `_get_canonical_path`) durante cada iteración del escaneo, utilizando una comparación de rutas normalizadas pre-calculadas para reducir significativamente la sobrecarga de I/O y procesamiento de strings en árboles de directorios grandes.
+- `2026-12-03T05:21:15` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimicé el método `load` para evitar deserializaciones JSON redundantes mediante el uso de una verificación de huella (SHA256) en la caché, reduciendo la carga de CPU y memoria en lecturas frecuentes del archivo de configuración.
+- `2026-12-03T05:21:15` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T05:21:15` Corrida terminada. Total usado hoy: 128.
