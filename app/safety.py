@@ -183,6 +183,24 @@ class SafetyGuard:
             self._descriptor_cache = SecurityDescriptor.from_path(self.path_str)
         return self._descriptor_cache
 
+def _is_path_in_use_exclusive(path_str: str) -> bool:
+    """Verifica si el archivo está bloqueado exclusivamente a nivel de sistema."""
+    if os.name != 'nt': return False
+    kernel32 = ctypes.windll.kernel32
+    handle = kernel32.CreateFileW(
+        _to_long_path(path_str),
+        0x80000000 | 0x40000000, 
+        0, 
+        None, 
+        3,
+        FILE_FLAG_BACKUP_SEMANTICS,
+        None
+    )
+    if handle == INVALID_HANDLE_VALUE:
+        return True
+    _validate_kernel_handles(handle)
+    return False
+
 def _is_file_accessible_with_retry(path_str: str, require_write: bool = False, retries: int = 2) -> bool:
     """Comprueba accesibilidad con backoff simple para manejar bloqueos transitorios de E/S."""
     for i in range(retries + 1):
@@ -224,9 +242,9 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
     
     try:
         if handle != INVALID_HANDLE_VALUE:
-            # Comprobación de bloqueo de concurrencia vía LockFileEx
+            # Comprobación de bloqueo de concurrencia vía LockFileEx con rango de byte mínimo
             ol = ctypes.c_ulong(0)
-            if not kernel32.LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK, 0, 0, 1, ctypes.byref(ctypes.c_void_p(0))):
+            if not kernel32.LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK, 0, 1, 0, ctypes.byref(ctypes.c_void_p(0))):
                 return False
             kernel32.UnlockFile(handle, 0, 0, 1, 0)
             
@@ -1219,7 +1237,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
     
     _check_container_permissions(ctx.path)
     

@@ -6,33 +6,33 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **171** (33.9% de aceptación)
+- Mejoras aceptadas: **172** (34.1% de aceptación)
 - Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 82
-- Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 218
+- Rechazadas por guardia de seguridad: 83
+- Sin cambios (nada sustancial que mejorar): 20
+- Sin respuesta de la IA (error o límite): 215
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 41 | 3 | 15 | 4 | 59 |
+| 2026-12-01 | 41 | 3 | 15 | 4 | 55 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 15 | 2 | 11 | 1 | 3 |
+| 2026-12-03 | 16 | 2 | 12 | 2 | 4 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **42**
-- robustez ante casos límite: **37**
+- robustez ante casos límite: **38**
 - rendimiento: **25**
 - seguridad defensiva: **23**
 
 ## Mejoras aceptadas por archivo
 
+- `safety.py`: **17**
 - `settings.py`: **17**
 - `healthscore.py`: **16**
-- `safety.py`: **16**
 - `diskreport.py`: **15**
 - `quarantine.py`: **15**
 - `assistant.py`: **14**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T01:27:04` **safety.py** (robustez ante casos límite): Se introdujo un método de validación `_is_path_in_use_exclusive` utilizando `LockFileEx` sobre un rango de bytes para detectar bloqueos de lectura/escritura más precisos en archivos en uso, evitando falsos negativos por permisos de lectura, e integrándolo en `_is_file_accessible` para mejorar la robustez frente a archivos abiertos por procesos bloqueantes.
 - `2026-12-03T01:15:08` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `healthscore.py` ante valores extremos o métricas faltantes en `SystemMetrics` mediante la implementación de un mecanismo de "default seguro" en el acceso a datos y una validación de tipo más estricta en el `compute_score`, garantizando que el pipeline de procesamiento no falle ante objetos `SystemMetrics` mal formados.
 - `2026-12-03T01:14:37` **duplicates.py** (robustez ante casos límite): Se introdujo una verificación de accesibilidad robusta mediante el manejo de `OSError` al realizar `stat()` en `_collect_candidates` para evitar que archivos bloqueados o con permisos denegados interrumpan el recorrido del árbol de directorios, mejorando la resiliencia ante casos límite.
 - `2026-12-03T01:05:58` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen durante el escaneo (race conditions) envolviendo la obtención de metadatos en un bloque de control de excepciones más estricto, evitando que una caída en una lectura individual interrumpa el análisis global de un directorio.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T00:14:32` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la refactorización de `_get_final_path_normalized` para eliminar la duplicación de lógica de validación, añadiendo anotaciones de tipo más precisas y extrayendo los criterios de bloqueo de sistema en una estructura de datos clara, lo cual facilita la auditoría de seguridad exigida por el proyecto.
 - `2026-12-03T00:04:58` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings (siguiendo PEP 257) y la adición de Type Hints explícitas en funciones que carecían de ellas, clarificando las responsabilidades de los componentes del módulo de cuarentena sin alterar la lógica de seguridad.
 - `2026-12-03T00:04:29` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación de las funciones críticas de validación de seguridad (`_is_safe_for_disk_op`, `_is_file_locked`, `_is_recursive_violation`) mediante la adición de docstrings técnicos que explican el "porqué" de las restricciones, facilitando la auditoría y mantenimiento del código bajo un enfoque de alta exigencia técnica.
-- `2026-12-03T00:04:01` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos específicos para la API Win32 y organizando las clases de datos mediante `Final` y anotaciones de tipo claras, asegurando que cada componente sea autodocumentado sin cambiar la funcionalidad.

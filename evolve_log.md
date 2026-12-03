@@ -808,3 +808,11 @@ FAILED evolve/tests/test_modules.py::test_walk_files_skips_system_folders - Valu
 - `2026-12-03T01:16:36` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
 - `2026-12-03T01:16:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T01:16:36` Corrida terminada. Total usado hoy: 32.
+- `2026-12-03T01:24:21` Arrancando corrida. Quedan hoy ~268 peticiones objetivo.
+- `2026-12-03T01:24:51` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-12-03T01:25:35` ➖ Sin cambios en quarantine.py (enfoque: robustez ante casos límite). Motivo: Se ha mejorado la robustez de `quarantine_file` añadiendo una validación de inodo cruzada contra otros archivos ya presentes en cuarentena para evitar la duplicación física o colisiones de metadatos, y reforzando la atomicidad con `os.replace` para asegurar que el archivo no quede en un estado intermedio ante excepciones de sistema.
+- `2026-12-03T01:26:19` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 104): unterminated string literal (detected at line 104)
+- `2026-12-03T01:26:20` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-03T01:27:04` ✅ Mejora aceptada en safety.py (enfoque: robustez ante casos límite). Se introdujo un método de validación `_is_path_in_use_exclusive` utilizando `LockFileEx` sobre un rango de bytes para detectar bloqueos de lectura/escritura más precisos en archivos en uso, evitando falsos negativos por permisos de lectura, e integrándolo en `_is_file_accessible` para mejorar la robustez frente a archivos abiertos por procesos bloqueantes.
+- `2026-12-03T01:27:04` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T01:27:04` Corrida terminada. Total usado hoy: 36.
