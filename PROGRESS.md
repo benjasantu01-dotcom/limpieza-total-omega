@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **176** (34.9% de aceptación)
+- Mejoras aceptadas: **177** (35.1% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 214
+- Sin respuesta de la IA (error o límite): 213
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 3 | 0 | 1 | 0 | 18 |
+| 2026-12-01 | 2 | 0 | 0 | 0 | 16 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 58 | 4 | 27 | 3 | 40 |
+| 2026-12-03 | 60 | 4 | 28 | 3 | 41 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **42**
 - manejo de errores y validación de entradas: **41**
-- robustez ante casos límite: **34**
+- robustez ante casos límite: **36**
 - rendimiento: **30**
-- seguridad defensiva: **29**
+- seguridad defensiva: **28**
 
 ## Mejoras aceptadas por archivo
 
 - `settings.py`: **18**
 - `safety.py`: **17**
+- `diskreport.py`: **16**
+- `healthscore.py`: **16**
 - `quarantine.py`: **16**
 - `startup.py`: **15**
 - `memory.py`: **15**
-- `diskreport.py`: **15**
-- `healthscore.py`: **15**
 - `duplicates.py`: **14**
 - `assistant.py`: **13**
-- `scanner.py`: **12**
 - `branding.py`: **12**
+- `scanner.py`: **11**
 - `organizer.py`: **10**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T05:40:55` **healthscore.py** (robustez ante casos límite): Se mejora la robustez del cálculo añadiendo una validación explícita para evitar la división por cero en `_JUNK_SCORER` (y sus derivados) ante valores de límite configurados incorrectamente, y se protege `_render_bar` contra entradas negativas o no finitas que podrían causar comportamientos inesperados en la UI.
+- `2026-12-03T05:40:03` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen (race condition) o son bloqueados durante el recorrido, añadiendo un manejo de excepciones más granular que evita la interrupción prematura del escaneo.
 - `2026-12-03T05:31:20` **browser.py** (robustez ante casos límite): Se introdujo una verificación de "path locked" en `_handle_file` y `_handle_directory` mediante `os.access(entry.path, os.W_OK)` para evitar intentos de lectura/análisis en archivos bloqueados por el sistema operativo, mejorando la robustez ante la concurrencia y reduciendo las excepciones silenciadas por `OSError`.
 - `2026-12-03T05:31:08` **branding.py** (robustez ante casos límite): Se mejora la robustez de `save_logo_svg` y las funciones de dibujo (`draw_logo`, `draw_ring`, `draw_gradient_bar`) ante entradas inesperadas o estados inválidos, asegurando que el motor gráfico no aborte ante datos corruptos o valores numéricos no finitos, manteniendo la estabilidad de la UI.
 - `2026-12-03T05:30:36` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del método `SystemContext._apply_updates` implementando una validación de tipo más estricta sobre los datos ingresados para evitar la posible inyección de subtipos (como `bool` que es `int`), asegurando la integridad del estado frente a valores malformados.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T05:00:02` **duplicates.py** (rendimiento): Se optimizó el rendimiento del recolector `_collect_candidates` mediante el uso de `os.scandir` eficiente y la eliminación de llamadas redundantes a `Path.resolve()` dentro de los bucles, reduciendo significativamente la cantidad de llamadas al sistema operativo (syscalls) al listar directorios.
 - `2026-12-03T04:59:38` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la creación de objetos `Path` innecesarios dentro del bucle crítico, usando `entry.path` directamente cuando sea posible para reducir la carga en el recolector de basura y el uso de CPU.
 - `2026-12-03T04:50:20` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` mediante la eliminación de la recolección de listas innecesarias y el uso de un generador dentro de `tuple()`, reduciendo la carga en la caché LRU al iterar de forma más eficiente sobre las métricas.
-- `2026-12-03T04:49:39` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings estructurados en funciones críticas y se han aclarado las responsabilidades de los métodos dentro de `StartupEntry` para facilitar el mantenimiento y la comprensión de las políticas de seguridad implementadas.
-- `2026-12-03T04:49:08` **settings.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings descriptivos a los métodos del gestor de persistencia y a la lógica de validación, además de tipar explícitamente los retornos complejos para clarificar el flujo de datos.

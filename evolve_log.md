@@ -1199,3 +1199,10 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-03T05:31:20` ✅ Mejora aceptada en browser.py (enfoque: robustez ante casos límite). Se introdujo una verificación de "path locked" en `_handle_file` y `_handle_directory` mediante `os.access(entry.path, os.W_OK)` para evitar intentos de lectura/análisis en archivos bloqueados por el sistema operativo, mejorando la robustez ante la concurrencia y reduciendo las excepciones silenciadas por `OSError`.
 - `2026-12-03T05:31:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T05:31:20` Corrida terminada. Total usado hoy: 132.
+- `2026-12-03T05:39:36` Arrancando corrida. Quedan hoy ~168 peticiones objetivo.
+- `2026-12-03T05:40:03` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen (race condition) o son bloqueados durante el recorrido, añadiendo un manejo de excepciones más granular que evita la interrupción prematura del escaneo.
+- `2026-12-03T05:40:28` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-03T05:40:55` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se mejora la robustez del cálculo añadiendo una validación explícita para evitar la división por cero en `_JUNK_SCORER` (y sus derivados) ante valores de límite configurados incorrectamente, y se protege `_render_bar` contra entradas negativas o no finitas que podrían causar comportamientos inesperados en la UI.
+- `2026-12-03T05:41:44` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-03T05:41:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T05:41:44` Corrida terminada. Total usado hoy: 136.

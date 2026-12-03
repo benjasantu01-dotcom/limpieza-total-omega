@@ -215,6 +215,7 @@ def create_linear_scorer(limit: float, inverse: bool = True) -> Callable[[float]
     @lru_cache(maxsize=32)
     @_guard_calculation
     def scorer(val: float) -> NormalizedRatio:
+        if safe_limit <= 0: return 0.0
         ratio = val / safe_limit
         return 1.0 - ratio if inverse else ratio
     return scorer
@@ -416,7 +417,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
 @lru_cache(maxsize=128)
 def _render_bar(points: int, max_val: int) -> str:
     """Crea una representación visual de la puntuación para la UI."""
-    if max_val <= 0: return ""
+    if max_val <= 0 or not _is_finite_numeric(points): return ""
     progress = max(0, min(points, max_val))
     return "#" * progress + "." * (max_val - progress)
 
