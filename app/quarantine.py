@@ -890,17 +890,26 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
 def _register_quarantine_item(destination: Path, source_path: Path, file_hash: str, file_inode: Inode, device_id: DeviceId, mtime: float, reason: str, original_size: int, base: PathLike) -> QuarantineItem:
     """Registra un nuevo ítem en el manifiesto JSON."""
     if destination is None or not destination.exists(): raise RuntimeError("Archivo inexistente.")
-    items_list: List[QuarantineItem] = load_manifest(base)
-    dest_stat = destination.lstat()
-    if dest_stat.st_ino != file_inode or dest_stat.st_dev != device_id or dest_stat.st_nlink > 1: raise RuntimeError("Inconsistencia.")
-    quarantine_item: QuarantineItem = QuarantineItem(
-        item_id=uuid.uuid4().hex[:12], original_path=str(_is_path_canonical(source_path)), stored_name=destination.name,
-        size_bytes=original_size, reason=reason if reason else "Sin motivo", quarantined_at=datetime.now().isoformat(timespec="seconds"),
-        sha256=file_hash, file_inode=file_inode, device_id=device_id, mtime_snapshot=mtime
-    )
-    items_list.append(quarantine_item)
-    save_manifest(items_list, base)
-    return quarantine_item
+    
+    # Intento de registro; si falla, se elimina el archivo en el sandbox
+    try:
+        items_list: List[QuarantineItem] = load_manifest(base)
+        dest_stat = destination.lstat()
+        if dest_stat.st_ino != file_inode or dest_stat.st_dev != device_id or dest_stat.st_nlink > 1: 
+            raise RuntimeError("Inconsistencia en metadatos durante registro.")
+        quarantine_item: QuarantineItem = QuarantineItem(
+            item_id=uuid.uuid4().hex[:12], original_path=str(_is_path_canonical(source_path)), stored_name=destination.name,
+            size_bytes=original_size, reason=reason if reason else "Sin motivo", quarantined_at=datetime.now().isoformat(timespec="seconds"),
+            sha256=file_hash, file_inode=file_inode, device_id=device_id, mtime_snapshot=mtime
+        )
+        items_list.append(quarantine_item)
+        save_manifest(items_list, base)
+        return quarantine_item
+    except Exception as e:
+        if destination.exists():
+            try: os.remove(destination)
+            except OSError: pass
+        raise RuntimeError(f"Fallo al actualizar manifiesto: {e}")
 
 def _validate_input_path(source: PathLike) -> Path:
     """Auditoria de seguridad para la entrada de archivos a la cuarentena."""

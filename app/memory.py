@@ -476,9 +476,6 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         return False, "Acceso denegado, proceso no encontrado o ruta restringida."
     
     try:
-        if not handle.value:
-            return False, "Handle de proceso inválido."
-
         buffer_size: Final[int] = 1024
         path_buf = ctypes.create_unicode_buffer(buffer_size)
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
@@ -487,15 +484,13 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
             if not _is_path_safe(str(path_buf.value)):
                 return False, "Operación denegada por política de seguridad de rutas."
             
-            exit_code = wintypes.DWORD(0)
-            if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0 or exit_code.value != STILL_ACTIVE_EXIT_CODE:
-                return False, "El proceso ya no está activo o su identidad ha cambiado."
-                
             if _is_invalid_process_name(str(path_buf.value).split(os.sep)[-1]):
                 return False, "Proceso con nombre sospechoso o mal formado."
 
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"
         return False, "El sistema operativo rechazó la solicitud."
+    except Exception:
+        return False, "Error inesperado al intentar limpiar el proceso."
     finally:
         WindowsAPI.kernel32.CloseHandle(handle)

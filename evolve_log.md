@@ -416,3 +416,11 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-12-03T10:06:49` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se introdujo una validación robusta contra `ZeroDivisionError` en el cálculo de `total_points` dentro de `compute_score`, previniendo una caída del sistema si `_TOTAL_POSSIBLE_POINTS` llegara a ser cero por una mala configuración en `PIPELINE_DEFINITIONS`.
 - `2026-12-03T10:06:49` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T10:06:49` Corrida terminada. Total usado hoy: 240.
+- `2026-12-03T10:15:05` Arrancando corrida. Quedan hoy ~60 peticiones objetivo.
+- `2026-12-03T10:16:10` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._get_cached_data, LimpiezaTotalOmegaApp._get_cached_or_run, LimpiezaTotalOmegaApp._safe_validate_inputs, LimpiezaTotalOmegaApp._update_cards, LimpiezaTotalOmegaApp._validate_process_state, wrapper
+- `2026-12-03T10:17:10` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-03T10:17:44` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se mejora la robustez de `trim_working_set` ante errores de concurrencia y limpieza de recursos, asegurando que el cierre del handle ocurra incluso ante excepciones inesperadas, y validando explícitamente que `EmptyWorkingSet` sea invocado solo si el proceso es legítimo tras verificar su estado actual.
+- `2026-12-03T10:18:10` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-12-03T10:18:40` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré la robustez de `quarantine_file` ante fallos transitorios durante la fase de registro en el manifiesto, implementando un mecanismo de reversión ("rollback") que elimina el archivo aislado si la actualización del JSON falla, evitando dejar "huérfanos" en el disco.
+- `2026-12-03T10:18:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T10:18:40` Corrida terminada. Total usado hoy: 244.
