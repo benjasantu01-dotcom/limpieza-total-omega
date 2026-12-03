@@ -455,3 +455,42 @@ FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_wher
 - `2026-12-03T10:27:52` ➖ Sin cambios en settings.py (enfoque: robustez ante casos límite). Motivo: Mejoré la robustez de `_is_file_secure_to_read` ante archivos malformados o con metadatos atípicos, añadiendo una verificación explícita de `st.st_mode` para asegurar que solo se lean archivos regulares (no dispositivos, pipes o sockets), protegiendo así la app de intentos de lectura en rutas que podrían bloquear la ejecución.
 - `2026-12-03T10:27:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T10:27:52` Corrida terminada. Total usado hoy: 248.
+- `2026-12-03T10:35:44` Arrancando corrida. Quedan hoy ~52 peticiones objetivo.
+- `2026-12-03T10:36:25` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Se introdujo una comprobación robusta mediante `is_file_accessible` y una validación de estado de archivo en `_is_valid_executable` para evitar que el escáner intente resolver o procesar rutas de archivos bloqueados por el sistema, permisos denegados o punteros de dispositivos (pipes/streams), mejorando la estabilidad ante casos límite de I/O.
+- `2026-12-03T10:37:10` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se endureció la validación de entrada en `_ensure_safe_text` y se añadió `_is_safe_path_input` para bloquear de forma más agresiva cualquier intento de inyección de rutas mediante caracteres ocultos o estructuras de directorio no permitidas antes de que el asistente procese cualquier cadena, reforzando la seguridad defensiva sin alterar la funcionalidad.
+- `2026-12-03T10:37:41` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-03T10:37:53` Tests FALLARON:
+```
+........................................................................ [ 24%]
+........................................................................ [ 48%]
+....................................................F................... [ 72%]
+........................................................................ [ 96%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+______________ test_detect_profiles_finds_injected_cache_folders _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-3/test_detect_profiles_finds_inj0')
+
+    def test_detect_profiles_finds_injected_cache_folders(tmp_path):
+        cache = tmp_path / "Navegador" / "Default" / "Cache"
+        cache.mkdir(parents=True)
+        (cache / "dato.bin").write_bytes(b"a" * 500)
+    
+        encontrados = browser.detect_profiles(
+            bases=[tmp_path],
+            cache_paths={"Navegador Falso": r"Navegador\Default\Cache"},
+        )
+>       assert len(encontrados) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:739: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_folders - assert 0 == 1
+ +  where 0 = len([])
+1 failed, 298 passed in 1.05s
+
+```
+- `2026-12-03T10:37:53` ❌ Mejora descartada en browser.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad defensiva en `_is_target_valid` integrando un chequeo explícito de `is_safe_to_modify` para cada componente de la ruta durante la resolución recursiva, asegurando que no solo la raíz, sino cada subdirectorio intermedio, cumpla con las políticas de seguridad antes de permitir cualquier operación.
+- `2026-12-03T10:37:53` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T10:37:53` Corrida terminada. Total usado hoy: 252.

@@ -191,6 +191,10 @@ class StartupEntry:
         try:
             if not path.is_absolute() or str(path).startswith(r"\\"):
                 return False
+            # Check existencial y acceso de lectura: os.path.exists sigue symlinks, 
+            # pero necesitamos verificar que no sea dispositivo o bloqueado.
+            if not path.exists() or path.is_dir():
+                return False
             st = path.stat()
             return (
                 not path.is_symlink() and

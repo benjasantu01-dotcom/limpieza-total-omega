@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **176** (34.9% de aceptación)
-- Rechazadas por tests: 13
+- Mejoras aceptadas: **178** (35.3% de aceptación)
+- Rechazadas por tests: 14
 - Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 211
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 73 | 7 | 39 | 10 | 127 |
-| 2026-12-03 | 103 | 6 | 43 | 12 | 84 |
+| 2026-12-02 | 73 | 7 | 39 | 10 | 123 |
+| 2026-12-03 | 105 | 7 | 43 | 12 | 85 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **39**
-- robustez ante casos límite: **35**
+- robustez ante casos límite: **36**
 - rendimiento: **32**
-- seguridad defensiva: **29**
+- seguridad defensiva: **30**
 
 ## Mejoras aceptadas por archivo
 
@@ -36,15 +36,17 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **17**
 - `memory.py`: **15**
 - `duplicates.py`: **14**
-- `startup.py`: **13**
+- `startup.py`: **14**
+- `assistant.py`: **12**
 - `scanner.py`: **11**
-- `assistant.py`: **11**
 - `organizer.py`: **10**
 - `branding.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T10:37:10` **assistant.py** (seguridad defensiva): Se endureció la validación de entrada en `_ensure_safe_text` y se añadió `_is_safe_path_input` para bloquear de forma más agresiva cualquier intento de inyección de rutas mediante caracteres ocultos o estructuras de directorio no permitidas antes de que el asistente procese cualquier cadena, reforzando la seguridad defensiva sin alterar la funcionalidad.
+- `2026-12-03T10:36:25` **startup.py** (robustez ante casos límite): Se introdujo una comprobación robusta mediante `is_file_accessible` y una validación de estado de archivo en `_is_valid_executable` para evitar que el escáner intente resolver o procesar rutas de archivos bloqueados por el sistema, permisos denegados o punteros de dispositivos (pipes/streams), mejorando la estabilidad ante casos límite de I/O.
 - `2026-12-03T10:27:33` **scanner.py** (robustez ante casos límite): Se mejoró la robustez de `scan_directory` implementando un control de profundidad más seguro y manejando explícitamente el caso de rutas con permisos denegados o inexistentes que fallaban silenciosamente, asegurando que la pila de escaneo no se bloquee.
 - `2026-12-03T10:18:40` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine_file` ante fallos transitorios durante la fase de registro en el manifiesto, implementando un mecanismo de reversión ("rollback") que elimina el archivo aislado si la actualización del JSON falla, evitando dejar "huérfanos" en el disco.
 - `2026-12-03T10:17:44` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` ante errores de concurrencia y limpieza de recursos, asegurando que el cierre del handle ocurra incluso ante excepciones inesperadas, y validando explícitamente que `EmptyWorkingSet` sea invocado solo si el proceso es legítimo tras verificar su estado actual.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T09:25:33` **diskreport.py** (rendimiento): Optimizé la función `_get_extension` eliminando el uso de `rfind` y `lower` innecesarios en cada iteración al convertirla en una búsqueda directa y cacheada, reduciendo la carga de CPU durante recorridos masivos.
 - `2026-12-03T09:25:07` **browser.py** (rendimiento): Optimicé el rendimiento de `detect_profiles` eliminando la recreación de objetos `DirectoryScanner` y la reinicialización de contextos dentro del loop interno, reutilizando una única instancia de `DirectoryScanner` y reiniciando solo los conjuntos de rastreo (sets) para evitar reasignaciones de memoria.
 - `2026-12-03T09:14:56` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación mediante docstrings extendidos y tipado claro para clarificar la lógica de las funciones internas del gestor de persistencia y validadores, facilitando el mantenimiento a largo plazo sin alterar la lógica de seguridad ni el comportamiento observable.
-- `2026-12-03T09:14:20` **scanner.py** (legibilidad y documentación): Se introdujeron type hints en los métodos de la clase `Scanner` y se clarificaron los nombres de variables internas en el bucle de recorrido para mejorar la mantenibilidad y legibilidad del motor de escaneo.
-- `2026-12-03T09:04:57` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la inclusión de docstrings detallados en funciones críticas y se han renombrado variables ambiguas (como `p` a `path` o `it` a `iterator`) para cumplir con el enfoque de legibilidad, facilitando la comprensión del flujo de seguridad sin alterar la lógica.

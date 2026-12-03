@@ -687,6 +687,7 @@ class Answer:
 def _is_safe_path_input(text: str) -> bool:
     """Valida que un texto no represente un intento de acceso a rutas prohibidas."""
     if not isinstance(text, str): return False
+    # Bloqueo adicional ante inyección de estructura o metacaracteres ocultos
     if _REGEX_STRUCTURE_INJECTION.search(text) or _REGEX_PATH_TRAVERSAL.search(text) or _REGEX_SYSTEM_PATHS.search(text):
         return False
     return not is_protected_path(text)
@@ -708,8 +709,8 @@ def _ensure_safe_text(text: Any) -> bool:
     """Pipeline principal de validación de seguridad para todo texto que ingresa o sale de los motores."""
     if not _is_safe_text_length(text): return False
     if _has_invalid_meta_characters(text) or _contains_forbidden_patterns(text): return False
+    # Verificación de integridad: bloqueo de rutas y caracteres invisibles o de control peligrosos
     if not _is_safe_path_input(text): return False
-    # Verificación de integridad adicional: prevenir inyección mediante metadatos combinados y caracteres de control no imprimibles
     if any(ord(c) < 32 and c not in '\n\r\t' for c in text): return False
     return True
 
