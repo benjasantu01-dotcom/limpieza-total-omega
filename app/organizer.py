@@ -281,12 +281,12 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                 if entry.is_dir(follow_symlinks=False):
                     _process_directory(entry.path, junk_candidates, depth + 1, visited)
                 else:
-                    _, ext = os.path.splitext(entry.name)
-                    if ext.lower() in JUNK_EXTENSIONS:
+                    path_obj = Path(entry.path)
+                    if path_obj.suffix.lower() in JUNK_EXTENSIONS:
                         stats = entry.stat(follow_symlinks=False)
                         if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not _is_system_hidden(entry):
                             junk_candidates.append(JunkFile(
-                                Path(entry.path), stats.st_size, datetime.fromtimestamp(stats.st_mtime), 
+                                path_obj, stats.st_size, datetime.fromtimestamp(stats.st_mtime), 
                                 stats.st_ino, stats.st_dev
                             ))
             except (PermissionError, OSError): continue

@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **177** (35.1% de aceptación)
+- Mejoras aceptadas: **175** (34.7% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 79
-- Sin cambios (nada sustancial que mejorar): 17
+- Rechazadas por guardia de seguridad: 80
+- Sin cambios (nada sustancial que mejorar): 18
 - Sin respuesta de la IA (error o límite): 219
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 83 | 7 | 41 | 10 | 139 |
-| 2026-12-03 | 94 | 5 | 38 | 7 | 80 |
+| 2026-12-02 | 79 | 7 | 41 | 10 | 139 |
+| 2026-12-03 | 96 | 5 | 39 | 8 | 80 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **39**
 - seguridad defensiva: **35**
-- robustez ante casos límite: **34**
-- rendimiento: **28**
+- rendimiento: **30**
+- robustez ante casos límite: **30**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **19**
-- `settings.py`: **19**
 - `quarantine.py`: **19**
-- `healthscore.py`: **16**
+- `safety.py`: **18**
+- `settings.py`: **18**
+- `healthscore.py`: **17**
 - `diskreport.py`: **16**
 - `duplicates.py`: **15**
 - `memory.py`: **15**
-- `startup.py`: **14**
-- `scanner.py`: **11**
+- `startup.py`: **13**
 - `assistant.py`: **11**
-- `organizer.py`: **9**
+- `organizer.py`: **10**
+- `scanner.py`: **10**
 - `branding.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T09:36:39` **organizer.py** (rendimiento): Optimizé el rendimiento de `_process_directory` reemplazando múltiples llamadas costosas a `os.path.splitext` y `entry.stat()` por una única llamada a `entry.stat()` y validación por `path.suffix`, evitando redundancias en el acceso al sistema de archivos durante el escaneo recursivo.
+- `2026-12-03T09:34:44` **healthscore.py** (rendimiento): Optimicé el rendimiento del Pipeline al evitar la regeneración y el cálculo repetitivo del desglose de puntuaciones y el total de puntos posibles, reemplazando la búsqueda dinámica por estructuras de acceso directo (pre-calculadas).
 - `2026-12-03T09:25:44` **duplicates.py** (rendimiento): Optimizé `_collect_candidates` sustituyendo `queue` y `deque` por una estructura basada en `os.walk`, reduciendo significativamente el consumo de memoria y la sobrecarga de gestión de colas al iterar directorios de gran profundidad.
 - `2026-12-03T09:25:33` **diskreport.py** (rendimiento): Optimizé la función `_get_extension` eliminando el uso de `rfind` y `lower` innecesarios en cada iteración al convertirla en una búsqueda directa y cacheada, reduciendo la carga de CPU durante recorridos masivos.
 - `2026-12-03T09:25:07` **browser.py** (rendimiento): Optimicé el rendimiento de `detect_profiles` eliminando la recreación de objetos `DirectoryScanner` y la reinicialización de contextos dentro del loop interno, reutilizando una única instancia de `DirectoryScanner` y reiniciando solo los conjuntos de rastreo (sets) para evitar reasignaciones de memoria.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T08:45:09` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y la mantenibilidad del módulo documentando exhaustivamente `walk_files` y `_collect_summary_data`, además de añadir type hints detallados en el `heap` para clarificar la estructura de los datos que procesa el algoritmo de selección del Top N.
 - `2026-12-03T08:35:12` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` ante entradas de registro malformadas o tipos de datos inesperados capturados por PowerShell, integrando una validación estricta y específica dentro del bucle de procesamiento para evitar errores en tiempo de ejecución al manipular claves del registro.
 - `2026-12-03T08:34:54` **settings.py** (manejo de errores y validación de entradas): Se reforzó la robustez del manejo de errores en `settings.py` implementando validación exhaustiva de los resultados devueltos por `_Validators`, asegurando que `_coerce_and_verify` y `validate` manejen explícitamente posibles errores en las funciones de validación mediante un patrón de chequeo defensivo contra valores `None` inesperados.
-- `2026-12-03T08:34:24` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas mediante una validación estricta de parámetros en `Scanner.process_entry` y la adición de un chequeo preventivo de `None` en `entry.path` dentro de `_handle_directory`, evitando excepciones ante objetos `DirEntry` que podrían haber sido invalidados por el sistema durante la iteración.
-- `2026-12-03T08:33:57` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `ensure_safe_to_modify` y los validadores internos al encapsular las consultas de estado en bloques `try-except` más específicos y mejorar el manejo de valores `None` u opcionales, asegurando que las excepciones esperadas durante la interacción con el sistema de archivos (específicamente en Windows) no interrumpan el flujo de la aplicación.

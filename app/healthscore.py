@@ -394,15 +394,13 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
             ratio = entry.scorer(metrics)
             if not _is_finite_numeric(ratio): continue
             
-            weight = _PIPELINE_WEIGHT_MAP.get(entry.area, 0)
-            contrib = float(ratio * weight)
+            contrib = float(ratio * entry.weight)
             metric_breakdown[entry.area] = int(contrib)
             total_points += contrib
             
             for rule in entry.rules:
                 try:
                     if rule.is_triggered(metrics, ratio):
-                        # Aplicar saneamiento obligatorio para prevenir inyecciones a la vista
                         msg = _sanitize_msg(rule.msg_factory(metrics))
                         if msg: recommendations.append(msg)
                 except (ValueError, TypeError, AttributeError, ZeroDivisionError):
@@ -413,8 +411,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if metrics.safe_get("quarantined_count", 0) > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
-    safe_total = float(_TOTAL_POSSIBLE_POINTS) if _TOTAL_POSSIBLE_POINTS > 1e-6 else 1.0
-    final_score = int(_clamp((total_points * 100.0) / safe_total, 0.0, 100.0))
+    final_score = int(_clamp((total_points * 100.0) / _TOTAL_POSSIBLE_POINTS, 0.0, 100.0))
             
     return HealthResult(
         score=final_score, grade=grade_for_score(final_score), 

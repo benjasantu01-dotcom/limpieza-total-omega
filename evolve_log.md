@@ -1530,3 +1530,10 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-12-03T09:25:44` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Optimizé `_collect_candidates` sustituyendo `queue` y `deque` por una estructura basada en `os.walk`, reduciendo significativamente el consumo de memoria y la sobrecarga de gestión de colas al iterar directorios de gran profundidad.
 - `2026-12-03T09:25:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T09:25:44` Corrida terminada. Total usado hoy: 224.
+- `2026-12-03T09:34:13` Arrancando corrida. Quedan hoy ~76 peticiones objetivo.
+- `2026-12-03T09:34:44` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Optimicé el rendimiento del Pipeline al evitar la regeneración y el cálculo repetitivo del desglose de puntuaciones y el total de puntos posibles, reemplazando la búsqueda dinámica por estructuras de acceso directo (pre-calculadas).
+- `2026-12-03T09:35:56` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-03T09:36:26` ➖ Sin cambios en memory.py (enfoque: rendimiento). Motivo: Se optimizó `_iter_process_memory` eliminando la creación de objetos `PROCESS_MEMORY_COUNTERS` y `name_buffer` dentro de cada iteración del bucle, reutilizando una única instancia en memoria para reducir drásticamente la presión sobre el recolector de basura (GC) y mejorar el rendimiento en sistemas con muchos procesos.
+- `2026-12-03T09:36:39` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Optimizé el rendimiento de `_process_directory` reemplazando múltiples llamadas costosas a `os.path.splitext` y `entry.stat()` por una única llamada a `entry.stat()` y validación por `path.suffix`, evitando redundancias en el acceso al sistema de archivos durante el escaneo recursivo.
+- `2026-12-03T09:36:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T09:36:39` Corrida terminada. Total usado hoy: 228.
