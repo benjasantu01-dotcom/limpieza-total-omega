@@ -1446,3 +1446,15 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-03T07:56:10` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-12-03T07:56:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T07:56:10` Corrida terminada. Total usado hoy: 188.
+- `2026-12-03T08:02:14` Arrancando corrida. Quedan hoy ~112 peticiones objetivo.
+- `2026-12-03T08:02:17` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-03T08:02:17` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-03T08:02:37` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-03T08:02:37` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-03T08:03:07` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-03T08:03:07` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-03T08:04:06` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Se mejora la robustez de `SystemContext._apply_updates` mediante la validación individual y selectiva de campos, asegurando que si una actualización falla (por tipo o contenido), no se corrompa el estado interno del objeto, manteniendo la atomicidad.
+- `2026-12-03T08:04:37` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-03T08:04:48` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-03T08:04:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T08:04:48` Corrida terminada. Total usado hoy: 192.

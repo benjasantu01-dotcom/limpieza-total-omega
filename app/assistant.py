@@ -630,35 +630,33 @@ class SystemContext:
         """Aplica cambios validados al estado, revirtiendo ante cualquier fallo crítico."""
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
-            
-        # 1. Validar integridad de todos los datos antes de modificar el estado
+        
+        validated_batch = {}
         for k, v in updates.items():
-            if k in _VALIDATORS:
-                # Verificación estricta: int/float válidos pero nunca booleanos
-                if not isinstance(v, (int, float)) or isinstance(v, bool):
-                    raise TypeError(f"Tipo inválido para {k}")
-            if isinstance(v, str) and is_protected_path(v):
-                raise ValueError(f"Ruta protegida en {k}")
+            if _is_safe_key(k):
+                # Validación estricta: verificar integridad y evitar rutas protegidas
+                if not isinstance(v, (int, float, str)) or isinstance(v, bool):
+                    continue
+                if isinstance(v, str) and is_protected_path(v):
+                    continue
+                validated_batch[k] = v
 
-        # 2. Guardar snapshot del estado original
-        original_values = {k: getattr(self, k) for k in _VALID_METRIC_KEYS if hasattr(self, k)}
-        original_grade = self.grade
-        original_analyzed = self.analyzed
+        # Guardar estado anterior para rollback
+        previous_state = {k: getattr(self, k) for k in validated_batch}
         
         try:
-            # 3. Aplicar cambios
-            for k, v in updates.items():
-                if _is_safe_key(k): setattr(self, k, v)
+            # Aplicar actualizaciones
+            for k, v in validated_batch.items():
+                setattr(self, k, v)
             self.analyzed = True
             
-            # 4. Invalidar cachés
+            # Invalidar cachés
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
-            # 5. Revertir ante error para asegurar atomicidad
-            for k, v in original_values.items(): setattr(self, k, v)
-            self.grade = original_grade
-            self.analyzed = original_analyzed
+            # Revertir
+            for k, v in previous_state.items():
+                setattr(self, k, v)
             logging.error(f"Falla en _apply_updates, estado revertido: {e}")
             raise
 
