@@ -328,6 +328,8 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     visited_inodes.add(inode)
                                     stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
+                            if skip_protected and not is_safe_to_modify(Path(entry.path)):
+                                continue
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
                                 yield Path(entry.path), st.st_size

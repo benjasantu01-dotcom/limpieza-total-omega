@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **175** (34.7% de aceptación)
+- Mejoras aceptadas: **178** (35.3% de aceptación)
 - Rechazadas por tests: 14
 - Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 211
+- Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 41 | 3 | 15 | 4 | 51 |
+| 2026-12-01 | 41 | 3 | 15 | 4 | 47 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 19 | 2 | 13 | 2 | 4 |
+| 2026-12-03 | 22 | 2 | 13 | 2 | 5 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **42**
 - robustez ante casos límite: **40**
+- seguridad defensiva: **27**
 - rendimiento: **25**
-- seguridad defensiva: **24**
 
 ## Mejoras aceptadas por archivo
 
 - `settings.py`: **18**
 - `safety.py`: **17**
+- `diskreport.py`: **16**
 - `healthscore.py`: **16**
 - `assistant.py`: **15**
-- `diskreport.py`: **15**
 - `quarantine.py`: **15**
 - `startup.py`: **15**
 - `memory.py`: **14**
-- `duplicates.py`: **13**
+- `duplicates.py`: **14**
 - `organizer.py`: **12**
 - `scanner.py`: **11**
 - `branding.py`: **11**
-- `browser.py`: **3**
+- `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T01:46:52` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_path_check` agregando una validación explícita para evitar el procesamiento de enlaces simbólicos (`is_symlink()`) y se aseguró que el uso de `resolve()` no exponga rutas fuera de los límites esperados, protegiendo contra posibles ataques de "link following" o escalada de privilegios dentro del sistema de archivos.
+- `2026-12-03T01:46:16` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `walk_files` al añadir una verificación explícita mediante `is_safe_to_modify` para cada archivo antes de procesar su tamaño, garantizando que el escáner no intente acceder a rutas bloqueadas o inseguras detectadas en tiempo de ejecución.
+- `2026-12-03T01:45:49` **browser.py** (seguridad defensiva): Se ha implementado un chequeo adicional en el escaneo de directorios para evitar la resolución y el seguimiento de enlaces simbólicos o puntos de reparseo que apunten fuera de la jerarquía permitida, fortaleciendo el aislamiento del sandbox.
 - `2026-12-03T01:36:37` **assistant.py** (seguridad defensiva): Se reforzó `assistant.py` mediante una verificación de seguridad adicional en `_ensure_safe_text` que bloquea específicamente caracteres de control ASCII invisibles y rutas maliciosas en el payload, asegurando que ninguna estructura de datos inyectada logre atravesar las capas de validación del motor de asistencia.
 - `2026-12-03T01:36:09` **startup.py** (robustez ante casos límite): Mejoré la robustez ante permisos denegados y errores de E/S en `_is_file_accessible` y `_is_valid_executable`, añadiendo una validación explícita para archivos de tamaño cero o inválidos (st_size < 0) que pueden causar excepciones al intentar interactuar con ellos en ciertos estados del sistema.
 - `2026-12-03T01:35:38` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_is_file_secure_to_read` ante posibles condiciones de carrera (Time-of-Check to Time-of-Use) y errores de acceso al asegurar que el archivo no sea un enlace simbólico o un archivo de sistema oculto mediante una verificación adicional de atributos, reforzando la integridad al leer el archivo de configuración.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T00:54:51` **safety.py** (rendimiento): Se optimizó el rendimiento del pipeline de validación en `safety.py` mediante la implementación de `functools.lru_cache` en funciones críticas de acceso frecuente (`_get_file_id`, `_is_volume_readonly`) y la introducción de un `set` local para `_get_system_root_paths` que evita recalculaciones innecesarias durante la validación recursiva de rutas.
 - `2026-12-03T00:45:18` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` implementando una cache de invalidación basada en el `mtime` del archivo manifiesto, evitando parseos JSON y accesos a disco repetitivos innecesarios.
 - `2026-12-03T00:44:04` **memory.py** (rendimiento): Optimizé la enumeración de procesos en `_iter_process_memory` reduciendo el número de llamadas a la API mediante la consulta de la estructura `PROCESS_MEMORY_COUNTERS` solo una vez por handle y evitando recrear nombres de buffers innecesariamente dentro del bucle.
-- `2026-12-03T00:34:44` **healthscore.py** (rendimiento): Optimicé el rendimiento del Pipeline eliminando llamadas redundantes a `safe_get` dentro de los adaptadores, accediendo directamente a los atributos de `SystemMetrics` (que ya están validados en `__post_init__` y mediante el decorador `__setattr__`), y consolidando la lógica de normalización de pesos mediante un mapeo pre-calculado, evitando así el re-cálculo y las búsquedas innecesarias dentro del bucle principal `compute_score`.
-- `2026-12-03T00:34:14` **duplicates.py** (rendimiento): Optimizé el rendimiento de `_collect_candidates` y `group_by_size` evitando llamadas innecesarias a `is_file_locked` (que involucra abrir y cerrar descriptores de archivos) antes de que el hash sea realmente necesario, delegando la validación de acceso al momento del hash.
-- `2026-12-03T00:23:45` **startup.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos en funciones críticas y la organización de constantes, facilitando la comprensión del flujo de seguridad para futuros desarrolladores sin alterar la lógica.

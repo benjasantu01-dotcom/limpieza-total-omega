@@ -132,6 +132,7 @@ def _safe_path_check(path: Path) -> bool:
         is_too_long: bool = len(str(path)) >= MAX_PATH_LENGTH
         has_null: bool = "\0" in str(path)
         
+        # Validación defensiva: prevenir seguimiento de symlinks fuera de alcance esperado
         if is_too_long or has_null or not path.is_absolute() or path.is_symlink():
             return False
 

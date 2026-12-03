@@ -111,6 +111,14 @@ class DirectoryScanner:
             return False
         if _is_system_hidden(entry.path, self.ctx.kernel32):
             return False
+        
+        # Validación extra: impedir que el resolved path escape del sandbox
+        try:
+            if not str(Path(entry.path).resolve()).startswith(self.ctx.sandbox_base_norm):
+                return False
+        except (OSError, RuntimeError):
+            return False
+            
         return True
 
     def _should_stop_traversal(self, entry: os.DirEntry, depth: int) -> bool:
@@ -136,7 +144,7 @@ class DirectoryScanner:
             p = Path(path_str)
             if not p.exists() or is_protected_path(p) or not is_safe_to_modify(p):
                 return False
-            return str(p.absolute()).startswith(self.ctx.sandbox_base_norm)
+            return str(p.resolve()).startswith(self.ctx.sandbox_base_norm)
         except (OSError, RuntimeError, ValueError):
             return False
 
@@ -181,11 +189,7 @@ class DirectoryScanner:
         seguridad, detección de tipos y la suma acumulada de bytes encontrada.
         """
         try:
-            path_obj = Path(entry.path)
-            if not path_obj.exists() or not is_safe_to_modify(path_obj) or is_protected_path(path_obj):
-                return total_bytes
-
-            if self._is_restricted_name(entry.name):
+            if not self._is_entry_valid(entry):
                 return total_bytes
 
             if self._should_stop_traversal(entry, depth):
