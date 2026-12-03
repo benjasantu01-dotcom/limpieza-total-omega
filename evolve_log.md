@@ -1213,3 +1213,10 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-03T05:51:32` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
 - `2026-12-03T05:51:32` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T05:51:32` Corrida terminada. Total usado hoy: 140.
+- `2026-12-03T05:59:56` Arrancando corrida. Quedan hoy ~160 peticiones objetivo.
+- `2026-12-03T06:00:58` ✅ Mejora aceptada en safety.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez ante casos de error al normalizar rutas mediante la inclusión de un chequeo explícito de `path.exists()` dentro de `_normalize_resolved`, lo cual permite manejar de forma segura rutas que contengan caracteres inválidos o puntos de reparseo rotos que actualmente causan errores de sistema al intentar resolver el path, evitando que el bucle de validación aborte inesperadamente con una excepción no capturada.
+- `2026-12-03T06:01:26` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: robustez ante casos límite).
+- `2026-12-03T06:01:59` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Se reforzó la robustez del módulo `settings.py` ante casos límite en la lectura de archivos, integrando una verificación de integridad de tamaño basada en el sistema de archivos (`os.stat`) previa a la apertura, para evitar lecturas de archivos corruptos, truncados o excesivamente grandes que podrían comprometer la memoria o el bucle de validación.
+- `2026-12-03T06:02:14` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
+- `2026-12-03T06:02:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T06:02:14` Corrida terminada. Total usado hoy: 144.

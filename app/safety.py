@@ -1008,6 +1008,9 @@ def _normalize_resolved(path_str: str) -> Path:
     if not path_str or _is_device_path(path_str) or _has_invalid_chars(path_str): return Path(path_str)
     try:
         p = Path(path_str)
+        if not p.exists() and not _is_system_directory_junction(str(p.parent)):
+            return p.absolute()
+            
         parent = p.parent
         if os.name == 'nt' and parent.exists() and _is_system_directory_junction(str(parent)):
              _validate_symlink_loop_and_traversal(p)

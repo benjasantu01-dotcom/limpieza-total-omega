@@ -6,32 +6,32 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **178** (35.3% de aceptación)
+- Mejoras aceptadas: **180** (35.7% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 211
+- Sin respuesta de la IA (error o límite): 209
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 0 | 0 | 0 | 0 | 14 |
+| 2026-12-01 | 0 | 0 | 0 | 0 | 10 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 63 | 4 | 29 | 3 | 41 |
+| 2026-12-03 | 65 | 4 | 29 | 3 | 43 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **42**
 - manejo de errores y validación de entradas: **41**
-- robustez ante casos límite: **39**
+- robustez ante casos límite: **41**
 - rendimiento: **30**
 - seguridad defensiva: **26**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **17**
-- `settings.py`: **17**
+- `safety.py`: **18**
+- `settings.py`: **18**
 - `quarantine.py`: **17**
 - `memory.py`: **16**
 - `diskreport.py`: **16**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T06:01:59` **settings.py** (robustez ante casos límite): Se reforzó la robustez del módulo `settings.py` ante casos límite en la lectura de archivos, integrando una verificación de integridad de tamaño basada en el sistema de archivos (`os.stat`) previa a la apertura, para evitar lecturas de archivos corruptos, truncados o excesivamente grandes que podrían comprometer la memoria o el bucle de validación.
+- `2026-12-03T06:00:58` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos de error al normalizar rutas mediante la inclusión de un chequeo explícito de `path.exists()` dentro de `_normalize_resolved`, lo cual permite manejar de forma segura rutas que contengan caracteres inválidos o puntos de reparseo rotos que actualmente causan errores de sistema al intentar resolver el path, evitando que el bucle de validación aborte inesperadamente con una excepción no capturada.
 - `2026-12-03T05:51:29` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante errores de concurrencia y limpieza incompleta mediante la implementación de una validación de estado de archivo más resiliente dentro del bucle de `purge_all`, evitando que errores transitorios de I/O en un archivo bloqueen la purga completa del sandbox.
 - `2026-12-03T05:50:44` **organizer.py** (robustez ante casos límite): Se introdujo una validación de "espacio disponible en la unidad de origen" para descartar archivos que, por estar en uso, reporten un tamaño de 0 bytes o metadatos inconsistentes, evitando así operaciones de movimiento fallidas ante archivos corrompidos o bloqueos severos del sistema de archivos.
 - `2026-12-03T05:50:15` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` al inicio de la función (antes de realizar operaciones de API potencialmente sensibles) y asegurando que la conversión de `pid` maneje casos donde el proceso pueda haber terminado entre la obtención de la lista y la ejecución del comando.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T05:20:58` **scanner.py** (rendimiento): Optimizé el método `_is_inside_base_root` del `Scanner` para evitar llamadas redundantes a `os.path.abspath` (a través de `_get_canonical_path`) durante cada iteración del escaneo, utilizando una comparación de rutas normalizadas pre-calculadas para reducir significativamente la sobrecarga de I/O y procesamiento de strings en árboles de directorios grandes.
 - `2026-12-03T05:20:30` **safety.py** (rendimiento): Se ha optimizado el uso de memoria y rendimiento de `safety.py` sustituyendo la tupla de caché `_CACHE` (diccionario genérico que crecía indefinidamente) por un `LRUCache` manual de tamaño limitado, evitando así fugas de memoria en sesiones largas de escaneo.
 - `2026-12-03T05:11:39` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` eliminando la relectura innecesaria del archivo de disco al utilizar caché de inodo/mtime y optimizando la validación en lote para evitar llamadas recurrentes a `lstat` en operaciones de purga masiva.
-- `2026-12-03T05:10:39` **memory.py** (rendimiento): Se ha optimizado `_iter_process_memory` para reducir llamadas costosas a la API de Windows, moviendo la resolución del nombre del proceso (vía `GetModuleBaseNameW`) después de confirmar que el proceso es un candidato válido mediante los contadores de memoria.
-- `2026-12-03T05:00:14` **healthscore.py** (rendimiento): Se ha optimizado la generación de mensajes de recomendación eliminando la recreación innecesaria de objetos y delegando la evaluación de triggers a una estructura de datos pre-mapeada, reduciendo la carga de cómputo en el loop principal del pipeline.

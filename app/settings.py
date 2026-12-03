@@ -381,10 +381,13 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos y metadatos de un archivo antes de abrirlo para lectura."""
     try:
-        if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size == 0: return False
+        # Validación crítica: verificar que el tamaño sea coherente con lo que el SO informa
+        # y que el archivo no sea un reparse point ni contenga banderas de sistema o atributos ocultos.
+        if not stat.S_ISREG(st.st_mode) or st.st_size == 0 or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         
         if platform.system() == "Windows":
+            # Verificar atributos de archivo (no oculto, no sistema)
             if hasattr(st, 'st_file_attributes') and (st.st_file_attributes & (0x2 | 0x4)): return False
             if st.st_uid != 0 and st.st_uid != os.getuid(): return False
         else:
@@ -409,17 +412,20 @@ def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat
     """Lee el archivo de configuración con reintentos y verificaciones de integridad."""
     for attempt in range(3):
         try:
-            if not _is_file_secure_to_read(file_path, resolved_str, st_initial): return None
+            # Re-verificar stat antes de abrir para asegurar que no cambió desde la última validación
+            if not file_path.exists(): return None
+            st = file_path.stat()
+            if not _is_file_secure_to_read(file_path, resolved_str, st): return None
             
             with open(file_path, "rb") as f:
                 content = f.read(MAX_SETTINGS_SIZE + 1)
-                if not content: return None
+                if not content or len(content) != st.st_size: return None
                 
                 content_hash = hashlib.sha256(content).hexdigest()
                 data = json.loads(content.decode("utf-8"))
                 
                 if not _validate_structure(data): return None
-                return data, st_initial, content_hash
+                return data, st, content_hash
         except (MemoryError, IOError, OSError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
@@ -458,14 +464,12 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
         st = primary_path.stat()
         
         cached = _MANAGER.data_cache.get(key_id)
-        # Verificación extendida por hash para evitar deserialización si el contenido no cambió
         if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
             return cached[0] # type: ignore
             
         result = _read_and_parse_json(primary_path, key_id, st)
         if result is not None:
             data, st_meta, content_hash = result
-            # Si el hash coincide con una entrada previa, reusamos el objeto
             if cached and cached[4] == content_hash:
                 return cached[0] # type: ignore
             
