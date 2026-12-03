@@ -515,7 +515,7 @@ def _ensure_path_ownership(path: Path) -> None:
         except OSError: raise UnsafePathError("No se pudo verificar propiedad.")
 
 def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
-    """Obtiene y prepara el directorio de cuarentena."""
+    """Obtiene y prepara el directorio de cuarentena, validando que no sea punto de reparse."""
     if not isinstance(base, (str, Path)) or not str(base).strip():
         raise ValueError("Directorio base vacío o tipo inválido.")
     
@@ -531,6 +531,7 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     if is_protected_path(path): raise UnsafePathError("Reside en ruta protegida.")
     
     if path.exists():
+        _check_for_reparse_points(path)
         if not path.is_dir():
             raise UnsafePathError("Bloqueado por archivo existente.")
         if not is_safe_to_modify(path): raise UnsafePathError("Inseguro.")

@@ -46,6 +46,8 @@ FILE_SHARE_DELETE: Final[int] = 0x00000004
 LOCKFILE_EXCLUSIVE_LOCK: Final[int] = 0x00000002
 GetFileExInfoStandard: Final[int] = 0
 GLOBALROOT_SHADOW_PREFIX: Final[str] = "\\GLOBALROOT\\DEVICE\\HARDDISKVOLUMESHADOWCOPY"
+IO_REPARSE_TAG_MOUNT_POINT: Final[int] = 0xA0000003
+IO_REPARSE_TAG_SYMLINK: Final[int] = 0xA000000C
 
 PathLike: TypeAlias = Union[str, os.PathLike]
 ViolationPredicate: TypeAlias = Callable[[Path, os.stat_result, "SecurityDescriptor"], bool]
@@ -723,10 +725,17 @@ def _has_alternate_data_stream(path_name: str) -> bool:
     return isinstance(path_name, str) and ":" in path_name and len(path_name.split(":")) > 2
 
 def _is_system_directory_junction(path_str: str) -> bool:
-    """Verifica si una carpeta es un punto de reparseo (Junction)."""
+    """Verifica si una carpeta es un punto de reparseo (Junction/Symlink)."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
-    attrs = _get_file_attrs(path_str)
-    return attrs != INVALID_FILE_ATTRIBUTES and bool(attrs & Win32Attr.REPARSE_POINT)
+    
+    kernel32 = ctypes.windll.kernel32
+    attrs = kernel32.GetFileAttributesW(_to_long_path(path_str))
+    if attrs == INVALID_FILE_ATTRIBUTES:
+        return False
+    
+    if attrs & Win32Attr.REPARSE_POINT:
+        return True
+    return False
 
 def _is_file_in_use_by_system(path_str: str) -> bool:
     """Verifica si el archivo está bloqueado por el sistema o procesos concurrentes."""
@@ -1030,7 +1039,7 @@ def normalize(path: PathLike) -> Path:
     
     if os.name == 'nt' and _is_path_too_long(path_str):
         if not path_str.startswith(LONG_PATH_PREFIX):
-             raise UnsafePathError("Ruta demasiado larga.", SafetyValidationErrorCode.PATH_TOO_LONG, SafetyValidationCategory.STRUCTURE)
+             raise UnsafePathError("Ruta demasiado larga.", SafetyValidationErrorCode.PATH_TOO_LONG, SafetyValidationErrorCode.STRUCTURE)
 
     if _is_path_empty_or_whitespace(path_str): raise UnsafePathError("Entrada de ruta vacía.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
     if unicodedata.normalize('NFKC', path_str) != path_str:
