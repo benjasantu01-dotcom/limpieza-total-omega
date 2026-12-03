@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **178** (35.3% de aceptación)
+- Mejoras aceptadas: **181** (35.9% de aceptación)
 - Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 84
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 208
+- Sin respuesta de la IA (error o límite): 204
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 41 | 3 | 15 | 4 | 47 |
+| 2026-12-01 | 41 | 3 | 15 | 4 | 43 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 22 | 2 | 13 | 2 | 5 |
+| 2026-12-03 | 25 | 2 | 14 | 2 | 5 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **42**
 - robustez ante casos límite: **40**
-- seguridad defensiva: **27**
+- seguridad defensiva: **30**
 - rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
 - `settings.py`: **18**
+- `healthscore.py`: **17**
 - `safety.py`: **17**
 - `diskreport.py`: **16**
-- `healthscore.py`: **16**
 - `assistant.py`: **15**
+- `memory.py`: **15**
 - `quarantine.py`: **15**
 - `startup.py`: **15**
-- `memory.py`: **14**
 - `duplicates.py`: **14**
-- `organizer.py`: **12**
+- `organizer.py`: **13**
 - `scanner.py`: **11**
 - `branding.py`: **11**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T01:57:28` **organizer.py** (seguridad defensiva): Mejoré la seguridad defensiva en `delete_reviewed` para evitar que un atacante o una condición de carrera conviertan el directorio de revisión en un punto de reanálisis (Junction), asegurando que solo se borren archivos dentro del directorio de revisión explícito y no a través de punteros simbólicos hacia rutas protegidas.
+- `2026-12-03T01:57:13` **memory.py** (seguridad defensiva): Mejoré la seguridad en `trim_working_set` al asegurar que el proceso objetivo mantenga su integridad entre la obtención del handle y la ejecución de `EmptyWorkingSet`, evitando condiciones de carrera donde un PID malicioso podría haber sido reasignado a otro binario.
+- `2026-12-03T01:55:30` **healthscore.py** (seguridad defensiva): Se reforzó la integridad del `SystemMetrics` mediante la implementación de un mecanismo de "frozen state" durante la validación, impidiendo modificaciones accidentales post-instanciación y asegurando que `_is_valid` sea inmutable tras la construcción del objeto, protegiendo así el pipeline de cálculo contra estados inconsistentes.
 - `2026-12-03T01:46:52` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_path_check` agregando una validación explícita para evitar el procesamiento de enlaces simbólicos (`is_symlink()`) y se aseguró que el uso de `resolve()` no exponga rutas fuera de los límites esperados, protegiendo contra posibles ataques de "link following" o escalada de privilegios dentro del sistema de archivos.
 - `2026-12-03T01:46:16` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `walk_files` al añadir una verificación explícita mediante `is_safe_to_modify` para cada archivo antes de procesar su tamaño, garantizando que el escáner no intente acceder a rutas bloqueadas o inseguras detectadas en tiempo de ejecución.
 - `2026-12-03T01:45:49` **browser.py** (seguridad defensiva): Se ha implementado un chequeo adicional en el escaneo de directorios para evitar la resolución y el seguimiento de enlaces simbólicos o puntos de reparseo que apunten fuera de la jerarquía permitida, fortaleciendo el aislamiento del sandbox.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T01:05:58` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen durante el escaneo (race conditions) envolviendo la obtención de metadatos en un bloque de control de excepciones más estricto, evitando que una caída en una lectura individual interrumpa el análisis global de un directorio.
 - `2026-12-03T01:05:17` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de entrada y problemas de acceso a disco mediante la normalización de la ruta de destino y la validación explícita de componentes de la misma, asegurando que cualquier fallo en la jerarquía de archivos se maneje sin excepciones no controladas.
 - `2026-12-03T01:04:45` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `SystemContext._apply_updates` implementando un mecanismo de reversión atómica más estricto que asegura la consistencia del estado ante fallos en la actualización de métricas, protegiendo al sistema de quedar en un estado parcial o corrupto.
-- `2026-12-03T00:54:51` **safety.py** (rendimiento): Se optimizó el rendimiento del pipeline de validación en `safety.py` mediante la implementación de `functools.lru_cache` en funciones críticas de acceso frecuente (`_get_file_id`, `_is_volume_readonly`) y la introducción de un `set` local para `_get_system_root_paths` que evita recalculaciones innecesarias durante la validación recursiva de rutas.
-- `2026-12-03T00:45:18` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` implementando una cache de invalidación basada en el `mtime` del archivo manifiesto, evitando parseos JSON y accesos a disco repetitivos innecesarios.
-- `2026-12-03T00:44:04` **memory.py** (rendimiento): Optimizé la enumeración de procesos en `_iter_process_memory` reduciendo el número de llamadas a la API mediante la consulta de la estructura `PROCESS_MEMORY_COUNTERS` solo una vez por handle y evitando recrear nombres de buffers innecesariamente dentro del bucle.

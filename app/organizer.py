@@ -391,13 +391,16 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
     """Elimina físicamente archivos confirmados por el usuario desde la carpeta de revisión."""
     try:
         dest = Path(review_dir).expanduser().resolve(strict=False)
-        if not dest.exists() or not dest.is_dir(): return 0
+        if not dest.exists() or not dest.is_dir() or _is_junction(dest): return 0
         if not is_safe_to_modify(dest) or is_protected_path(dest): return 0
         
         count = 0
         for item in dest.iterdir():
             try:
-                if not item.is_file(): continue
+                # Verificación crítica: el archivo debe ser regular y estar dentro de la base de revisión
+                if not item.is_file() or _is_junction(item): continue
+                if not item.resolve().parent == dest: continue
+                
                 if not is_valid_junk_extension(item.name) or is_protected_path(item) or not is_safe_to_modify(item): 
                     continue
                 

@@ -303,25 +303,31 @@ class SystemMetrics:
     startup_count: int = 0
     quarantined_count: int = 0
     _is_valid: bool = True
+    _frozen: bool = False
 
     def __post_init__(self) -> None: 
         for f in _ALL_METRICS:
             val = getattr(self, f, 0.0)
             self._set_validated_field(f, val)
         self.validate()
+        object.__setattr__(self, "_frozen", True)
 
     def _set_validated_field(self, name: str, value: Any) -> None:
         """Aplica límites físicos al asignar un campo."""
+        if getattr(self, "_frozen", False):
+            return
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
         clean_val = _validate_numeric(value, 0.0, *limits)
         object.__setattr__(self, name, clean_val)
 
     def __setattr__(self, name: str, value: Any) -> None:
         """Interceptor estricto para proteger la integridad del objeto."""
+        if getattr(self, "_frozen", False):
+            raise AttributeError("Instancia inmutable: no se pueden modificar métricas post-inicialización.")
         if name in _ALL_METRICS:
             self._set_validated_field(name, value)
             self.validate()
-        elif name == "_is_valid":
+        elif name in ("_is_valid", "_frozen"):
             object.__setattr__(self, name, value)
         else:
             raise AttributeError(f"Campo protegido o inexistente: {name}")
