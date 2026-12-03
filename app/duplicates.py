@@ -123,7 +123,6 @@ class DuplicateGroup:
 def _safe_path_check(path: Path) -> bool:
     """
     Valida la integridad de la ruta aplicando restricciones de seguridad y de sistema.
-    Retorna True solo si la ruta es un archivo estándar y seguro para lectura.
     """
     if not isinstance(path, Path): return False
     try:
@@ -132,7 +131,6 @@ def _safe_path_check(path: Path) -> bool:
         is_too_long: bool = len(str(path)) >= MAX_PATH_LENGTH
         has_null: bool = "\0" in str(path)
         
-        # Validación defensiva: prevenir seguimiento de symlinks fuera de alcance esperado
         if is_too_long or has_null or not path.is_absolute() or path.is_symlink():
             return False
 
@@ -145,10 +143,7 @@ def _is_valid_candidate(path: Path) -> bool:
     return isinstance(path, Path) and not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
-    """
-    Calcula el SHA256 completo mediante streaming. 
-    Retorna None si el archivo es inaccesible, está bloqueado o es inseguro.
-    """
+    """Calcula el SHA256 completo mediante streaming."""
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -164,10 +159,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
         return None
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
-    """
-    Calcula un hash de los primeros 64KB.
-    Utilizado como filtro rápido para descartar no-duplicados (O(M)).
-    """
+    """Calcula un hash de los primeros 64KB para filtrado rápido."""
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -182,9 +174,9 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
         return None
 
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
-    """Agrupa rutas por tamaño exacto (Paso 1: Filtro rápido O(N))."""
+    """Agrupa rutas por tamaño exacto (Paso 1)."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
-    if paths is None: return dict(groups_by_size)
+    if paths is None: return {}
     for raw_path in paths:
         if raw_path is None: continue
         try:
@@ -198,7 +190,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """BFS que recolecta archivos candidatos evitando ciclos mediante InodeMap."""
+    """BFS que recolecta archivos candidatos evitando ciclos y archivos protegidos."""
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     queue: deque[Tuple[Path, int]] = deque()
@@ -208,38 +200,29 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
         if d is None: continue
         try:
             p = Path(d).resolve()
-            if p.is_dir() and not is_protected_path(p) and _safe_path_check(p):
+            if p.is_dir() and _safe_path_check(p):
                 queue.append((p, 0))
         except (TypeError, ValueError, OSError):
             continue
     
     while queue:
         current_dir, depth = queue.popleft()
-        if depth > MAX_RECURSION_DEPTH: continue
+        if depth >= MAX_RECURSION_DEPTH: continue
             
-        try:
+        with suppress(OSError, PermissionError):
             with os.scandir(current_dir) as it:
                 for entry in it:
-                    if entry.is_dir(follow_symlinks=False):
-                        p = Path(entry.path)
-                        if _safe_path_check(p):
-                            queue.append((p, depth + 1))
-                    elif entry.is_file(follow_symlinks=False):
-                        try:
-                            # Validación previa antes de stat para evitar errores de acceso
-                            p = Path(entry.path)
-                            if _is_valid_candidate(p):
-                                st = p.stat()
-                                if st.st_size >= min_size:
-                                    inode = _get_file_inode(st, p)
-                                    if inode not in visited_files:
-                                        visited_files.add(inode)
-                                        size_map[st.st_size].append(p)
-                        except (OSError, PermissionError):
-                            continue
-        except (OSError, PermissionError):
-            continue
-    return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
+                    p = Path(entry.path)
+                    if entry.is_dir(follow_symlinks=False) and _safe_path_check(p):
+                        queue.append((p, depth + 1))
+                    elif entry.is_file(follow_symlinks=False) and _is_valid_candidate(p):
+                        st = p.stat()
+                        if st.st_size >= min_size:
+                            inode = _get_file_inode(st, p)
+                            if inode not in visited_files:
+                                visited_files.add(inode)
+                                size_map[st.st_size].append(p)
+    return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
     """Aplica una función de hash a las rutas y retorna solo las colisiones encontradas."""
@@ -250,18 +233,14 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """
-    Refina grupos de archivos grandes mediante cascada:
-    1. Agrupa por hash parcial (64KB).
-    2. Aplica hash completo (SHA256) solo a las colisiones del paso 1.
-    """
+    """Refina grupos mediante cascada: hash parcial -> hash completo."""
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Elige estrategia según tamaño: directo para pequeños, cascada para grandes."""
+    """Elige estrategia según tamaño."""
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
@@ -281,21 +260,17 @@ def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> Li
 
 def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
     """Calcula el total de bytes que podrían ser recuperados."""
-    if not groups: return 0
-    return sum(g.wasted_bytes for g in groups)
+    return sum(g.wasted_bytes for g in groups) if groups else 0
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
-    """Propone el archivo más antiguo como 'keeper' según fecha de modificación (st_mtime)."""
+    """Propone el archivo más antiguo como 'keeper' según fecha de modificación."""
     if not isinstance(group, DuplicateGroup) or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
         if not isinstance(p, Path): continue
-        try:
-            # Validar antes de procesar para evitar excepciones inesperadas
+        with suppress(OSError, PermissionError):
             if _safe_path_check(p):
                 candidates.append((p.stat().st_mtime, p))
-        except (OSError, PermissionError):
-            continue
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:

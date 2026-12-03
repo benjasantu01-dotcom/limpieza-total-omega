@@ -378,7 +378,10 @@ class HealthResult:
 def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(score)
 
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
-    """Coordina el Pipeline: normaliza métricas y evalúa reglas de salud."""
+    """
+    Coordina el Pipeline central: normaliza métricas de sistema y evalúa reglas de salud.
+    Recorre las definiciones del pipeline, normaliza valores y aplica reglas de advertencia.
+    """
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
@@ -420,13 +423,13 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
 
 @lru_cache(maxsize=128)
 def _render_bar(points: int, max_val: int) -> str:
-    """Crea una representación visual de la puntuación para la UI."""
+    """Crea una representación visual de la puntuación (ASCII bar) para la UI."""
     if max_val <= 0 or not _is_finite_numeric(points): return ""
     progress = max(0, min(points, max_val))
     return "#" * progress + "." * (max_val - progress)
 
 def summarize(result: Union[HealthResult, None]) -> List[str]:
-    """Formatea el resultado de HealthResult para visualización en la UI."""
+    """Formatea el resultado de HealthResult como lista de strings para visualización en la UI."""
     if not isinstance(result, HealthResult):
         return ["Error: Informe no disponible."]
     

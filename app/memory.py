@@ -78,7 +78,15 @@ def _handle_api_errors(default: T) -> Callable[[Callable[..., T]], Callable[...,
     return decorator
 
 def bytes_to_mb(bytes_val: Union[int, float]) -> MegabytesValue:
-    """Convierte bytes a Megabytes. Retorna 0.0 si el valor es inválido o negativo."""
+    """
+    Convierte un valor de bytes a Megabytes (float).
+    
+    Args:
+        bytes_val: Valor en bytes (int/float).
+        
+    Returns:
+        Valor convertido en MB redondeado a un decimal. Retorna 0.0 si es inválido.
+    """
     if not isinstance(bytes_val, (int, float)) or not math.isfinite(bytes_val) or bytes_val < 0:
         return 0.0
     return round(float(bytes_val) / MB_DIVISOR, 1)
@@ -440,7 +448,15 @@ def diagnose(snapshot: MemorySnapshot, processes: Optional[List[ProcessMemory]] 
     return report
 
 def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
-    """Intenta vaciar el Working Set de un proceso mediante API nativa."""
+    """
+    Intenta vaciar el Working Set de un proceso mediante API nativa.
+    
+    Args:
+        pid: ID del proceso a limpiar.
+        
+    Returns:
+        Tupla (bool, str) indicando éxito y mensaje explicativo.
+    """
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
     
@@ -460,7 +476,6 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         return False, "Acceso denegado, proceso no encontrado o ruta restringida."
     
     try:
-        # Validación de puntero de handle antes de proceder con consultas adicionales
         if not handle.value:
             return False, "Handle de proceso inválido."
 
@@ -469,11 +484,9 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
         
         if res > 0:
-            # Validación de seguridad explícita vía safety.py antes de cualquier operación
             if not _is_path_safe(str(path_buf.value)):
                 return False, "Operación denegada por política de seguridad de rutas."
             
-            # Verificación redundante por concurrencia
             exit_code = wintypes.DWORD(0)
             if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0 or exit_code.value != STILL_ACTIVE_EXIT_CODE:
                 return False, "El proceso ya no está activo o su identidad ha cambiado."
