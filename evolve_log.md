@@ -1523,3 +1523,10 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-12-03T09:15:56` ➖ Sin cambios en assistant.py (enfoque: rendimiento). Motivo: Se optimizó el acceso a `_CRITERIOS_SALUD` reemplazando la evaluación recursiva en `_compute_active_problems` por un diccionario pre-calculado `_CRITERIOS_MAP_IMMUTABLE`, logrando que la detección de problemas sea O(1) por cada clave de métrica en lugar de una búsqueda lineal sobre toda la lista de criterios.
 - `2026-12-03T09:15:56` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T09:15:56` Corrida terminada. Total usado hoy: 220.
+- `2026-12-03T09:24:03` Arrancando corrida. Quedan hoy ~80 peticiones objetivo.
+- `2026-12-03T09:24:40` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
+- `2026-12-03T09:25:07` ✅ Mejora aceptada en browser.py (enfoque: rendimiento). Optimicé el rendimiento de `detect_profiles` eliminando la recreación de objetos `DirectoryScanner` y la reinicialización de contextos dentro del loop interno, reutilizando una única instancia de `DirectoryScanner` y reiniciando solo los conjuntos de rastreo (sets) para evitar reasignaciones de memoria.
+- `2026-12-03T09:25:33` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimizé la función `_get_extension` eliminando el uso de `rfind` y `lower` innecesarios en cada iteración al convertirla en una búsqueda directa y cacheada, reduciendo la carga de CPU durante recorridos masivos.
+- `2026-12-03T09:25:44` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Optimizé `_collect_candidates` sustituyendo `queue` y `deque` por una estructura basada en `os.walk`, reduciendo significativamente el consumo de memoria y la sobrecarga de gestión de colas al iterar directorios de gran profundidad.
+- `2026-12-03T09:25:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T09:25:44` Corrida terminada. Total usado hoy: 224.

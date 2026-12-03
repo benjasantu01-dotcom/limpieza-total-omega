@@ -56,6 +56,7 @@ Inode: TypeAlias = tuple[int, int]
 # Tupla para el heap de archivos: (tamaño en bytes, ruta absoluta)
 FileRecord: TypeAlias = tuple[int, Path]
 
+_EXT_CACHE: Dict[str, str] = {}
 
 def _bytes_to_mb(size_bytes: int | float | None) -> float:
     """Convierte bytes a Megabytes con redondeo de 2 decimales."""
@@ -91,10 +92,11 @@ def _is_reparse_point(entry: os.DirEntry) -> bool:
 
 
 def _get_extension(name: str) -> str:
-    """Retorna la extensión del archivo en minúsculas, normalizando casos sin extensión."""
-    if not isinstance(name, str): return "(sin extensión)"
-    idx = name.rfind('.')
-    return name[idx:].lower() if idx != -1 else "(sin extensión)"
+    """Retorna la extensión del archivo normalizada y cacheada."""
+    if name not in _EXT_CACHE:
+        idx = name.rfind('.')
+        _EXT_CACHE[name] = name[idx:].lower() if idx != -1 else "(sin extensión)"
+    return _EXT_CACHE[name]
 
 
 class ExtStats:

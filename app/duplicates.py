@@ -20,7 +20,7 @@ import hashlib
 import os
 import ctypes
 import logging
-from collections import defaultdict, deque
+from collections import defaultdict
 from collections.abc import Sequence, Iterable, Callable
 from contextlib import suppress
 from dataclasses import dataclass
@@ -190,38 +190,38 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """BFS que recolecta archivos candidatos evitando ciclos y archivos protegidos."""
+    """Recolecta archivos candidatos usando os.walk eficiente para evitar sobrecarga de memoria."""
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
-    queue: deque[Tuple[Path, int]] = deque()
     
     if directories is None: return {}
     for d in directories:
         if d is None: continue
-        try:
-            p = Path(d).resolve()
-            if p.is_dir() and _safe_path_check(p):
-                queue.append((p, 0))
-        except (TypeError, ValueError, OSError):
-            continue
-    
-    while queue:
-        current_dir, depth = queue.popleft()
-        if depth >= MAX_RECURSION_DEPTH: continue
+        root_path = Path(d).resolve()
+        for root, dirs, files in os.walk(root_path):
+            current_root = Path(root)
+            if not _safe_path_check(current_root):
+                dirs.clear()
+                continue
             
-        with suppress(OSError, PermissionError):
-            with os.scandir(current_dir) as it:
-                for entry in it:
-                    p = Path(entry.path)
-                    if entry.is_dir(follow_symlinks=False) and _safe_path_check(p):
-                        queue.append((p, depth + 1))
-                    elif entry.is_file(follow_symlinks=False) and _is_valid_candidate(p):
+            # Limitar profundidad de forma manual si es necesario
+            depth = len(current_root.relative_to(root_path).parts)
+            if depth >= MAX_RECURSION_DEPTH:
+                dirs.clear()
+                continue
+
+            for name in files:
+                p = current_root / name
+                if _is_valid_candidate(p):
+                    try:
                         st = p.stat()
                         if st.st_size >= min_size:
                             inode = _get_file_inode(st, p)
                             if inode not in visited_files:
                                 visited_files.add(inode)
                                 size_map[st.st_size].append(p)
+                    except (OSError, PermissionError):
+                        continue
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
