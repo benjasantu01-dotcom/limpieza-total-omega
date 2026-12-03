@@ -801,3 +801,10 @@ FAILED evolve/tests/test_modules.py::test_walk_files_skips_system_folders - Valu
 - `2026-12-03T01:05:58` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen durante el escaneo (race conditions) envolviendo la obtención de metadatos en un bloque de control de excepciones más estricto, evitando que una caída en una lectura individual interrumpa el análisis global de un directorio.
 - `2026-12-03T01:05:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T01:05:58` Corrida terminada. Total usado hoy: 28.
+- `2026-12-03T01:14:08` Arrancando corrida. Quedan hoy ~272 peticiones objetivo.
+- `2026-12-03T01:14:37` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se introdujo una verificación de accesibilidad robusta mediante el manejo de `OSError` al realizar `stat()` en `_collect_candidates` para evitar que archivos bloqueados o con permisos denegados interrumpan el recorrido del árbol de directorios, mejorando la resiliencia ante casos límite.
+- `2026-12-03T01:15:08` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `healthscore.py` ante valores extremos o métricas faltantes en `SystemMetrics` mediante la implementación de un mecanismo de "default seguro" en el acceso a datos y una validación de tipo más estricta en el `compute_score`, garantizando que el pipeline de procesamiento no falle ante objetos `SystemMetrics` mal formados.
+- `2026-12-03T01:16:21` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: ensure_safety_in_task, wrapper
+- `2026-12-03T01:16:36` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
+- `2026-12-03T01:16:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T01:16:36` Corrida terminada. Total usado hoy: 32.

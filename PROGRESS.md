@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **170** (33.7% de aceptación)
+- Mejoras aceptadas: **171** (33.9% de aceptación)
 - Rechazadas por tests: 14
 - Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 219
+- Sin respuesta de la IA (error o límite): 218
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 42 | 3 | 16 | 4 | 61 |
+| 2026-12-01 | 41 | 3 | 15 | 4 | 59 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 13 | 2 | 10 | 1 | 2 |
+| 2026-12-03 | 15 | 2 | 11 | 1 | 3 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **42**
-- robustez ante casos límite: **35**
+- robustez ante casos límite: **37**
 - rendimiento: **25**
-- seguridad defensiva: **24**
+- seguridad defensiva: **23**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **17**
 - `settings.py`: **17**
+- `healthscore.py`: **16**
+- `safety.py`: **16**
 - `diskreport.py`: **15**
-- `healthscore.py`: **15**
 - `quarantine.py`: **15**
 - `assistant.py`: **14**
 - `memory.py`: **14**
 - `startup.py`: **14**
+- `duplicates.py`: **13**
 - `organizer.py`: **12**
-- `duplicates.py`: **12**
 - `scanner.py`: **11**
 - `branding.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T01:15:08` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `healthscore.py` ante valores extremos o métricas faltantes en `SystemMetrics` mediante la implementación de un mecanismo de "default seguro" en el acceso a datos y una validación de tipo más estricta en el `compute_score`, garantizando que el pipeline de procesamiento no falle ante objetos `SystemMetrics` mal formados.
+- `2026-12-03T01:14:37` **duplicates.py** (robustez ante casos límite): Se introdujo una verificación de accesibilidad robusta mediante el manejo de `OSError` al realizar `stat()` en `_collect_candidates` para evitar que archivos bloqueados o con permisos denegados interrumpan el recorrido del árbol de directorios, mejorando la resiliencia ante casos límite.
 - `2026-12-03T01:05:58` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen durante el escaneo (race conditions) envolviendo la obtención de metadatos en un bloque de control de excepciones más estricto, evitando que una caída en una lectura individual interrumpa el análisis global de un directorio.
 - `2026-12-03T01:05:17` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de entrada y problemas de acceso a disco mediante la normalización de la ruta de destino y la validación explícita de componentes de la misma, asegurando que cualquier fallo en la jerarquía de archivos se maneje sin excepciones no controladas.
 - `2026-12-03T01:04:45` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `SystemContext._apply_updates` implementando un mecanismo de reversión atómica más estricto que asegura la consistencia del estado ante fallos en la actualización de métricas, protegiendo al sistema de quedar en un estado parcial o corrupto.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T00:04:58` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings (siguiendo PEP 257) y la adición de Type Hints explícitas en funciones que carecían de ellas, clarificando las responsabilidades de los componentes del módulo de cuarentena sin alterar la lógica de seguridad.
 - `2026-12-03T00:04:29` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación de las funciones críticas de validación de seguridad (`_is_safe_for_disk_op`, `_is_file_locked`, `_is_recursive_violation`) mediante la adición de docstrings técnicos que explican el "porqué" de las restricciones, facilitando la auditoría y mantenimiento del código bajo un enfoque de alta exigencia técnica.
 - `2026-12-03T00:04:01` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos específicos para la API Win32 y organizando las clases de datos mediante `Final` y anotaciones de tipo claras, asegurando que cada componente sea autodocumentado sin cambiar la funcionalidad.
-- `2026-12-02T14:34:07` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de la carga inicial al reemplazar el uso de `dict(DEFAULTS)` por `DEFAULTS.copy()` para evitar mutaciones accidentales del diccionario base, y añadí una validación explícita para asegurar que la estructura del JSON cargado contenga todas las claves necesarias antes de procesarlo, evitando errores de `KeyError` en aplicaciones downstream.
-- `2026-12-02T14:33:25` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas agregando validaciones de entrada para detectar rutas inexistentes o inaccesibles, evitando así el procesamiento de objetos `path` malformados o que ya no existen, lo cual previene excepciones innecesarias durante el escaneo.

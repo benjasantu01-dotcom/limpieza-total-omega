@@ -225,7 +225,10 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                         if entry.is_dir(follow_symlinks=False):
                             queue.append((p, depth + 1))
                         elif entry.is_file(follow_symlinks=False) and not is_system_or_hidden(p):
-                            st = entry.stat()
+                            try:
+                                st = entry.stat()
+                            except OSError:
+                                continue
                             if st.st_size >= min_size:
                                 inode = _get_file_inode(st, p)
                                 if inode not in visited_files:
