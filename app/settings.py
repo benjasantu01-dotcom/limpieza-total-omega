@@ -143,6 +143,7 @@ DEFAULTS: Final[AppSettings] = {
 }
 
 _DEFAULT_TYPES: Final[dict[str, type]] = {k: type(v) for k, v in DEFAULTS.items()}
+_DEFAULT_KEYS: Final[frozenset[str]] = frozenset(_DEFAULT_TYPES.keys())
 
 _NUMERIC_LIMITS: Final[MappingProxyType[ConfigKey, _NumericRange]] = MappingProxyType({
     ConfigKey.DUPLICADOS_TAMANO_MINIMO_KB: _NumericRange(0, 1024 * 1024),
@@ -403,7 +404,8 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 def _validate_structure(data: Any) -> bool:
     """Verifica que el JSON contenga todas las claves requeridas y tipos esperados."""
     if not isinstance(data, dict): return False
-    if not set(_DEFAULT_TYPES.keys()).issubset(set(data.keys())): return False
+    # Uso de _DEFAULT_KEYS cacheado
+    if not _DEFAULT_KEYS.issubset(set(data.keys())): return False
     for k, v in data.items():
         if k in _DEFAULT_TYPES:
             if v is not None and not isinstance(v, _DEFAULT_TYPES[k]): return False
@@ -460,7 +462,8 @@ def _get_resolved_path(custom_base: str | None) -> Path:
 
 def load(custom_base: PathLike | None = None) -> AppSettings:
     """Carga configuración con caché de memoria, verificando integridad vs disco."""
-    primary_path = _get_resolved_path(str(custom_base) if custom_base else None)
+    base_str = str(custom_base) if custom_base else None
+    primary_path = _get_resolved_path(base_str)
     key_id = str(primary_path)
     
     try:

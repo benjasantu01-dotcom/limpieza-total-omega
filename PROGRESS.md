@@ -6,36 +6,36 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **176** (34.9% de aceptación)
+- Mejoras aceptadas: **174** (34.5% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 82
-- Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 215
+- Rechazadas por guardia de seguridad: 81
+- Sin cambios (nada sustancial que mejorar): 20
+- Sin respuesta de la IA (error o límite): 217
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 79 | 7 | 41 | 10 | 135 |
-| 2026-12-03 | 97 | 5 | 41 | 9 | 80 |
+| 2026-12-02 | 76 | 7 | 40 | 10 | 135 |
+| 2026-12-03 | 98 | 5 | 41 | 10 | 82 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **39**
-- seguridad defensiva: **35**
-- rendimiento: **31**
+- seguridad defensiva: **32**
+- rendimiento: **32**
 - robustez ante casos límite: **30**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **19**
 - `safety.py`: **19**
-- `settings.py`: **18**
-- `healthscore.py`: **17**
+- `settings.py`: **19**
 - `diskreport.py`: **16**
-- `duplicates.py`: **15**
-- `memory.py`: **15**
+- `healthscore.py`: **16**
+- `duplicates.py`: **14**
+- `memory.py`: **14**
 - `startup.py`: **13**
 - `assistant.py`: **11**
 - `organizer.py`: **10**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T09:55:10` **settings.py** (rendimiento): Optimicé el rendimiento de `load()` al pre-calcular y reutilizar el `id` de la ruta resuelta (`key_id`) y cachear las claves permitidas en un `frozenset` global para evitar la regeneración de conjuntos en cada llamada a `_validate_structure`.
 - `2026-12-03T09:46:51` **safety.py** (rendimiento): Optimicé el rendimiento de `_is_kernel_managed` eliminando la recreación innecesaria de objetos `Path` y el uso intensivo de `lower()` dentro del bucle, reemplazándolos por una verificación de prefijos con strings normalizadas una sola vez, lo que reduce drásticamente las llamadas a `os.path` y `Path` durante escaneos masivos.
 - `2026-12-03T09:36:39` **organizer.py** (rendimiento): Optimizé el rendimiento de `_process_directory` reemplazando múltiples llamadas costosas a `os.path.splitext` y `entry.stat()` por una única llamada a `entry.stat()` y validación por `path.suffix`, evitando redundancias en el acceso al sistema de archivos durante el escaneo recursivo.
 - `2026-12-03T09:34:44` **healthscore.py** (rendimiento): Optimicé el rendimiento del Pipeline al evitar la regeneración y el cálculo repetitivo del desglose de puntuaciones y el total de puntos posibles, reemplazando la búsqueda dinámica por estructuras de acceso directo (pre-calculadas).
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T08:54:27` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings precisos en las funciones del pipeline y la corrección de una inconsistencia terminológica en la clase `SystemMetrics`, asegurando que el código sea autodocumentado y cumpla con los estándares de legibilidad esperados para una demo técnica.
 - `2026-12-03T08:53:54` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `duplicates.py` añadiendo type hints faltantes, estandarizando el manejo de errores mediante excepciones explícitas y refactorizando el flujo de `_collect_candidates` para mayor claridad, asegurando que las constantes y la lógica de validación sean evidentes.
 - `2026-12-03T08:45:09` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y la mantenibilidad del módulo documentando exhaustivamente `walk_files` y `_collect_summary_data`, además de añadir type hints detallados en el `heap` para clarificar la estructura de los datos que procesa el algoritmo de selección del Top N.
-- `2026-12-03T08:35:12` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` ante entradas de registro malformadas o tipos de datos inesperados capturados por PowerShell, integrando una validación estricta y específica dentro del bucle de procesamiento para evitar errores en tiempo de ejecución al manipular claves del registro.

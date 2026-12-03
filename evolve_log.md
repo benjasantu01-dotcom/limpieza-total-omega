@@ -402,3 +402,10 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-12-03T09:47:00` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._handle_directory, Scanner._has_invalid_name, Scanner._is_relevant_extension, Scanner._is_reparse_point, Scanner._should_process_file
 - `2026-12-03T09:47:00` Rotación — log: 1144 líneas archivadas; metrics: 4 registros archivados; 2 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T09:47:00` Corrida terminada. Total usado hoy: 232.
+- `2026-12-03T09:54:35` Arrancando corrida. Quedan hoy ~68 peticiones objetivo.
+- `2026-12-03T09:55:10` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimicé el rendimiento de `load()` al pre-calcular y reutilizar el `id` de la ruta resuelta (`key_id`) y cachear las claves permitidas en un `frozenset` global para evitar la regeneración de conjuntos en cada llamada a `_validate_structure`.
+- `2026-12-03T09:55:40` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: rendimiento).
+- `2026-12-03T09:56:19` ➖ Sin cambios en assistant.py (enfoque: robustez ante casos límite). Motivo: Se introdujo una validación robusta para el manejo de colecciones en `SystemContext.ingest` para prevenir desbordamientos o ciclos en el árbol de datos, asegurando que `_apply_updates` no trabaje con objetos inestables o demasiado complejos que podrían causar fallos en tiempo de ejecución.
+- `2026-12-03T09:56:34` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: robustez ante casos límite).
+- `2026-12-03T09:56:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T09:56:34` Corrida terminada. Total usado hoy: 236.
