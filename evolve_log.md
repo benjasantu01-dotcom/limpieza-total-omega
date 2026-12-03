@@ -1480,3 +1480,25 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-03T08:35:12` ✅ Mejora aceptada en startup.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `parse_registry_csv` ante entradas de registro malformadas o tipos de datos inesperados capturados por PowerShell, integrando una validación estricta y específica dentro del bucle de procesamiento para evitar errores en tiempo de ejecución al manipular claves del registro.
 - `2026-12-03T08:35:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T08:35:12` Corrida terminada. Total usado hoy: 204.
+- `2026-12-03T08:43:09` Arrancando corrida. Quedan hoy ~96 peticiones objetivo.
+- `2026-12-03T08:43:56` Tests FALLARON:
+```
+us_warnings=0, memory_available_percent=0...0, disk_free_percent=0.0, duplicate_mb=0.0, startup_count=0, quarantined_count=0, browser_cache_mb=0.0, analyzed=False).junk_mb
+FAILED evolve/tests/test_assistant.py::test_answers_are_never_empty - NameError: name '_evaluate_active_problems' is not defined
+FAILED evolve/tests/test_assistant.py::test_garbage_questions_still_get_an_answer - NameError: name '_evaluate_active_problems' is not defined
+FAILED evolve/tests/test_assistant.py::test_low_disk_is_reported_as_the_top_priority - NameError: name '_evaluate_active_problems' is not defined
+FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer - NameError: name '_evaluate_active_problems' is not defined
+FAILED evolve/tests/test_assistant.py::test_local_answer_always_says_it_did_not_send_anything - NameError: name '_evaluate_active_problems' is not defined
+FAILED evolve/tests/test_assistant.py::test_ask_stays_local_when_the_assistant_is_off - NameError: name '_evaluate_active_problems' is not defined
+FAILED evolve/tests/test_assistant.py::test_ask_uses_the_online_engine_when_authorized - NameError: name '_evaluate_active_problems' is not defined
+FAILED evolve/tests/test_assistant.py::test_online_failure_falls_back_to_local - NameError: name '_evaluate_active_problems' is not defined
+FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_says_no - NameError: name '_evaluate_active_problems' is not defined
+11 failed, 288 passed in 1.53s
+
+```
+- `2026-12-03T08:43:56` ❌ Mejora descartada en assistant.py (no pasó los tests), se revirtió. Intento: Mejora la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de la lógica de validación de entradas, extrayendo las comprobaciones de seguridad recursivas en una clase interna (`SecurityValidator`) que centraliza la complejidad de la inspección de tipos y ciclos, facilitando la comprensión del flujo de seguridad sin alterar el comportamiento.
+- `2026-12-03T08:44:28` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: legibilidad y documentación).
+- `2026-12-03T08:44:55` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-03T08:45:09` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y la mantenibilidad del módulo documentando exhaustivamente `walk_files` y `_collect_summary_data`, además de añadir type hints detallados en el `heap` para clarificar la estructura de los datos que procesa el algoritmo de selección del Top N.
+- `2026-12-03T08:45:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T08:45:09` Corrida terminada. Total usado hoy: 208.

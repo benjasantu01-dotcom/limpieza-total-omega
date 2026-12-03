@@ -7,34 +7,34 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **174** (34.5% de aceptación)
-- Rechazadas por tests: 11
+- Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 83
-- Sin cambios (nada sustancial que mejorar): 17
+- Sin cambios (nada sustancial que mejorar): 16
 - Sin respuesta de la IA (error o límite): 219
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 91 | 7 | 49 | 12 | 141 |
-| 2026-12-03 | 83 | 4 | 34 | 5 | 78 |
+| 2026-12-02 | 90 | 7 | 48 | 11 | 140 |
+| 2026-12-03 | 84 | 5 | 35 | 5 | 79 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **41**
 - manejo de errores y validación de entradas: **41**
 - seguridad defensiva: **35**
-- legibilidad y documentación: **31**
-- rendimiento: **26**
+- legibilidad y documentación: **32**
+- rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **19**
 - `settings.py`: **18**
 - `quarantine.py`: **18**
-- `memory.py`: **16**
+- `diskreport.py`: **16**
 - `healthscore.py`: **16**
-- `diskreport.py`: **15**
+- `memory.py`: **15**
 - `duplicates.py`: **14**
 - `startup.py`: **14**
 - `assistant.py`: **12**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T08:45:09` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y la mantenibilidad del módulo documentando exhaustivamente `walk_files` y `_collect_summary_data`, además de añadir type hints detallados en el `heap` para clarificar la estructura de los datos que procesa el algoritmo de selección del Top N.
 - `2026-12-03T08:35:12` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` ante entradas de registro malformadas o tipos de datos inesperados capturados por PowerShell, integrando una validación estricta y específica dentro del bucle de procesamiento para evitar errores en tiempo de ejecución al manipular claves del registro.
 - `2026-12-03T08:34:54` **settings.py** (manejo de errores y validación de entradas): Se reforzó la robustez del manejo de errores en `settings.py` implementando validación exhaustiva de los resultados devueltos por `_Validators`, asegurando que `_coerce_and_verify` y `validate` manejen explícitamente posibles errores en las funciones de validación mediante un patrón de chequeo defensivo contra valores `None` inesperados.
 - `2026-12-03T08:34:24` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas mediante una validación estricta de parámetros en `Scanner.process_entry` y la adición de un chequeo preventivo de `None` en `entry.path` dentro de `_handle_directory`, evitando excepciones ante objetos `DirEntry` que podrían haber sido invalidados por el sistema durante la iteración.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T06:33:04` **safety.py** (seguridad defensiva): Se ha implementado una mejora en la validación de integridad para detectar de forma temprana y robusta los puntos de reparseo (reparse points) mediante una verificación en el sistema de archivos que detecta el flag `IO_REPARSE_TAG_MOUNT_POINT` o `IO_REPARSE_TAG_SYMLINK` a través de la API `GetFileAttributesW` para prevenir la navegación hacia volúmenes o jerarquías no autorizadas.
 - `2026-12-03T06:31:54` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `quarantine_dir` al implementar una validación robusta que verifica si la ruta de la cuarentena es una unión (junction) o punto de reparse antes de realizar cualquier operación, previniendo así posibles escapes de sandbox mediante redirecciones del sistema de archivos.
 - `2026-12-03T06:23:47` **memory.py** (seguridad defensiva): Se reforzó la seguridad en `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` sobre la ruta del ejecutable real del proceso antes de invocar `EmptyWorkingSet`, asegurando que no se interactúe con procesos cuyas rutas pertenezcan a zonas sensibles del sistema, manteniendo la consistencia con las reglas de seguridad.
-- `2026-12-03T06:21:20` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad defensiva de `healthscore.py` restringiendo la exposición de los datos al encapsular las reglas en un método de validación centralizado dentro del pipeline, asegurando que cualquier inyección o dato sensible (como nombres de archivos o rutas) sea filtrado antes de llegar a la lógica de recomendación, protegiendo así la integridad de la salida hacia la UI.

@@ -306,8 +306,11 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """
-    Recorre recursivamente un directorio de forma segura usando un stack.
-    Evita ciclos detectando inodos visitados y respetando las restricciones de seguridad.
+    Recorre recursivamente un directorio utilizando un stack para evitar recursión profunda.
+    
+    Previene ciclos de enlaces simbólicos o puntos de montaje mediante la comparación
+    de identificadores únicos (inodos). Verifica continuamente la seguridad de cada
+    ruta antes de acceder, evitando la entrada a carpetas protegidas del sistema.
     """
     root_path = _validate_root(directory)
     if root_path is None: return
@@ -409,10 +412,14 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
     """
-    Realiza un escaneo completo utilizando un min-heap para mantener los 'limit' archivos más grandes.
-    Un min-heap permite gestionar el top N eficientemente (O(N log L) donde L es el límite).
+    Escanea el sistema de archivos y consolida métricas globales y top N.
+    
+    Utiliza un min-heap para mantener los 'limit' archivos más grandes encontrados.
+    El min-heap optimiza la memoria: en cada paso, si un archivo es mayor al
+    mínimo del heap (raíz), reemplaza la raíz para mantener siempre los N más grandes.
     """
     stats = GlobalStats()
+    # Heap de tuplas (tamaño, ruta) para filtrar eficientemente los archivos más pesados
     top_heap: List[FileRecord] = []
     
     for path, size in walk_files(directory, skip_protected):
