@@ -340,11 +340,12 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     visited_inodes.add(inode)
                                     stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
-                            if skip_protected and not is_safe_to_modify(Path(entry.path)):
+                            p_file = Path(entry.path)
+                            if skip_protected and (not is_safe_to_modify(p_file) or is_protected_path(p_file)):
                                 continue
                             st = entry.stat(follow_symlinks=False)
                             if isinstance(st.st_size, int) and st.st_size >= 0:
-                                yield Path(entry.path), st.st_size
+                                yield p_file, st.st_size
                     except (OSError, PermissionError, FileNotFoundError):
                         continue
         except (PermissionError, OSError, FileNotFoundError):

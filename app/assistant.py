@@ -946,6 +946,10 @@ def _call_gemini(question: str, context_text: str, api_key: str, model: str) -> 
     
     url = f"https://{_API_HOST_ROOT}/v1beta/models/{model}:generateContent?key={urllib.parse.quote(api_key)}"
     
+    # Blindaje contra manipulación de protocolo en la URL
+    if not url.startswith("https://"):
+        return None
+    
     req = urllib.request.Request(
         url, 
         data=payload, 

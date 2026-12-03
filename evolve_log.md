@@ -1220,3 +1220,12 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-03T06:02:14` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
 - `2026-12-03T06:02:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T06:02:14` Corrida terminada. Total usado hoy: 144.
+- `2026-12-03T06:10:08` Arrancando corrida. Quedan hoy ~156 peticiones objetivo.
+- `2026-12-03T06:10:49` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se reforzó la seguridad del motor remoto agregando un chequeo explícito en `_call_gemini` para impedir el uso de `URLLIB` si la URL generada contiene esquemas o protocolos distintos a `https`, protegiendo contra posibles manipulaciones de la configuración que intenten redirigir el tráfico a endpoints arbitrarios.
+- `2026-12-03T06:10:50` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-03T06:11:24` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-03T06:11:50` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: seguridad defensiva).
+- `2026-12-03T06:11:54` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-03T06:12:09` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se endureció la validación de seguridad en `walk_files` para asegurar que cada archivo individual, antes de ser procesado o añadido a cualquier métrica, pase por `is_safe_to_modify`, garantizando que el escáner sea incapaz de registrar información de archivos que el usuario explícitamente ha protegido mediante la configuración de seguridad.
+- `2026-12-03T06:12:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T06:12:09` Corrida terminada. Total usado hoy: 148.
