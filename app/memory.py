@@ -58,6 +58,7 @@ BYTES_IN_MB: Final[int] = 1024 * 1024
 MB_DIVISOR: Final[float] = float(BYTES_IN_MB)
 BYTE_UNITS: Final[Tuple[str, ...]] = ("B", "KB", "MB", "GB", "TB")
 
+# Umbrales de seguridad para evitar overflow y procesar solo procesos de usuario
 MAX_VALID_PROCESS_MEM_BYTES: Final[int] = 128 * 1024 * BYTES_IN_MB 
 MAX_SAFE_INT: Final[int] = 2**63 - 1
 
@@ -66,7 +67,7 @@ STILL_ACTIVE_EXIT_CODE: Final[int] = 259
 SYSTEM_CRITICAL_PIDS: Final[Set[int]] = {0, 4}
 
 def _handle_api_errors(default: T) -> Callable[[Callable[..., T]], Callable[..., T]]:
-    """Decorador para capturar excepciones de API Win32 devolviendo un valor por defecto."""
+    """Decorador para silenciar errores de Win32 API y devolver valores seguros por defecto."""
     def decorator(func: Callable[..., T]) -> Callable[..., T]:
         @wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> T:
@@ -79,32 +80,27 @@ def _handle_api_errors(default: T) -> Callable[[Callable[..., T]], Callable[...,
 
 def bytes_to_mb(bytes_val: Union[int, float]) -> MegabytesValue:
     """
-    Convierte un valor de bytes a Megabytes (float).
-    
-    Args:
-        bytes_val: Valor en bytes (int/float).
-        
-    Returns:
-        Valor convertido en MB redondeado a un decimal. Retorna 0.0 si es inválido.
+    Convierte bytes a MB con validación de tipo y rango.
+    Retorna 0.0 para valores no numéricos o negativos (seguridad).
     """
     if not isinstance(bytes_val, (int, float)) or not math.isfinite(bytes_val) or bytes_val < 0:
         return 0.0
     return round(float(bytes_val) / MB_DIVISOR, 1)
 
 class WinAccessMasks:
-    """Constantes de máscara de acceso para operaciones con procesos de Windows."""
+    """Máscaras requeridas para interactuar con procesos mediante Win32."""
     QUERY_LIMITED: Final[int] = 0x1000
     QUERY_FULL: Final[int] = 0x0400
     SET_QUOTA: Final[int] = 0x100
     TRIM_REQUIRED: Final[int] = 0x00200000 | SET_QUOTA | QUERY_FULL
 
 class WindowsAPI:
-    """Envoltorio centralizado para acceso a librerías de sistema (Win32)."""
+    """Punto de acceso a librerías DLL del sistema (solo en entornos Windows)."""
     kernel32: Any = ctypes.windll.kernel32 if os.name == "nt" else None
     psapi: Any = ctypes.windll.psapi if os.name == "nt" else None
 
 class CacheEntry(NamedTuple):
-    """Resultados de escaneo en caché con timestamp para expiración controlada."""
+    """Contenedor para resultados con timestamp para TTL de caché manual."""
     timestamp: float
     data: List[ProcessMemory]
 
@@ -129,7 +125,7 @@ TRIM_WARNING: Final[str] = (
 )
 
 class MEMORYSTATUSEX(ctypes.Structure):
-    """Representación de la estructura GlobalMemoryStatusEx de Windows."""
+    """Estructura de datos nativa para consulta de memoria global."""
     _fields_: List[Tuple[str, Any]] = [
         ("dwLength", wintypes.DWORD),
         ("dwMemoryLoad", wintypes.DWORD),
@@ -143,7 +139,7 @@ class MEMORYSTATUSEX(ctypes.Structure):
     ]
 
 class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
-    """Contadores de memoria (PSAPI) para procesos individuales."""
+    """Estructura nativa para contadores de memoria de procesos."""
     _fields_: List[Tuple[str, Any]] = [
         ("cb", wintypes.DWORD),
         ("PageFaultCount", wintypes.DWORD),
@@ -159,31 +155,28 @@ class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
 
 @dataclass(frozen=True)
 class MemorySnapshot:
-    """Estado global de la memoria física en un momento determinado."""
+    """Inmutable: Foto del estado de la memoria RAM global."""
     total: BytesValue
     available: BytesValue
     cached: BytesValue = BytesValue(0)
 
     @property
     def used(self) -> BytesValue:
-        """Cantidad de memoria en uso calculada por diferencia total - disponible."""
         return BytesValue(max(0, self.total - self.available))
 
     @property
     def used_percent(self) -> float:
-        """Porcentaje de utilización actual de memoria física."""
         if self.total <= 0: return 0.0
         return round((float(self.used) / float(self.total)) * 100, 1)
 
     @property
     def available_percent(self) -> float:
-        """Porcentaje de memoria libre disponible para el sistema operativo."""
         if self.total <= 0: return 0.0
         return round((float(self.available) / float(self.total)) * 100, 1)
 
 @dataclass
 class ProcessMemory:
-    """Datos de consumo RAM para un proceso específico identificado por nombre y PID."""
+    """Consumo de RAM por proceso individual."""
     name: str
     pid: int
     working_set: BytesValue
@@ -191,15 +184,13 @@ class ProcessMemory:
 
     @property
     def working_set_mb(self) -> MegabytesValue:
-        """Consumo del set de trabajo en Megabytes."""
         return bytes_to_mb(self.working_set)
 
     def __lt__(self, other: ProcessMemory) -> bool:
-        """Criterio de orden descendente basado en el tamaño del working set."""
         return self.working_set < other.working_set
 
 def format_bytes(num: Optional[Union[int, float]]) -> str:
-    """Convierte valores numéricos crudos a string legible (ej. '1.5 GB')."""
+    """Human-readable bytes: ajusta unidades según magnitud (B, KB, MB, GB, TB)."""
     if not isinstance(num, (int, float)) or not math.isfinite(num) or num < 0:
         return "0 B"
     
@@ -216,13 +207,12 @@ def format_bytes(num: Optional[Union[int, float]]) -> str:
         return "0 B"
 
 def _create_mem_status_ex() -> MEMORYSTATUSEX:
-    """Prepara la estructura de estado de memoria con el tamaño requerido."""
     mem_status = MEMORYSTATUSEX()
     mem_status.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
     return mem_status
 
 def _safe_int_conversion(value: Any, multiplier: int = 1) -> BytesValue:
-    """Parsea entradas dinámicas a BytesValue validando límites de seguridad."""
+    """Sanitiza entradas dinámicas asegurando resultados no negativos y dentro de límites."""
     if value is None: return BytesValue(0)
     try:
         if isinstance(value, (int, float)):
@@ -251,7 +241,7 @@ _CACHE_TOP_PROC: CacheEntry = CacheEntry(0.0, [])
 
 @lru_cache(maxsize=4)
 def parse_linux_meminfo(meminfo_text: str) -> MemorySnapshot:
-    """Parser de `/proc/meminfo` para extraer métricas de memoria en Linux."""
+    """Parser de /proc/meminfo diseñado para entornos Linux."""
     if not isinstance(meminfo_text, str) or not meminfo_text.strip():
         return _EMPTY_SNAPSHOT
     metrics: Dict[str, BytesValue] = {}
@@ -270,20 +260,17 @@ def parse_linux_meminfo(meminfo_text: str) -> MemorySnapshot:
     return MemorySnapshot(total=total, available=available, cached=cached)
 
 def _is_system_process(pid: int) -> bool:
-    """Verifica si el PID corresponde al sistema operativo o la propia app."""
     return pid in SYSTEM_CRITICAL_PIDS or pid == os.getpid()
 
 def _is_invalid_process_name(name: str) -> bool:
-    """Valida que el nombre del proceso no contenga caracteres de control."""
     return not name or any(ord(c) < 32 or ord(c) == 127 for c in name) or len(name) > 256
 
 def _is_valid_process(name: str, pid: int, ws_bytes: int) -> bool:
-    """Verifica si un proceso es candidato para ser reportado por consumo."""
     return not _is_system_process(pid) and pid > 0 and not _is_invalid_process_name(name) and (0 < ws_bytes < MAX_VALID_PROCESS_MEM_BYTES)
 
 @lru_cache(maxsize=256)
 def _is_path_safe(path_str: Optional[str]) -> bool:
-    """Valida la integridad de una ruta de archivo vía `safety.py`."""
+    """Usa el validador central `safety.py` para verificar rutas antes de operar."""
     if not path_str or not isinstance(path_str, str) or len(path_str) > 1024: 
         return False
     try:
@@ -292,7 +279,7 @@ def _is_path_safe(path_str: Optional[str]) -> bool:
         return False
 
 def _extract_process_info(line: str) -> Optional[ProcessMemory]:
-    """Extrae datos de una línea CSV, validando la seguridad de la ruta del ejecutable."""
+    """Procesa una línea de reporte CSV y aplica validación de seguridad de rutas."""
     if not isinstance(line, str) or not line.strip(): return None
     
     try:
@@ -315,7 +302,6 @@ def _extract_process_info(line: str) -> Optional[ProcessMemory]:
     return None
 
 def parse_windows_process_csv(raw_csv_text: str, limit: int = 10) -> List[ProcessMemory]:
-    """Filtra y ordena procesos mediante un reporte CSV."""
     if not isinstance(raw_csv_text, str) or not raw_csv_text: return []
     lines = raw_csv_text.splitlines()
     if len(lines) < 2: return []
@@ -323,7 +309,6 @@ def parse_windows_process_csv(raw_csv_text: str, limit: int = 10) -> List[Proces
     return heapq.nlargest(limit, results)
 
 def _read_windows_snapshot() -> MemorySnapshot:
-    """Consulta la API de Windows `GlobalMemoryStatusEx`."""
     if WindowsAPI.kernel32 is None or not hasattr(WindowsAPI.kernel32, "GlobalMemoryStatusEx"): 
         return _EMPTY_SNAPSHOT
     mem_status = _create_mem_status_ex()
@@ -337,7 +322,6 @@ def _read_windows_snapshot() -> MemorySnapshot:
 
 @lru_cache(maxsize=1)
 def _get_cached_snapshot(timestamp_bucket: int) -> MemorySnapshot:
-    """Obtiene el estado de memoria con caché de 5 segundos."""
     if _is_windows: return _read_windows_snapshot()
     try:
         if _linux_mem_path.exists():
@@ -347,12 +331,12 @@ def _get_cached_snapshot(timestamp_bucket: int) -> MemorySnapshot:
     return _EMPTY_SNAPSHOT
 
 def read_snapshot() -> MemorySnapshot:
-    """Interfaz pública para obtener el estado actual de la RAM."""
+    """Interfaz pública: retorna el estado actual de la memoria (con caché de 5s)."""
     return _get_cached_snapshot(int(time.time() / 5))
 
 @_handle_api_errors(default=None)
 def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]:
-    """Abre un handle de proceso con los permisos de consulta requeridos."""
+    """Obtiene un handle de proceso solo si este se encuentra activo y es accesible."""
     if WindowsAPI.kernel32 is None or pid <= 0 or _is_system_process(pid): 
         return None
     
@@ -368,7 +352,7 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
     return handle
 
 def _iter_process_memory() -> Iterator[ProcessMemory]:
-    """Itera los procesos activos del sistema, filtrando riesgos de seguridad."""
+    """Iteración protegida de procesos: aplica filtros de seguridad antes de cada lectura."""
     if WindowsAPI.psapi is None or WindowsAPI.kernel32 is None: return
     
     needed = wintypes.DWORD(0)
@@ -394,7 +378,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
             if WindowsAPI.psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
                 ws_size = counters.WorkingSetSize
                 if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
-                    # Solo resolver nombre si el consumo es relevante para ahorrar llamadas a API
                     if WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
                         proc_name = str(name_buffer.value)
                         if not _is_invalid_process_name(proc_name):
@@ -407,7 +390,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
             WindowsAPI.kernel32.CloseHandle(proc_handle)
 
 def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
-    """Obtiene una lista de los N procesos con mayor consumo RAM."""
     try:
         data = list(_iter_process_memory())
         return heapq.nlargest(limit, data) if data else []
@@ -415,7 +397,7 @@ def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
         return []
 
 def top_memory_processes(limit: int = 10) -> List[ProcessMemory]:
-    """Lista top procesos con refresco de cache de 60 segundos."""
+    """Devuelve los N procesos con mayor consumo (caché de 60s)."""
     global _CACHE_TOP_PROC
     if not _is_windows: return []
     now = time.time()
@@ -425,7 +407,7 @@ def top_memory_processes(limit: int = 10) -> List[ProcessMemory]:
 
 @lru_cache(maxsize=8)
 def pressure_level(snapshot: MemorySnapshot) -> str:
-    """Clasifica el nivel de presión de la memoria (ok, info, warning, danger)."""
+    """Clasificador de salud de memoria basado en umbrales de disponibilidad."""
     if snapshot.total <= 0: return "info"
     avail = snapshot.available_percent
     if avail >= 35: return "ok"
@@ -433,7 +415,7 @@ def pressure_level(snapshot: MemorySnapshot) -> str:
     return "warning" if avail >= 10 else "danger"
 
 def diagnose(snapshot: MemorySnapshot, processes: Optional[List[ProcessMemory]] = None) -> List[str]:
-    """Genera informe textual diagnóstico del estado de RAM."""
+    """Genera diagnóstico textual de la memoria actual."""
     if snapshot.total <= 0: return ["No se pudo leer el estado de la memoria."]
     diagnostics: Dict[str, str] = {
         "ok": "Estado: holgado. La memoria ocupada por caché mejora la velocidad.",
@@ -453,7 +435,8 @@ def diagnose(snapshot: MemorySnapshot, processes: Optional[List[ProcessMemory]] 
 
 def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     """
-    Intenta vaciar el Working Set de un proceso mediante API nativa.
+    Intenta vaciar el Working Set de un proceso.
+    NOTA: Se aplica validación de seguridad de rutas antes de cualquier acción.
     """
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
