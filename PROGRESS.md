@@ -16,25 +16,25 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 54 | 6 | 30 | 7 | 95 |
-| 2026-12-03 | 120 | 8 | 48 | 13 | 123 |
+| 2026-12-02 | 52 | 6 | 29 | 7 | 94 |
+| 2026-12-03 | 122 | 8 | 49 | 13 | 124 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - robustez ante casos límite: **36**
 - seguridad defensiva: **36**
-- legibilidad y documentación: **31**
-- rendimiento: **30**
+- legibilidad y documentación: **33**
+- rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
 
-- `safety.py`: **19**
-- `quarantine.py`: **18**
+- `healthscore.py`: **18**
+- `safety.py`: **18**
 - `settings.py`: **18**
-- `healthscore.py`: **17**
+- `quarantine.py`: **17**
 - `diskreport.py`: **16**
-- `duplicates.py`: **14**
+- `duplicates.py`: **15**
 - `memory.py`: **14**
 - `startup.py`: **13**
 - `assistant.py`: **12**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T13:22:27` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `healthscore.py` añadiendo explicaciones sobre la semántica de la inmutabilidad en `SystemMetrics` y aclarando el propósito de los decoradores de seguridad para facilitar futuras auditorías.
+- `2026-12-03T13:21:26` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación de los métodos de hashing y recolección para clarificar la estrategia de cascada y las garantías de seguridad de cada etapa, facilitando la comprensión del flujo de procesamiento de archivos.
 - `2026-12-03T13:11:46` **browser.py** (legibilidad y documentación): Mejoré la documentación de `DirectoryScanner` y `_is_target_valid` mediante docstrings detallados que explican el "porqué" de las restricciones de seguridad, y añadí un comentario de diseño sobre el uso de `os.DirEntry` para justificar por qué es más eficiente y seguro que `os.listdir` en escaneos profundos.
 - `2026-12-03T13:02:14` **settings.py** (manejo de errores y validación de entradas): Mejora la robustez de `_read_and_parse_json` al implementar una validación estricta del esquema antes de asignar los valores, asegurando que si el JSON es estructuralmente inválido o contiene tipos incorrectos, se descarte correctamente en lugar de propagar errores o aceptar datos corruptos.
 - `2026-12-03T13:00:54` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado `_get_file_attrs` para robustecer el manejo de errores al interactuar con la API Win32, asegurando que `INVALID_FILE_ATTRIBUTES` sea gestionado correctamente y evitando que excepciones inesperadas durante la llamada a `ctypes` dejen a la aplicación en un estado inconsistente o silencien errores críticos.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T11:08:43` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_write_operation_allowed` y `perform_atomic_write` para impedir la escritura si el archivo existente tiene el atributo "oculto" (en Windows) o permisos de ejecución (en sistemas POSIX), evitando modificaciones accidentales de archivos sensibles que no sean archivos de datos puros.
 - `2026-12-03T11:07:32` **safety.py** (seguridad defensiva): Se añadió una verificación crítica en `_validate_preconditions` para prevenir el uso de rutas que apunten a dispositivos de hardware (recurso compartido o bloque) utilizando `GetFileInformationByHandle`, asegurando que no se intente operar sobre handles de dispositivos que podrían causar bloqueos a nivel de kernel, reforzando la seguridad defensiva.
 - `2026-12-03T10:57:33` **organizer.py** (seguridad defensiva): Se reforzó `stage_for_review` para prevenir ataques de *path traversal* y asegurar la integridad atómica, validando que el archivo origen no haya sido reemplazado por un enlace simbólico entre el escaneo y la ejecución (TOCTOU), utilizando `os.lstat` para verificar que el archivo movido sigue siendo el mismo objeto físico identificado originalmente.
-- `2026-12-03T10:56:58` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` validando explícitamente el handle del proceso antes de cualquier operación, asegurando que el acceso sea exclusivamente para procesos que no pertenecen al sistema y cuyas rutas no están protegidas, evitando manipulaciones accidentales sobre componentes críticos.
-- `2026-12-03T10:49:42` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_collect_candidates` evitando el seguimiento de enlaces simbólicos y puntos de reparse mediante una validación explícita con `path.is_symlink()` y una lógica más robusta para evitar la expansión de directorios fuera del alcance permitido al iterar.

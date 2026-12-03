@@ -103,7 +103,10 @@ def _is_potentially_unsafe(text: str) -> bool:
 # --- Decoradores de Seguridad ---
 
 def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
-    """Interceptor para funciones de scoring: garantiza retorno neutro (0.0) ante errores."""
+    """
+    Interceptor para funciones de scoring: garantiza que cualquier error interno
+    en la lógica matemática no propague excepciones y retorne un score neutro (0.0).
+    """
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> float:
         try:
@@ -114,7 +117,7 @@ def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
     return wrapper
 
 def _guard_metric_access(func: Callable[[Any, str, Any], Any]) -> Callable[[Any, str, Any], Any]:
-    """Interceptor de acceso a datos: limita lecturas a campos explícitamente permitidos."""
+    """Interceptor de acceso a datos: valida que la clave solicitada sea parte de la lista permitida."""
     @wraps(func)
     def wrapper(instance: Any, field_name: str, default: Any = 0.0) -> Any:
         if not isinstance(field_name, str) or field_name not in _ALL_METRICS:
@@ -123,7 +126,7 @@ def _guard_metric_access(func: Callable[[Any, str, Any], Any]) -> Callable[[Any,
     return wrapper
 
 def _is_sensitive_input(data: Any) -> bool:
-    """Verifica si la cadena contiene términos prohibidos (prevención de fuga)."""
+    """Verifica si la cadena contiene términos prohibidos (prevención de fuga de información)."""
     if not isinstance(data, str): return False
     d_low = data.lower()
     return any(term in d_low for term in _BLOCKED_TERMS)
@@ -131,7 +134,7 @@ def _is_sensitive_input(data: Any) -> bool:
 def _sanitize_msg(msg: Union[str, Any]) -> str:
     """
     Limpieza profunda de mensajes para la interfaz: normaliza caracteres, 
-    filtra inyecciones y términos sensibles, y trunca para seguridad UI.
+    filtra inyecciones y términos sensibles, y trunca para integridad UI.
     """
     if not isinstance(msg, str): return ""
     if len(msg) > (_MAX_MSG_LEN * 2) or _is_potentially_unsafe(msg): return ""
@@ -296,10 +299,11 @@ _PIPELINE_WEIGHT_MAP: Final[MappingProxyType[str, int]] = MappingProxyType({p.ar
 @dataclass(slots=True)
 class SystemMetrics:
     """
-    Contenedor inmutable (vía __slots__ y validación) para métricas de sistema.
+    Contenedor inmutable (vía __slots__ y validación estricta) para métricas de sistema.
     
-    Cada atributo se auto-valida contra _METRIC_LIMITS durante la asignación para
-    asegurar la integridad del cálculo del score global.
+    La inmutabilidad se aplica mediante el flag '_frozen' post-inicialización,
+    impidiendo alteraciones accidentales durante el procesamiento del pipeline.
+    Cada asignación pasa por '_set_validated_field' para asegurar límites físicos.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -331,7 +335,7 @@ class SystemMetrics:
         object.__setattr__(self, name, clean_val)
 
     def __setattr__(self, name: str, value: Any) -> None:
-        """Interceptor estricto para proteger la integridad del objeto."""
+        """Interceptor estricto: impide modificaciones post-inicialización."""
         if getattr(self, "_frozen", False):
             raise AttributeError("Instancia inmutable: no se pueden modificar métricas post-inicialización.")
         if name in _ALL_METRICS:

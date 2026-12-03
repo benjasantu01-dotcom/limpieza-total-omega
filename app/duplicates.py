@@ -143,7 +143,10 @@ def _is_valid_candidate(path: Path) -> bool:
     return isinstance(path, Path) and not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
-    """Calcula el SHA256 completo mediante streaming."""
+    """
+    Calcula el SHA256 completo mediante streaming. 
+    Usa caché para evitar re-cálculos si el archivo fue procesado en el mismo ciclo.
+    """
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -159,7 +162,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
         return None
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
-    """Calcula un hash de los primeros 64KB para filtrado rápido."""
+    """Calcula un hash de los primeros 64KB para filtrado rápido preliminar."""
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
     if not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -190,7 +193,10 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """Recolecta archivos candidatos usando os.walk eficiente para evitar sobrecarga de memoria."""
+    """
+    Recolecta archivos candidatos usando os.walk. Valida la seguridad de cada rama
+    para evitar el seguimiento de enlaces simbólicos o profundidades excesivas.
+    """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     
@@ -203,7 +209,6 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             
             for root, dirs, files in os.walk(root_path):
                 current_root = Path(root)
-                # Validar seguridad de la rama antes de descender
                 if not _safe_path_check(current_root) or current_root.is_symlink():
                     dirs.clear()
                     continue
@@ -238,14 +243,17 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """Refina grupos mediante cascada: hash parcial -> hash completo."""
+    """
+    Refina grupos mediante cascada: hash parcial -> hash completo.
+    Reduce drásticamente el número de lecturas completas de disco.
+    """
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Elige estrategia según tamaño."""
+    """Elige entre hash directo o cascada para optimizar el rendimiento por tamaño."""
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
