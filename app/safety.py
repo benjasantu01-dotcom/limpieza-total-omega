@@ -66,11 +66,14 @@ def _set_cache(key: str, value: Any) -> None:
     """Almacena un valor en el caché con una marca de tiempo actual."""
     _CACHE[key] = (value, time.monotonic())
 
-# Bloqueo estricto a nivel de kernel para prevenir inestabilidad
+# Definición centralizada de protecciones de sistema
 _KERNEL_PROTECTED_FILES: Final[frozenset[str]] = frozenset((
     "pagefile.sys", "hiberfil.sys", "swapfile.sys", "dumpstack.log.tmp", 
     "memory.dmp", "bootmgr", "ntldr", "ntdetect.com"
 ))
+_SYSTEM_CRITICAL_DIRS: Final[tuple[str, ...]] = (
+    "windows", "system32", "syswow64", "config", "drivers"
+)
 
 # Expresión regular para detectar caracteres de control bidireccional y otros no imprimibles
 _BIDI_CONTROL_PATTERN: Final[re.Pattern] = re.compile(
@@ -1083,35 +1086,28 @@ def is_protected_path(path: PathLike) -> bool:
         return True
 
 def _get_final_path_normalized(p: Path) -> Path:
-    """Utiliza GetFinalPathNameByHandleW para obtener la ruta física real."""
-    try:
-        if os.name != 'nt' or _has_invalid_chars(str(p)):
-            return p.resolve(strict=False)
-        
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.CreateFileW(
-            _to_long_path(str(p)), 0, FILE_SHARE_READ, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None
-        )
-        if handle == INVALID_HANDLE_VALUE:
-            return p.resolve(strict=False)
-        try:
-            buf = ctypes.create_unicode_buffer(1024)
-            size = kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0)
-            if size > 0: 
-                final = Path(buf.value)
-                if final.anchor != p.anchor and not _is_unc_path(str(p)):
-                        raise UnsafePathError("Redirección de reparse point fuera de volumen.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
-                system_dirs = ("windows", "system32", "syswow64", "config", "drivers")
-                if any(d in str(final).lower().split(os.sep) for d in system_dirs):
-                        raise UnsafePathError("Redirección hacia carpeta crítica protegida.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.INTEGRITY)
-                return final
-            return p.resolve(strict=False)
-        except (OSError, AttributeError, TypeError):
-            return p.resolve(strict=False)
-        finally:
-            _validate_kernel_handles(handle)
-    except (OSError, RuntimeError, ValueError, TypeError, AttributeError):
+    """Resuelve la ruta física real manejando redirecciones del sistema."""
+    if os.name != 'nt' or _has_invalid_chars(str(p)):
         return p.resolve(strict=False)
+    
+    kernel32 = ctypes.windll.kernel32
+    handle = kernel32.CreateFileW(
+        _to_long_path(str(p)), 0, FILE_SHARE_READ, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None
+    )
+    if handle == INVALID_HANDLE_VALUE:
+        return p.resolve(strict=False)
+    try:
+        buf = ctypes.create_unicode_buffer(1024)
+        if kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0) > 0:
+            final = Path(buf.value)
+            if final.anchor != p.anchor and not _is_unc_path(str(p)):
+                raise UnsafePathError("Redirección fuera de volumen.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
+            if any(d in str(final).lower().split(os.sep) for d in _SYSTEM_CRITICAL_DIRS):
+                raise UnsafePathError("Redirección hacia carpeta crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.INTEGRITY)
+            return final
+        return p.resolve(strict=False)
+    finally:
+        _validate_kernel_handles(handle)
 
 @lru_cache(maxsize=512)
 def is_within_directory(child: PathLike, parent: PathLike, allow_equal: bool = False) -> bool:

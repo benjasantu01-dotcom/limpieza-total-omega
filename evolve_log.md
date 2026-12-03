@@ -688,3 +688,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-03T00:04:58` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación mediante la estandarización de docstrings (siguiendo PEP 257) y la adición de Type Hints explícitas en funciones que carecían de ellas, clarificando las responsabilidades de los componentes del módulo de cuarentena sin alterar la lógica de seguridad.
 - `2026-12-03T00:04:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T00:04:58` Corrida terminada. Total usado hoy: 4.
+- `2026-12-03T00:13:00` Arrancando corrida. Quedan hoy ~296 peticiones objetivo.
+- `2026-12-03T00:13:21` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 117): unterminated string literal (detected at line 117)
+- `2026-12-03T00:14:32` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la refactorización de `_get_final_path_normalized` para eliminar la duplicación de lógica de validación, añadiendo anotaciones de tipo más precisas y extrayendo los criterios de bloqueo de sistema en una estructura de datos clara, lo cual facilita la auditoría de seguridad exigida por el proyecto.
+- `2026-12-03T00:14:57` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: Scanner._has_invalid_name, Scanner._is_inside_base_root, Scanner._is_relevant_extension, Scanner._is_reparse_point, Scanner._should_process_file
+- `2026-12-03T00:15:12` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._parse_as_type
+- `2026-12-03T00:15:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T00:15:12` Corrida terminada. Total usado hoy: 8.
