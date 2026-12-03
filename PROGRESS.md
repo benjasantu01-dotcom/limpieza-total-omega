@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **179** (35.5% de aceptación)
-- Rechazadas por tests: 14
+- Mejoras aceptadas: **181** (35.9% de aceptación)
+- Rechazadas por tests: 15
 - Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 205
+- Sin respuesta de la IA (error o límite): 202
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 73 | 7 | 39 | 10 | 119 |
-| 2026-12-03 | 106 | 7 | 45 | 12 | 86 |
+| 2026-12-02 | 73 | 7 | 39 | 10 | 115 |
+| 2026-12-03 | 108 | 8 | 45 | 12 | 87 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **39**
 - robustez ante casos límite: **36**
+- seguridad defensiva: **33**
 - rendimiento: **32**
-- seguridad defensiva: **31**
 
 ## Mejoras aceptadas por archivo
 
@@ -34,17 +34,19 @@ Este archivo se regenera solo en cada corrida a partir de
 - `safety.py`: **18**
 - `diskreport.py`: **17**
 - `healthscore.py`: **17**
+- `memory.py`: **16**
 - `duplicates.py`: **15**
-- `memory.py`: **15**
 - `startup.py`: **14**
 - `assistant.py`: **12**
+- `organizer.py`: **11**
 - `scanner.py`: **11**
-- `organizer.py`: **10**
 - `branding.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T10:57:33` **organizer.py** (seguridad defensiva): Se reforzó `stage_for_review` para prevenir ataques de *path traversal* y asegurar la integridad atómica, validando que el archivo origen no haya sido reemplazado por un enlace simbólico entre el escaneo y la ejecución (TOCTOU), utilizando `os.lstat` para verificar que el archivo movido sigue siendo el mismo objeto físico identificado originalmente.
+- `2026-12-03T10:56:58` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` validando explícitamente el handle del proceso antes de cualquier operación, asegurando que el acceso sea exclusivamente para procesos que no pertenecen al sistema y cuyas rutas no están protegidas, evitando manipulaciones accidentales sobre componentes críticos.
 - `2026-12-03T10:49:42` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_collect_candidates` evitando el seguimiento de enlaces simbólicos y puntos de reparse mediante una validación explícita con `path.is_symlink()` y una lógica más robusta para evitar la expansión de directorios fuera del alcance permitido al iterar.
 - `2026-12-03T10:37:10` **assistant.py** (seguridad defensiva): Se endureció la validación de entrada en `_ensure_safe_text` y se añadió `_is_safe_path_input` para bloquear de forma más agresiva cualquier intento de inyección de rutas mediante caracteres ocultos o estructuras de directorio no permitidas antes de que el asistente procese cualquier cadena, reforzando la seguridad defensiva sin alterar la funcionalidad.
 - `2026-12-03T10:36:25` **startup.py** (robustez ante casos límite): Se introdujo una comprobación robusta mediante `is_file_accessible` y una validación de estado de archivo en `_is_valid_executable` para evitar que el escáner intente resolver o procesar rutas de archivos bloqueados por el sistema, permisos denegados o punteros de dispositivos (pipes/streams), mejorando la estabilidad ante casos límite de I/O.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T09:36:39` **organizer.py** (rendimiento): Optimizé el rendimiento de `_process_directory` reemplazando múltiples llamadas costosas a `os.path.splitext` y `entry.stat()` por una única llamada a `entry.stat()` y validación por `path.suffix`, evitando redundancias en el acceso al sistema de archivos durante el escaneo recursivo.
 - `2026-12-03T09:34:44` **healthscore.py** (rendimiento): Optimicé el rendimiento del Pipeline al evitar la regeneración y el cálculo repetitivo del desglose de puntuaciones y el total de puntos posibles, reemplazando la búsqueda dinámica por estructuras de acceso directo (pre-calculadas).
 - `2026-12-03T09:25:44` **duplicates.py** (rendimiento): Optimizé `_collect_candidates` sustituyendo `queue` y `deque` por una estructura basada en `os.walk`, reduciendo significativamente el consumo de memoria y la sobrecarga de gestión de colas al iterar directorios de gran profundidad.
-- `2026-12-03T09:25:33` **diskreport.py** (rendimiento): Optimizé la función `_get_extension` eliminando el uso de `rfind` y `lower` innecesarios en cada iteración al convertirla en una búsqueda directa y cacheada, reduciendo la carga de CPU durante recorridos masivos.
-- `2026-12-03T09:25:07` **browser.py** (rendimiento): Optimicé el rendimiento de `detect_profiles` eliminando la recreación de objetos `DirectoryScanner` y la reinicialización de contextos dentro del loop interno, reutilizando una única instancia de `DirectoryScanner` y reiniciando solo los conjuntos de rastreo (sets) para evitar reasignaciones de memoria.

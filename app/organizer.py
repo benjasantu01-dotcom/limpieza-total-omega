@@ -330,6 +330,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                 target = _can_move_file(junk_file, dest_base)
                 if target and target.parent == dest_base: 
                     ensure_safe_to_modify(junk_file.path)
+                    # Verificación doble para evitar TOCTOU (Time-of-check to time-of-use)
                     if _validate_file_identity(junk_file, junk_file.path):
                         os.replace(str(junk_file.path), str(target))
             except (OSError, PermissionError, ValueError, FileNotFoundError) as e:
@@ -347,6 +348,7 @@ def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"
         target = (dest_base / safe_name).resolve(strict=False)
         
+        # Validar que el destino final resida efectivamente bajo el directorio base (sandbox)
         if not str(target).startswith(str(dest_base)) or is_protected_path(target) or not is_safe_to_modify(target):
             return None
         

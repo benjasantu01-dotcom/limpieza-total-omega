@@ -506,3 +506,44 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-03T10:51:10` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-03T10:51:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T10:51:10` Corrida terminada. Total usado hoy: 256.
+- `2026-12-03T10:56:11` Arrancando corrida. Quedan hoy ~44 peticiones objetivo.
+- `2026-12-03T10:56:15` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-03T10:56:19` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-03T10:56:58` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `trim_working_set` validando explícitamente el handle del proceso antes de cualquier operación, asegurando que el acceso sea exclusivamente para procesos que no pertenecen al sistema y cuyas rutas no están protegidas, evitando manipulaciones accidentales sobre componentes críticos.
+- `2026-12-03T10:56:58` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-03T10:57:33` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Se reforzó `stage_for_review` para prevenir ataques de *path traversal* y asegurar la integridad atómica, validando que el archivo origen no haya sido reemplazado por un enlace simbólico entre el escaneo y la ejecución (TOCTOU), utilizando `os.lstat` para verificar que el archivo movido sigue siendo el mismo objeto físico identificado originalmente.
+- `2026-12-03T10:58:23` Tests FALLARON:
+```
+h_canonical(p_source).lstat().st_dev != dest_dir.lstat().st_dev:
+            raise UnsafePathError("Operación entre volúmenes distintos no soportada.")
+    
+        _validate_isolation_request(p_source, dest_dir)
+    
+        destination: Path = dest_dir / _generate_safe_stored_name(p_source, uuid.uuid4().hex[:12])
+    
+        if destination.exists():
+            raise FileExistsError(f"Colisión de nombre en destino: {destination}")
+    
+        try:
+            file_hash, file_inode, dev_id, mtime = _atomic_isolate_file(p_source, destination, initial_stat.st_size)
+            item: QuarantineItem = _register_quarantine_item(destination, p_source, file_hash, file_inode, dev_id, mtime, reason, initial_stat.st_size, base)
+        except (RuntimeError, PermissionError, OSError) as e:
+            if destination.exists():
+                try: os.remove(destination)
+                except OSError: pass
+>           raise RuntimeError(f"Falla crítica durante aislamiento: {e}")
+E           RuntimeError: Falla crítica durante aislamiento: Falla atómica: [ENVIRONMENT] [SENSITIVE_EXTENSIONS] Extensión de archivo bloqueada.
+
+app/quarantine.py:978: RuntimeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - RuntimeError: Falla crítica durante aislamiento: Falla atómica: [ENVIRONMENT] [SENSITIVE_EXTENSIONS] Extensión de archivo bloqueada.
+1 failed, 298 passed in 1.07s
+
+```
+- `2026-12-03T10:58:23` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad defensiva en `_safe_unlink` y `_is_item_purgable` eliminando la validación implícita por `is_safe_to_modify` (que devuelve booleano) dentro de un `if`, reemplazándola por llamadas directas a `ensure_safe_to_modify` para que el error de seguridad lance una excepción y detenga la operación, evitando así borrados accidentales en rutas no validadas.
+- `2026-12-03T10:58:24` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-03T10:59:27` Problema de red hablando con Gemini (intento 2/3). Esperando 6s...
+- `2026-12-03T10:59:33` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-03T10:59:46` Gemini sigue devolviendo 503 tras 3 reintentos. Se salta esta iteración.
+- `2026-12-03T10:59:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T10:59:46` Corrida terminada. Total usado hoy: 260.

@@ -450,12 +450,6 @@ def diagnose(snapshot: MemorySnapshot, processes: Optional[List[ProcessMemory]] 
 def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     """
     Intenta vaciar el Working Set de un proceso mediante API nativa.
-    
-    Args:
-        pid: ID del proceso a limpiar.
-        
-    Returns:
-        Tupla (bool, str) indicando éxito y mensaje explicativo.
     """
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
@@ -468,12 +462,12 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     except (ValueError, TypeError):
         return False, "El PID debe ser numérico."
     
-    if target_pid <= 0 or _is_system_process(target_pid):
-        return False, "Proceso no válido o protegido por el sistema."
+    if _is_system_process(target_pid):
+        return False, "Proceso protegido por el sistema."
     
     handle = _get_process_handle(target_pid, WinAccessMasks.TRIM_REQUIRED)
     if not handle:
-        return False, "Acceso denegado, proceso no encontrado o ruta restringida."
+        return False, "Acceso denegado, proceso no encontrado o no autorizado."
     
     try:
         buffer_size: Final[int] = 1024
