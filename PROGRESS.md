@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **168** (33.3% de aceptación)
+- Mejoras aceptadas: **170** (33.7% de aceptación)
 - Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 81
+- Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 222
+- Sin respuesta de la IA (error o límite): 219
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 43 | 3 | 16 | 4 | 64 |
+| 2026-12-01 | 42 | 3 | 16 | 4 | 61 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 10 | 2 | 9 | 1 | 2 |
+| 2026-12-03 | 13 | 2 | 10 | 1 | 2 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **42**
-- robustez ante casos límite: **32**
-- seguridad defensiva: **25**
+- robustez ante casos límite: **35**
 - rendimiento: **25**
+- seguridad defensiva: **24**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **17**
 - `settings.py`: **17**
-- `quarantine.py`: **16**
+- `diskreport.py`: **15**
 - `healthscore.py`: **15**
-- `diskreport.py`: **14**
+- `quarantine.py`: **15**
+- `assistant.py`: **14**
 - `memory.py`: **14**
 - `startup.py`: **14**
-- `assistant.py`: **13**
 - `organizer.py`: **12**
 - `duplicates.py`: **12**
 - `scanner.py`: **11**
-- `branding.py`: **10**
+- `branding.py`: **11**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T01:05:58` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen durante el escaneo (race conditions) envolviendo la obtención de metadatos en un bloque de control de excepciones más estricto, evitando que una caída en una lectura individual interrumpa el análisis global de un directorio.
+- `2026-12-03T01:05:17` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de entrada y problemas de acceso a disco mediante la normalización de la ruta de destino y la validación explícita de componentes de la misma, asegurando que cualquier fallo en la jerarquía de archivos se maneje sin excepciones no controladas.
+- `2026-12-03T01:04:45` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `SystemContext._apply_updates` implementando un mecanismo de reversión atómica más estricto que asegura la consistencia del estado ante fallos en la actualización de métricas, protegiendo al sistema de quedar en un estado parcial o corrupto.
 - `2026-12-03T00:54:51` **safety.py** (rendimiento): Se optimizó el rendimiento del pipeline de validación en `safety.py` mediante la implementación de `functools.lru_cache` en funciones críticas de acceso frecuente (`_get_file_id`, `_is_volume_readonly`) y la introducción de un `set` local para `_get_system_root_paths` que evita recalculaciones innecesarias durante la validación recursiva de rutas.
 - `2026-12-03T00:45:18` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` implementando una cache de invalidación basada en el `mtime` del archivo manifiesto, evitando parseos JSON y accesos a disco repetitivos innecesarios.
 - `2026-12-03T00:44:04` **memory.py** (rendimiento): Optimizé la enumeración de procesos en `_iter_process_memory` reduciendo el número de llamadas a la API mediante la consulta de la estructura `PROCESS_MEMORY_COUNTERS` solo una vez por handle y evitando recrear nombres de buffers innecesariamente dentro del bucle.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T00:04:01` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos específicos para la API Win32 y organizando las clases de datos mediante `Final` y anotaciones de tipo claras, asegurando que cada componente sea autodocumentado sin cambiar la funcionalidad.
 - `2026-12-02T14:34:07` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de la carga inicial al reemplazar el uso de `dict(DEFAULTS)` por `DEFAULTS.copy()` para evitar mutaciones accidentales del diccionario base, y añadí una validación explícita para asegurar que la estructura del JSON cargado contenga todas las claves necesarias antes de procesarlo, evitando errores de `KeyError` en aplicaciones downstream.
 - `2026-12-02T14:33:25` **scanner.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las heurísticas agregando validaciones de entrada para detectar rutas inexistentes o inaccesibles, evitando así el procesamiento de objetos `path` malformados o que ya no existen, lo cual previene excepciones innecesarias durante el escaneo.
-- `2026-12-02T14:11:08` **healthscore.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `compute_score` implementando un manejo preventivo de posibles valores nulos o fuera de rango en la configuración de pesos, evitando errores de división por cero y garantizando que las excepciones internas del bucle no comprometan el resultado final.
-- `2026-12-02T14:10:38` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez del procesamiento de rutas y acceso a archivos mediante la validación explícita de `None` y el uso de bloques `try-except` más granulares, evitando que excepciones inesperadas durante la inspección de metadatos interrumpan el flujo de trabajo del módulo.
-- `2026-12-02T14:03:47` **browser.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `directory_size` validando explícitamente que la entrada sea una ruta absoluta antes de intentar operar sobre ella, evitando así errores de resolución relativos y comportamientos inesperados en sistemas con directorios de trabajo cambiantes.

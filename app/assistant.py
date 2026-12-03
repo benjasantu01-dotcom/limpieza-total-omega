@@ -639,9 +639,10 @@ class SystemContext:
                 if not spec.is_valid_type(v) or isinstance(v, bool): raise TypeError(f"Tipo inválido para {k}")
             if isinstance(v, str) and is_protected_path(v): raise ValueError(f"Ruta protegida en {k}")
 
-        # 2. Guardar estado original
-        original_state = {k: getattr(self, k) for k in _VALID_METRIC_KEYS if hasattr(self, k)}
+        # 2. Guardar snapshot del estado original
+        original_values = {k: getattr(self, k) for k in _VALID_METRIC_KEYS if hasattr(self, k)}
         original_grade = self.grade
+        original_analyzed = self.analyzed
         
         try:
             # 3. Aplicar cambios
@@ -653,9 +654,10 @@ class SystemContext:
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
-            # 5. Revertir ante error
-            for k, v in original_state.items(): setattr(self, k, v)
+            # 5. Revertir ante error para asegurar atomicidad
+            for k, v in original_values.items(): setattr(self, k, v)
             self.grade = original_grade
+            self.analyzed = original_analyzed
             logging.error(f"Falla en _apply_updates, estado revertido: {e}")
             raise
 

@@ -331,7 +331,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
                                 yield Path(entry.path), st.st_size
-                    except (OSError, PermissionError):
+                    except (OSError, PermissionError, FileNotFoundError):
                         continue
         except (PermissionError, OSError, FileNotFoundError):
             continue
@@ -401,14 +401,17 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     top_heap: List[FileRecord] = []
     
     for path, size in walk_files(directory, skip_protected):
-        stats.register_file(size, _get_extension(path.name))
-        
-        # Mantenimiento del heap: si el nuevo archivo es más grande que el menor de los top, reemplazar.
-        if limit > 0:
-            if len(top_heap) < limit:
-                heapq.heappush(top_heap, (size, path))
-            elif top_heap and size > top_heap[0][0]:
-                heapq.heapreplace(top_heap, (size, path))
+        try:
+            stats.register_file(size, _get_extension(path.name))
+            
+            # Mantenimiento del heap: si el nuevo archivo es más grande que el menor de los top, reemplazar.
+            if limit > 0:
+                if len(top_heap) < limit:
+                    heapq.heappush(top_heap, (size, path))
+                elif top_heap and size > top_heap[0][0]:
+                    heapq.heapreplace(top_heap, (size, path))
+        except (OSError, RuntimeError):
+            continue
                 
     return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap)
 

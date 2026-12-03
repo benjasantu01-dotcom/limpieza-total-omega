@@ -350,18 +350,20 @@ def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_S
     if not destination: return None
     try:
         target = Path(destination).resolve()
-        # Verificar permisos antes de cualquier operación de escritura
-        if not filter_safe_paths([target]) or is_protected_path(target) or not is_safe_to_modify(target):
+        # Verificar permisos y seguridad del destino
+        if is_protected_path(target) or not is_safe_to_modify(target):
             return None
-        # Asegurar integridad de directorio padre
+        
+        # Validar jerarquía de directorios existente o intentar crearla
         parent = target.parent
-        if parent and not parent.exists():
+        if not parent.exists():
             if not is_safe_to_modify(parent): return None
             parent.mkdir(parents=True, exist_ok=True)
+            
         ensure_safe_to_modify(target)
         target.write_text(logo_svg(size), encoding="utf-8")
         return target
-    except (OSError, PermissionError, TypeError, ValueError):
+    except (OSError, PermissionError, TypeError, ValueError, RuntimeError):
         return None
 
 _ASCII_LOGO: Final[str] = (
