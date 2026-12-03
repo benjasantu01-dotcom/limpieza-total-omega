@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **175** (34.7% de aceptación)
+- Mejoras aceptadas: **173** (34.3% de aceptación)
 - Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 79
+- Rechazadas por guardia de seguridad: 78
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 215
+- Sin respuesta de la IA (error o límite): 218
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 64 | 6 | 34 | 8 | 100 |
-| 2026-12-03 | 111 | 8 | 45 | 13 | 115 |
+| 2026-12-02 | 61 | 6 | 33 | 8 | 100 |
+| 2026-12-03 | 112 | 8 | 45 | 13 | 118 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **38**
 - robustez ante casos límite: **36**
 - seguridad defensiva: **36**
-- manejo de errores y validación de entradas: **33**
+- legibilidad y documentación: **35**
+- manejo de errores y validación de entradas: **34**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
@@ -32,19 +32,20 @@ Este archivo se regenera solo en cada corrida a partir de
 - `safety.py`: **19**
 - `quarantine.py`: **18**
 - `settings.py`: **18**
-- `healthscore.py`: **17**
 - `diskreport.py`: **16**
-- `memory.py`: **15**
-- `duplicates.py`: **14**
+- `healthscore.py`: **16**
 - `startup.py`: **14**
+- `memory.py`: **14**
+- `duplicates.py`: **13**
 - `assistant.py`: **12**
 - `scanner.py`: **10**
 - `organizer.py`: **10**
-- `branding.py`: **7**
+- `branding.py`: **8**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T12:32:42` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y `draw_ring` reemplazando capturas de excepciones genéricas por validaciones preventivas de estado y tipos, asegurando que los parámetros numéricos y de ruta sean tratados de forma segura sin abortar silenciosamente.
 - `2026-12-03T11:09:07` **startup.py** (seguridad defensiva): Se ha restringido el acceso a rutas en `_process_folder_entry` para validar explícitamente que no se trate de un punto de reparse (reparse point), aplicando la técnica de seguridad defensiva de no seguir uniones de carpetas que podrían causar recursión o exponer fuera de las áreas esperadas.
 - `2026-12-03T11:08:43` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_write_operation_allowed` y `perform_atomic_write` para impedir la escritura si el archivo existente tiene el atributo "oculto" (en Windows) o permisos de ejecución (en sistemas POSIX), evitando modificaciones accidentales de archivos sensibles que no sean archivos de datos puros.
 - `2026-12-03T11:07:32` **safety.py** (seguridad defensiva): Se añadió una verificación crítica en `_validate_preconditions` para prevenir el uso de rutas que apunten a dispositivos de hardware (recurso compartido o bloque) utilizando `GetFileInformationByHandle`, asegurando que no se intente operar sobre handles de dispositivos que podrían causar bloqueos a nivel de kernel, reforzando la seguridad defensiva.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T10:06:49` **healthscore.py** (robustez ante casos límite): Se introdujo una validación robusta contra `ZeroDivisionError` en el cálculo de `total_points` dentro de `compute_score`, previniendo una caída del sistema si `_TOTAL_POSSIBLE_POINTS` llegara a ser cero por una mala configuración en `PIPELINE_DEFINITIONS`.
 - `2026-12-03T10:06:02` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `drive_usage` ante condiciones de carrera y cambios de estado en disco (archivos desaparecidos o bloqueados durante el escaneo) mediante la adición de bloques `try-except` más granulares en `os.scandir` y `shutil.disk_usage`, asegurando que el recorrido no se interrumpa ante excepciones transitorias.
 - `2026-12-03T09:55:10` **settings.py** (rendimiento): Optimicé el rendimiento de `load()` al pre-calcular y reutilizar el `id` de la ruta resuelta (`key_id`) y cachear las claves permitidas en un `frozenset` global para evitar la regeneración de conjuntos en cada llamada a `_validate_structure`.
-- `2026-12-03T09:46:51` **safety.py** (rendimiento): Optimicé el rendimiento de `_is_kernel_managed` eliminando la recreación innecesaria de objetos `Path` y el uso intensivo de `lower()` dentro del bucle, reemplazándolos por una verificación de prefijos con strings normalizadas una sola vez, lo que reduce drásticamente las llamadas a `os.path` y `Path` durante escaneos masivos.
