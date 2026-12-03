@@ -1151,3 +1151,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-12-03T04:50:34` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
 - `2026-12-03T04:50:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T04:50:34` Corrida terminada. Total usado hoy: 116.
+- `2026-12-03T04:58:44` Arrancando corrida. Quedan hoy ~184 peticiones objetivo.
+- `2026-12-03T04:59:11` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-03T04:59:38` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la creación de objetos `Path` innecesarios dentro del bucle crítico, usando `entry.path` directamente cuando sea posible para reducir la carga en el recolector de basura y el uso de CPU.
+- `2026-12-03T05:00:02` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Se optimizó el rendimiento del recolector `_collect_candidates` mediante el uso de `os.scandir` eficiente y la eliminación de llamadas redundantes a `Path.resolve()` dentro de los bucles, reduciendo significativamente la cantidad de llamadas al sistema operativo (syscalls) al listar directorios.
+- `2026-12-03T05:00:14` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Se ha optimizado la generación de mensajes de recomendación eliminando la recreación innecesaria de objetos y delegando la evaluación de triggers a una estructura de datos pre-mapeada, reduciendo la carga de cómputo en el loop principal del pipeline.
+- `2026-12-03T05:00:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T05:00:14` Corrida terminada. Total usado hoy: 120.

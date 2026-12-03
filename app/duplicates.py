@@ -220,23 +220,22 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
         try:
             with os.scandir(current_dir) as it:
                 for entry in it:
-                    try:
-                        p = Path(entry.path).resolve()
-                        if not _safe_path_check(p): continue
-                        if entry.is_dir(follow_symlinks=False):
+                    if entry.is_dir(follow_symlinks=False):
+                        p = Path(entry.path)
+                        if _safe_path_check(p):
                             queue.append((p, depth + 1))
-                        elif entry.is_file(follow_symlinks=False) and not is_system_or_hidden(p):
-                            try:
-                                st = entry.stat()
-                            except OSError:
-                                continue
+                    elif entry.is_file(follow_symlinks=False):
+                        try:
+                            st = entry.stat()
                             if st.st_size >= min_size:
-                                inode = _get_file_inode(st, p)
-                                if inode not in visited_files:
-                                    visited_files.add(inode)
-                                    size_map[st.st_size].append(p)
-                    except (OSError, PermissionError): 
-                        continue
+                                p = Path(entry.path)
+                                if _is_valid_candidate(p):
+                                    inode = _get_file_inode(st, p)
+                                    if inode not in visited_files:
+                                        visited_files.add(inode)
+                                        size_map[st.st_size].append(p)
+                        except (OSError, PermissionError):
+                            continue
         except (OSError, PermissionError):
             continue
     return {sz: paths for sz, paths in size_map.items() if len(paths) > 1}
