@@ -1095,3 +1095,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-12-03T03:31:08` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-12-03T03:31:08` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T03:31:08` Corrida terminada. Total usado hoy: 84.
+- `2026-12-03T03:37:04` Arrancando corrida. Quedan hoy ~216 peticiones objetivo.
+- `2026-12-03T03:37:23` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 3): unexpected indent
+- `2026-12-03T03:37:58` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `save_logo_svg` y el manejo de colores en `_hex_to_rgb` reemplazando los silenciamientos de errores genéricos por capturas específicas y validaciones preventivas, siguiendo las directrices de seguridad y manejo de errores del proyecto.
+- `2026-12-03T03:38:24` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-03T03:38:35` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `summarize` y `walk_files` incorporando capturas de excepciones más granulares y validaciones de tipo explícitas, asegurando que fallos en la lectura de atributos no interrumpan el flujo de escaneo y que los datos procesados sean consistentes.
+- `2026-12-03T03:38:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T03:38:35` Corrida terminada. Total usado hoy: 88.

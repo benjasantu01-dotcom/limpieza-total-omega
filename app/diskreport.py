@@ -92,6 +92,7 @@ def _is_reparse_point(entry: os.DirEntry) -> bool:
 
 def _get_extension(name: str) -> str:
     """Retorna la extensión del archivo en minúsculas, normalizando casos sin extensión."""
+    if not isinstance(name, str): return "(sin extensión)"
     idx = name.rfind('.')
     return name[idx:].lower() if idx != -1 else "(sin extensión)"
 
@@ -187,7 +188,7 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
 
 def _is_excluded_path(name: str | None) -> bool:
     """Excluye nombres de archivos reservados o con caracteres no válidos."""
-    if not name or len(name) > 255:
+    if not isinstance(name, str) or not name or len(name) > 255:
         return True
     base_name = name.split('.')[0].upper()
     if base_name in RESERVED_NAMES:
@@ -331,7 +332,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                             if skip_protected and not is_safe_to_modify(Path(entry.path)):
                                 continue
                             st = entry.stat(follow_symlinks=False)
-                            if st.st_size >= 0:
+                            if isinstance(st.st_size, int) and st.st_size >= 0:
                                 yield Path(entry.path), st.st_size
                     except (OSError, PermissionError, FileNotFoundError):
                         continue
@@ -406,7 +407,6 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
         try:
             stats.register_file(size, _get_extension(path.name))
             
-            # Mantenimiento del heap: si el nuevo archivo es más grande que el menor de los top, reemplazar.
             if limit > 0:
                 if len(top_heap) < limit:
                     heapq.heappush(top_heap, (size, path))
@@ -425,8 +425,8 @@ def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = T
     
     try:
         data = _collect_summary_data(root, skip_protected, limit=20)
-    except Exception:
-        return ["Error: Fallo al analizar el disco."]
+    except Exception as e:
+        return [f"Error al analizar el disco: {str(e)}"]
         
     if data.total_files == 0: return ["Aviso: No se encontraron archivos procesables."]
     

@@ -255,7 +255,7 @@ def _hex_to_rgb(value: ColorHex) -> RGBTuple:
         return (0, 0, 0)
     try:
         return (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16))
-    except (ValueError, TypeError, IndexError):
+    except (ValueError, TypeError):
         return (0, 0, 0)
 
 @lru_cache(maxsize=512)
@@ -350,11 +350,9 @@ def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_S
     if not destination: return None
     try:
         target = Path(destination).resolve()
-        # Verificar permisos y seguridad del destino
         if is_protected_path(target) or not is_safe_to_modify(target):
             return None
         
-        # Validar jerarquía de directorios existente o intentar crearla
         parent = target.parent
         if not parent.exists():
             if not is_safe_to_modify(parent): return None
@@ -363,7 +361,7 @@ def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_S
         ensure_safe_to_modify(target)
         target.write_text(logo_svg(size), encoding="utf-8")
         return target
-    except (OSError, PermissionError, TypeError, ValueError, RuntimeError):
+    except (OSError, PermissionError, ValueError):
         return None
 
 _ASCII_LOGO: Final[str] = (
