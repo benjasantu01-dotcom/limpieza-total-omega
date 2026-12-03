@@ -269,6 +269,9 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
         # Permisos finales y consistencia
         if not (os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)): return False
         
+        # Validar que el archivo no esté corrupto/bloqueado reportando 0 bytes (salvo excepciones lógicas)
+        if junk_file.size_bytes == 0 and not _try_open_win_file(src): return False
+        
         return not _is_file_locked(src) and _can_write_to_destination(dst, junk_file.size_bytes)
     except (OSError, AttributeError, ValueError, PermissionError):
         return False

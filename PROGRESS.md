@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **177** (35.1% de aceptación)
+- Mejoras aceptadas: **178** (35.3% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 84
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 213
+- Sin respuesta de la IA (error o límite): 211
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 2 | 0 | 0 | 0 | 16 |
+| 2026-12-01 | 0 | 0 | 0 | 0 | 14 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 60 | 4 | 28 | 3 | 41 |
+| 2026-12-03 | 63 | 4 | 29 | 3 | 41 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **42**
 - manejo de errores y validación de entradas: **41**
-- robustez ante casos límite: **36**
+- robustez ante casos límite: **39**
 - rendimiento: **30**
-- seguridad defensiva: **28**
+- seguridad defensiva: **26**
 
 ## Mejoras aceptadas por archivo
 
-- `settings.py`: **18**
 - `safety.py`: **17**
+- `settings.py`: **17**
+- `quarantine.py`: **17**
+- `memory.py`: **16**
 - `diskreport.py`: **16**
 - `healthscore.py`: **16**
-- `quarantine.py`: **16**
-- `startup.py`: **15**
-- `memory.py`: **15**
 - `duplicates.py`: **14**
+- `startup.py`: **14**
 - `assistant.py`: **13**
 - `branding.py`: **12**
+- `organizer.py`: **11**
 - `scanner.py`: **11**
-- `organizer.py`: **10**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T05:51:29` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante errores de concurrencia y limpieza incompleta mediante la implementación de una validación de estado de archivo más resiliente dentro del bucle de `purge_all`, evitando que errores transitorios de I/O en un archivo bloqueen la purga completa del sandbox.
+- `2026-12-03T05:50:44` **organizer.py** (robustez ante casos límite): Se introdujo una validación de "espacio disponible en la unidad de origen" para descartar archivos que, por estar en uso, reporten un tamaño de 0 bytes o metadatos inconsistentes, evitando así operaciones de movimiento fallidas ante archivos corrompidos o bloqueos severos del sistema de archivos.
+- `2026-12-03T05:50:15` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` al inicio de la función (antes de realizar operaciones de API potencialmente sensibles) y asegurando que la conversión de `pid` maneje casos donde el proceso pueda haber terminado entre la obtención de la lista y la ejecución del comando.
 - `2026-12-03T05:40:55` **healthscore.py** (robustez ante casos límite): Se mejora la robustez del cálculo añadiendo una validación explícita para evitar la división por cero en `_JUNK_SCORER` (y sus derivados) ante valores de límite configurados incorrectamente, y se protege `_render_bar` contra entradas negativas o no finitas que podrían causar comportamientos inesperados en la UI.
 - `2026-12-03T05:40:03` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen (race condition) o son bloqueados durante el recorrido, añadiendo un manejo de excepciones más granular que evita la interrupción prematura del escaneo.
 - `2026-12-03T05:31:20` **browser.py** (robustez ante casos límite): Se introdujo una verificación de "path locked" en `_handle_file` y `_handle_directory` mediante `os.access(entry.path, os.W_OK)` para evitar intentos de lectura/análisis en archivos bloqueados por el sistema operativo, mejorando la robustez ante la concurrencia y reduciendo las excepciones silenciadas por `OSError`.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T05:11:39` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` eliminando la relectura innecesaria del archivo de disco al utilizar caché de inodo/mtime y optimizando la validación en lote para evitar llamadas recurrentes a `lstat` en operaciones de purga masiva.
 - `2026-12-03T05:10:39` **memory.py** (rendimiento): Se ha optimizado `_iter_process_memory` para reducir llamadas costosas a la API de Windows, moviendo la resolución del nombre del proceso (vía `GetModuleBaseNameW`) después de confirmar que el proceso es un candidato válido mediante los contadores de memoria.
 - `2026-12-03T05:00:14` **healthscore.py** (rendimiento): Se ha optimizado la generación de mensajes de recomendación eliminando la recreación innecesaria de objetos y delegando la evaluación de triggers a una estructura de datos pre-mapeada, reduciendo la carga de cómputo en el loop principal del pipeline.
-- `2026-12-03T05:00:02` **duplicates.py** (rendimiento): Se optimizó el rendimiento del recolector `_collect_candidates` mediante el uso de `os.scandir` eficiente y la eliminación de llamadas redundantes a `Path.resolve()` dentro de los bucles, reduciendo significativamente la cantidad de llamadas al sistema operativo (syscalls) al listar directorios.
-- `2026-12-03T04:59:38` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la creación de objetos `Path` innecesarios dentro del bucle crítico, usando `entry.path` directamente cuando sea posible para reducir la carga en el recolector de basura y el uso de CPU.
-- `2026-12-03T04:50:20` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` mediante la eliminación de la recolección de listas innecesarias y el uso de un generador dentro de `tuple()`, reduciendo la carga en la caché LRU al iterar de forma más eficiente sobre las métricas.

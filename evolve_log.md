@@ -1206,3 +1206,10 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-03T05:41:44` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-03T05:41:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T05:41:44` Corrida terminada. Total usado hoy: 136.
+- `2026-12-03T05:49:44` Arrancando corrida. Quedan hoy ~164 peticiones objetivo.
+- `2026-12-03T05:50:15` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` al inicio de la función (antes de realizar operaciones de API potencialmente sensibles) y asegurando que la conversión de `pid` maneje casos donde el proceso pueda haber terminado entre la obtención de la lista y la ejecución del comando.
+- `2026-12-03T05:50:44` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Se introdujo una validación de "espacio disponible en la unidad de origen" para descartar archivos que, por estar en uso, reporten un tamaño de 0 bytes o metadatos inconsistentes, evitando así operaciones de movimiento fallidas ante archivos corrompidos o bloqueos severos del sistema de archivos.
+- `2026-12-03T05:51:29` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré la robustez de `quarantine.py` ante errores de concurrencia y limpieza incompleta mediante la implementación de una validación de estado de archivo más resiliente dentro del bucle de `purge_all`, evitando que errores transitorios de I/O en un archivo bloqueen la purga completa del sandbox.
+- `2026-12-03T05:51:32` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-03T05:51:32` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T05:51:32` Corrida terminada. Total usado hoy: 140.

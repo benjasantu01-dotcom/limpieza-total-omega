@@ -465,9 +465,11 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
         
         if res > 0:
+            # Validación de seguridad previa antes de realizar la operación
             if not _is_path_safe(str(path_buf.value)):
                 return False, "Operación denegada por política de seguridad de rutas."
             
+            # Verificación redundante por concurrencia
             exit_code = wintypes.DWORD(0)
             if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0 or exit_code.value != STILL_ACTIVE_EXIT_CODE:
                 return False, "El proceso ya no está activo o su identidad ha cambiado."

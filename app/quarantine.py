@@ -1065,8 +1065,12 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         with os.scandir(root_path) as it:
             for entry in it:
                 item = valid_items_map.get(entry.name)
-                if item and _is_item_purgable(Path(entry.path), item):
-                    purgado_ids.add(item.item_id)
+                # Intento de purga; si falla, se descarta para este ciclo pero continúa la purga
+                try:
+                    if item and _is_item_purgable(Path(entry.path), item):
+                        purgado_ids.add(item.item_id)
+                except Exception:
+                    continue
         
         if purgado_ids:
             new_manifest = [i for i in items if i.item_id not in purgado_ids]
