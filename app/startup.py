@@ -101,7 +101,10 @@ def _safe_path_factory(path_str: str) -> Optional[Path]:
 
 @dataclass
 class StartupEntry:
-    """Representa un programa encontrado en las ubicaciones de inicio de Windows."""
+    """
+    Representa un programa encontrado en las ubicaciones de inicio de Windows.
+    Gestiona la validación de seguridad de rutas y resolución de ejecutables.
+    """
     __slots__ = ("name", "command", "source", "_exec_cache", "_initialized", "_norm_key")
     
     name: str
@@ -188,7 +191,6 @@ class StartupEntry:
             if not path.is_absolute() or str(path).startswith(r"\\"):
                 return False
             st = path.stat()
-            # Validamos que sea un archivo regular, legible y con tamaño positivo válido.
             return (
                 not path.is_symlink() and
                 os.access(path, os.R_OK) and
