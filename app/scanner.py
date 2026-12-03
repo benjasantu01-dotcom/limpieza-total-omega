@@ -286,7 +286,7 @@ class Scanner:
             if not self._is_safe_entry(entry, norm_path) or is_protected_path(Path(norm_path)):
                 return
             st = entry.stat(follow_symlinks=False)
-            node_id = (st.st_dev, st.st_ino)
+            node_id: Tuple[int, int] = (st.st_dev, st.st_ino)
             if depth >= SCAN_LIMITS.max_recursion_depth or node_id in visited:
                 return
             visited.add(node_id)
@@ -302,11 +302,11 @@ class Scanner:
         if not entry or not hasattr(entry, 'path') or entry.path is None: return
         try:
             if self._has_invalid_name(entry.name): return
-            norm_path = _get_canonical_path(entry.path)
-            if not norm_path or not self._is_safe_entry(entry, norm_path): return
+            normalized_entry_path: str = _get_canonical_path(entry.path)
+            if not normalized_entry_path or not self._is_safe_entry(entry, normalized_entry_path): return
             
             if entry.is_dir(follow_symlinks=False):
-                self._handle_directory(entry, stack, depth, visited, norm_path)
+                self._handle_directory(entry, stack, depth, visited, normalized_entry_path)
             elif self._is_relevant_extension(entry.name):
                 self._run_file_heuristics(Path(entry.path), entry)
         except (PermissionError, OSError, ValueError, TypeError):
@@ -319,9 +319,9 @@ class Scanner:
             if not _is_valid_stat(stats): 
                 return
                 
-            for check in ALL_CHECKS:
+            for check_func in ALL_CHECKS:
                 try:
-                    finding = check(path, entry, self.now_ts, stats)
+                    finding = check_func(path, entry, self.now_ts, stats)
                     if isinstance(finding, Suspicion):
                         self.results.append(finding)
                 except (OSError, ValueError, TypeError, AttributeError, KeyError):

@@ -32,7 +32,7 @@ NumericRange: TypeAlias = tuple[int, int]
 T = TypeVar("T")
 P = ParamSpec("P")
 
-# Caché interna: map[path_str, (data, mtime, size, inode, content_hash)]
+# Caché interna para evitar lecturas de disco innecesarias: map[path_str, (data, mtime, size, inode, content_hash)]
 CacheEntry: TypeAlias = tuple[MappingProxyType[str, Any], float, int, int, str]
 
 class ConfigKey(Enum):
@@ -157,13 +157,13 @@ _ENUM_VALS: Final[MappingProxyType[ConfigKey, frozenset[str]]] = MappingProxyTyp
 })
 
 class _SettingsManager:
-    """Gestiona la persistencia, caché de memoria y escritura atómica de configuraciones."""
+    """Gestiona la persistencia física, caché de memoria y escritura atómica."""
     def __init__(self) -> None:
         self.data_cache: OrderedDict[str, CacheEntry] = OrderedDict()
         self.max_cache_size: int = 8
 
     def _has_free_space(self, path: Path) -> bool:
-        """Determina si el volumen de la ruta especificada tiene espacio libre > 64KB."""
+        """Verifica si el sistema de archivos destino tiene espacio suficiente para el JSON."""
         try:
             target = path if path.is_dir() else path.parent
             if not target.exists(): return True
@@ -179,21 +179,22 @@ class _SettingsManager:
             return False
 
     def clear(self, resolved_path_str: str) -> None:
-        """Elimina una entrada de la caché de memoria por su ruta resuelta."""
+        """Invalida una entrada específica en la caché de memoria."""
         self.data_cache.pop(resolved_path_str, None)
 
     def _is_write_operation_allowed(self, target: Path) -> bool:
-        """Realiza chequeos de seguridad antes de permitir una escritura física en disco."""
+        """Valida que la ruta objetivo sea apta para escritura según las políticas de seguridad."""
         if not is_safe_to_modify(str(target)): return False
         if is_protected_path(str(target)) or is_protected_path(str(target.parent)): return False
         if not target.parent.is_dir() or not self._has_free_space(target.parent): return False
         if target.exists():
             st = target.stat()
+            # Impide sobreescribir si el archivo no es un archivo plano o si es un enlace simbólico
             if not target.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111): return False
         return True
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
-        """Escribe datos de configuración usando un archivo temporal y fsync para evitar corrupción."""
+        """Escribe el archivo de forma atómica: crea un temporal, vuelca contenido y reemplaza."""
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         if is_protected_path(str(config_path.parent)): return False
         try:
@@ -243,7 +244,7 @@ class _SettingsManager:
 _MANAGER = _SettingsManager()
 
 def type_check(func: Callable[P, T | None]) -> Callable[P, T | None]:
-    """Decorador que captura excepciones de conversión, retornando None ante entradas inválidas."""
+    """Decorador robusto que atrapa excepciones de conversión y retorna None."""
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> T | None:
         try:
             return func(*args, **kwargs)
@@ -252,11 +253,11 @@ def type_check(func: Callable[P, T | None]) -> Callable[P, T | None]:
     return wrapper
 
 class _Validators:
-    """Biblioteca estática de validadores para normalizar y sanitizar datos de entrada."""
+    """Biblioteca estática de validadores y normalizadores de tipos."""
     
     @staticmethod
     def _parse_as_type(val: Any, target_type: type[T]) -> Optional[T]:
-        """Intenta convertir un valor crudo al tipo objetivo definido."""
+        """Conversión segura entre tipos definidos en el esquema."""
         if val is None: return None
         try:
             converted = target_type(val)
@@ -267,7 +268,7 @@ class _Validators:
     @staticmethod
     @lru_cache(maxsize=32)
     def _is_reparse_point(path_str: str) -> bool:
-        """Detecta si una ruta es un junction o symlink para evitar recursión de escaneo."""
+        """Detecta junctions o symlinks para prevenir la recursión fuera de los límites."""
         try:
             st = os.lstat(path_str)
             if stat.S_ISLNK(st.st_mode): return True
@@ -278,7 +279,7 @@ class _Validators:
     @staticmethod
     @lru_cache(maxsize=256)
     def _run_safety_checks(path_str: str) -> bool:
-        """Verifica que la ruta sea absoluta, segura y dentro de límites de longitud."""
+        """Verifica que la ruta sea absoluta y cumpla con las políticas de seguridad de la app."""
         try:
             p = Path(path_str)
             if not p.is_absolute() or len(path_str) > 260: return False
@@ -289,13 +290,13 @@ class _Validators:
 
     @staticmethod
     def _check_path_safety(p: Path) -> bool:
-        """Wrapper para ejecutar chequeos de seguridad tras resolver la ruta."""
+        """Wrapper de seguridad tras resolución de ruta."""
         return _Validators._run_safety_checks(str(p.resolve()))
 
     @staticmethod
     @lru_cache(maxsize=64)
     def _is_safe_path(path_str: str) -> bool:
-        """Valida que el string de ruta no contenga secuencias de escape y sea seguro."""
+        """Valida sanitización básica de strings de ruta antes del procesamiento."""
         if not path_str or len(path_str) > 260 or any(c in path_str for c in ("\0", "\r", "\n", "\033")): return False
         if path_str.startswith(("\\\\", "//")) or ".." in path_str: return False
         try:
@@ -305,7 +306,7 @@ class _Validators:
 
     @staticmethod
     def bool(key: ConfigKey, val: Any) -> Optional[bool]:
-        """Normaliza valores a booleano, permitiendo strings representativos (si/no)."""
+        """Normaliza valores a booleano con soporte para alias afirmativos/negativos."""
         if isinstance(val, bool): return val
         if isinstance(val, str):
             normalized = val.strip().lower()
@@ -316,7 +317,7 @@ class _Validators:
     @staticmethod
     @type_check
     def int(key: ConfigKey, val: Any) -> Optional[int]:
-        """Convierte valor a entero, asegurando que se mantenga dentro de los límites del esquema."""
+        """Convierte a entero y asegura que esté dentro de los rangos definidos en el esquema."""
         parsed_value = int(val)
         limit = _NUMERIC_LIMITS.get(key)
         if limit: return max(limit.min, min(limit.max, parsed_value))
@@ -324,7 +325,7 @@ class _Validators:
 
     @staticmethod
     def path(key: ConfigKey, val: Any) -> Optional[str]:
-        """Valida, sanitiza y verifica la integridad de una ruta de archivo proporcionada."""
+        """Valida que una ruta de configuración sea segura, absoluta y utilizable."""
         if val == "": return ""
         if not isinstance(val, str): return None
         path_string = val.strip()
@@ -334,7 +335,7 @@ class _Validators:
 
     @staticmethod
     def _validate_enum_str(text: str, key: ConfigKey) -> Optional[str]:
-        """Verifica que un valor string pertenezca al conjunto permitido de valores del enum."""
+        """Valida que el texto coincida con los valores permitidos de un enum."""
         val = text.lower()
         allowed = _ENUM_VALS.get(key)
         if allowed: return val if val in allowed else None
@@ -343,7 +344,7 @@ class _Validators:
     @staticmethod
     @type_check
     def str(key: ConfigKey, val: Any) -> Optional[str]:
-        """Valida strings asegurando ausencia de caracteres de control o inyección."""
+        """Valida strings asegurando integridad contra inyecciones de caracteres de control."""
         if not isinstance(val, str): return None
         text = val.strip()
         if not text or "\0" in text or any(ord(c) < 32 for c in text) or ".." in text or len(text) > 1024: return None
@@ -382,7 +383,7 @@ def validate(raw_values: Any) -> AppSettings:
     return config # type: ignore
 
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
-    """Verifica permisos y metadatos de un archivo antes de abrirlo para lectura."""
+    """Comprueba permisos, propiedad y metadatos de seguridad del archivo antes de lectura."""
     try:
         if not stat.S_ISREG(st.st_mode) or st.st_size == 0 or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
@@ -400,7 +401,7 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
     except (OSError, PermissionError, AttributeError, ValueError): return False
 
 def _validate_structure(data: Any) -> bool:
-    """Comprueba que el diccionario JSON cargado tenga todas las claves y tipos correctos."""
+    """Verifica que el JSON contenga todas las claves requeridas y tipos esperados."""
     if not isinstance(data, dict): return False
     if not set(_DEFAULT_TYPES.keys()).issubset(set(data.keys())): return False
     for k, v in data.items():
@@ -409,7 +410,7 @@ def _validate_structure(data: Any) -> bool:
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat_result) -> Optional[tuple[SettingsDict, os.stat_result, str]]:
-    """Lee el archivo de configuración con reintentos y verificaciones de integridad."""
+    """Lee y parsea el archivo de configuración con reintentos para manejar condiciones de carrera."""
     for attempt in range(3):
         try:
             if not file_path.exists(): return None
@@ -434,7 +435,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat
     return None
 
 def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
-    """Asegura que los datos cargados cumplan con las reglas de negocio de la aplicación."""
+    """Normaliza y verifica las reglas de negocio tras la carga del JSON."""
     coerced = DEFAULTS.copy()
     if not isinstance(settings, dict): return coerced
     
@@ -446,6 +447,7 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
             if validated is not None: 
                 coerced[key_enum.value] = validated
     
+    # Lógica de negocio: Asistente desactivado si no existe API key configurada
     if coerced["asistente_activado"] and not (coerced["asistente_clave_api"] or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False
         
@@ -453,11 +455,11 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
 
 @lru_cache(maxsize=4)
 def _get_resolved_path(custom_base: str | None) -> Path:
-    """Helper para cachear la ruta resuelta del archivo de configuración."""
+    """Devuelve la ruta resuelta de configuración, optimizada por caché."""
     return settings_path(custom_base)
 
 def load(custom_base: PathLike | None = None) -> AppSettings:
-    """Carga y valida configuraciones, utilizando caché para optimizar lecturas I/O."""
+    """Carga configuración con caché de memoria, verificando integridad vs disco."""
     primary_path = _get_resolved_path(str(custom_base) if custom_base else None)
     key_id = str(primary_path)
     
@@ -484,7 +486,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     return DEFAULTS.copy() # type: ignore
 
 def settings_path(custom_base: PathLike | None = None) -> Path:
-    """Determina la ubicación final del archivo de configuración tras validar seguridad."""
+    """Calcula y verifica la ubicación de seguridad para persistir las configuraciones."""
     try:
         raw_path = str(custom_base) if custom_base else str(SETTINGS_DIR)
         if any(c in raw_path for c in ("\0", "\r", "\n", "\033")) or raw_path.startswith("\\\\"): 
@@ -505,7 +507,7 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
     return SETTINGS_DIR / SETTINGS_FILE
 
 def save(values: Any, custom_base: PathLike | None = None) -> Optional[Path]:
-    """Valida y persiste las configuraciones en disco de manera atómica."""
+    """Valida, serializa y persiste las configuraciones de forma atómica."""
     if not _is_dict(values): return None
     config_path = _get_resolved_path(str(custom_base) if custom_base else None)
     try:
@@ -517,7 +519,7 @@ def save(values: Any, custom_base: PathLike | None = None) -> Optional[Path]:
     except (OSError, PermissionError, AttributeError, TypeError, ValueError): return None
 
 def update(changes: dict[str, Any], custom_base: PathLike | None = None) -> AppSettings:
-    """Actualiza configuraciones existentes con cambios validados y guarda resultados."""
+    """Aplica actualizaciones parciales, validando cada campo antes de persistir."""
     if not changes or not _is_dict(changes): return load(custom_base)
     current = load(custom_base)
     modified = False
@@ -534,29 +536,29 @@ def update(changes: dict[str, Any], custom_base: PathLike | None = None) -> AppS
     return current
 
 def reset(custom_base: PathLike | None = None) -> AppSettings:
-    """Restaura la configuración a valores de fábrica, si la ruta es segura."""
+    """Reestablece configuraciones de fábrica, validando la seguridad de la ruta."""
     config_path = _get_resolved_path(str(custom_base) if custom_base else None)
     if is_safe_to_modify(str(config_path)):
         save(DEFAULTS, custom_base)
     return DEFAULTS.copy() # type: ignore
 
 def get(key: str, custom_base: PathLike | None = None) -> Any:
-    """Obtiene una clave de configuración específica desde el estado cargado."""
+    """Acceso rápido a una clave de configuración."""
     return load(custom_base).get(key)
 
 def assistant_api_key(custom_base: PathLike | None = None) -> str:
-    """Retorna la API Key del asistente, priorizando variables de entorno."""
+    """Extrae la API Key configurada, priorizando variables de entorno del sistema."""
     if env_key := os.environ.get(API_KEY_ENV_VAR, "").strip(): return env_key
     return str(load(custom_base).get("asistente_clave_api", "")).strip()
 
 def assistant_enabled(custom_base: PathLike | None = None) -> bool:
-    """Evalúa si el asistente puede activarse basándose en la configuración y API key."""
+    """Determina si el asistente está funcional basándose en configuración y clave de API."""
     if os.environ.get(API_KEY_ENV_VAR): return True
     settings = load(custom_base)
     return bool(settings.get("asistente_activado")) and bool(str(settings.get("asistente_clave_api", "")).strip())
 
 def describe(custom_base: PathLike | None = None) -> list[str]:
-    """Genera un reporte textual de la configuración actual para visualización."""
+    """Genera reporte legible de la configuración para propósitos de diagnóstico."""
     current = load(custom_base)
     api_key_env = os.environ.get(API_KEY_ENV_VAR)
     api_key_file = str(current.get("asistente_clave_api", "")).strip()
