@@ -411,7 +411,9 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if metrics.safe_get("quarantined_count", 0) > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
-    final_score = int(_clamp((total_points * 100.0) / _TOTAL_POSSIBLE_POINTS, 0.0, 100.0))
+    # Prevenir division por cero si _TOTAL_POSSIBLE_POINTS es invalidado accidentalmente
+    divisor = float(_TOTAL_POSSIBLE_POINTS) if _TOTAL_POSSIBLE_POINTS > 0 else 1.0
+    final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
             
     return HealthResult(
         score=final_score, grade=grade_for_score(final_score), 

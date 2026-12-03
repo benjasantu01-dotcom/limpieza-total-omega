@@ -329,7 +329,13 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
         current_dir = stack.pop()
         try:
             with os.scandir(current_dir) as iterator:
-                for entry in iterator:
+                while True:
+                    try:
+                        entry = next(iterator, None)
+                        if entry is None: break
+                    except (OSError, PermissionError):
+                        break
+                    
                     if _is_excluded_path(entry.name):
                         continue
                     try:

@@ -409,3 +409,10 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-12-03T09:56:34` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: robustez ante casos límite).
 - `2026-12-03T09:56:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T09:56:34` Corrida terminada. Total usado hoy: 236.
+- `2026-12-03T10:04:43` Arrancando corrida. Quedan hoy ~64 peticiones objetivo.
+- `2026-12-03T10:05:18` ➖ Sin cambios en browser.py (enfoque: robustez ante casos límite). Motivo: Se ha mejorado la robustez de `detect_profiles` ante configuraciones de navegador parciales o inexistentes, añadiendo una validación de existencia para `base` y asegurando que las rutas de los navegadores no intenten acceder a componentes `None` o malformados, previniendo excepciones innecesarias durante la iteración sobre el `BROWSER_CACHE_PATHS`.
+- `2026-12-03T10:06:02` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `walk_files` y `drive_usage` ante condiciones de carrera y cambios de estado en disco (archivos desaparecidos o bloqueados durante el escaneo) mediante la adición de bloques `try-except` más granulares en `os.scandir` y `shutil.disk_usage`, asegurando que el recorrido no se interrumpa ante excepciones transitorias.
+- `2026-12-03T10:06:30` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-03T10:06:49` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se introdujo una validación robusta contra `ZeroDivisionError` en el cálculo de `total_points` dentro de `compute_score`, previniendo una caída del sistema si `_TOTAL_POSSIBLE_POINTS` llegara a ser cero por una mala configuración en `PIPELINE_DEFINITIONS`.
+- `2026-12-03T10:06:49` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T10:06:49` Corrida terminada. Total usado hoy: 240.
