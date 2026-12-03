@@ -729,13 +729,16 @@ def _create_temp_file(source: Path, destination: Path) -> Path:
     """Crea una copia temporal con permisos restrictivos (600)."""
     parent = destination.parent
     ensure_safe_to_modify(parent)
+    # mkstemp crea el archivo con permisos 600 en Unix automáticamente
     fd, temp_path_str = tempfile.mkstemp(dir=parent, prefix=".tmp_", text=False)
     temp_path = Path(temp_path_str)
     try:
+        # Validación extra de seguridad anti-symlink
         if temp_path.is_symlink():
-            raise UnsafePathError("Ataque de enlace.")
+            raise UnsafePathError("Ataque de enlace simbólico detectado.")
         os.close(fd)
-        os.chmod(temp_path, 0o600)
+        if os.name == 'posix':
+            os.chmod(temp_path, 0o600)
     except Exception:
         if os.path.exists(temp_path_str): os.remove(temp_path_str)
         raise
@@ -757,12 +760,15 @@ def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_ha
     _ensure_disk_space(temporary_isolation_path.parent, st.st_size)
     ensure_safe_to_modify(temporary_isolation_path.parent)
     
+    # Validar que no se haya reemplazado el archivo temporal por un enlace
     if temporary_isolation_path.is_symlink() or (_get_win_attributes(temporary_isolation_path) & WIN_FILE_ATTRIBUTES["REPARSE_POINT"]):
         raise UnsafePathError("Inyección de enlace durante creación temporal.")
         
     with open(source, "rb") as f_src:
         with open(temporary_isolation_path, "wb") as f_dst:
-            os.chmod(temporary_isolation_path, 0o600)
+            # Re-asegurar permisos
+            if os.name == 'posix':
+                os.chmod(temporary_isolation_path, 0o600)
             shutil.copyfileobj(f_src, f_dst)
             f_dst.flush()
             os.fsync(f_dst.fileno()) 

@@ -837,3 +837,10 @@ FAILED evolve/tests/test_modules.py::test_walk_files_skips_system_folders - Valu
 - `2026-12-03T01:57:28` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `delete_reviewed` para evitar que un atacante o una condición de carrera conviertan el directorio de revisión en un punto de reanálisis (Junction), asegurando que solo se borren archivos dentro del directorio de revisión explícito y no a través de punteros simbólicos hacia rutas protegidas.
 - `2026-12-03T01:57:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T01:57:28` Corrida terminada. Total usado hoy: 48.
+- `2026-12-03T02:05:07` Arrancando corrida. Quedan hoy ~252 peticiones objetivo.
+- `2026-12-03T02:05:56` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_create_temp_file` y `_perform_secure_copy` al asegurar que el archivo temporal sea creado con permisos restrictivos desde su nacimiento y validando explícitamente que no sea un enlace simbólico, reforzando la protección contra ataques de pre-creación o manipulación de enlaces durante el staging.
+- `2026-12-03T02:06:20` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-03T02:07:29` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 1447): '(' was never closed
+- `2026-12-03T02:07:43` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: seguridad defensiva).
+- `2026-12-03T02:07:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T02:07:43` Corrida terminada. Total usado hoy: 52.
