@@ -6,31 +6,31 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **182** (36.1% de aceptación)
-- Rechazadas por tests: 14
+- Mejoras aceptadas: **183** (36.3% de aceptación)
+- Rechazadas por tests: 15
 - Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 201
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 41 | 3 | 15 | 4 | 39 |
+| 2026-12-01 | 41 | 3 | 15 | 4 | 35 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 26 | 2 | 16 | 2 | 6 |
+| 2026-12-03 | 27 | 3 | 16 | 2 | 8 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **42**
 - robustez ante casos límite: **40**
-- seguridad defensiva: **31**
+- seguridad defensiva: **32**
 - rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
-- `settings.py`: **18**
+- `settings.py`: **19**
 - `healthscore.py`: **17**
 - `safety.py`: **17**
 - `diskreport.py`: **16**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T02:15:55` **settings.py** (seguridad defensiva): Se endureció la seguridad en `_is_file_secure_to_read` para prevenir ataques de sustitución mediante enlaces simbólicos o dispositivos especiales, verificando que el archivo no solo sea un archivo regular (`S_ISREG`), sino que además no posea enlaces físicos adicionales (`st_nlink == 1`), eliminando el riesgo de "TOCTOU" sobre archivos enlazados.
 - `2026-12-03T02:05:56` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_create_temp_file` y `_perform_secure_copy` al asegurar que el archivo temporal sea creado con permisos restrictivos desde su nacimiento y validando explícitamente que no sea un enlace simbólico, reforzando la protección contra ataques de pre-creación o manipulación de enlaces durante el staging.
 - `2026-12-03T01:57:28` **organizer.py** (seguridad defensiva): Mejoré la seguridad defensiva en `delete_reviewed` para evitar que un atacante o una condición de carrera conviertan el directorio de revisión en un punto de reanálisis (Junction), asegurando que solo se borren archivos dentro del directorio de revisión explícito y no a través de punteros simbólicos hacia rutas protegidas.
 - `2026-12-03T01:57:13` **memory.py** (seguridad defensiva): Mejoré la seguridad en `trim_working_set` al asegurar que el proceso objetivo mantenga su integridad entre la obtención del handle y la ejecución de `EmptyWorkingSet`, evitando condiciones de carrera donde un PID malicioso podría haber sido reasignado a otro binario.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T01:15:08` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `healthscore.py` ante valores extremos o métricas faltantes en `SystemMetrics` mediante la implementación de un mecanismo de "default seguro" en el acceso a datos y una validación de tipo más estricta en el `compute_score`, garantizando que el pipeline de procesamiento no falle ante objetos `SystemMetrics` mal formados.
 - `2026-12-03T01:14:37` **duplicates.py** (robustez ante casos límite): Se introdujo una verificación de accesibilidad robusta mediante el manejo de `OSError` al realizar `stat()` en `_collect_candidates` para evitar que archivos bloqueados o con permisos denegados interrumpan el recorrido del árbol de directorios, mejorando la resiliencia ante casos límite.
 - `2026-12-03T01:05:58` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen durante el escaneo (race conditions) envolviendo la obtención de metadatos en un bloque de control de excepciones más estricto, evitando que una caída en una lectura individual interrumpa el análisis global de un directorio.
-- `2026-12-03T01:05:17` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de entrada y problemas de acceso a disco mediante la normalización de la ruta de destino y la validación explícita de componentes de la misma, asegurando que cualquier fallo en la jerarquía de archivos se maneje sin excepciones no controladas.

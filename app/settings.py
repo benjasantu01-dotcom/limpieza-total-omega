@@ -381,7 +381,7 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos y metadatos de un archivo antes de abrirlo para lectura."""
     try:
-        # Verifica si es un enlace simbólico, pipe o device (solo archivos regulares)
+        # Verifica archivo regular, sin enlaces físicos adicionales (nlink=1) para evitar TOCTOU
         if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_size == 0: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         
