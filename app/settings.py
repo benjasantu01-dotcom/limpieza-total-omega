@@ -429,6 +429,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat
                 content_hash = hashlib.sha256(content).hexdigest()
                 data = json.loads(content.decode("utf-8"))
                 
+                # Validación estricta del esquema antes de aceptar el contenido
                 if not _validate_structure(data): return None
                 return data, st, content_hash
         except (MemoryError, IOError, OSError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):

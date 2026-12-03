@@ -6,34 +6,34 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **173** (34.3% de aceptación)
+- Mejoras aceptadas: **174** (34.5% de aceptación)
 - Rechazadas por tests: 14
 - Rechazadas por guardia de seguridad: 79
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 218
+- Sin respuesta de la IA (error o límite): 217
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 56 | 6 | 32 | 7 | 99 |
-| 2026-12-03 | 117 | 8 | 47 | 13 | 119 |
+| 2026-12-02 | 55 | 6 | 31 | 7 | 97 |
+| 2026-12-03 | 119 | 8 | 48 | 13 | 120 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **39**
+- manejo de errores y validación de entradas: **41**
 - robustez ante casos límite: **36**
 - seguridad defensiva: **36**
-- rendimiento: **32**
+- rendimiento: **31**
 - legibilidad y documentación: **30**
 
 ## Mejoras aceptadas por archivo
 
+- `safety.py`: **19**
 - `quarantine.py`: **18**
-- `safety.py`: **18**
-- `diskreport.py`: **17**
+- `settings.py`: **18**
 - `healthscore.py`: **17**
-- `settings.py`: **17**
+- `diskreport.py`: **16**
 - `memory.py`: **15**
 - `duplicates.py`: **14**
 - `startup.py`: **13**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T13:02:14` **settings.py** (manejo de errores y validación de entradas): Mejora la robustez de `_read_and_parse_json` al implementar una validación estricta del esquema antes de asignar los valores, asegurando que si el JSON es estructuralmente inválido o contiene tipos incorrectos, se descarte correctamente en lugar de propagar errores o aceptar datos corruptos.
+- `2026-12-03T13:00:54` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado `_get_file_attrs` para robustecer el manejo de errores al interactuar con la API Win32, asegurando que `INVALID_FILE_ATTRIBUTES` sea gestionado correctamente y evitando que excepciones inesperadas durante la llamada a `ctypes` dejen a la aplicación en un estado inconsistente o silencien errores críticos.
 - `2026-12-03T12:50:52` **quarantine.py** (manejo de errores y validación de entradas): Mejora la robustez de `quarantine_file` envolviendo la llamada crítica a `_register_quarantine_item` en un bloque `try-except` más granular, y añadiendo validaciones de estado previas explícitas para evitar condiciones de carrera antes de intentar la escritura en el manifiesto.
 - `2026-12-03T12:49:38` **memory.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_get_process_snapshot` agregando una validación explícita para evitar errores en llamadas concurrentes o fallidas a `_iter_process_memory`, asegurando que `heapq.nlargest` siempre reciba una lista iterable válida y evitando excepciones inesperadas.
 - `2026-12-03T12:40:28` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del `PipelineEntry` y el cálculo de `total_points` añadiendo validaciones específicas de tipos y manejo de errores ante posibles configuraciones inconsistentes en el pipeline, asegurando que las reglas y scorers no propaguen fallos de ejecución.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T10:56:58` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` validando explícitamente el handle del proceso antes de cualquier operación, asegurando que el acceso sea exclusivamente para procesos que no pertenecen al sistema y cuyas rutas no están protegidas, evitando manipulaciones accidentales sobre componentes críticos.
 - `2026-12-03T10:49:42` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_collect_candidates` evitando el seguimiento de enlaces simbólicos y puntos de reparse mediante una validación explícita con `path.is_symlink()` y una lógica más robusta para evitar la expansión de directorios fuera del alcance permitido al iterar.
 - `2026-12-03T10:37:10` **assistant.py** (seguridad defensiva): Se endureció la validación de entrada en `_ensure_safe_text` y se añadió `_is_safe_path_input` para bloquear de forma más agresiva cualquier intento de inyección de rutas mediante caracteres ocultos o estructuras de directorio no permitidas antes de que el asistente procese cualquier cadena, reforzando la seguridad defensiva sin alterar la funcionalidad.
-- `2026-12-03T10:36:25` **startup.py** (robustez ante casos límite): Se introdujo una comprobación robusta mediante `is_file_accessible` y una validación de estado de archivo en `_is_valid_executable` para evitar que el escáner intente resolver o procesar rutas de archivos bloqueados por el sistema, permisos denegados o punteros de dispositivos (pipes/streams), mejorando la estabilidad ante casos límite de I/O.
-- `2026-12-03T10:27:33` **scanner.py** (robustez ante casos límite): Se mejoró la robustez de `scan_directory` implementando un control de profundidad más seguro y manejando explícitamente el caso de rutas con permisos denegados o inexistentes que fallaban silenciosamente, asegurando que la pila de escaneo no se bloquee.

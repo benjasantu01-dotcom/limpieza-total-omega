@@ -483,9 +483,11 @@ def _get_file_attrs(path_str: Optional[str]) -> int:
     
     try:
         long_p = _to_long_path(path_str)
+        if not long_p: return 0
         attrs = ctypes.windll.kernel32.GetFileAttributesW(long_p)
         if attrs == INVALID_FILE_ATTRIBUTES:
-            if ctypes.windll.kernel32.GetLastError() == ERROR_ACCESS_DENIED:
+            error = ctypes.windll.kernel32.GetLastError()
+            if error == ERROR_ACCESS_DENIED:
                 attrs = Win32Attr.SYSTEM
             else:
                 return INVALID_FILE_ATTRIBUTES
@@ -1268,7 +1270,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
