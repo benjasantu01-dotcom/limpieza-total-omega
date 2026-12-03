@@ -695,3 +695,47 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-03T00:15:12` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._parse_as_type
 - `2026-12-03T00:15:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T00:15:12` Corrida terminada. Total usado hoy: 8.
+- `2026-12-03T00:23:10` Arrancando corrida. Quedan hoy ~292 peticiones objetivo.
+- `2026-12-03T00:23:45` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos en funciones críticas y la organización de constantes, facilitando la comprensión del flujo de seguridad para futuros desarrolladores sin alterar la lógica.
+- `2026-12-03T00:24:24` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemContext.__hash__, SystemContext._cached_active_problems, SystemContext._hash_tuple, SystemContext._is_valid_metric_key, SystemContext.get_metric
+- `2026-12-03T00:24:55` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
+- `2026-12-03T00:25:07` Tests FALLARON:
+```
+r.detect_profiles(
+            bases=[tmp_path], cache_paths={"Chrome": r"Perfil\Cookies"}
+        ) == []
+E       AssertionError: assert [BrowserCache...size_bytes=7)] == []
+E         
+E         Left contains one more item: BrowserCache(browser='Chrome', path=PosixPath('/tmp/pytest-of-runner/pytest-2/test_detect_profiles_never_rep0/Perfil/Cookies'), size_bytes=7)
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         - []
+E         + [
+E         +     BrowserCache(
+E         +         browser='Chrome',
+E         +         path=PosixPath('/tmp/pytest-of-runner/pytest-2/test_detect_profiles_never_rep0/Perfil/Cookies'),
+E         +         size_bytes=7,
+E         +     ),
+E         + ]
+
+evolve/tests/test_modules.py:755: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_detect_profiles_never_reports_user_data_folders - AssertionError: assert [BrowserCache...size_bytes=7)] == []
+  
+  Left contains one more item: BrowserCache(browser='Chrome', path=PosixPath('/tmp/pytest-of-runner/pytest-2/test_detect_profiles_never_rep0/Perfil/Cookies'), size_bytes=7)
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  - []
+  + [
+  +     BrowserCache(
+  +         browser='Chrome',
+  +         path=PosixPath('/tmp/pytest-of-runner/pytest-2/test_detect_profiles_never_rep0/Perfil/Cookies'),
+  +         size_bytes=7,
+  +     ),
+  + ]
+1 failed, 298 passed in 1.00s
+
+```
+- `2026-12-03T00:25:07` ❌ Mejora descartada en browser.py (no pasó los tests), se revirtió. Intento: Optimicé el rendimiento del escáner de directorios eliminando la llamada redundante y costosa a `Path.resolve()` dentro de los bucles, sustituyéndola por una validación de ruta basada en cadenas ya normalizadas, lo que reduce drásticamente las llamadas al sistema operativo (syscalls) al realizar comprobaciones de seguridad.
+- `2026-12-03T00:25:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T00:25:07` Corrida terminada. Total usado hoy: 12.

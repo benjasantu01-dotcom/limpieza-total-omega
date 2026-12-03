@@ -54,6 +54,7 @@ REGISTRY_RUN_KEYS: Tuple[str, ...] = (
 
 VALID_RUN_KEYS: Set[str] = set(REGISTRY_RUN_KEYS)
 
+# Extensiones permitidas para considerar un archivo como ejecutable de inicio.
 EXECUTABLE_EXTS: Set[str] = {'.exe', '.bat', '.cmd', '.scr', '.lnk'}
 
 # Caracteres prohibidos para prevenir inyección de comandos o manipulación de shell.
@@ -66,7 +67,7 @@ MAX_PATH_LIMIT: int = 260
 MAX_PATH_PART_LIMIT: int = 64
 MIN_PRINTABLE_ASCII: int = 32
 
-# --- Cachés globales para optimización de I/O (evita llamadas repetitivas al sistema de archivos) ---
+# --- Cachés globales para optimización de I/O ---
 _FILE_EXISTS_CACHE: EntryCache = {}
 _COMMAND_RESOLUTION_CACHE: Dict[str, str] = {}
 _RESOLVED_PATH_CACHE: Dict[str, str] = {}
@@ -114,8 +115,8 @@ class StartupEntry:
 
     def _is_path_well_formed(self, path_str: str) -> bool:
         """
-        Valida que la cadena cumpla con restricciones de longitud y caracteres
-        para evitar rutas maliciosas o desbordamientos al interactuar con el SO.
+        Valida restricciones de sintaxis en rutas de comandos para mitigar 
+        riesgos de desbordamiento o ejecución de comandos inesperados.
         """
         if not isinstance(path_str, str) or not path_str or len(path_str) > MAX_PATH_LIMIT:
             return False
@@ -123,7 +124,6 @@ class StartupEntry:
             return False
         if any(c in path_str for c in SUSPICIOUS_CHARS):
             return False
-        # Validar formato de unidad en Windows (C:\)
         if ":" in path_str and (len(path_str) < 2 or path_str[1] != ":"):
             return False
         if path_str.startswith(("..", ".")):
@@ -147,8 +147,8 @@ class StartupEntry:
 
     def _is_reserved_device_name(self, path_raw: str) -> bool:
         """
-        Bloquea nombres como 'NUL' o 'CON' que el sistema operativo puede malinterpretar
-        como dispositivos en lugar de archivos, evitando excepciones de E/S.
+        Detecta rutas que apuntan a dispositivos del kernel (ej. NUL, COM1)
+        que podrían bloquear hilos de ejecución durante el acceso a I/O.
         """
         if not isinstance(path_raw, str) or "\0" in path_raw:
             return True
@@ -164,8 +164,8 @@ class StartupEntry:
 
     def _is_path_suspicious(self, path_raw: str) -> bool:
         """
-        Identifica patrones de 'path traversal' (..) o rutas UNC potencialmente inseguras,
-        restringiendo la exposición del sistema a recursos de red no deseados.
+        Identifica patrones de 'path traversal' o rutas UNC externas que violarían 
+        el principio de aislamiento local de la aplicación.
         """
         if path_raw in _SUSPICIOUS_PATH_CACHE: return _SUSPICIOUS_PATH_CACHE[path_raw]
         
@@ -181,8 +181,8 @@ class StartupEntry:
 
     def _is_file_accessible(self, path: Path) -> bool:
         """
-        Confirma que la ruta es un archivo accesible y no un enlace simbólico,
-        reduciendo la superficie de ataque por redirección de rutas.
+        Confirma que la ruta es un archivo accesible real y no un enlace simbólico,
+        minimizando riesgos de redirección de ejecución mediante symlinks.
         """
         try:
             if not path.is_absolute() or str(path).startswith(r"\\"):
@@ -198,8 +198,8 @@ class StartupEntry:
 
     def _is_valid_executable(self, path: Path) -> bool:
         """
-        Verifica que el ejecutable pase las políticas de seguridad (is_protected_path)
-        y pertenezca a la lista blanca de extensiones permitidas.
+        Verifica si el ejecutable cumple con las políticas de seguridad (is_protected_path)
+        y pertenece a nuestra lista de extensiones legítimas.
         """
         p_str: str = str(path)
         if p_str in _EXECUTABLE_VALIDATION_CACHE:
@@ -234,15 +234,15 @@ class StartupEntry:
             return False
 
     def _sanitize_command(self, raw_command: str) -> str:
-        """Filtra caracteres de control y no imprimibles de una línea de comando."""
+        """Limpia caracteres de control no imprimibles presentes en comandos."""
         if not isinstance(raw_command, str):
             return ""
         return "".join(c for c in raw_command.strip() if ord(c) >= MIN_PRINTABLE_ASCII)
 
     def _extract_quoted_path(self, raw_cmd: str) -> str:
         """
-        Parses paths enclosed in quotes, a common technique in Windows shortcuts.
-        Valida que la ruta extraída no sea sospechosa ni bloqueada por políticas.
+        Parses paths enclosed in quotes. Valida la integridad de la ruta extraída 
+        contra caracteres maliciosos antes de procesar el objeto Path.
         """
         if not isinstance(raw_cmd, str) or len(raw_cmd) < 3 or not raw_cmd.startswith('"'):
             return ""
@@ -277,8 +277,8 @@ class StartupEntry:
 
     def _validate_file_access(self, p: Path) -> bool:
         """
-        Valida el acceso a un archivo comparándolo con las políticas de protección global.
-        Usa caché interno para evitar llamadas redundantes a `os.access`.
+        Valida el acceso a un archivo usando el cache `_PATH_VALIDATION_CACHE` 
+        para evitar sobrecarga de `os.access`.
         """
         p_str: str = str(p)
         if p_str in _PATH_VALIDATION_CACHE:
@@ -302,13 +302,13 @@ class StartupEntry:
             return False
 
     def _check_structural_integrity(self, p: Path) -> bool:
-        """Wrapper para verificar la seguridad estructural de una ruta mediante `_is_safe_path_structure`."""
+        """Verifica la seguridad estructural de una ruta mediante validaciones de aislamiento."""
         return _is_safe_path_structure(p)
 
     def _resolve_and_cache_path(self, path_raw: str) -> str:
         """
-        Canoniza y resuelve rutas relativas o cortas, verificando su integridad contra
-        Path Traversal. Si la ruta pasa las validaciones, se guarda en caché.
+        Canoniza rutas, valida su integridad y resuelve la ruta absoluta, 
+        asegurando que el proceso de resolución no abandone el sistema de archivos local.
         """
         if path_raw in _RESOLVED_PATH_CACHE: return _RESOLVED_PATH_CACHE[path_raw]
         if not self._is_path_well_formed(path_raw) or self._is_path_suspicious(path_raw):
@@ -342,8 +342,8 @@ class StartupEntry:
 
     def _resolve_path_from_command(self, cmd_line: str) -> str:
         """
-        Analiza una línea de comando completa, separando el ejecutable de sus argumentos.
-        Gestiona tanto rutas directas como rutas entrecomilladas con espacios.
+        Analiza una línea de comando, separando el ejecutable de sus argumentos 
+        para normalizar rutas con o sin espacios.
         """
         if not cmd_line or cmd_line in _COMMAND_RESOLUTION_CACHE:
             return _COMMAND_RESOLUTION_CACHE.get(cmd_line, "")
@@ -366,7 +366,7 @@ class StartupEntry:
         return result
     
     def _initialize_executable(self) -> None:
-        """Inicialización perezosa de la ruta del ejecutable para optimizar rendimiento."""
+        """Carga perezosa del ejecutable para minimizar impacto en rendimiento."""
         try:
             if isinstance(self.command, str):
                 cmd: str = self._sanitize_command(self.command)
@@ -387,7 +387,7 @@ class StartupEntry:
 
 
 def _is_safe_path_structure(p: Path) -> bool:
-    """Valida la integridad de una ruta: prohíbe enlaces simbólicos y rutas UNC sospechosas."""
+    """Valida la integridad de la ruta prohibiendo enlaces simbólicos y rutas de red (UNC)."""
     try:
         if not isinstance(p, Path): return False
         p_str: str = str(p)
@@ -401,7 +401,7 @@ def _is_safe_path_structure(p: Path) -> bool:
 
 
 def startup_folders() -> List[Path]:
-    """Recupera rutas válidas de inicio detectadas en el entorno Windows."""
+    """Recupera las rutas de los directorios de inicio del entorno Windows."""
     global _FOLDERS_CACHE
     if _FOLDERS_CACHE is not None:
         return _FOLDERS_CACHE
@@ -437,7 +437,7 @@ def startup_folders() -> List[Path]:
 
 
 def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
-    """Transforma una entrada de directorio en StartupEntry si es un ejecutable válido."""
+    """Transforma una entrada de directorio en StartupEntry tras validar seguridad."""
     if not entry or entry.path in _FOLDER_SCAN_PROCESS_CACHE: return None
     
     try:
@@ -466,7 +466,7 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
 
 
 def entries_from_folders(folders: Optional[Iterable[Path]] = None) -> StartupEntries:
-    """Escanea las carpetas de inicio buscando ejecutables."""
+    """Escanea carpetas de inicio identificando ejecutables permitidos."""
     scan_folders = folders if folders is not None else startup_folders()
     results: StartupEntries = []
     
@@ -483,7 +483,7 @@ def entries_from_folders(folders: Optional[Iterable[Path]] = None) -> StartupEnt
 
 
 def _is_path_syntax_safe(path_str: str) -> bool:
-    """Verificación sintáctica de rutas para asegurar compatibilidad con Windows."""
+    """Valida la sintaxis básica de una ruta para asegurar su compatibilidad local."""
     if not isinstance(path_str, str): return False
     clean_path: str = path_str.strip(' "')
     if not clean_path or "\0" in clean_path or ("\\" not in clean_path and "/" not in clean_path):
@@ -496,7 +496,7 @@ def _is_path_syntax_safe(path_str: str) -> bool:
 
 
 def _is_valid_registry_path(path_str: str) -> bool:
-    """Valida la integridad de una ruta leída desde el registro."""
+    """Verifica si una ruta proveniente del registro del sistema es segura."""
     if not isinstance(path_str, str) or not _is_path_syntax_safe(path_str): return False
     if path_str in _REGISTRY_PATH_VALIDATION_CACHE: return _REGISTRY_PATH_VALIDATION_CACHE[path_str]
     if path_str in _EXCLUDED_PATH_CACHE: return False
@@ -529,7 +529,7 @@ def _is_valid_registry_path(path_str: str) -> bool:
 
 
 def _is_registry_entry_safe(name: str, command: str, seen: Set[str]) -> bool:
-    """Filtro de seguridad para nombres y comandos de registro."""
+    """Filtro de seguridad para nombres y comandos de registro antes de su procesamiento."""
     if not isinstance(name, str) or not isinstance(command, str): return False
     
     clean_name, clean_cmd = name.strip(), command.strip()
@@ -541,7 +541,7 @@ def _is_registry_entry_safe(name: str, command: str, seen: Set[str]) -> bool:
 
 
 def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: Optional[Set[str]] = None) -> StartupEntries:
-    """Convierte el output CSV de PowerShell en una lista validada de StartupEntry."""
+    """Parses la salida de PowerShell a una lista de objetos StartupEntry validados."""
     if not isinstance(csv_text, str) or not csv_text.strip(): return []
         
     parsed_entries: StartupEntries = []
@@ -575,7 +575,7 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
 
 
 def entries_from_registry(keys: RegistryKeySet = REGISTRY_RUN_KEYS, seen_commands: Optional[Set[str]] = None) -> StartupEntries:
-    """Obtiene claves de registro mediante una consulta PowerShell segura."""
+    """Consulta claves del registro vía PowerShell, manteniendo un entorno seguro."""
     if os.name != "nt": return []
     
     safe_keys = [k for k in keys if k in VALID_RUN_KEYS]
@@ -609,7 +609,7 @@ def entries_from_registry(keys: RegistryKeySet = REGISTRY_RUN_KEYS, seen_command
 
 
 def list_startup_entries() -> StartupEntries:
-    """Retorna la lista unificada de programas detectados (folders + registro)."""
+    """Retorna el inventario consolidado de programas que arrancan con el sistema."""
     global _FULL_SCAN_CACHE
     if _FULL_SCAN_CACHE is not None: return _FULL_SCAN_CACHE
 
@@ -628,7 +628,7 @@ def list_startup_entries() -> StartupEntries:
 
 
 def estimate_impact(entries: Iterable[StartupEntry]) -> str:
-    """Clasifica el impacto en el arranque basado en la cantidad de entradas."""
+    """Clasifica el impacto en el rendimiento según el volumen de carga al inicio."""
     try:
         count: int = sum(1 for _ in entries) if entries is not None else 0
     except (TypeError, AttributeError):
@@ -640,7 +640,7 @@ def estimate_impact(entries: Iterable[StartupEntry]) -> str:
 
 
 def summarize(entries: Optional[Sequence[StartupEntry]] = None) -> List[str]:
-    """Genera un reporte legible del inventario para el usuario."""
+    """Genera un reporte legible del inventario para la interfaz de usuario."""
     entries_list: Sequence[StartupEntry] = entries if entries is not None else list_startup_entries()
     total_count: int = len(entries_list)
         
