@@ -272,6 +272,7 @@ def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[Dupl
 
 def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> List[DuplicateGroup]:
     """Flujo principal: limpia caché, recolecta candidatos y procesa grupos."""
+    if directories is None: return []
     _partial_cache.clear()
     _full_hash_cache.clear()
     size_map: Dict[int, List[Path]] = _collect_candidates(directories, min_size)

@@ -411,6 +411,8 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
                             yield ProcessMemory(proc_name, pid, BytesValue(ws_size))
                     else:
                         yield ProcessMemory(f"PID-{pid}", pid, BytesValue(ws_size))
+        except (OSError, AttributeError, ctypes.ArgumentError):
+            continue
         finally:
             WindowsAPI.kernel32.CloseHandle(proc_handle)
 

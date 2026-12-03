@@ -1102,3 +1102,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-12-03T03:38:35` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `summarize` y `walk_files` incorporando capturas de excepciones más granulares y validaciones de tipo explícitas, asegurando que fallos en la lectura de atributos no interrumpan el flujo de escaneo y que los datos procesados sean consistentes.
 - `2026-12-03T03:38:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T03:38:35` Corrida terminada. Total usado hoy: 88.
+- `2026-12-03T03:47:19` Arrancando corrida. Quedan hoy ~212 peticiones objetivo.
+- `2026-12-03T03:47:47` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez de `find_duplicates` y `_collect_candidates` mediante validaciones de entrada más estrictas y manejo explícito de iterables nulos o malformados, asegurando que los fallos en rutas individuales no propaguen excepciones inesperadas.
+- `2026-12-03T03:48:16` Gemini no devolvió un bloque de archivo válido para healthscore.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-03T03:49:24` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-03T03:49:39` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_iter_process_memory` al capturar errores críticos durante la iteración de procesos, asegurando que un error al consultar un proceso individual (como `Access Denied`) no aborte prematuramente la enumeración completa de la tabla de procesos.
+- `2026-12-03T03:49:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T03:49:39` Corrida terminada. Total usado hoy: 92.
