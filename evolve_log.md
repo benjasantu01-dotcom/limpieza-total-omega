@@ -1458,3 +1458,11 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-03T08:04:48` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-03T08:04:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T08:04:48` Corrida terminada. Total usado hoy: 192.
+- `2026-12-03T08:12:26` Arrancando corrida. Quedan hoy ~108 peticiones objetivo.
+- `2026-12-03T08:13:25` ➖ Sin cambios en diskreport.py (enfoque: manejo de errores y validación de entradas). Motivo: Se ha mejorado la robustez de las funciones de entrada pública (`largest_files`, `usage_by_extension`, `largest_folders`, `total_size`) validando explícitamente el parámetro `limit` mediante la función auxiliar `_validate_limit` y centralizando el manejo de errores en el acceso a disco para evitar fallos inesperados en el reporte final.
+- `2026-12-03T08:13:49` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se ha robustecido el manejo de errores en `suggest_keeper` y `_collect_candidates`, validando la existencia y accesibilidad de los archivos mediante `_safe_path_check` antes de realizar operaciones `stat`, evitando excepciones no capturadas al procesar rutas inaccesibles o bloqueadas.
+- `2026-12-03T08:14:34` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `SystemMetrics` ante casos de inicialización fallida y posibles estados corruptos, añadiendo una validación explícita en `__post_init__` que asegura que los campos críticos no sean `None` antes de proceder, previniendo excepciones en tiempo de ejecución.
+- `2026-12-03T08:15:34` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-03T08:16:24` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-03T08:16:24` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T08:16:24` Corrida terminada. Total usado hoy: 196.

@@ -309,9 +309,12 @@ class SystemMetrics:
     _frozen: bool = False
 
     def __post_init__(self) -> None: 
+        # Asegura que ninguna métrica sea None antes de validar
         for f in _ALL_METRICS:
-            val = getattr(self, f, 0.0)
-            self._set_validated_field(f, val)
+            val = getattr(self, f)
+            if val is None:
+                object.__setattr__(self, f, 0.0)
+            self._set_validated_field(f, val if val is not None else 0.0)
         self.validate()
         object.__setattr__(self, "_frozen", True)
 

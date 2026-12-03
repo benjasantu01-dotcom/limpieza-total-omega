@@ -226,10 +226,11 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                             queue.append((p, depth + 1))
                     elif entry.is_file(follow_symlinks=False):
                         try:
-                            st = entry.stat()
-                            if st.st_size >= min_size:
-                                p = Path(entry.path)
-                                if _is_valid_candidate(p) and is_safe_to_modify(p):
+                            # Validación previa antes de stat para evitar errores de acceso
+                            p = Path(entry.path)
+                            if _is_valid_candidate(p):
+                                st = p.stat()
+                                if st.st_size >= min_size:
                                     inode = _get_file_inode(st, p)
                                     if inode not in visited_files:
                                         visited_files.add(inode)
@@ -290,7 +291,8 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     for p in group.paths:
         if not isinstance(p, Path): continue
         try:
-            if p.exists():
+            # Validar antes de procesar para evitar excepciones inesperadas
+            if _safe_path_check(p):
                 candidates.append((p.stat().st_mtime, p))
         except (OSError, PermissionError):
             continue
