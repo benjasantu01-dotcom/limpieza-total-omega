@@ -86,8 +86,10 @@ class ScanContext:
 class DirectoryScanner:
     """
     Motor recursivo diseñado para calcular el uso de disco de cachés.
-    Implementa validaciones de seguridad proactivas para garantizar que
-    el escaneo no exceda los límites definidos y no siga enlaces peligrosos.
+    
+    Utiliza `os.scandir` para obtener metadatos (tipo de archivo, atributos) 
+    durante la iteración inicial sin llamadas adicionales al SO, lo cual es
+    más seguro y eficiente para evitar condiciones de carrera en el FS.
     """
     def __init__(self, context: ScanContext) -> None:
         self.ctx = context
@@ -103,7 +105,9 @@ class DirectoryScanner:
     def _is_entry_valid(self, entry: os.DirEntry) -> bool:
         """
         Valida que una entrada del sistema de archivos sea apta para el escaneo.
-        Descartamos enlaces simbólicos, puntos de unión y archivos con flags de sistema.
+        Descartamos enlaces simbólicos, puntos de unión y archivos con flags de sistema
+        para asegurar que solo leemos caché de navegador auténtica y no enlaces 
+        a otros directorios del sistema o unidades montadas.
         """
         if self._is_restricted_name(entry.name):
             return False
@@ -358,11 +362,13 @@ def directory_size(path: Optional[OSPath]) -> int:
 
 def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
     """
-    Realiza una validación exhaustiva de la integridad de la ruta destino.
+    Realiza una validación exhaustiva de la integridad de la ruta destino antes de iniciar el escaneo.
     
-    Verifica que la ruta resuelta no escape del sandbox, que no sea un punto de 
-    reparseo, y que los componentes de la ruta no contengan nombres protegidos 
-    o caracteres prohibidos antes de permitir su escaneo.
+    Verifica los siguientes vectores:
+    1. Escape de Sandbox: Asegura que la ruta resuelta pertenezca al directorio de perfil.
+    2. Puntos de Reparse/Enlaces: Bloquea el seguimiento de enlaces externos al FS actual.
+    3. Integridad de Componentes: Valida contra nombres protegidos, caracteres inválidos y atributos de sistema.
+    4. Seguridad de Capas: Verifica recursivamente que cada nivel de la ruta sea seguro para procesar.
     """
     if not isinstance(target, Path): return False
     try:
