@@ -105,18 +105,18 @@ __all__: Tuple[str, ...] = (
 )
 
 def _get_canonical_path(path: Path) -> Path:
-    """Normaliza rutas resolviendo referencias relativas a absolutas."""
+    """Normaliza una ruta resolviendo referencias relativas a absolutas."""
     try:
         return Path(os.path.abspath(os.path.normpath(path)))
     except (OSError, ValueError):
         return path
 
 def _get_cache_key(st: os.stat_result) -> Tuple[int, int, float, float]:
-    """Genera una tupla identificadora única basada en metadatos de inodo."""
+    """Genera una clave única de caché basada en inodo, dispositivo y tiempo de modificación."""
     return (st.st_dev, st.st_ino, st.st_mtime, float(st.st_size))
 
 def _is_file_locked(path: Path) -> bool:
-    """Verifica si el proceso actual tiene permisos de escritura en la ruta."""
+    """Verifica si el proceso actual tiene permisos de escritura en la ruta especificada."""
     try:
         return not os.access(path, os.W_OK)
     except OSError:
@@ -216,7 +216,7 @@ def _get_win_attributes(path: Path) -> int:
         return -1
 
 def _win_has_system_attributes(path: Path) -> bool:
-    """Identifica si un archivo está marcado como crítico por el sistema operativo."""
+    """Identifica si un archivo está marcado como crítico (sistema/oculto) en Windows."""
     attrs = _get_win_attributes(path)
     if attrs == -1: return True
     
@@ -238,7 +238,7 @@ def _verify_source_fs_permissions(path: Path) -> None:
         raise UnsafePathError("Archivo protegido por atributos de sistema o temporal.")
 
 def _is_filesystem_read_only(path: Path) -> bool:
-    """Comprueba la disponibilidad de escritura mediante acceso a bajo nivel."""
+    """Comprueba si una ruta es de solo lectura mediante acceso a nivel de SO."""
     if path is None: return True
     if not path.exists(): return False
     return not os.access(path, os.W_OK)
@@ -494,7 +494,7 @@ def _sanitize_filename(filename: str) -> str:
     return "".join(c for c in filename if c.isalnum() or c in "._-").lstrip(".")
 
 def _generate_safe_stored_name(original_path: Path, item_id: str) -> str:
-    """Genera un nombre de archivo único para la cuarentena."""
+    """Genera un nombre de archivo seguro para el almacenamiento en cuarentena."""
     if not item_id: raise ValueError("ID requerido.")
     sanitized: str = _sanitize_filename(original_path.name)
     if not sanitized: sanitized = "unknown_file"
@@ -545,8 +545,8 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
             
     try:
         now = time.time()
-        with os.scandir(path) as it:
-            for entry in it:
+        with os.scandir(path) as iterator:
+            for entry in iterator:
                 if entry.name.startswith(".tmp_") and (now - entry.stat().st_mtime > TEMP_FILE_TTL):
                     os.unlink(entry.path)
     except (OSError, PermissionError): 
@@ -612,7 +612,7 @@ def _validate_isolation_request(source_path: Path, target_directory: Path) -> No
     _check_isolation_safety_strict(source_path, resolved_target)
 
 def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = False) -> List[QuarantineItem]:
-    """Carga y parsea el archivo de manifiesto JSON del sandbox con cache eficiente."""
+    """Carga y parsea el archivo de manifiesto JSON del sandbox con caché eficiente."""
     try: 
         base_dir: Path = quarantine_dir(base)
     except (OSError, UnsafePathError, PermissionError): 
@@ -622,7 +622,6 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
         _MANIFEST_CACHE[base_dir] = ([], 0.0, 0)
         return []
     
-    # Validar que sea un archivo regular
     if not m_path.is_file():
         return []
 
@@ -1064,8 +1063,8 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         valid_items_map = {item.stored_name: item for item in items}
         purgado_ids: Set[str] = set()
         
-        with os.scandir(root_path) as it:
-            for entry in it:
+        with os.scandir(root_path) as iterator:
+            for entry in iterator:
                 item = valid_items_map.get(entry.name)
                 # Intento de purga; si falla, se descarta para este ciclo pero continúa la purga
                 try:
