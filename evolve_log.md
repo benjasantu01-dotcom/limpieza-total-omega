@@ -739,3 +739,44 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_never_reports_user_dat
 - `2026-12-03T00:25:07` ❌ Mejora descartada en browser.py (no pasó los tests), se revirtió. Intento: Optimicé el rendimiento del escáner de directorios eliminando la llamada redundante y costosa a `Path.resolve()` dentro de los bucles, sustituyéndola por una validación de ruta basada en cadenas ya normalizadas, lo que reduce drásticamente las llamadas al sistema operativo (syscalls) al realizar comprobaciones de seguridad.
 - `2026-12-03T00:25:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T00:25:07` Corrida terminada. Total usado hoy: 12.
+- `2026-12-03T00:33:21` Arrancando corrida. Quedan hoy ~288 peticiones objetivo.
+- `2026-12-03T00:33:50` Tests FALLARON:
+```
+st-of-runner/pytest-1/test_walk_files_finds_everythi0')
+
+    def test_walk_files_finds_everything_recursively(tmp_path):
+        (tmp_path / "raiz.txt").write_text("12345")
+        sub = tmp_path / "sub" / "mas"
+        sub.mkdir(parents=True)
+        (sub / "hondo.txt").write_text("1234567890")
+>       encontrados = {p.name: s for p, s in diskreport.walk_files(tmp_path)}
+                                     ^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+evolve/tests/test_modules.py:568: ValueError
+_____________________ test_walk_files_skips_system_folders _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-1/test_walk_files_skips_system_f0')
+
+    def test_walk_files_skips_system_folders(tmp_path):
+        (tmp_path / "normal.txt").write_text("x")
+        sistema = tmp_path / "Program Files"
+        sistema.mkdir()
+        (sistema / "oculto.txt").write_text("y")
+>       nombres = {p.name for p, _ in diskreport.walk_files(tmp_path)}
+                              ^^^^
+E       ValueError: too many values to unpack (expected 2)
+
+evolve/tests/test_modules.py:577: ValueError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_walk_files_finds_everything_recursively - ValueError: too many values to unpack (expected 2)
+FAILED evolve/tests/test_modules.py::test_walk_files_skips_system_folders - ValueError: too many values to unpack (expected 2)
+2 failed, 297 passed in 1.28s
+
+```
+- `2026-12-03T00:33:50` ❌ Mejora descartada en diskreport.py (no pasó los tests), se revirtió. Intento: Optimicé el cálculo de extensiones en `walk_files` y `_collect_summary_data`, evitando llamadas repetitivas a `str()` y `path.name` dentro de los bucles críticos para mejorar el rendimiento del escaneo.
+- `2026-12-03T00:34:14` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Optimizé el rendimiento de `_collect_candidates` y `group_by_size` evitando llamadas innecesarias a `is_file_locked` (que involucra abrir y cerrar descriptores de archivos) antes de que el hash sea realmente necesario, delegando la validación de acceso al momento del hash.
+- `2026-12-03T00:34:44` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Optimicé el rendimiento del Pipeline eliminando llamadas redundantes a `safe_get` dentro de los adaptadores, accediendo directamente a los atributos de `SystemMetrics` (que ya están validados en `__post_init__` y mediante el decorador `__setattr__`), y consolidando la lógica de normalización de pesos mediante un mapeo pre-calculado, evitando así el re-cálculo y las búsquedas innecesarias dentro del bucle principal `compute_score`.
+- `2026-12-03T00:35:41` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-03T00:35:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T00:35:41` Corrida terminada. Total usado hoy: 16.

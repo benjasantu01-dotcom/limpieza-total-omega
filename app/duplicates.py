@@ -190,7 +190,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
             path_obj = Path(raw_path).resolve()
             if _is_valid_candidate(path_obj) and path_obj.is_file():
                 st = path_obj.stat()
-                if st.st_size > 0 and not is_file_locked(path_obj):
+                if st.st_size > 0:
                     groups_by_size[st.st_size].append(path_obj)
         except (OSError, PermissionError, TypeError, ValueError):
             continue
@@ -226,7 +226,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                             queue.append((p, depth + 1))
                         elif entry.is_file(follow_symlinks=False) and not is_system_or_hidden(p):
                             st = entry.stat()
-                            if st.st_size >= min_size and not is_file_locked(p):
+                            if st.st_size >= min_size:
                                 inode = _get_file_inode(st, p)
                                 if inode not in visited_files:
                                     visited_files.add(inode)
