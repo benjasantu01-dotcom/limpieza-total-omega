@@ -197,31 +197,36 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     if directories is None: return {}
     for d in directories:
         if d is None: continue
-        root_path = Path(d).resolve()
-        for root, dirs, files in os.walk(root_path):
-            current_root = Path(root)
-            if not _safe_path_check(current_root):
-                dirs.clear()
-                continue
+        try:
+            root_path = Path(d).resolve()
+            if not _safe_path_check(root_path): continue
             
-            # Limitar profundidad de forma manual si es necesario
-            depth = len(current_root.relative_to(root_path).parts)
-            if depth >= MAX_RECURSION_DEPTH:
-                dirs.clear()
-                continue
+            for root, dirs, files in os.walk(root_path):
+                current_root = Path(root)
+                # Validar seguridad de la rama antes de descender
+                if not _safe_path_check(current_root) or current_root.is_symlink():
+                    dirs.clear()
+                    continue
+                
+                depth = len(current_root.relative_to(root_path).parts)
+                if depth >= MAX_RECURSION_DEPTH:
+                    dirs.clear()
+                    continue
 
-            for name in files:
-                p = current_root / name
-                if _is_valid_candidate(p):
-                    try:
-                        st = p.stat()
-                        if st.st_size >= min_size:
-                            inode = _get_file_inode(st, p)
-                            if inode not in visited_files:
-                                visited_files.add(inode)
-                                size_map[st.st_size].append(p)
-                    except (OSError, PermissionError):
-                        continue
+                for name in files:
+                    p = current_root / name
+                    if _is_valid_candidate(p):
+                        try:
+                            st = p.stat()
+                            if st.st_size >= min_size:
+                                inode = _get_file_inode(st, p)
+                                if inode not in visited_files:
+                                    visited_files.add(inode)
+                                    size_map[st.st_size].append(p)
+                        except (OSError, PermissionError):
+                            continue
+        except (OSError, ValueError):
+            continue
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
