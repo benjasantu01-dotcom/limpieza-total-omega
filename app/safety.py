@@ -1272,6 +1272,18 @@ def _validate_preconditions(ctx: PathContext) -> None:
     
     _check_container_permissions(ctx.path)
     
+    if os.name == 'nt':
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.CreateFileW(_to_long_path(ctx.path_str), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None)
+        if handle != INVALID_HANDLE_VALUE:
+            try:
+                info = BY_HANDLE_FILE_INFORMATION()
+                if kernel32.GetFileInformationByHandle(handle, ctypes.byref(info)):
+                    if info.dwFileAttributes & Win32Attr.REPARSE_POINT == 0 and info.nNumberOfLinks == 0:
+                        raise UnsafePathError("Protección: Operación sobre handle de dispositivo detectada.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
+            finally:
+                _validate_kernel_handles(handle)
+
     if os.name == 'nt' and _is_system_directory_junction(ctx.path_str):
         raise UnsafePathError("Protección: No se permite operar sobre puntos de unión.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
 

@@ -190,8 +190,10 @@ class _SettingsManager:
         if not target.parent.is_dir() or not self._has_free_space(target.parent): return False
         if target.exists():
             st = target.stat()
-            # Impide sobreescribir si el archivo no es un archivo plano o si es un enlace simbólico
+            # Impide sobreescribir archivos bloqueados, ocultos, ejecutables o enlaces simbólicos
             if not target.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111): return False
+            if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
+                if st.st_file_attributes & 0x02: return False
         return True
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:

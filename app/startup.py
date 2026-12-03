@@ -398,8 +398,11 @@ def _is_safe_path_structure(p: Path) -> bool:
     """Valida la integridad de la ruta prohibiendo enlaces simbólicos y rutas de red (UNC)."""
     try:
         if not isinstance(p, Path): return False
+        # Verificación de reparse point mediante lstat (posix) o atributos de Windows
+        if p.is_symlink() or (hasattr(p, 'is_junction') and p.is_junction()):
+            return False
         p_str: str = str(p)
-        if ".." in p_str or p.is_symlink() or p_str.startswith(r"\\"):
+        if ".." in p_str or p_str.startswith(r"\\"):
             return False
         if len(p.parts) > MAX_PATH_PART_LIMIT:
             return False
@@ -449,11 +452,12 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
     if not entry or entry.path in _FOLDER_SCAN_PROCESS_CACHE: return None
     
     try:
-        if not entry.is_file():
+        # Validación defensiva contra puntos de reparse (junciones/enlaces)
+        if not entry.is_file() or entry.is_symlink():
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
-
-        if entry.is_symlink() or entry.name.upper() in RESERVED_DEVICE_NAMES:
+            
+        if entry.name.upper() in RESERVED_DEVICE_NAMES:
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
 
@@ -463,7 +467,7 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             return None
             
         path_obj = _safe_path_factory(entry.path)
-        if not path_obj or is_protected_path(path_obj):
+        if not path_obj or is_protected_path(path_obj) or not _is_safe_path_structure(path_obj):
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
             
@@ -524,7 +528,7 @@ def _is_valid_registry_path(path_str: str) -> bool:
             return False
         
         target_res: Path = target.resolve(strict=False)
-        if is_protected_path(target_res) or target_res.is_symlink():
+        if is_protected_path(target_res) or not _is_safe_path_structure(target_res):
             _EXCLUDED_PATH_CACHE.add(path_str)
             _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
             return False
