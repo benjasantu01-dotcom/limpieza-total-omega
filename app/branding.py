@@ -34,7 +34,10 @@ MAX_SCALE_FACTOR: Final[float] = 10.0
 DEFAULT_SVG_SIZE: Final[int] = 128
 
 class ShieldGeometry(NamedTuple):
-    """Define coordenadas relativas y factores de escala base para el diseño del escudo (viewBox 128x128)."""
+    """
+    Define las dimensiones base y puntos de control para la construcción geométrica
+    del escudo. Los valores están normalizados a un viewBox de 128x128.
+    """
     width: float = 128.0
     center_x: float = 64.0
     center_y: float = 56.0
@@ -140,7 +143,13 @@ class CanvasElement(Protocol):
     def create_arc(self, x0: float, y0: float, x1: float, y1: float, *, start: float, extent: float, style: str = ..., outline: str = ..., width: int = ...) -> int: ...
 
 class ColorSegment(NamedTuple):
-    """Porción contigua de un degradado para optimizar el dibujo en el Canvas."""
+    """
+    Representa un tramo continuo de un degradado renderizado.
+    hex_color: El color a aplicar en este tramo.
+    start_index: Índice inicial del segmento en la secuencia lógica.
+    end_index: Índice donde termina el segmento.
+    avg_thickness: Grosor promedio calculado para esta sección del degradado.
+    """
     hex_color: ColorHex
     start_index: int
     end_index: int

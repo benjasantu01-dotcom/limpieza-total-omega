@@ -98,7 +98,10 @@ def _get_extension(name: str) -> str:
 
 
 class ExtStats:
-    """Acumulador para métricas de una extensión específica."""
+    """
+    Acumulador para métricas de una extensión específica.
+    Rastrea el peso total en bytes y la cantidad de archivos encontrados.
+    """
     __slots__ = ('total_bytes', 'count')
     
     def __init__(self) -> None:
@@ -113,14 +116,17 @@ class ExtStats:
 
 
 class GlobalStats:
-    """Acumulador global que rastrea totales y métricas por extensión durante un escaneo."""
+    """
+    Acumulador centralizado que orquesta las estadísticas globales durante un recorrido.
+    Mantiene el total del sistema de archivos y un diccionario indexado por extensión.
+    """
     def __init__(self) -> None:
         self.total_bytes: int = 0
         self.total_files: int = 0
         self.ext_stats: Dict[str, ExtStats] = defaultdict(ExtStats)
 
     def register_file(self, size: int, ext: str) -> None:
-        """Registra el peso y tipo de un archivo individual en las estadísticas globales."""
+        """Registra el peso y tipo de un archivo individual en las métricas."""
         if isinstance(size, int) and size >= 0:
             self.total_bytes += size
             self.total_files += 1
@@ -128,7 +134,10 @@ class GlobalStats:
 
 
 class FolderMetrics:
-    """Métricas acumuladas para un directorio, incluyendo tamaño total y conteo de archivos."""
+    """
+    Métricas acumuladas para un directorio, usadas para determinar peso relativo
+    de subcarpetas de primer nivel.
+    """
     __slots__ = ('size', 'file_count')
     
     def __init__(self) -> None:
@@ -296,7 +305,10 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
-    """Recorre recursivamente un directorio de forma segura usando un stack para evitar recursión profunda."""
+    """
+    Recorre recursivamente un directorio de forma segura usando un stack.
+    Evita ciclos detectando inodos visitados y respetando las restricciones de seguridad.
+    """
     root_path = _validate_root(directory)
     if root_path is None: return
     
@@ -363,7 +375,7 @@ def usage_by_extension(directory: Union[str, os.PathLike, None], limit: int = 15
 
 
 def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, skip_protected: bool = True) -> List[FolderUsage]:
-    """Identifica subcarpetas raíz que ocupan más espacio."""
+    """Identifica subcarpetas raíz que ocupan más espacio mediante segmentación de rutas."""
     root = _validate_root(directory)
     if root is None: return []
     root_str = str(root)
