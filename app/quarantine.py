@@ -622,6 +622,10 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
         _MANIFEST_CACHE[base_dir] = ([], 0.0, 0)
         return []
     
+    # Validar que sea un archivo regular
+    if not m_path.is_file():
+        return []
+
     try:
         st = m_path.lstat()
         if not force_reload and base_dir in _MANIFEST_CACHE:
@@ -640,12 +644,9 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
         valid_items: List[QuarantineItem] = []
         for entry in content:
             if isinstance(entry, dict):
-                try:
-                    item = QuarantineItem.from_dict(entry)
-                    if item:
-                        valid_items.append(item)
-                except (ValueError, TypeError):
-                    continue
+                item = QuarantineItem.from_dict(entry)
+                if item:
+                    valid_items.append(item)
             
         _MANIFEST_CACHE[base_dir] = (valid_items, st.st_mtime, int(st.st_size))
         return valid_items

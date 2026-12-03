@@ -460,6 +460,10 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         return False, "Acceso denegado, proceso no encontrado o ruta restringida."
     
     try:
+        # Validación de puntero de handle antes de proceder con consultas adicionales
+        if not handle.value:
+            return False, "Handle de proceso inválido."
+
         buffer_size: Final[int] = 1024
         path_buf = ctypes.create_unicode_buffer(buffer_size)
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)

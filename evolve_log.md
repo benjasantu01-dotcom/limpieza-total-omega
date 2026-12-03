@@ -1466,3 +1466,10 @@ FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_del
 - `2026-12-03T08:16:24` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-03T08:16:24` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T08:16:24` Corrida terminada. Total usado hoy: 196.
+- `2026-12-03T08:22:49` Arrancando corrida. Quedan hoy ~104 peticiones objetivo.
+- `2026-12-03T08:23:20` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `trim_working_set` añadiendo una validación explícita para asegurar que el `handle` no sea nulo antes de ejecutar `GetModuleFileNameExW`, previniendo errores de segmentación o llamadas a funciones con punteros inválidos.
+- `2026-12-03T08:23:47` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-03T08:24:39` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez de `load_manifest` mediante la implementación de un manejo de errores más específico y preventivo, validando que el archivo sea un archivo regular antes de intentar operarlo y garantizando que una entrada de manifiesto corrupta no detenga el proceso global de carga.
+- `2026-12-03T08:24:44` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-03T08:24:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T08:24:44` Corrida terminada. Total usado hoy: 200.
