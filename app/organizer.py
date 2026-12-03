@@ -184,7 +184,10 @@ def _try_open_win_file(path: Path) -> bool:
         return False
 
 def _is_file_locked(path: Path) -> bool:
-    """Verifica si el archivo está bloqueado por otro proceso según el SO."""
+    """
+    Verifica exclusividad de acceso. Si un archivo está abierto por otro proceso,
+    no debe ser movido para evitar corrupciones o violaciones de acceso denegado.
+    """
     try:
         if not path.exists(): return True
         if os.name == 'nt': return not _try_open_win_file(path)
@@ -193,7 +196,11 @@ def _is_file_locked(path: Path) -> bool:
         return True
 
 def _is_recursive_violation(src: Path, dest: Path) -> bool:
-    """Detecta si la ruta de destino está contenida en la de origen para evitar ciclos."""
+    """
+    Detecta relaciones de contenedor entre origen y destino.
+    Previene errores lógicos donde el destino sea padre del origen, lo que 
+    causaría un ciclo infinito en escaneos recursivos futuros.
+    """
     try:
         src_res = src.resolve(strict=False)
         dest_res = dest.resolve(strict=False)
@@ -234,8 +241,13 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     """
-    Realiza una validación integral de seguridad antes de cualquier operación de movimiento.
-    Verifica integridad, jerarquía, bloqueos de SO y pertenencia de usuario.
+    Realiza una validación de seguridad de múltiples capas antes de mover archivos.
+    
+    Verifica:
+    1. Integridad de metadatos (inodos/dispositivos) para evitar Race Conditions.
+    2. Restricciones de jerarquía (evitar bucles de recursión).
+    3. Validación contra listas de archivos protegidos y sandboxing.
+    4. Disponibilidad de escritura y bloqueos de sistema (OS Locks).
     """
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
@@ -251,7 +263,7 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
         if is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src): return False
         if _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES: return False
         
-        # Verificar propiedad: solo procesar si es del usuario actual (en Windows, owner=None suele ser sistema)
+        # Verificar propiedad: solo procesar si es del usuario actual
         if os.name == 'nt' and src.owner() is None: return False
         
         # Permisos finales y consistencia

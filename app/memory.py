@@ -104,8 +104,8 @@ class WinAccessMasks:
 
 class WindowsAPI:
     """Envoltorio centralizado para carga perezosa (lazy load) de librerías de Windows."""
-    kernel32 = ctypes.windll.kernel32 if os.name == "nt" else None
-    psapi = ctypes.windll.psapi if os.name == "nt" else None
+    kernel32: Any = ctypes.windll.kernel32 if os.name == "nt" else None
+    psapi: Any = ctypes.windll.psapi if os.name == "nt" else None
 
 class CacheEntry(NamedTuple):
     """Contenedor inmutable para resultados cacheados con timestamp de validez."""

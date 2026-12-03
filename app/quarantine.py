@@ -77,9 +77,13 @@ _EXCLUSIVITY_CACHE: Dict[Tuple[int, int], Tuple[bool, float]] = {}
 # --- Decoradores de Robustez ---
 def retry_io(func: Callable[..., T]) -> Callable[..., T]:
     """
-    Decora funciones de I/O para reintentar operaciones ante fallos transitorios.
-    Utiliza un backoff exponencial (50ms, 100ms, 200ms) para tolerar bloqueos
-    temporales de antivirus o indexadores de Windows.
+    Decora funciones de I/O con una estrategia de reintento exponencial.
+    
+    Args:
+        func: La función de I/O a decorar.
+        
+    Returns:
+        Función decorada que reintenta hasta 3 veces ante fallos de acceso.
     """
     import functools
     @functools.wraps(func)
@@ -139,7 +143,8 @@ def _is_file_accessible_for_copy(path: Path) -> bool:
 def _sync_directory(directory: Path) -> None:
     """
     Realiza un flush de los buffers del sistema de archivos al hardware.
-    Garantiza atomicidad en la creación/borrado de archivos.
+    
+    Garantiza atomicidad asegurando que los metadatos de directorio lleguen al disco.
     """
     if not isinstance(directory, Path) or not directory.is_dir() or not is_safe_to_modify(directory):
         return
@@ -244,7 +249,12 @@ def _is_filesystem_read_only(path: Path) -> bool:
 def _is_file_exclusive(path: Path) -> bool:
     """
     Confirma si el archivo puede ser bloqueado exclusivamente para manipulación.
-    Utiliza APIs nativas (Windows/POSIX) para verificar el estado de uso.
+    
+    Args:
+        path: La ruta del archivo a validar.
+        
+    Returns:
+        True si el archivo no está en uso y permite acceso exclusivo.
     """
     if path is None or not path.exists():
         return False
@@ -281,7 +291,9 @@ def _is_file_exclusive(path: Path) -> bool:
 class QuarantineItem:
     """
     Representa un registro de archivo en el sandbox.
-    Mantiene el hash SHA256 y metadatos de inodo para garantizar su integridad al restaurar.
+    
+    Mantiene el hash SHA256 y metadatos de inodo para garantizar su integridad
+    durante el proceso de restauración.
     """
     item_id: str
     original_path: str
