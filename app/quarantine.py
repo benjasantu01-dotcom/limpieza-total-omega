@@ -632,7 +632,6 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
     
     try:
         st = m_path.lstat()
-        # Verificación eficiente por mtime/size sin abrir el archivo
         if not force_reload and base_dir in _MANIFEST_CACHE:
             cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
             if cached_mtime == st.st_mtime and cached_size == st.st_size:
@@ -641,18 +640,23 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
         with open(m_path, "r", encoding="utf-8") as f:
             if hasattr(fcntl, 'flock'):
                 fcntl.flock(f.fileno(), fcntl.LOCK_SH)
-            data = json.load(f)
-            if not isinstance(data, list): return []
+            content = json.load(f)
             
-            valid_items: List[QuarantineItem] = []
-            for entry in data:
+        if not isinstance(content, list):
+            return []
+            
+        valid_items: List[QuarantineItem] = []
+        for entry in content:
+            if isinstance(entry, dict):
                 try:
-                    if isinstance(entry, dict) and (item := QuarantineItem.from_dict(entry)):
+                    item = QuarantineItem.from_dict(entry)
+                    if item:
                         valid_items.append(item)
-                except (ValueError, TypeError): continue
+                except (ValueError, TypeError):
+                    continue
             
-            _MANIFEST_CACHE[base_dir] = (valid_items, st.st_mtime, int(st.st_size))
-            return valid_items
+        _MANIFEST_CACHE[base_dir] = (valid_items, st.st_mtime, int(st.st_size))
+        return valid_items
     except (OSError, IOError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):
         return []
 

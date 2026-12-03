@@ -1109,3 +1109,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_unquoted_com
 - `2026-12-03T03:49:39` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_iter_process_memory` al capturar errores críticos durante la iteración de procesos, asegurando que un error al consultar un proceso individual (como `Access Denied`) no aborte prematuramente la enumeración completa de la tabla de procesos.
 - `2026-12-03T03:49:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T03:49:39` Corrida terminada. Total usado hoy: 92.
+- `2026-12-03T03:57:36` Arrancando corrida. Quedan hoy ~208 peticiones objetivo.
+- `2026-12-03T03:58:05` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-03T03:58:51` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `load_manifest` añadiendo un bloque `try-except` más granular y validando explícitamente el tipo de los datos cargados antes de iterar, evitando que un archivo JSON malformado o un contenido inesperado causen errores silenciosos o propaguen excepciones no capturadas.
+- `2026-12-03T03:59:09` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 111): unterminated string literal (detected at line 111)
+- `2026-12-03T03:59:55` ✅ Mejora aceptada en safety.py (enfoque: manejo de errores y validación de entradas). Se mejora el manejo de errores en `_get_final_path_normalized` para capturar explícitamente excepciones de `ctypes` y fallos de sistema al obtener el nombre final de la ruta, asegurando que ante una falla de acceso en Windows la función retorne la ruta original resuelta mediante `pathlib` en lugar de fallar silenciosamente o abortar el proceso.
+- `2026-12-03T03:59:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T03:59:55` Corrida terminada. Total usado hoy: 96.

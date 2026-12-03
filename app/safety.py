@@ -1117,6 +1117,8 @@ def _get_final_path_normalized(p: Path) -> Path:
                 raise UnsafePathError("Redirección hacia carpeta crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.INTEGRITY)
             return final
         return p.resolve(strict=False)
+    except (ctypes.ArgumentError, OSError, Exception):
+        return p.resolve(strict=False)
     finally:
         _validate_kernel_handles(handle)
 

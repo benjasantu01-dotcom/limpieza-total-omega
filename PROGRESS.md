@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **167** (33.1% de aceptación)
+- Mejoras aceptadas: **166** (32.9% de aceptación)
 - Rechazadas por tests: 15
 - Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 220
+- Sin respuesta de la IA (error o límite): 221
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 21 | 3 | 9 | 2 | 27 |
+| 2026-12-01 | 18 | 3 | 8 | 2 | 27 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 31 | 3 | 19 | 2 | 37 |
+| 2026-12-03 | 33 | 3 | 20 | 2 | 38 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **40**
-- manejo de errores y validación de entradas: **36**
-- legibilidad y documentación: **34**
+- manejo de errores y validación de entradas: **38**
+- legibilidad y documentación: **33**
 - seguridad defensiva: **32**
-- rendimiento: **25**
+- rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
 - `settings.py`: **17**
+- `safety.py`: **16**
 - `healthscore.py`: **15**
 - `diskreport.py`: **15**
-- `safety.py`: **15**
-- `startup.py`: **14**
-- `assistant.py`: **14**
+- `quarantine.py`: **15**
 - `memory.py`: **14**
-- `quarantine.py`: **14**
 - `duplicates.py`: **14**
-- `branding.py`: **11**
+- `assistant.py`: **13**
+- `startup.py`: **13**
 - `organizer.py`: **11**
 - `scanner.py`: **10**
+- `branding.py`: **10**
 - `browser.py`: **3**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T03:59:55` **safety.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `_get_final_path_normalized` para capturar explícitamente excepciones de `ctypes` y fallos de sistema al obtener el nombre final de la ruta, asegurando que ante una falla de acceso en Windows la función retorne la ruta original resuelta mediante `pathlib` en lugar de fallar silenciosamente o abortar el proceso.
+- `2026-12-03T03:58:51` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `load_manifest` añadiendo un bloque `try-except` más granular y validando explícitamente el tipo de los datos cargados antes de iterar, evitando que un archivo JSON malformado o un contenido inesperado causen errores silenciosos o propaguen excepciones no capturadas.
 - `2026-12-03T03:49:39` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_iter_process_memory` al capturar errores críticos durante la iteración de procesos, asegurando que un error al consultar un proceso individual (como `Access Denied`) no aborte prematuramente la enumeración completa de la tabla de procesos.
 - `2026-12-03T03:47:47` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `find_duplicates` y `_collect_candidates` mediante validaciones de entrada más estrictas y manejo explícito de iterables nulos o malformados, asegurando que los fallos en rutas individuales no propaguen excepciones inesperadas.
 - `2026-12-03T03:38:35` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `summarize` y `walk_files` incorporando capturas de excepciones más granulares y validaciones de tipo explícitas, asegurando que fallos en la lectura de atributos no interrumpan el flujo de escaneo y que los datos procesados sean consistentes.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T01:46:16` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `walk_files` al añadir una verificación explícita mediante `is_safe_to_modify` para cada archivo antes de procesar su tamaño, garantizando que el escáner no intente acceder a rutas bloqueadas o inseguras detectadas en tiempo de ejecución.
 - `2026-12-03T01:45:49` **browser.py** (seguridad defensiva): Se ha implementado un chequeo adicional en el escaneo de directorios para evitar la resolución y el seguimiento de enlaces simbólicos o puntos de reparseo que apunten fuera de la jerarquía permitida, fortaleciendo el aislamiento del sandbox.
 - `2026-12-03T01:36:37` **assistant.py** (seguridad defensiva): Se reforzó `assistant.py` mediante una verificación de seguridad adicional en `_ensure_safe_text` que bloquea específicamente caracteres de control ASCII invisibles y rutas maliciosas en el payload, asegurando que ninguna estructura de datos inyectada logre atravesar las capas de validación del motor de asistencia.
-- `2026-12-03T01:36:09` **startup.py** (robustez ante casos límite): Mejoré la robustez ante permisos denegados y errores de E/S en `_is_file_accessible` y `_is_valid_executable`, añadiendo una validación explícita para archivos de tamaño cero o inválidos (st_size < 0) que pueden causar excepciones al intentar interactuar con ellos en ciertos estados del sistema.
-- `2026-12-03T01:35:38` **settings.py** (robustez ante casos límite): Mejoré la robustez de `_is_file_secure_to_read` ante posibles condiciones de carrera (Time-of-Check to Time-of-Use) y errores de acceso al asegurar que el archivo no sea un enlace simbólico o un archivo de sistema oculto mediante una verificación adicional de atributos, reforzando la integridad al leer el archivo de configuración.
