@@ -378,18 +378,6 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
         return None
     return handle
 
-@_handle_api_errors(default=None)
-def _get_process_memory_counters(handle: wintypes.HANDLE, pmc: PROCESS_MEMORY_COUNTERS) -> Optional[int]:
-    """Obtiene el tamaño del Working Set mediante PSAPI.GetProcessMemoryInfo."""
-    if not handle or WindowsAPI.psapi is None:
-        return None
-    
-    if not WindowsAPI.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb):
-        return None
-    
-    ws_size: int = pmc.WorkingSetSize
-    return ws_size if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES else None
-
 def _iter_process_memory() -> Iterator[ProcessMemory]:
     """Enumera procesos activos en Windows, filtrando aquellos que violan la integridad."""
     if WindowsAPI.psapi is None or WindowsAPI.kernel32 is None: return
@@ -414,14 +402,15 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
         if not proc_handle: continue
         
         try:
-            ws_size = _get_process_memory_counters(proc_handle, counters)
-            if ws_size is not None:
-                if WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
-                    proc_name = str(name_buffer.value)
-                    if not _is_invalid_process_name(proc_name):
-                        yield ProcessMemory(proc_name, pid, BytesValue(ws_size))
-                else:
-                    yield ProcessMemory(f"PID-{pid}", pid, BytesValue(ws_size))
+            if WindowsAPI.psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
+                ws_size = counters.WorkingSetSize
+                if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
+                    if WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
+                        proc_name = str(name_buffer.value)
+                        if not _is_invalid_process_name(proc_name):
+                            yield ProcessMemory(proc_name, pid, BytesValue(ws_size))
+                    else:
+                        yield ProcessMemory(f"PID-{pid}", pid, BytesValue(ws_size))
         finally:
             WindowsAPI.kernel32.CloseHandle(proc_handle)
 

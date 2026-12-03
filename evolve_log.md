@@ -780,3 +780,10 @@ FAILED evolve/tests/test_modules.py::test_walk_files_skips_system_folders - Valu
 - `2026-12-03T00:35:41` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-03T00:35:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T00:35:41` Corrida terminada. Total usado hoy: 16.
+- `2026-12-03T00:43:33` Arrancando corrida. Quedan hoy ~284 peticiones objetivo.
+- `2026-12-03T00:44:04` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimizé la enumeración de procesos en `_iter_process_memory` reduciendo el número de llamadas a la API mediante la consulta de la estructura `PROCESS_MEMORY_COUNTERS` solo una vez por handle y evitando recrear nombres de buffers innecesariamente dentro del bucle.
+- `2026-12-03T00:44:30` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: rendimiento).
+- `2026-12-03T00:45:18` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimicé el rendimiento de `load_manifest` y `purge_all` implementando una cache de invalidación basada en el `mtime` del archivo manifiesto, evitando parseos JSON y accesos a disco repetitivos innecesarios.
+- `2026-12-03T00:45:22` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 101): unterminated string literal (detected at line 101)
+- `2026-12-03T00:45:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T00:45:22` Corrida terminada. Total usado hoy: 20.

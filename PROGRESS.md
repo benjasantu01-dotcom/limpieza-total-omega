@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **173** (34.3% de aceptación)
+- Mejoras aceptadas: **171** (33.9% de aceptación)
 - Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 78
+- Rechazadas por guardia de seguridad: 79
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 221
+- Sin respuesta de la IA (error o límite): 222
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-01 | 51 | 3 | 16 | 4 | 64 |
+| 2026-12-01 | 47 | 3 | 16 | 4 | 64 |
 | 2026-12-02 | 115 | 9 | 56 | 14 | 156 |
-| 2026-12-03 | 7 | 2 | 6 | 0 | 1 |
+| 2026-12-03 | 9 | 2 | 7 | 0 | 2 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **44**
 - manejo de errores y validación de entradas: **42**
-- robustez ante casos límite: **34**
-- seguridad defensiva: **31**
-- rendimiento: **22**
+- robustez ante casos límite: **32**
+- seguridad defensiva: **29**
+- rendimiento: **24**
 
 ## Mejoras aceptadas por archivo
 
-- `settings.py`: **18**
+- `settings.py`: **17**
 - `healthscore.py`: **16**
+- `quarantine.py`: **16**
 - `safety.py`: **16**
-- `startup.py`: **15**
 - `diskreport.py`: **15**
-- `quarantine.py`: **15**
-- `assistant.py`: **14**
+- `memory.py`: **14**
+- `startup.py`: **14**
 - `duplicates.py`: **13**
-- `memory.py`: **13**
+- `assistant.py`: **13**
 - `organizer.py`: **12**
-- `branding.py`: **11**
 - `scanner.py`: **11**
+- `branding.py`: **10**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T00:45:18` **quarantine.py** (rendimiento): Optimicé el rendimiento de `load_manifest` y `purge_all` implementando una cache de invalidación basada en el `mtime` del archivo manifiesto, evitando parseos JSON y accesos a disco repetitivos innecesarios.
+- `2026-12-03T00:44:04` **memory.py** (rendimiento): Optimizé la enumeración de procesos en `_iter_process_memory` reduciendo el número de llamadas a la API mediante la consulta de la estructura `PROCESS_MEMORY_COUNTERS` solo una vez por handle y evitando recrear nombres de buffers innecesariamente dentro del bucle.
 - `2026-12-03T00:34:44` **healthscore.py** (rendimiento): Optimicé el rendimiento del Pipeline eliminando llamadas redundantes a `safe_get` dentro de los adaptadores, accediendo directamente a los atributos de `SystemMetrics` (que ya están validados en `__post_init__` y mediante el decorador `__setattr__`), y consolidando la lógica de normalización de pesos mediante un mapeo pre-calculado, evitando así el re-cálculo y las búsquedas innecesarias dentro del bucle principal `compute_score`.
 - `2026-12-03T00:34:14` **duplicates.py** (rendimiento): Optimizé el rendimiento de `_collect_candidates` y `group_by_size` evitando llamadas innecesarias a `is_file_locked` (que involucra abrir y cerrar descriptores de archivos) antes de que el hash sea realmente necesario, delegando la validación de acceso al momento del hash.
 - `2026-12-03T00:23:45` **startup.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos en funciones críticas y la organización de constantes, facilitando la comprensión del flujo de seguridad para futuros desarrolladores sin alterar la lógica.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-02T14:10:38` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez del procesamiento de rutas y acceso a archivos mediante la validación explícita de `None` y el uso de bloques `try-except` más granulares, evitando que excepciones inesperadas durante la inspección de metadatos interrumpan el flujo de trabajo del módulo.
 - `2026-12-02T14:03:47` **browser.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `directory_size` validando explícitamente que la entrada sea una ruta absoluta antes de intentar operar sobre ella, evitando así errores de resolución relativos y comportamientos inesperados en sistemas con directorios de trabajo cambiantes.
 - `2026-12-02T14:00:54` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando validaciones de tipo explícitas en `_apply_field` y `_apply_updates`, asegurando que no se inyecten valores de tipo `bool` (que en Python heredan de `int`) ni datos de estructuras inesperadas, evitando posibles errores de lógica en las comparaciones de salud.
-- `2026-12-02T12:38:51` **settings.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_file_secure_to_read` incluyendo una validación explícita de `st.st_uid` en Windows para evitar que el proceso lea archivos configurados que pertenezcan a otros usuarios del sistema o grupos privilegiados, además de asegurar que el archivo no sea un enlace simbólico (mediante `st.st_nlink == 1` y `os.lstat` implícito en la lógica de seguridad).
-- `2026-12-02T12:29:37` **safety.py** (seguridad defensiva): Se ha mejorado `safety.py` para detectar y bloquear específicamente los puntos de unión (junctions) y reparse points de forma más robusta, integrando una validación explícita en `_validate_ntfs_reparse_redirection` que compara la ruta final normalizada contra el directorio base, evitando así el escape del ámbito permitido por redirecciones físicas del sistema de archivos.

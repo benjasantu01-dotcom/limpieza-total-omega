@@ -620,7 +620,7 @@ def _validate_isolation_request(source_path: Path, target_directory: Path) -> No
     _check_isolation_safety_strict(source_path, resolved_target)
 
 def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = False) -> List[QuarantineItem]:
-    """Carga y parsea el archivo de manifiesto JSON del sandbox."""
+    """Carga y parsea el archivo de manifiesto JSON del sandbox con cache eficiente."""
     try: 
         base_dir: Path = quarantine_dir(base)
     except (OSError, UnsafePathError, PermissionError): 
@@ -632,6 +632,7 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
     
     try:
         st = m_path.lstat()
+        # Verificación eficiente por mtime/size sin abrir el archivo
         if not force_reload and base_dir in _MANIFEST_CACHE:
             cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
             if cached_mtime == st.st_mtime and cached_size == st.st_size:
@@ -1072,6 +1073,7 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
                     purgado_ids.add(item.item_id)
         
         if purgado_ids:
+            # Recarga forzada para asegurar sincronización antes de guardar
             new_manifest = [i for i in load_manifest(base, force_reload=True) if i.item_id not in purgado_ids]
             save_manifest(new_manifest, base)
             _sync_directory(root_path)
