@@ -396,7 +396,8 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
             for rule in entry.rules:
                 try:
                     if rule.is_triggered(metrics, ratio):
-                        msg = rule.msg_factory(metrics)
+                        # Aplicar saneamiento obligatorio para prevenir inyecciones a la vista
+                        msg = _sanitize_msg(rule.msg_factory(metrics))
                         if msg: recommendations.append(msg)
                 except (ValueError, TypeError, AttributeError, ZeroDivisionError):
                     continue

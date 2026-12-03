@@ -229,7 +229,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                             st = entry.stat()
                             if st.st_size >= min_size:
                                 p = Path(entry.path)
-                                if _is_valid_candidate(p):
+                                if _is_valid_candidate(p) and is_safe_to_modify(p):
                                     inode = _get_file_inode(st, p)
                                     if inode not in visited_files:
                                         visited_files.add(inode)
