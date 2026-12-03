@@ -374,16 +374,16 @@ def validate(raw_values: Any) -> AppSettings:
     config = DEFAULTS.copy()
     for k, v in raw_values.items():
         if isinstance(k, str) and k in _KEY_TO_ENUM:
-            val = _VALIDATOR_MAP[_KEY_TO_ENUM[k]].func(_KEY_TO_ENUM[k], v)
-            if val is not None: config[_KEY_TO_ENUM[k].value] = val
+            entry = _VALIDATOR_MAP.get(_KEY_TO_ENUM[k])
+            if entry:
+                val = entry.func(_KEY_TO_ENUM[k], v)
+                if val is not None: 
+                    config[_KEY_TO_ENUM[k].value] = val
     return config # type: ignore
 
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos y metadatos de un archivo antes de abrirlo para lectura."""
     try:
-        # Validación crítica: verificar que el tamaño sea coherente con lo que el SO informa
-        # que el archivo no sea un reparse point ni contenga banderas de sistema o atributos ocultos.
-        # Adicionalmente, el inodo (st_ino) asegura que no hubo cambios de ruta por enlaces maliciosos.
         if not stat.S_ISREG(st.st_mode) or st.st_size == 0 or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         
@@ -414,7 +414,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat
         try:
             if not file_path.exists(): return None
             st = file_path.stat()
-            # Validación contra TOCTOU: El inodo debe coincidir entre la verificación inicial y la apertura
             if st.st_ino != st_initial.st_ino: return None
             if not _is_file_secure_to_read(file_path, resolved_str, st): return None
             
@@ -441,9 +440,11 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
-        validated = _VALIDATOR_MAP[key_enum].func(key_enum, val)
-        if validated is not None: 
-            coerced[key_enum.value] = validated
+        entry = _VALIDATOR_MAP.get(key_enum)
+        if entry:
+            validated = entry.func(key_enum, val)
+            if validated is not None: 
+                coerced[key_enum.value] = validated
     
     if coerced["asistente_activado"] and not (coerced["asistente_clave_api"] or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False
@@ -523,10 +524,12 @@ def update(changes: dict[str, Any], custom_base: PathLike | None = None) -> AppS
     for key_str, value in changes.items():
         if key_str in _KEY_TO_ENUM:
             key_enum = _KEY_TO_ENUM[key_str]
-            val = _VALIDATOR_MAP[key_enum].func(key_enum, value)
-            if val is not None and val != current[key_str]:
-                current[key_str] = val
-                modified = True
+            entry = _VALIDATOR_MAP.get(key_enum)
+            if entry:
+                val = entry.func(key_enum, value)
+                if val is not None and val != current[key_str]:
+                    current[key_str] = val
+                    modified = True
     if modified: save(current, custom_base)
     return current
 

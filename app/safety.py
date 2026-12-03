@@ -67,8 +67,11 @@ def _get_from_cache(key: str) -> Any:
 def _set_cache(key: str, value: Any) -> None:
     """Almacena valor aplicando política LRU básica."""
     if len(_CACHE) >= _CACHE_SIZE_LIMIT:
-        oldest = min(_CACHE, key=lambda k: _CACHE[k][1])
-        del _CACHE[oldest]
+        try:
+            oldest = min(_CACHE, key=lambda k: _CACHE[k][1])
+            del _CACHE[oldest]
+        except (ValueError, KeyError):
+            pass
     _CACHE[key] = (value, time.monotonic())
 
 _KERNEL_PROTECTED_FILES: Final[frozenset[str]] = frozenset((
@@ -110,7 +113,10 @@ class HighLevelRule(NamedTuple):
 def _validate_kernel_handles(handle: int) -> None:
     """Cierra un handle de sistema operativo si es válido."""
     if handle is not None and handle != INVALID_HANDLE_VALUE:
-        ctypes.windll.kernel32.CloseHandle(handle)
+        try:
+            ctypes.windll.kernel32.CloseHandle(handle)
+        except (AttributeError, OSError):
+            pass
 
 class SafetyValidationCategory(Enum):
     STRUCTURE = auto()   
@@ -227,8 +233,7 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
     
     attrs = kernel32.GetFileAttributesW(long_path)
     if attrs == INVALID_FILE_ATTRIBUTES:
-        err = kernel32.GetLastError()
-        if err == ERROR_SHARING_VIOLATION:
+        if kernel32.GetLastError() == ERROR_SHARING_VIOLATION:
             return False
             
     share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
@@ -256,9 +261,8 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
                 if final_path.anchor != Path(path_str).anchor and not _is_unc_path(path_str):
                     return False
             return True
-        err = kernel32.GetLastError()
-        return err not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED)
-    except (OSError, ctypes.ArgumentError):
+        return kernel32.GetLastError() not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED)
+    except (OSError, ctypes.ArgumentError, AttributeError):
         return False
     finally:
         _validate_kernel_handles(handle)
@@ -448,7 +452,10 @@ def _to_long_path(path_str: str) -> str:
             return path_str
         if path_str.startswith("\\\\"):
             return "\\\\?\\UNC" + path_str[1:] if not path_str.startswith("\\\\?\\") else path_str
-        return LONG_PATH_PREFIX + os.fspath(Path(path_str).absolute())
+        try:
+            return LONG_PATH_PREFIX + os.fspath(Path(path_str).absolute())
+        except (OSError, AttributeError):
+            return path_str
     return path_str
 
 def _is_path_too_long(path_str: str) -> bool:
@@ -1177,7 +1184,7 @@ def _validate_structural_safety(target_path: Path, path_string: str) -> None:
         if final_p != target_path.resolve(strict=False):
              if _is_system_directory_junction(str(target_path.parent)):
                   raise UnsafePathError("Padre es reparse point prohibido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.STRUCTURE)
-    except Exception:
+    except (AttributeError, OSError, TypeError):
         pass
 
     checks = [

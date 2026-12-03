@@ -281,25 +281,25 @@ class Scanner:
         return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
+        if not entry.path: return
         try:
             if not self._is_safe_entry(entry, norm_path) or is_protected_path(Path(norm_path)):
-                return None
+                return
             st = entry.stat(follow_symlinks=False)
             node_id = (st.st_dev, st.st_ino)
             if depth >= SCAN_LIMITS.max_recursion_depth or node_id in visited:
-                return None
+                return
             visited.add(node_id)
             stack.append((entry.path, depth + 1))
         except (OSError, PermissionError):
-            return None
-        return None
+            return
 
     def _is_relevant_extension(self, name: str) -> bool:
         _, ext = os.path.splitext(name)
         return ext.lower() in self._relevant_exts
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
-        if not entry or not hasattr(entry, 'path'): return
+        if not entry or not hasattr(entry, 'path') or entry.path is None: return
         try:
             if self._has_invalid_name(entry.name): return
             norm_path = _get_canonical_path(entry.path)
