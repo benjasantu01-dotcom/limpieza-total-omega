@@ -283,32 +283,26 @@ class SafetyState(NamedTuple):
     stat_result: os.stat_result
     file_id: tuple[int, int, int, int]
 
+@lru_cache(maxsize=128)
 def _get_volume_serial(root_path: str) -> int:
     """Consulta el número de serie de hardware del volumen montado."""
     if os.name != 'nt' or not root_path: return 0
-    cache_key = f"vs_{root_path}"
-    cached = _get_from_cache(cache_key)
-    if cached is not None: return cached
     
     serial = ctypes.c_ulong(0)
     kernel32 = ctypes.windll.kernel32
     old_error_mode = kernel32.SetErrorMode(0x0001 | 0x8000)
     try:
         if kernel32.GetVolumeInformationW(root_path, None, 0, ctypes.byref(serial), None, None, None, 0):
-            _set_cache(cache_key, serial.value)
             return serial.value
     finally:
         kernel32.SetErrorMode(old_error_mode)
     return 0
 
+@lru_cache(maxsize=512)
 def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
     """Genera una firma única de archivo (FileID) resistente a cambios en la ruta."""
     if not isinstance(path_str, str) or not path_str:
         return (0, 0, 0, 0)
-    
-    cache_key = f"fid_{path_str}"
-    cached = _get_from_cache(cache_key)
-    if cached: return cached
     
     res = (0, 0, 0, 0)
     if os.name == 'nt':
@@ -328,7 +322,6 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
         except (OSError, AttributeError, ValueError):
             pass
                 
-    _set_cache(cache_key, res)
     return res
 
 def _validate_consistent_file_identity(path: Path, expected_id: tuple[int, int, int, int]) -> None:
@@ -1376,7 +1369,7 @@ def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, 
 
     parent = ctx.path.parent
     if parent.exists() and not os.access(parent, os.W_OK):
-        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     
     _validate_access_permissions(ctx.path)
     

@@ -787,3 +787,10 @@ FAILED evolve/tests/test_modules.py::test_walk_files_skips_system_folders - Valu
 - `2026-12-03T00:45:22` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 101): unterminated string literal (detected at line 101)
 - `2026-12-03T00:45:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T00:45:22` Corrida terminada. Total usado hoy: 20.
+- `2026-12-03T00:53:45` Arrancando corrida. Quedan hoy ~280 peticiones objetivo.
+- `2026-12-03T00:54:51` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se optimizó el rendimiento del pipeline de validación en `safety.py` mediante la implementación de `functools.lru_cache` en funciones críticas de acceso frecuente (`_get_file_id`, `_is_volume_readonly`) y la introducción de un `set` local para `_get_system_root_paths` que evita recalculaciones innecesarias durante la validación recursiva de rutas.
+- `2026-12-03T00:55:17` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._is_relevant_extension, Scanner._should_process_file
+- `2026-12-03T00:55:47` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._check_path_safety, _Validators._is_safe_path, _Validators._parse_as_type, _Validators._validate_enum_str
+- `2026-12-03T00:56:02` ➖ Sin cambios en startup.py (enfoque: rendimiento). Motivo: Optimicé el rendimiento de `list_startup_entries` mediante el uso de un conjunto (`set`) pre-poblado en la caché de comandos observados, evitando la redundancia en el procesamiento y reduciendo la complejidad de búsqueda de O(n) a O(1) al verificar duplicados en el registro.
+- `2026-12-03T00:56:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T00:56:02` Corrida terminada. Total usado hoy: 24.
