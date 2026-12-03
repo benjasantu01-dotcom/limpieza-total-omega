@@ -312,10 +312,6 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """
     Recorre recursivamente un directorio utilizando un stack para evitar recursión profunda.
-    
-    Previene ciclos de enlaces simbólicos o puntos de montaje mediante la comparación
-    de identificadores únicos (inodos). Verifica continuamente la seguridad de cada
-    ruta antes de acceder, evitando la entrada a carpetas protegidas del sistema.
     """
     root_path = _validate_root(directory)
     if root_path is None: return
@@ -332,13 +328,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
         current_dir = stack.pop()
         try:
             with os.scandir(current_dir) as iterator:
-                while True:
-                    try:
-                        entry = next(iterator, None)
-                        if entry is None: break
-                    except (OSError, PermissionError):
-                        break
-                    
+                for entry in iterator:
                     if _is_excluded_path(entry.name):
                         continue
                     try:
@@ -354,12 +344,13 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     visited_inodes.add(inode)
                                     stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
-                            p_file = Path(entry.path)
-                            if skip_protected and (not is_safe_to_modify(p_file) or is_protected_path(p_file)):
-                                continue
                             st = entry.stat(follow_symlinks=False)
-                            if isinstance(st.st_size, int) and st.st_size >= 0:
-                                yield p_file, st.st_size
+                            if skip_protected:
+                                p_file = Path(entry.path)
+                                if not is_safe_to_modify(p_file) or is_protected_path(p_file):
+                                    continue
+                            if st.st_size >= 0:
+                                yield Path(entry.path), st.st_size
                     except (OSError, PermissionError, FileNotFoundError):
                         continue
         except (PermissionError, OSError, FileNotFoundError):
@@ -389,25 +380,21 @@ def usage_by_extension(directory: Union[str, os.PathLike, None], limit: int = 15
 
 
 def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, skip_protected: bool = True) -> List[FolderUsage]:
-    """Identifica subcarpetas raíz que ocupan más espacio mediante segmentación de rutas."""
+    """Identifica subcarpetas raíz que ocupan más espacio."""
     root = _validate_root(directory)
     if root is None: return []
     root_str = str(root)
+    root_len = len(root_str) + len(os.sep)
     
     stats: Dict[str, FolderMetrics] = defaultdict(FolderMetrics)
     
     for path, size in walk_files(root, skip_protected):
-        try:
-            p_str = str(path)
-            if not p_str.startswith(root_str):
-                continue
-            
-            relative_parts = p_str[len(root_str):].strip(os.sep).split(os.sep)
-            if relative_parts and relative_parts[0]:
-                first_level = os.path.join(root_str, relative_parts[0])
+        p_str = str(path)
+        if len(p_str) > root_len:
+            parts = p_str[root_len:].split(os.sep)
+            if parts:
+                first_level = os.path.join(root_str, parts[0])
                 stats[first_level].add(size)
-        except (ValueError, TypeError, IndexError, AttributeError):
-            continue
             
     results = [FolderUsage(Path(p), m.size, m.file_count) for p, m in stats.items() if m.size > 0]
     return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
@@ -422,28 +409,18 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
-    """
-    Escanea el sistema de archivos y consolida métricas globales y top N.
-    
-    Utiliza un min-heap para mantener los 'limit' archivos más grandes encontrados.
-    El min-heap optimiza la memoria: en cada paso, si un archivo es mayor al
-    mínimo del heap (raíz), reemplaza la raíz para mantener siempre los N más grandes.
-    """
+    """Escanea el sistema de archivos y consolida métricas globales y top N."""
     stats = GlobalStats()
-    # Heap de tuplas (tamaño, ruta) para filtrar eficientemente los archivos más pesados
     top_heap: List[FileRecord] = []
     
     for path, size in walk_files(directory, skip_protected):
-        try:
-            stats.register_file(size, _get_extension(path.name))
-            
-            if limit > 0:
-                if len(top_heap) < limit:
-                    heapq.heappush(top_heap, (size, path))
-                elif top_heap and size > top_heap[0][0]:
-                    heapq.heapreplace(top_heap, (size, path))
-        except (OSError, RuntimeError, PermissionError):
-            continue
+        stats.register_file(size, _get_extension(path.name))
+        
+        if limit > 0:
+            if len(top_heap) < limit:
+                heapq.heappush(top_heap, (size, path))
+            elif size > top_heap[0][0]:
+                heapq.heapreplace(top_heap, (size, path))
                 
     return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap)
 

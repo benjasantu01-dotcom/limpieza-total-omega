@@ -7,25 +7,25 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **173** (34.3% de aceptación)
-- Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 77
+- Rechazadas por tests: 12
+- Rechazadas por guardia de seguridad: 76
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 221
+- Sin respuesta de la IA (error o límite): 224
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 49 | 6 | 27 | 6 | 92 |
-| 2026-12-03 | 124 | 8 | 50 | 13 | 129 |
+| 2026-12-02 | 48 | 4 | 26 | 6 | 92 |
+| 2026-12-03 | 125 | 8 | 50 | 13 | 132 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - seguridad defensiva: **36**
 - legibilidad y documentación: **35**
-- robustez ante casos límite: **33**
-- rendimiento: **28**
+- robustez ante casos límite: **32**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
@@ -33,18 +33,19 @@ Este archivo se regenera solo en cada corrida a partir de
 - `settings.py`: **18**
 - `healthscore.py`: **17**
 - `quarantine.py`: **17**
-- `diskreport.py`: **15**
+- `diskreport.py`: **16**
 - `duplicates.py`: **15**
 - `memory.py`: **15**
 - `startup.py`: **13**
-- `organizer.py`: **11**
 - `assistant.py`: **11**
+- `organizer.py`: **10**
 - `scanner.py`: **9**
 - `branding.py`: **8**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T13:52:26` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `largest_folders` evitando la conversión recursiva de rutas a objetos `Path` y reduciendo el acceso a metadatos innecesarios, además de cachear la raíz normalizada en `largest_folders` para evitar cálculos repetitivos en cada iteración del bucle.
 - `2026-12-03T13:32:06` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación de las funciones críticas de validación y procesado de archivos mediante docstrings estandarizados que explican el "porqué" de las restricciones de seguridad (ej. prevención de race conditions, validación de sandbox y manejo de atributos Win32), facilitando la mantenibilidad futura.
 - `2026-12-03T13:31:32` **memory.py** (legibilidad y documentación): Se introdujeron docstrings explicativos en las funciones críticas y constantes de configuración para clarificar la lógica de seguridad y el manejo de recursos, mejorando la mantenibilidad sin alterar la funcionalidad.
 - `2026-12-03T13:22:27` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `healthscore.py` añadiendo explicaciones sobre la semántica de la inmutabilidad en `SystemMetrics` y aclarando el propósito de los decoradores de seguridad para facilitar futuras auditorías.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T12:39:19` **diskreport.py** (manejo de errores y validación de entradas): Mejora la robustez del cálculo de extensiones mediante el manejo explícito de nombres de archivos sin puntos o nombres ocultos (que empiezan con punto), evitando posibles errores de indexación y mejorando la calidad de los metadatos.
 - `2026-12-03T12:32:42` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y `draw_ring` reemplazando capturas de excepciones genéricas por validaciones preventivas de estado y tipos, asegurando que los parámetros numéricos y de ruta sean tratados de forma segura sin abortar silenciosamente.
 - `2026-12-03T11:09:07` **startup.py** (seguridad defensiva): Se ha restringido el acceso a rutas en `_process_folder_entry` para validar explícitamente que no se trate de un punto de reparse (reparse point), aplicando la técnica de seguridad defensiva de no seguir uniones de carpetas que podrían causar recursión o exponer fuera de las áreas esperadas.
-- `2026-12-03T11:08:43` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_write_operation_allowed` y `perform_atomic_write` para impedir la escritura si el archivo existente tiene el atributo "oculto" (en Windows) o permisos de ejecución (en sistemas POSIX), evitando modificaciones accidentales de archivos sensibles que no sean archivos de datos puros.
