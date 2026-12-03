@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
+- Mejoras aceptadas: **189** (37.5% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 199
+- Sin respuesta de la IA (error o límite): 197
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 115 | 9 | 56 | 14 | 154 |
-| 2026-12-03 | 72 | 4 | 31 | 4 | 45 |
+| 2026-12-02 | 115 | 9 | 56 | 14 | 150 |
+| 2026-12-03 | 74 | 4 | 31 | 4 | 47 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **42**
 - manejo de errores y validación de entradas: **41**
 - robustez ante casos límite: **41**
-- seguridad defensiva: **33**
+- seguridad defensiva: **35**
 - rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
 - `safety.py`: **19**
-- `settings.py`: **18**
+- `settings.py`: **19**
 - `quarantine.py`: **18**
 - `memory.py`: **17**
 - `diskreport.py`: **17**
 - `healthscore.py`: **17**
 - `duplicates.py`: **15**
+- `startup.py`: **15**
 - `assistant.py`: **14**
-- `startup.py`: **14**
 - `branding.py`: **12**
 - `organizer.py`: **11**
 - `scanner.py`: **11**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T06:42:22` **startup.py** (seguridad defensiva): Se ha añadido una validación estricta en `entries_from_registry` para asegurar que el comando extraído del registro no exceda `MAX_PATH_LIMIT` antes de pasarlo al parser, evitando así que strings de longitud arbitraria lleguen a `io.StringIO` o sigan procesándose, siguiendo el enfoque de seguridad defensiva.
+- `2026-12-03T06:41:51` **settings.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_file_secure_to_read` para prevenir ataques de "Time-of-check to time-of-use" (TOCTOU) y lecturas maliciosas, añadiendo una validación explícita de `st_ino` (inodo/ID de archivo) para confirmar que el archivo abierto es el mismo que se validó originalmente, evitando redirecciones maliciosas durante la lectura.
 - `2026-12-03T06:33:04` **safety.py** (seguridad defensiva): Se ha implementado una mejora en la validación de integridad para detectar de forma temprana y robusta los puntos de reparseo (reparse points) mediante una verificación en el sistema de archivos que detecta el flag `IO_REPARSE_TAG_MOUNT_POINT` o `IO_REPARSE_TAG_SYMLINK` a través de la API `GetFileAttributesW` para prevenir la navegación hacia volúmenes o jerarquías no autorizadas.
 - `2026-12-03T06:31:54` **quarantine.py** (seguridad defensiva): Mejoré la seguridad defensiva en `quarantine_dir` al implementar una validación robusta que verifica si la ruta de la cuarentena es una unión (junction) o punto de reparse antes de realizar cualquier operación, previniendo así posibles escapes de sandbox mediante redirecciones del sistema de archivos.
 - `2026-12-03T06:23:47` **memory.py** (seguridad defensiva): Se reforzó la seguridad en `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` sobre la ruta del ejecutable real del proceso antes de invocar `EmptyWorkingSet`, asegurando que no se interactúe con procesos cuyas rutas pertenezcan a zonas sensibles del sistema, manteniendo la consistencia con las reglas de seguridad.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T05:50:44` **organizer.py** (robustez ante casos límite): Se introdujo una validación de "espacio disponible en la unidad de origen" para descartar archivos que, por estar en uso, reporten un tamaño de 0 bytes o metadatos inconsistentes, evitando así operaciones de movimiento fallidas ante archivos corrompidos o bloqueos severos del sistema de archivos.
 - `2026-12-03T05:50:15` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` añadiendo una validación explícita mediante `is_protected_path` al inicio de la función (antes de realizar operaciones de API potencialmente sensibles) y asegurando que la conversión de `pid` maneje casos donde el proceso pueda haber terminado entre la obtención de la lista y la ejecución del comando.
 - `2026-12-03T05:40:55` **healthscore.py** (robustez ante casos límite): Se mejora la robustez del cálculo añadiendo una validación explícita para evitar la división por cero en `_JUNK_SCORER` (y sus derivados) ante valores de límite configurados incorrectamente, y se protege `_render_bar` contra entradas negativas o no finitas que podrían causar comportamientos inesperados en la UI.
-- `2026-12-03T05:40:03` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen (race condition) o son bloqueados durante el recorrido, añadiendo un manejo de excepciones más granular que evita la interrupción prematura del escaneo.
-- `2026-12-03T05:31:20` **browser.py** (robustez ante casos límite): Se introdujo una verificación de "path locked" en `_handle_file` y `_handle_directory` mediante `os.access(entry.path, os.W_OK)` para evitar intentos de lectura/análisis en archivos bloqueados por el sistema operativo, mejorando la robustez ante la concurrencia y reduciendo las excepciones silenciadas por `OSError`.

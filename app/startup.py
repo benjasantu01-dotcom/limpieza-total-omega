@@ -567,6 +567,10 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             if not isinstance(raw_name, str) or not isinstance(raw_cmd, str):
                 continue
             
+            # Defensa contra abuso de registros maliciosos con rutas excesivas
+            if len(raw_cmd) > MAX_PATH_LIMIT:
+                continue
+                
             clean_name, clean_cmd = raw_name.strip(), raw_cmd.strip()
             if clean_name and clean_cmd and _is_registry_entry_safe(clean_name, clean_cmd, seen):
                 entry = StartupEntry(name=clean_name, command=clean_cmd, source=source)
