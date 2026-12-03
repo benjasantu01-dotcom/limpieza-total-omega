@@ -372,19 +372,20 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
 
 def run_windows_defender_quick_scan() -> str:
     try:
-        status = subprocess.run(
-            ["powershell", "-Command", "Get-MpComputerStatus | Select-Object -ExpandProperty RealTimeProtectionEnabled"],
+        check_proc = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", "Get-MpComputerStatus -ErrorAction SilentlyContinue | Select-Object -ExpandProperty RealTimeProtectionEnabled"],
             capture_output=True, text=True, timeout=10
         )
-        if status.returncode != 0 or not status.stdout or status.stdout.strip() != "True":
+        if check_proc.returncode != 0 or not check_proc.stdout or check_proc.stdout.strip() != "True":
             return "Protección en tiempo real desactivada o estado desconocido. Escaneo omitido."
             
-        result = subprocess.run(
-            ["powershell", "-Command", "Start-MpScan -ScanType QuickScan"],
+        scan_proc = subprocess.run(
+            ["powershell", "-NoProfile", "-Command", "Start-MpScan -ScanType QuickScan"],
             capture_output=True, text=True, timeout=1800
         )
-        if result.returncode != 0:
-            return f"Error ejecutando escaneo: {result.stderr.strip() if result.stderr else 'Código de error desconocido'}"
-        return str(result.stdout).strip() if result.stdout else "Escaneo finalizado."
+        if scan_proc.returncode != 0:
+            error_msg = scan_proc.stderr.strip() if scan_proc.stderr else "Error desconocido al ejecutar scan."
+            return f"Error ejecutando escaneo: {error_msg}"
+        return "Escaneo de Defender iniciado correctamente."
     except (subprocess.TimeoutExpired, FileNotFoundError, OSError, ValueError, TypeError) as e:
         return f"Error de sistema al ejecutar Defender: {str(e)}"
