@@ -16,7 +16,7 @@ Los cálculos utilizan decoradores para asegurar que solo se procesen métricas 
 
 from __future__ import annotations
 from dataclasses import dataclass, field
-from typing import Dict, List, Any, Final, NamedTuple, Annotated, Callable, TypeAlias, Protocol, Tuple
+from typing import Dict, List, Any, Final, NamedTuple, Annotated, Callable, TypeAlias, Protocol, Tuple, Union
 from types import MappingProxyType
 from enum import Enum
 from pathlib import Path
@@ -128,7 +128,7 @@ def _is_sensitive_input(data: Any) -> bool:
     d_low = data.lower()
     return any(term in d_low for term in _BLOCKED_TERMS)
 
-def _sanitize_msg(msg: str | Any) -> str:
+def _sanitize_msg(msg: Union[str, Any]) -> str:
     """
     Limpieza profunda de mensajes para la interfaz: normaliza caracteres, 
     filtra inyecciones y términos sensibles, y trunca para seguridad UI.
@@ -158,7 +158,7 @@ class Grade(Enum):
         return Grade.F.value
 
     @classmethod
-    def from_score(cls, score: float | int | None) -> str:
+    def from_score(cls, score: Union[float, int, None]) -> str:
         if score is None or not _is_finite_numeric(score):
             return cls.F.value
         return cls._get_letter(float(score))
@@ -224,34 +224,34 @@ _DUP_SCORER: Final = create_linear_scorer(_LIMIT_DUPLICATE_MB, inverse=True)
 _STARTUP_SCORER: Final = create_linear_scorer(float(_LIMIT_STARTUP_COUNT), inverse=True)
 
 @lru_cache(maxsize=16)
-def score_junk(junk_mb: float | int) -> NormalizedRatio: return _JUNK_SCORER(float(junk_mb))
+def score_junk(junk_mb: Union[float, int]) -> NormalizedRatio: return _JUNK_SCORER(float(junk_mb))
 
 @lru_cache(maxsize=16)
 @_guard_calculation
-def score_security(suspicious_count: int | float, warnings: int | float = 0) -> NormalizedRatio: 
+def score_security(suspicious_count: Union[int, float], warnings: Union[int, float] = 0) -> NormalizedRatio: 
     """Calcula el ratio de seguridad penalizando amenazas detectadas y advertencias."""
     penalty = (float(suspicious_count) * 0.05) + (float(warnings) * 0.25)
     return 1.0 - penalty
 
 @lru_cache(maxsize=16)
 @_guard_calculation
-def score_memory(available_percent: float | int) -> NormalizedRatio: 
+def score_memory(available_percent: Union[float, int]) -> NormalizedRatio: 
     """Calcula ratio de salud de memoria (crítico si < _LIMIT_RAM_PERCENT)."""
     denom = float(_LIMIT_RAM_PERCENT)
     return float(available_percent) / denom if denom > 0 else 0.0
 
 @lru_cache(maxsize=16)
 @_guard_calculation
-def score_disk(free_percent: float | int) -> NormalizedRatio: 
+def score_disk(free_percent: Union[float, int]) -> NormalizedRatio: 
     """Calcula ratio de salud de disco (crítico si < _LIMIT_DISK_PERCENT)."""
     denom = float(_LIMIT_DISK_PERCENT)
     return float(free_percent) / denom if denom > 0 else 0.0
 
 @lru_cache(maxsize=16)
-def score_duplicates(duplicate_mb: float | int) -> NormalizedRatio: return _DUP_SCORER(float(duplicate_mb))
+def score_duplicates(duplicate_mb: Union[float, int]) -> NormalizedRatio: return _DUP_SCORER(float(duplicate_mb))
 
 @lru_cache(maxsize=16)
-def score_startup(startup_count: int | float) -> NormalizedRatio: return _STARTUP_SCORER(float(startup_count))
+def score_startup(startup_count: Union[int, float]) -> NormalizedRatio: return _STARTUP_SCORER(float(startup_count))
 
 # --- Adaptadores de Pipeline ---
 
@@ -369,9 +369,9 @@ class HealthResult:
     @property
     def is_healthy(self) -> bool: return 80 <= self.score <= 100
 
-def grade_for_score(score: float | int) -> str: return Grade.from_score(score)
+def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(score)
 
-def compute_score(metrics: SystemMetrics | None) -> HealthResult:
+def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     """Coordina el Pipeline: normaliza métricas y evalúa reglas de salud."""
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
@@ -418,7 +418,7 @@ def _render_bar(points: int, max_val: int) -> str:
     progress = max(0, min(points, max_val))
     return "#" * progress + "." * (max_val - progress)
 
-def summarize(result: HealthResult | None) -> List[str]:
+def summarize(result: Union[HealthResult, None]) -> List[str]:
     """Formatea el resultado de HealthResult para visualización en la UI."""
     if not isinstance(result, HealthResult):
         return ["Error: Informe no disponible."]
