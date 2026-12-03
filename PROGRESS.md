@@ -6,31 +6,31 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **175** (34.7% de aceptación)
+- Mejoras aceptadas: **176** (34.9% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 80
-- Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 219
+- Rechazadas por guardia de seguridad: 82
+- Sin cambios (nada sustancial que mejorar): 19
+- Sin respuesta de la IA (error o límite): 215
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 79 | 7 | 41 | 10 | 139 |
-| 2026-12-03 | 96 | 5 | 39 | 8 | 80 |
+| 2026-12-02 | 79 | 7 | 41 | 10 | 135 |
+| 2026-12-03 | 97 | 5 | 41 | 9 | 80 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **39**
 - seguridad defensiva: **35**
-- rendimiento: **30**
+- rendimiento: **31**
 - robustez ante casos límite: **30**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **19**
-- `safety.py`: **18**
+- `safety.py`: **19**
 - `settings.py`: **18**
 - `healthscore.py`: **17**
 - `diskreport.py`: **16**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-03T09:46:51` **safety.py** (rendimiento): Optimicé el rendimiento de `_is_kernel_managed` eliminando la recreación innecesaria de objetos `Path` y el uso intensivo de `lower()` dentro del bucle, reemplazándolos por una verificación de prefijos con strings normalizadas una sola vez, lo que reduce drásticamente las llamadas a `os.path` y `Path` durante escaneos masivos.
 - `2026-12-03T09:36:39` **organizer.py** (rendimiento): Optimizé el rendimiento de `_process_directory` reemplazando múltiples llamadas costosas a `os.path.splitext` y `entry.stat()` por una única llamada a `entry.stat()` y validación por `path.suffix`, evitando redundancias en el acceso al sistema de archivos durante el escaneo recursivo.
 - `2026-12-03T09:34:44` **healthscore.py** (rendimiento): Optimicé el rendimiento del Pipeline al evitar la regeneración y el cálculo repetitivo del desglose de puntuaciones y el total de puntos posibles, reemplazando la búsqueda dinámica por estructuras de acceso directo (pre-calculadas).
 - `2026-12-03T09:25:44` **duplicates.py** (rendimiento): Optimizé `_collect_candidates` sustituyendo `queue` y `deque` por una estructura basada en `os.walk`, reduciendo significativamente el consumo de memoria y la sobrecarga de gestión de colas al iterar directorios de gran profundidad.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T08:53:54` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `duplicates.py` añadiendo type hints faltantes, estandarizando el manejo de errores mediante excepciones explícitas y refactorizando el flujo de `_collect_candidates` para mayor claridad, asegurando que las constantes y la lógica de validación sean evidentes.
 - `2026-12-03T08:45:09` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y la mantenibilidad del módulo documentando exhaustivamente `walk_files` y `_collect_summary_data`, además de añadir type hints detallados en el `heap` para clarificar la estructura de los datos que procesa el algoritmo de selección del Top N.
 - `2026-12-03T08:35:12` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `parse_registry_csv` ante entradas de registro malformadas o tipos de datos inesperados capturados por PowerShell, integrando una validación estricta y específica dentro del bucle de procesamiento para evitar errores en tiempo de ejecución al manipular claves del registro.
-- `2026-12-03T08:34:54` **settings.py** (manejo de errores y validación de entradas): Se reforzó la robustez del manejo de errores en `settings.py` implementando validación exhaustiva de los resultados devueltos por `_Validators`, asegurando que `_coerce_and_verify` y `validate` manejen explícitamente posibles errores en las funciones de validación mediante un patrón de chequeo defensivo contra valores `None` inesperados.

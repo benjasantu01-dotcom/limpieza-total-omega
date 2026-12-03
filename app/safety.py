@@ -86,6 +86,17 @@ _BIDI_CONTROL_PATTERN: Final[re.Pattern] = re.compile(
     r'[\u200E\u200F\u202A-\u202E\u206A-\u206F\u0000-\u001F]'
 )
 
+# Cache estática para paths de sistema pre-normalizados
+@lru_cache(maxsize=1)
+def _get_app_managed_prefixes() -> tuple[str, ...]:
+    """Retorna rutas base normalizadas de la aplicación y sistema para evitar cómputo repetido."""
+    prefixes = set()
+    for env_var in ("LOCALAPPDATA", "APPDATA"):
+        val = os.environ.get(env_var)
+        if val:
+            prefixes.add(val.lower() + os.sep)
+    return tuple(prefixes)
+
 class _SafetyConstraint(NamedTuple):
     condition: bool
     error_msg: str
@@ -546,7 +557,7 @@ _VALIDATOR_MAP: ValidatorMap = {
     ProtectionReason.VIRTUAL_DRIVE: lambda p, st, sd: _is_virtual_drive(str(p)),
     ProtectionReason.SHADOW_COPY: lambda p, st, sd: _is_volume_shadow_copy(str(p)),
     ProtectionReason.INVALID_PATH_TYPE: lambda p, st, sd: bool(sd.attrs & (Win32Attr.OFFLINE)) and not p.is_file(),
-    ProtectionReason.USER_PROFILE: lambda p, st, sd: any(p_val and str(p).lower().startswith(p_val.lower()) for p_val in (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA")) if p_val)
+    ProtectionReason.USER_PROFILE: lambda p, st, sd: any(str(p).lower().startswith(p_val) for p_val in _get_app_managed_prefixes())
 }
 
 _REASON_TO_CODE: Final[dict[ProtectionReason, SafetyValidationErrorCode]] = {
@@ -597,7 +608,7 @@ SENSITIVE_EXTENSIONS: Final[set[str]] = {
 @lru_cache(maxsize=1)
 def _get_system_root_paths() -> tuple[str, ...]:
     """Retorna rutas de sistema críticas para validación de alcance."""
-    env_keys = ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData", "LOCALAPPDATA", "APPDATA")
+    env_keys = ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")
     paths = set()
     for v in env_keys:
         env_val = os.environ.get(v)
@@ -852,16 +863,17 @@ def _is_kernel_managed(path_str: str) -> bool:
     cached = _get_from_cache(cache_key)
     if cached is not None: return cached
 
-    p_lower = path_str.lower()
-    base_name = os.path.basename(p_lower)
+    path_lower = path_str.lower()
+    base_name = os.path.basename(path_lower)
     
+    # Verificación rápida con conjuntos constantes
     is_managed = (base_name in _KERNEL_BLOCKED_FILES or 
                   base_name in _KERNEL_PROTECTED_FILES or 
-                  any(d in p_lower for d in _KERNEL_BLOCKED_DIRS))
+                  any(d in path_lower for d in _KERNEL_BLOCKED_DIRS))
     
-    if not is_managed and os.name == 'nt':
-        app_dirs = (os.environ.get("LOCALAPPDATA", "").lower(), os.environ.get("APPDATA", "").lower())
-        is_managed = any(d and p_lower.startswith(d) for d in app_dirs if d)
+    # Si no es un archivo bloqueado, chequear si es app path usando prefijos calculados
+    if not is_managed:
+        is_managed = path_lower.startswith(_get_app_managed_prefixes())
             
     _set_cache(cache_key, is_managed)
     return is_managed
@@ -1301,7 +1313,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
                 raise UnsafePathError("Protección: Archivo comprimido o cifrado.", SafetyValidationErrorCode.ENCRYPTED_OR_COMPRESSED, SafetyValidationCategory.INTEGRITY)
             if sd.has_flag(Win32Attr.SPARSE_FILE):
                 raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
-            if any(p_val and ctx.path_str.lower().startswith(p_val.lower()) for p_val in (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA")) if p_val):
+            if any(ctx.path_str.lower().startswith(p_val) for p_val in _get_app_managed_prefixes()):
                 raise UnsafePathError("Acceso denegado (archivo de usuario/configuración).", SafetyValidationErrorCode.USER_PROFILE_PROTECTION, SafetyValidationCategory.PERMISSION)
         else:
             raise UnsafePathError("Protección: Descriptor de seguridad no disponible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
