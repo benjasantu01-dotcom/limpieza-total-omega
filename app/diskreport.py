@@ -93,9 +93,12 @@ def _is_reparse_point(entry: os.DirEntry) -> bool:
 
 def _get_extension(name: str) -> str:
     """Retorna la extensión del archivo normalizada y cacheada."""
+    if not name or name.startswith('.'):
+        return "(sin extensión)"
+    
     if name not in _EXT_CACHE:
         idx = name.rfind('.')
-        _EXT_CACHE[name] = name[idx:].lower() if idx != -1 else "(sin extensión)"
+        _EXT_CACHE[name] = name[idx:].lower() if idx > 0 else "(sin extensión)"
     return _EXT_CACHE[name]
 
 

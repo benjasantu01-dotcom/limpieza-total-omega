@@ -766,3 +766,12 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-03T12:32:42` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `save_logo_svg` y `draw_ring` reemplazando capturas de excepciones genéricas por validaciones preventivas de estado y tipos, asegurando que los parámetros numéricos y de ruta sean tratados de forma segura sin abortar silenciosamente.
 - `2026-12-03T12:32:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-03T12:32:42` Corrida terminada. Total usado hoy: 296.
+- `2026-12-03T12:38:12` Arrancando corrida. Quedan hoy ~4 peticiones objetivo.
+- `2026-12-03T12:38:43` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-03T12:39:19` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez del cálculo de extensiones mediante el manejo explícito de nombres de archivos sin puntos o nombres ocultos (que empiezan con punto), evitando posibles errores de indexación y mejorando la calidad de los metadatos.
+- `2026-12-03T12:39:20` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-03T12:39:49` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `suggest_keeper` y `_get_file_inode` validando explícitamente la integridad de los resultados de `stat()` y manejando posibles valores nulos o tipos inesperados antes de operar, previniendo errores en tiempo de ejecución.
+- `2026-12-03T12:39:50` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-03T12:40:28` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez del `PipelineEntry` y el cálculo de `total_points` añadiendo validaciones específicas de tipos y manejo de errores ante posibles configuraciones inconsistentes en el pipeline, asegurando que las reglas y scorers no propaguen fallos de ejecución.
+- `2026-12-03T12:40:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-03T12:40:28` Corrida terminada. Total usado hoy: 300.

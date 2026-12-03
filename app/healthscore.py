@@ -187,6 +187,10 @@ class PipelineEntry(NamedTuple):
     rules: Tuple[RecommendationRule, ...]
     formatted_label: str = ""
 
+    def validate_integrity(self) -> bool:
+        """Verifica que los componentes sean ejecutables."""
+        return isinstance(self.weight, int) and callable(self.scorer)
+
 # --- Parámetros de Configuración ---
 
 _LIMIT_JUNK_MB: Final[float] = 5000.0        
@@ -390,6 +394,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     recommendations: List[str] = []
     
     for entry in PIPELINE_DEFINITIONS:
+        if not entry.validate_integrity(): continue
         try:
             ratio = entry.scorer(metrics)
             if not _is_finite_numeric(ratio): continue

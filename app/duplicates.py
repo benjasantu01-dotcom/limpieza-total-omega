@@ -99,7 +99,7 @@ def _get_file_inode(stat_result: Optional[os.stat_result], path: Path) -> Tuple[
     try:
         dev: int = getattr(stat_result, 'st_dev', 0)
         ino: int = getattr(stat_result, 'st_ino', hash(str(path)))
-        return (dev, ino)
+        return (int(dev), int(ino))
     except (AttributeError, TypeError, ValueError):
         return (0, hash(str(path)))
 
@@ -275,7 +275,9 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
         if not isinstance(p, Path): continue
         with suppress(OSError, PermissionError):
             if _safe_path_check(p):
-                candidates.append((p.stat().st_mtime, p))
+                st = p.stat()
+                if hasattr(st, 'st_mtime'):
+                    candidates.append((float(st.st_mtime), p))
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:
