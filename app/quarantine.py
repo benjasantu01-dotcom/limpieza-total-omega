@@ -1014,7 +1014,12 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
 def list_items(base: PathLike = DEFAULT_QUARANTINE_DIR) -> List[QuarantineItem]:
     """Retorna una lista de ítems en cuarentena, ordenados cronológicamente."""
     items = load_manifest(base)
-    return sorted(items, key=lambda x: x.quarantined_at, reverse=True)
+    # Validar que los archivos existan realmente en disco
+    base_path = quarantine_dir(base)
+    existing_items = [i for i in items if (base_path / i.stored_name).is_file()]
+    if len(existing_items) != len(items):
+        save_manifest(existing_items, base)
+    return sorted(existing_items, key=lambda x: x.quarantined_at, reverse=True)
 
 def restore_item(item_id: str, base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     """Restaura un archivo aislado a su ubicación original tras verificar integridad."""
@@ -1076,7 +1081,7 @@ def purge_item(item_id: str, base: PathLike = DEFAULT_QUARANTINE_DIR) -> bool:
 
 def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
     """Helper interno para validar si un archivo puede ser purgado."""
-    if not file_path.exists():
+    if not file_path.is_file():
         return True
     try:
         st = file_path.lstat()
@@ -1101,6 +1106,8 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         
         with os.scandir(root_path) as iterator:
             for entry in iterator:
+                # Solo procesar archivos, ignorar carpetas accidentales en el sandbox
+                if not entry.is_file(): continue
                 item = valid_items_map.get(entry.name)
                 # Intento de purga; si falla, se descarta para este ciclo pero continúa la purga
                 try:

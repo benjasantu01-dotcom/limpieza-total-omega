@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **175** (34.7% de aceptación)
+- Mejoras aceptadas: **177** (35.1% de aceptación)
 - Rechazadas por tests: 16
-- Rechazadas por guardia de seguridad: 71
+- Rechazadas por guardia de seguridad: 72
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 221
+- Sin respuesta de la IA (error o límite): 218
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 52 | 4 | 20 | 10 | 106 |
-| 2026-12-04 | 123 | 12 | 51 | 11 | 115 |
+| 2026-12-03 | 51 | 4 | 20 | 10 | 103 |
+| 2026-12-04 | 126 | 12 | 52 | 11 | 115 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
 - legibilidad y documentación: **40**
-- seguridad defensiva: **38**
+- seguridad defensiva: **37**
 - rendimiento: **29**
-- robustez ante casos límite: **26**
+- robustez ante casos límite: **29**
 
 ## Mejoras aceptadas por archivo
 
@@ -33,18 +33,21 @@ Este archivo se regenera solo en cada corrida a partir de
 - `memory.py`: **17**
 - `diskreport.py`: **17**
 - `settings.py`: **16**
-- `startup.py`: **15**
 - `duplicates.py`: **14**
-- `safety.py`: **13**
+- `safety.py`: **14**
+- `startup.py`: **14**
+- `quarantine.py`: **13**
 - `scanner.py`: **13**
+- `organizer.py`: **13**
 - `assistant.py`: **12**
-- `quarantine.py`: **12**
-- `organizer.py`: **12**
 - `branding.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T13:27:56` **safety.py** (robustez ante casos límite): Se ha implementado una mejora en `_validate_preconditions` para detectar si el archivo objetivo es un archivo disperso (sparse file) mediante una comprobación de atributos nativa, previniendo su modificación ya que su estructura física es compleja y suele ser utilizada por el sistema o por procesos de respaldo, reforzando la robustez frente a casos límite de E/S.
+- `2026-12-04T13:26:55` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `quarantine.py` implementando un chequeo de existencia de "hijos" del directorio de cuarentena antes de purgar o listar, evitando errores silenciosos ante la eliminación manual externa de archivos, y añadiendo una validación explícita de `is_file()` en el escaneo de directorios para evitar procesar subcarpetas que podrían haberse creado accidentalmente en el sandbox.
+- `2026-12-04T13:26:01` **organizer.py** (robustez ante casos límite): Mejoré la robustez de `_process_directory` y `scan_for_junk` añadiendo un manejo de excepciones más granular que evita la interrupción del escaneo ante permisos denegados o rutas inválidas, garantizando que el bucle continúe incluso si un subdirectorio bloquea el acceso.
 - `2026-12-04T13:06:28` **branding.py** (robustez ante casos límite): Mejoré la robustez de `_hex_to_rgb` y `_rgb_to_hex` ante entradas malformadas mediante la adición de validaciones explícitas de formato y tipo, garantizando que el sistema de renderizado no aborte silenciosamente ante valores inesperados de configuración o datos corruptos.
 - `2026-12-04T13:05:56` **assistant.py** (robustez ante casos límite): Se mejora la robustez de la ingesta de datos en `SystemContext` implementando una validación explícita para evitar que tipos de datos no esperados (como listas o diccionarios anidados que podrían causar desbordamiento de pila o comportamiento inesperado) se filtren en los atributos internos, asegurando que solo se acepten primitivos numéricos o strings validados.
 - `2026-12-04T12:57:25` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y `entries_from_folders` introduciendo un filtrado preventivo mediante `is_protected_path` antes de realizar operaciones de I/O costosas o validaciones de `os.scandir`, evitando así exploraciones innecesarias en rutas protegidas.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T12:06:38` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_check_path_syntax_integrity` para utilizar un conjunto de validadores internos, y añadí docstrings explicativos a las constantes de configuración de bajo nivel, siguiendo las directrices de documentación y limpieza.
 - `2026-12-04T12:06:02` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `organizer.py` mediante la integración de docstrings explicativos para la lógica crítica de validación y la simplificación de estructuras condicionales complejas (como en `_is_safe_for_disk_op`), facilitando el mantenimiento y la auditoría de seguridad.
 - `2026-12-04T12:05:34` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `memory.py` mediante la adición de docstrings técnicos en las estructuras de datos y funciones clave, clarificando las responsabilidades de los tipos de datos y los criterios de seguridad aplicados.
-- `2026-12-04T11:55:09` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación y la legibilidad de la lógica de evaluación mediante la adición de docstrings estructurados en el `PipelineEntry` y la clarificación de los métodos de validación en `SystemMetrics`, asegurando que las responsabilidades de los componentes sean autoexplicativas para futuros desarrollos.
-- `2026-12-04T11:54:54` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación y la tipificación del módulo `duplicates.py` mediante docstrings detallados que explican el "porqué" de las estrategias de hashing, junto con la corrección de inconsistencias en la documentación de `collect_candidates` para mayor claridad del equipo.
-- `2026-12-04T11:54:28` **diskreport.py** (legibilidad y documentación): Se introdujeron type hints más precisos (específicamente en `GlobalStats` y `ExtStats`) y se documentaron con mayor claridad los métodos de acumulación para reflejar el comportamiento esperado del motor de escaneo, facilitando la comprensión del flujo de datos en el análisis de disco.

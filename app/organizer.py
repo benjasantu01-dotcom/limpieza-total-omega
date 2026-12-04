@@ -283,24 +283,24 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
         visited.add((st.st_ino, st.st_dev))
     except (OSError, PermissionError): return
 
-    with os.scandir(current_path) as iterator:
-        for entry in iterator:
-            if not _should_process_entry(entry): continue
-            try:
-                if entry.is_dir(follow_symlinks=False):
-                    _process_directory(entry.path, junk_candidates, depth + 1, visited)
-                else:
-                    # Usamos stats de DirEntry para evitar llamadas adicionales a stat/exists
-                    stats = entry.stat(follow_symlinks=False)
-                    if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES:
-                        name_lower = entry.name.lower()
-                        if any(name_lower.endswith(ext) for ext in JUNK_EXTENSIONS):
-                            # Obtenemos device id de los stats obtenidos del DirEntry
-                            junk_candidates.append(JunkFile(
-                                Path(entry.path), stats.st_size, datetime.fromtimestamp(stats.st_mtime), 
-                                stats.st_ino, stats.st_dev
-                            ))
-            except (PermissionError, OSError): continue
+    try:
+        with os.scandir(current_path) as iterator:
+            for entry in iterator:
+                if not _should_process_entry(entry): continue
+                try:
+                    if entry.is_dir(follow_symlinks=False):
+                        _process_directory(entry.path, junk_candidates, depth + 1, visited)
+                    else:
+                        stats = entry.stat(follow_symlinks=False)
+                        if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES:
+                            name_lower = entry.name.lower()
+                            if any(name_lower.endswith(ext) for ext in JUNK_EXTENSIONS):
+                                junk_candidates.append(JunkFile(
+                                    Path(entry.path), stats.st_size, datetime.fromtimestamp(stats.st_mtime), 
+                                    stats.st_ino, stats.st_dev
+                                ))
+                except (PermissionError, OSError): continue
+    except (PermissionError, OSError): return
 
 def scan_for_junk(directories: Optional[Iterable[PathLike]] = None) -> List[JunkFile]:
     """Punto de entrada para el escaneo. Itera sobre las rutas configuradas buscando archivos candidatos."""

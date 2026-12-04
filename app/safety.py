@@ -1284,6 +1284,9 @@ def _validate_preconditions(ctx: PathContext) -> None:
             try:
                 info = BY_HANDLE_FILE_INFORMATION()
                 if kernel32.GetFileInformationByHandle(handle, ctypes.byref(info)):
+                    # Detección explícita de archivos dispersos (sparse)
+                    if info.dwFileAttributes & Win32Attr.SPARSE_FILE:
+                        raise UnsafePathError("Protección: Archivo disperso detectado.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
                     if info.dwFileAttributes & Win32Attr.REPARSE_POINT == 0 and info.nNumberOfLinks == 0:
                         raise UnsafePathError("Protección: Operación sobre handle de dispositivo detectada.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
             finally:
