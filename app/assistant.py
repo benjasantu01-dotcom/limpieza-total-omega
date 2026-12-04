@@ -541,11 +541,11 @@ class SystemContext:
             validated = _is_valid_numeric_update(val, spec)
             if validated is None: return None
             
-            # Normalizar asegurando que no haya valores negativos inesperados
+            # Normalizar asegurando que el valor sea numérico real y no negativo
             f_val = float(validated)
-            if f_val < 0: return None
+            if f_val < 0.0: return None
             
-            return int(f_val) if spec.type_hint is int else _sanitize_config_value(f_val)
+            return int(f_val) if spec.type_hint is int else f_val
         except (AttributeError, TypeError):
             return None
 

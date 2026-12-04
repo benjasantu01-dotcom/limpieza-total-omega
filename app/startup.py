@@ -456,12 +456,16 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
         return None
     
     try:
-        # Validación defensiva contra puntos de reparse (junciones/enlaces)
-        if not entry.is_file() or entry.is_symlink():
+        # Cacheamos resultados de is_file/is_symlink/name para evitar syscalls redundantes
+        is_file = entry.is_file()
+        is_sym = entry.is_symlink()
+        name_upper = entry.name.upper()
+        
+        if not is_file or is_sym:
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
             
-        if entry.name.upper() in RESERVED_DEVICE_NAMES:
+        if name_upper in RESERVED_DEVICE_NAMES:
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
 

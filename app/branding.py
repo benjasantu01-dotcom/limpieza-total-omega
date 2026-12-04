@@ -122,7 +122,7 @@ _SVG_TEMPLATE_BASE: Final[str] = (
     f'    <radialGradient id="omegaGlow" cx="0.5" cy="0.4" r="0.6">\n'
     f'      <stop offset="0%" stop-color="{PALETTE["glow"]}" stop-opacity="0.45"/>\n'
     f'      <stop offset="100%" stop-color="{PALETTE["glow"]}" stop-opacity="0"/>\n'
-    '    </radialGradient>\n'
+    f'    </radialGradient>\n'
     '  </defs>\n'
     f'  <rect width="128" height="128" rx="30" fill="{PALETTE["surface"]}"/>\n'
     '  <circle cx="64" cy="56" r="52" fill="url(#omegaGlow)"/>\n'
