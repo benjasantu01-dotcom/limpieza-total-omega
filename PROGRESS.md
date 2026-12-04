@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Mejoras aceptadas: **184** (36.5% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 65
-- Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 222
+- Rechazadas por guardia de seguridad: 64
+- Sin cambios (nada sustancial que mejorar): 18
+- Sin respuesta de la IA (error o límite): 225
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 88 | 5 | 29 | 12 | 114 |
-| 2026-12-04 | 97 | 8 | 36 | 7 | 108 |
+| 2026-12-03 | 86 | 5 | 28 | 11 | 114 |
+| 2026-12-04 | 98 | 8 | 36 | 7 | 111 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **46**
-- legibilidad y documentación: **40**
+- legibilidad y documentación: **38**
 - robustez ante casos límite: **34**
-- manejo de errores y validación de entradas: **33**
+- manejo de errores y validación de entradas: **34**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `healthscore.py`: **19**
 - `memory.py`: **19**
-- `diskreport.py`: **18**
 - `settings.py`: **18**
+- `healthscore.py`: **18**
+- `diskreport.py`: **17**
 - `safety.py`: **16**
 - `startup.py`: **15**
 - `duplicates.py`: **14**
 - `quarantine.py`: **13**
 - `scanner.py`: **13**
-- `assistant.py`: **12**
+- `assistant.py`: **13**
 - `branding.py`: **11**
 - `organizer.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T11:06:14` **assistant.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_apply_updates` en `SystemContext` para asegurar que, ante cualquier falla durante la actualización parcial del estado, el objeto retorne a su integridad original mediante una restauración explícita desde `previous_state`, además de agregar validación de tipos estricta para evitar la inyección de subtipos booleanos que podrían alterar la lógica de comparación.
 - `2026-12-04T09:51:32` **startup.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_process_folder_entry` reemplazando la verificación de `is_protected_path` por `is_safe_to_modify(path_obj)` para alinearse con la política de seguridad establecida, asegurando que cualquier manipulación de rutas sea consistente con el estado de protección global.
 - `2026-12-04T09:43:59` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_write_operation_allowed` y `perform_atomic_write` para impedir ataques de "Symlink Race" y asegurar que el archivo temporal no sea un punto de reparse antes de la operación `os.replace`.
 - `2026-12-04T09:32:08` **memory.py** (seguridad defensiva): Mejoré la seguridad en `trim_working_set` al asegurar que el handle obtenido sea utilizado exclusivamente para operaciones de memoria sobre el mismo proceso, evitando posibles errores de validación mediante una verificación explícita de `GetModuleFileNameExW` antes de cualquier acción de limpieza.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T09:00:39` **quarantine.py** (robustez ante casos límite): Se mejoró la robustez de `purge_all` y `_safe_unlink` al añadir una verificación explícita de `st.st_nlink` para prevenir borrados no deseados en casos de hardlinks creados fuera de la aplicación, alineando la lógica de purga con la de integridad definida en `QuarantineItem`.
 - `2026-12-04T08:53:24` **memory.py** (robustez ante casos límite): Se mejoró la robustez ante errores de API en `trim_working_set` añadiendo una validación explícita para el handle nulo antes de invocar `GetModuleFileNameExW` y asegurando que las comparaciones de tipos sean seguras incluso si el sistema operativo devuelve rutas inesperadas o truncadas.
 - `2026-12-04T08:50:38` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la recolección de métricas mediante la implementación de `_validate_numeric` para prevenir DivisionByZero, asegurando que `total_points` y los ratios se calculen incluso con configuraciones vacías o valores extremos, evitando así la propagación de excepciones en el cálculo de salud.
-- `2026-12-04T08:40:43` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante condiciones de carrera (archivos desapareciendo durante el escaneo) y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ni genere excepciones no manejadas al interactuar con el sistema de archivos.

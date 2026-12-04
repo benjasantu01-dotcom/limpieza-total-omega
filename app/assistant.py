@@ -641,12 +641,14 @@ class SystemContext:
         validated_batch = {}
         for k, v in updates.items():
             if _is_safe_key(k):
+                # Rechazo estricto de booleanos que heredan de int
                 if not isinstance(v, (int, float, str)) or isinstance(v, bool):
                     continue
                 if isinstance(v, str) and is_protected_path(v):
                     continue
                 validated_batch[k] = v
 
+        # Guardar estado previo para revertir en caso de excepción
         previous_state = {k: getattr(self, k) for k in validated_batch}
         
         try:
@@ -654,9 +656,11 @@ class SystemContext:
                 setattr(self, k, v)
             self.analyzed = True
             
+            # Limpiar caché de propiedades derivadas
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
+            # Reversión atómica
             for k, v in previous_state.items():
                 setattr(self, k, v)
             logging.error(f"Falla en _apply_updates, estado revertido: {e}")
