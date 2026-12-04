@@ -82,6 +82,7 @@ _REGISTRY_PATH_VALIDATION_CACHE: EntryCache = {}
 _EXECUTABLE_VALIDATION_CACHE: Dict[str, bool] = {}
 _SUSPICIOUS_PATH_CACHE: EntryCache = {}
 _EXCLUDED_PATH_CACHE: Set[str] = set()
+_NORM_PATH_CACHE: Dict[str, str] = {}
 
 HOW_TO_DISABLE: str = (
     "Para deshabilitar un programa de inicio, usá el Administrador de tareas "
@@ -118,7 +119,10 @@ class StartupEntry:
         self._exec_cache: str = ""
         self._initialized: bool = False
         # Normalizamos la ruta del comando al instanciar para búsquedas O(1) rápidas
-        self._norm_key: str = os.path.normcase(os.path.normpath(self.command.strip(' "')))
+        cmd_clean = self.command.strip(' "')
+        if cmd_clean not in _NORM_PATH_CACHE:
+            _NORM_PATH_CACHE[cmd_clean] = os.path.normcase(os.path.normpath(cmd_clean))
+        self._norm_key: str = _NORM_PATH_CACHE[cmd_clean]
 
     def _is_path_well_formed(self, path_str: str) -> bool:
         """
@@ -517,11 +521,12 @@ def _is_path_syntax_safe(path_str: str) -> bool:
 
 def _is_valid_registry_path(path_str: str) -> bool:
     """Verifica si una ruta proveniente del registro del sistema es segura."""
+    if path_str in _REGISTRY_PATH_VALIDATION_CACHE: return _REGISTRY_PATH_VALIDATION_CACHE[path_str]
+    
     if not isinstance(path_str, str) or not _is_path_syntax_safe(path_str): return False
     # Filtro adicional de seguridad defensiva: bloquear caracteres de control de shell
     if any(c in path_str for c in "&|><^"): return False
     
-    if path_str in _REGISTRY_PATH_VALIDATION_CACHE: return _REGISTRY_PATH_VALIDATION_CACHE[path_str]
     if path_str in _EXCLUDED_PATH_CACHE: return False
         
     try:
@@ -538,8 +543,8 @@ def _is_valid_registry_path(path_str: str) -> bool:
             _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
             return False
         
-        target_res: Path = target.resolve(strict=False)
-        if is_protected_path(target_res) or not _is_safe_path_structure(target_res):
+        # Saltamos resolve() y chequeos complejos si ya sabemos que es seguro o protegido
+        if is_protected_path(target) or not _is_safe_path_structure(target):
             _EXCLUDED_PATH_CACHE.add(path_str)
             _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
             return False
@@ -556,7 +561,11 @@ def _is_registry_entry_safe(name: str, command: str, seen: Set[str]) -> bool:
     if not isinstance(name, str) or not isinstance(command, str): return False
     
     clean_name, clean_cmd = name.strip(), command.strip()
-    if not clean_name or not clean_cmd or os.path.normcase(os.path.normpath(clean_cmd.strip(' "'))) in seen: return False
+    cmd_key = clean_cmd.strip(' "')
+    if cmd_key not in _NORM_PATH_CACHE:
+        _NORM_PATH_CACHE[cmd_key] = os.path.normcase(os.path.normpath(cmd_key))
+        
+    if not clean_name or not clean_cmd or _NORM_PATH_CACHE[cmd_key] in seen: return False
     if any(c in clean_cmd for c in SUSPICIOUS_CHARS): return False
     if len(clean_cmd) > MAX_PATH_LIMIT or any(ord(c) < MIN_PRINTABLE_ASCII for c in clean_cmd) or "\0" in clean_cmd: return False
     

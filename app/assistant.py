@@ -402,31 +402,39 @@ def _is_safe_payload_structure(val: Any, depth: int = 0, memo: Optional[Set[int]
     if val is None or isinstance(val, (int, float, bool)): return True
     if isinstance(val, str): return _ensure_safe_text(val)
     
-    val_id = id(val)
-    if val_id in memo: return False
-    memo.add(val_id)
+    try:
+        val_id = id(val)
+        if val_id in memo: return False
+        memo.add(val_id)
 
-    if isinstance(val, (list, tuple)):
-        if len(val) > _MAX_COLLECTION_SIZE: return False
-        return all(isinstance(i, (int, float, str, bool, dict, list, tuple)) and _is_safe_payload_structure(i, depth + 1, memo) for i in val)
-    if isinstance(val, dict):
-        if len(val) > _MAX_COLLECTION_SIZE: return False
-        return all(isinstance(k, str) and _ensure_safe_text(k) and _is_safe_payload_structure(v, depth + 1, memo) for k, v in val.items())
+        if isinstance(val, (list, tuple)):
+            if len(val) > _MAX_COLLECTION_SIZE: return False
+            return all(isinstance(i, (int, float, str, bool, dict, list, tuple)) and _is_safe_payload_structure(i, depth + 1, memo) for i in val)
+        if isinstance(val, dict):
+            if len(val) > _MAX_COLLECTION_SIZE: return False
+            return all(isinstance(k, str) and _ensure_safe_text(k) and _is_safe_payload_structure(v, depth + 1, memo) for k, v in val.items())
+    except (TypeError, AttributeError):
+        return False
     return False
 
 def _is_input_too_deep_or_complex(val: Any, depth: int = 0, memo: Optional[Set[int]] = None) -> bool:
     """Determina si una estructura de datos excede los límites de complejidad permitidos."""
     if depth > _MAX_NESTING_DEPTH: return True
     if memo is None: memo = set()
-    if id(val) in memo: return True
     
-    if val is None or isinstance(val, (int, float, bool, str)): return False
-    
-    memo.add(id(val))
-    if isinstance(val, (list, tuple, dict)):
-        if len(val) > _MAX_COLLECTION_SIZE: return True
-        container = val.values() if isinstance(val, dict) else val
-        return any(_is_input_too_deep_or_complex(item, depth + 1, memo) for item in container)
+    try:
+        val_id = id(val)
+        if val_id in memo: return True
+        memo.add(val_id)
+        
+        if val is None or isinstance(val, (int, float, bool, str)): return False
+        
+        if isinstance(val, (list, tuple, dict)):
+            if len(val) > _MAX_COLLECTION_SIZE: return True
+            container = val.values() if isinstance(val, dict) else val
+            return any(_is_input_too_deep_or_complex(item, depth + 1, memo) for item in container)
+    except (TypeError, AttributeError):
+        return True
     return True
 
 def _is_metric_within_bounds(val: float, spec: MetricSpec) -> bool:

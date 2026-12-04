@@ -392,7 +392,7 @@ def validate(raw_values: Any) -> AppSettings:
                 val = entry.func(_KEY_TO_ENUM[k], v)
                 if val is not None: 
                     config[_KEY_TO_ENUM[k].value] = val
-    return config # type: ignore
+    return config
 
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos, propiedad y metadatos de seguridad del archivo antes de la lectura."""
@@ -455,8 +455,8 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
-        entry = _VALIDATOR_MAP.get(key_enum)
-        if entry and val is not None:
+        if val is not None:
+            entry = _VALIDATOR_MAP[key_enum]
             validated = entry.func(key_enum, val)
             if validated is not None: 
                 coerced[key_enum.value] = validated
@@ -464,7 +464,7 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     if coerced["asistente_activado"] and not (coerced["asistente_clave_api"] or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False
         
-    return coerced # type: ignore
+    return coerced
 
 @lru_cache(maxsize=4)
 def _get_resolved_path(custom_base: str | None) -> Path:
@@ -478,18 +478,18 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     key_id = str(primary_path)
     
     try:
-        if not primary_path.exists(): return DEFAULTS.copy() # type: ignore
+        if not primary_path.exists(): return DEFAULTS.copy()
         st = primary_path.stat()
         
         cached = _MANAGER.data_cache.get(key_id)
         if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
-            return cached[0] # type: ignore
+            return dict(cached[0]) # type: ignore
             
         result = _read_and_parse_json(primary_path, key_id, st)
         if result is not None:
             data, st_meta, content_hash = result
             if cached and cached[4] == content_hash:
-                return cached[0] # type: ignore
+                return dict(cached[0]) # type: ignore
             
             settings = _coerce_and_verify(data)
             if len(_MANAGER.data_cache) >= _MANAGER.max_cache_size:
@@ -497,7 +497,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
             _MANAGER.data_cache[key_id] = (MappingProxyType(settings), st_meta.st_mtime, st_meta.st_size, st_meta.st_ino, content_hash)
             return settings
     except (OSError, PermissionError, Exception): pass
-    return DEFAULTS.copy() # type: ignore
+    return DEFAULTS.copy()
 
 def settings_path(custom_base: PathLike | None = None) -> Path:
     """Calcula y verifica la ubicación de seguridad para persistir las configuraciones."""
@@ -554,7 +554,7 @@ def reset(custom_base: PathLike | None = None) -> AppSettings:
     config_path = _get_resolved_path(str(custom_base) if custom_base else None)
     if is_safe_to_modify(str(config_path)):
         save(DEFAULTS, custom_base)
-    return DEFAULTS.copy() # type: ignore
+    return DEFAULTS.copy()
 
 def get(key: str, custom_base: PathLike | None = None) -> Any:
     """Acceso rápido a una clave de configuración."""

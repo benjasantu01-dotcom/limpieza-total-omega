@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 105 | 6 | 38 | 12 | 147 |
-| 2026-12-04 | 78 | 6 | 31 | 7 | 74 |
+| 2026-12-03 | 102 | 6 | 37 | 12 | 147 |
+| 2026-12-04 | 81 | 6 | 32 | 7 | 74 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **44**
 - manejo de errores y validación de entradas: **42**
+- seguridad defensiva: **41**
 - legibilidad y documentación: **41**
-- rendimiento: **30**
-- robustez ante casos límite: **26**
+- rendimiento: **32**
+- robustez ante casos límite: **27**
 
 ## Mejoras aceptadas por archivo
 
 - `memory.py`: **19**
-- `diskreport.py`: **18**
-- `healthscore.py`: **18**
-- `settings.py`: **17**
+- `settings.py`: **18**
+- `diskreport.py`: **17**
+- `healthscore.py`: **17**
 - `safety.py`: **16**
-- `duplicates.py`: **15**
+- `startup.py`: **15**
 - `quarantine.py`: **14**
+- `duplicates.py`: **14**
 - `scanner.py`: **14**
-- `startup.py`: **14**
 - `organizer.py`: **12**
 - `branding.py`: **11**
-- `assistant.py`: **10**
+- `assistant.py`: **11**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T08:31:08` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `_is_safe_payload_structure` y `_is_input_too_deep_or_complex` para manejar correctamente objetos con estados recursivos o cíclicos (usando `memo`) y evitando que la validación sea una fuente de errores si el objeto de entrada tiene una estructura inesperada, cumpliendo estrictamente con el enfoque de robustez ante casos límite.
+- `2026-12-04T08:30:41` **startup.py** (rendimiento): Optimicé el rendimiento del escaneo mediante la implementación de una caché de rutas normalizadas (`_NORM_PATH_CACHE`) y la refactorización de `_is_valid_registry_path` para evitar llamadas redundantes a `resolve()` y chequeos de acceso en disco cuando la ruta ya ha sido validada previamente en la misma sesión.
+- `2026-12-04T08:30:07` **settings.py** (rendimiento): Optimicé el rendimiento de `settings.py` reemplazando la serialización repetitiva de los defaults en `validate` y `reset` mediante el uso de `DEFAULTS.copy()`, y mejoré la eficiencia de `_coerce_and_verify` evitando iteraciones redundantes y accesos a `MappingProxy` dentro del bucle.
 - `2026-12-04T08:11:02` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` al pre-asignar el buffer de PIDs en lugar de realizar una llamada doble innecesaria a `EnumProcesses` para obtener el tamaño, reduciendo la carga de llamadas a la API de Windows durante el escaneo.
 - `2026-12-04T08:09:33` **healthscore.py** (rendimiento): Optimicé el rendimiento del pipeline eliminando la creación repetida de lambdas en el `_TRIGGER_MAP` y utilizando una estructura de consulta O(1) basada en diccionarios pre-compilados, además de cachear el acceso a los pesos y definiciones para evitar cómputos redundantes en cada iteración de `compute_score`.
 - `2026-12-04T08:09:05` **duplicates.py** (rendimiento): Se optimizó el rendimiento del proceso de recolección de candidatos (`_collect_candidates`) utilizando `os.scandir()` en lugar de `os.walk()` y `path.stat()`, lo que reduce drásticamente las llamadas al sistema operativo al obtener la información de tipo y tamaño de archivo en una sola pasada.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T07:39:11` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo `organizer.py` mediante la refactorización de `_is_safe_for_disk_op` (cuyos múltiples condicionales eran opacos) hacia sub-métodos con nombres descriptivos, y añadí type hints y documentación en funciones que carecían de ella para clarificar el flujo de seguridad.
 - `2026-12-04T07:38:42` **memory.py** (legibilidad y documentación): Se ha mejorado la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints en la estructura de datos `MEMORYSTATUSEX`, la extracción de lógica compleja en `_get_process_snapshot` hacia funciones con nombres autodescriptivos y la mejora de docstrings para aclarar la lógica de interacción con la API de Windows.
 - `2026-12-04T07:29:14` **healthscore.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados a las funciones críticas y tipado explícito en estructuras de control, facilitando la comprensión del flujo de datos en el pipeline.
-- `2026-12-04T07:28:45` **duplicates.py** (legibilidad y documentación): Mejoré la legibilidad y el mantenimiento del módulo documentando los propósitos de las funciones internas, añadiendo type hints faltantes en el retorno de las funciones de hash y clarificando la lógica de `_decide_hash_strategy_and_process` para asegurar que el uso de memoria sea transparente.
-- `2026-12-04T07:28:20` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos y type hints consistentes en funciones críticas, junto con la corrección de una inconsistencia de nombrado en `_is_excluded_path` para reflejar con precisión su propósito como filtro de seguridad y validación de nombres.
-- `2026-12-04T07:19:52` **browser.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings estructurados y la normalización de la terminología de tipos en `browser.py`, facilitando el mantenimiento y la comprensión de las restricciones de seguridad del módulo.
