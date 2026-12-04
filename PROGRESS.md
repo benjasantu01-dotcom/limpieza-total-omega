@@ -8,35 +8,35 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **163** (32.3% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 72
+- Rechazadas por guardia de seguridad: 71
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 238
+- Sin respuesta de la IA (error o límite): 239
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 25 | 3 | 18 | 3 | 53 |
+| 2026-12-02 | 23 | 3 | 16 | 3 | 53 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
-| 2026-12-04 | 13 | 2 | 3 | 1 | 33 |
+| 2026-12-04 | 15 | 2 | 4 | 1 | 34 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **39**
-- manejo de errores y validación de entradas: **34**
+- manejo de errores y validación de entradas: **36**
 - robustez ante casos límite: **31**
-- legibilidad y documentación: **30**
 - rendimiento: **29**
+- legibilidad y documentación: **28**
 
 ## Mejoras aceptadas por archivo
 
 - `settings.py`: **17**
-- `safety.py`: **16**
-- `quarantine.py`: **15**
-- `healthscore.py`: **15**
+- `healthscore.py`: **16**
+- `safety.py`: **15**
+- `duplicates.py`: **15**
 - `memory.py`: **15**
 - `diskreport.py`: **14**
-- `duplicates.py`: **14**
+- `quarantine.py`: **14**
 - `startup.py`: **13**
 - `assistant.py`: **11**
 - `scanner.py`: **10**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T02:24:02` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `compute_score` agregando validaciones de tipo y estructura antes de procesar las reglas, evitando posibles excepciones de atributos nulos o tipos inesperados que podrían interrumpir el pipeline.
+- `2026-12-04T02:22:51` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez del módulo agregando validación de tipos `isinstance` y chequeos de `None` en puntos críticos de `_collect_candidates` y `suggest_keeper`, además de asegurar que las rutas se resuelvan antes de cualquier operación de comparación para evitar errores de tipo `Path`.
 - `2026-12-04T02:14:14` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y las funciones de dibujo agregando validaciones de tipo explícitas y capturas de excepciones más específicas, evitando que errores de entrada (valores `None` o tipos inesperados) provoquen fallos silenciosos o cuelgues en el renderizado.
 - `2026-12-04T02:13:40` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando validaciones de tipo explícitas y una clausura de seguridad (`isinstance` checks) en `_apply_updates` para asegurar que solo se procesen datos escalares (int/float) y nunca se permitan objetos arbitrarios o maliciosos en el estado interno, reforzando el enfoque de manejo de errores y validación de entradas.
 - `2026-12-04T00:46:48` **startup.py** (seguridad defensiva): Se ha añadido un filtro de seguridad en `_is_valid_registry_path` para detectar y bloquear explícitamente rutas que contengan caracteres de redirección o control (como `>` o `&`) que podrían ser usados para inyección de comandos o manipulación de la ejecución vía registro, reforzando el aislamiento del motor de análisis.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T00:15:33` **diskreport.py** (seguridad defensiva): Se ha robustecido el escaneo de directorios en `walk_files` incorporando un chequeo preventivo con `is_safe_to_modify` antes de entrar a cualquier subdirectorio, evitando así que el iterador intente acceder a rutas bloqueadas o protegidas que podrían disparar excepciones de sistema o violar las reglas de seguridad defensiva.
 - `2026-12-04T00:15:22` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_target_valid` para garantizar que la normalización de rutas y la verificación de sandboxing sean más estrictas ante manipulaciones de sistema de archivos, previniendo explícitamente el acceso a rutas que contengan caracteres nulos o secuencias de escape inesperadas que puedan burlar las comprobaciones de `Path`.
 - `2026-12-04T00:05:17` **scanner.py** (robustez ante casos límite): Se mejoró la robustez ante errores de E/S en `scan_directory` y `_run_file_heuristics` para asegurar que el escaneo no se interrumpa abruptamente ante archivos bloqueados o inaccesibles, añadiendo validaciones explícitas contra nombres de archivos vacíos y mejorando la gestión de excepciones durante la iteración con `os.scandir`.
-- `2026-12-03T13:52:26` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `largest_folders` evitando la conversión recursiva de rutas a objetos `Path` y reduciendo el acceso a metadatos innecesarios, además de cachear la raíz normalizada en `largest_folders` para evitar cálculos repetitivos en cada iteración del bucle.
-- `2026-12-03T13:32:06` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación de las funciones críticas de validación y procesado de archivos mediante docstrings estandarizados que explican el "porqué" de las restricciones de seguridad (ej. prevención de race conditions, validación de sandbox y manejo de atributos Win32), facilitando la mantenibilidad futura.

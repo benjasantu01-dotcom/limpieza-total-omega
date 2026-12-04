@@ -134,7 +134,6 @@ def _safe_path_check(path: Path) -> bool:
         if is_too_long or has_null or not path.is_absolute() or path.is_symlink():
             return False
 
-        # Verificamos tanto la ruta actual como su padre para evitar inyección en estructuras superiores
         parent_safe = is_safe_to_modify(path.parent) if path.parent != path else True
         return is_safe_to_modify(path) and parent_safe and not is_protected_path(path) and not is_junction(path)
     except (OSError, PermissionError):
@@ -215,12 +214,17 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                     dirs.clear()
                     continue
                 
-                depth = len(current_root.relative_to(root_path).parts)
+                try:
+                    depth = len(current_root.relative_to(root_path).parts)
+                except ValueError:
+                    continue
+                    
                 if depth >= MAX_RECURSION_DEPTH:
                     dirs.clear()
                     continue
 
                 for name in files:
+                    if not isinstance(name, str): continue
                     p = current_root / name
                     if _is_valid_candidate(p):
                         try:
@@ -240,7 +244,7 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     """Aplica una función de hash a las rutas y retorna solo las colisiones encontradas."""
     groups: Dict[str, List[Path]] = defaultdict(list)
     for path in paths:
-        if path is not None and (digest := hash_func(path)): 
+        if isinstance(path, Path) and (digest := hash_func(path)): 
             groups[digest].append(path)
     return {d: p for d, p in groups.items() if len(p) > 1}
 

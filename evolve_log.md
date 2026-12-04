@@ -1325,3 +1325,11 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-04T02:14:26` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-04T02:14:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T02:14:26` Corrida terminada. Total usado hoy: 52.
+- `2026-12-04T02:21:58` Arrancando corrida. Quedan hoy ~248 peticiones objetivo.
+- `2026-12-04T02:22:26` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-04T02:22:51` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez del módulo agregando validación de tipos `isinstance` y chequeos de `None` en puntos críticos de `_collect_candidates` y `suggest_keeper`, además de asegurar que las rutas se resuelvan antes de cualquier operación de comparación para evitar errores de tipo `Path`.
+- `2026-12-04T02:24:02` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `compute_score` agregando validaciones de tipo y estructura antes de procesar las reglas, evitando posibles excepciones de atributos nulos o tipos inesperados que podrían interrumpir el pipeline.
+- `2026-12-04T02:25:02` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-04T02:26:03` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-04T02:26:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T02:26:03` Corrida terminada. Total usado hoy: 56.

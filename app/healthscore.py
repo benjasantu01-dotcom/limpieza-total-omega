@@ -379,7 +379,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     recommendations: List[str] = []
     
     for entry in PIPELINE_DEFINITIONS:
-        if not entry.validate_integrity(): continue
+        if not entry.validate_integrity() or not isinstance(entry.rules, tuple): continue
         try:
             ratio = entry.scorer(metrics)
             if not _is_finite_numeric(ratio): continue
@@ -389,6 +389,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
             total_points += contrib
             
             for rule in entry.rules:
+                if not isinstance(rule, RecommendationRule): continue
                 try:
                     if rule.is_triggered(metrics, ratio):
                         msg = _sanitize_msg(rule.msg_factory(metrics))
