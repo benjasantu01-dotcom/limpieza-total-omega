@@ -1032,3 +1032,64 @@ FAILED evolve/tests/test_integrity.py::test_is_safe_returns_bool_and_never_raise
 - `2026-12-04T12:15:48` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._parse_as_type
 - `2026-12-04T12:15:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T12:15:48` Corrida terminada. Total usado hoy: 288.
+- `2026-12-04T12:24:16` Arrancando corrida. Quedan hoy ~12 peticiones objetivo.
+- `2026-12-04T12:24:44` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: legibilidad y documentación): el archivo se encogió al 37% del original (posible pérdida de código)
+- `2026-12-04T12:25:27` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemContext._cached_active_problems, SystemContext._compute_active_problems
+- `2026-12-04T12:26:00` Tests FALLARON:
+```
+.......................................................... [ 96%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+___________________ test_gradient_bar_ignores_invalid_sizes ____________________
+
+    def test_gradient_bar_ignores_invalid_sizes():
+        canvas = _CanvasFalso()
+>       branding.draw_gradient_bar(canvas, width="ancho")
+
+evolve/tests/test_modules.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+canvas = <test_modules._CanvasFalso object at 0x73808208d190>, width = 'ancho'
+height = 3, canvas_x = 0.0, canvas_y = 0.0
+stops = ('#00f0c0', '#7c5cff', '#ff2d78')
+
+    def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas_x: float = 0.0, canvas_y: float = 0.0, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> None:
+        """Renderiza una barra horizontal con degradado, segmentada por optimización de dibujado."""
+>       if canvas and width >= 1 and math.isfinite(canvas_x) and math.isfinite(canvas_y):
+                      ^^^^^^^^^^
+E       TypeError: '>=' not supported between instances of 'str' and 'int'
+
+app/branding.py:396: TypeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_gradient_bar_ignores_invalid_sizes - TypeError: '>=' not supported between instances of 'str' and 'int'
+1 failed, 298 passed in 1.69s
+
+```
+- `2026-12-04T12:26:00` ❌ Mejora descartada en branding.py (no pasó los tests), se revirtió. Intento: Optimicé el rendimiento de la renderización del logo mediante el pre-cálculo y caché de la estructura de segmentos del escudo, evitando el re-cálculo de parámetros geométricos en cada frame de dibujado, y utilicé un `Mapping` inmutable para el acceso a constantes de configuración.
+- `2026-12-04T12:26:14` Tests FALLARON:
+```
+
+
+bases = [PosixPath('/tmp/pytest-of-runner/pytest-2/test_detect_profiles_never_rep0')]
+cache_paths = {'Chrome': 'Perfil\\Cookies'}
+
+    def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optional[BrowserMap] = None) -> List[BrowserCache]:
+        """Escanea sistemáticamente las cachés de navegadores instalados."""
+        if bases is not None and not isinstance(bases, (list, tuple)): return []
+        raw_bases = list(bases) if isinstance(bases, (list, tuple)) else base_directories()
+    
+>       browser_map = cache_paths if isinstance(browser_map, dict) else BROWSER_CACHE_PATHS
+                                                ^^^^^^^^^^^
+E       UnboundLocalError: cannot access local variable 'browser_map' where it is not associated with a value
+
+app/browser.py:403: UnboundLocalError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_folders - UnboundLocalError: cannot access local variable 'browser_map' where it is not associated with a value
+FAILED evolve/tests/test_modules.py::test_detect_profiles_ignores_missing_folders - UnboundLocalError: cannot access local variable 'browser_map' where it is not associated with a value
+FAILED evolve/tests/test_modules.py::test_detect_profiles_never_reports_user_data_folders - UnboundLocalError: cannot access local variable 'browser_map' where it is not associated with a value
+3 failed, 296 passed in 1.80s
+
+```
+- `2026-12-04T12:26:14` ❌ Mejora descartada en browser.py (no pasó los tests), se revirtió. Intento: Optimizé el rendimiento de `detect_profiles` reutilizando el `ScanContext` y reseteando sus conjuntos de seguimiento entre iteraciones, evitando la re-instanciación de `DirectoryScanner` y reduciendo la carga de GC en escaneos masivos.
+- `2026-12-04T12:26:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T12:26:14` Corrida terminada. Total usado hoy: 292.
