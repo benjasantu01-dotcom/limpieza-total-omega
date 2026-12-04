@@ -6,27 +6,27 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **166** (32.9% de aceptación)
+- Mejoras aceptadas: **164** (32.5% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 67
+- Rechazadas por guardia de seguridad: 68
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 238
+- Sin respuesta de la IA (error o límite): 239
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 17 | 1 | 9 | 3 | 52 |
+| 2026-12-02 | 14 | 1 | 8 | 3 | 52 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
-| 2026-12-04 | 24 | 4 | 7 | 3 | 34 |
+| 2026-12-04 | 25 | 4 | 9 | 3 | 35 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
 - seguridad defensiva: **39**
-- robustez ante casos límite: **31**
-- legibilidad y documentación: **30**
-- rendimiento: **24**
+- legibilidad y documentación: **31**
+- robustez ante casos límite: **29**
+- rendimiento: **23**
 
 ## Mejoras aceptadas por archivo
 
@@ -37,15 +37,16 @@ Este archivo se regenera solo en cada corrida a partir de
 - `memory.py`: **15**
 - `quarantine.py`: **14**
 - `diskreport.py`: **14**
-- `startup.py`: **13**
-- `assistant.py`: **11**
+- `startup.py`: **12**
 - `scanner.py`: **11**
-- `organizer.py`: **10**
-- `branding.py`: **8**
+- `organizer.py`: **11**
+- `assistant.py`: **10**
+- `branding.py`: **7**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T03:13:29` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación mediante docstrings de nivel de módulo y función, estandarizando la terminología y clarificando las precondiciones de seguridad de las operaciones críticas (como el sandbox y la prevención de *path traversal*), facilitando la lectura para futuros colaboradores.
 - `2026-12-04T03:03:23` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna mediante docstrings detallados en funciones críticas y se han estandarizado los type hints para mejorar la legibilidad y el mantenimiento, asegurando que la intención de cada paso en el proceso de detección esté clara para futuros desarrolladores.
 - `2026-12-04T02:54:35` **diskreport.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del módulo `diskreport.py` mediante la adición de Type Hints detallados en funciones críticas, la consolidación de la lógica de ordenamiento de archivos en una única fuente de verdad y la simplificación de los docstrings para cumplir con los estándares de documentación exigidos por la misión actual.
 - `2026-12-04T02:53:56` **branding.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y type hints faltantes en las funciones de renderizado gráfico (`draw_logo`, `draw_gradient_bar`, `draw_ring`) para clarificar sus parámetros y el propósito de cada capa de composición, mejorando la mantenibilidad sin alterar la lógica de dibujo.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T02:14:14` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y las funciones de dibujo agregando validaciones de tipo explícitas y capturas de excepciones más específicas, evitando que errores de entrada (valores `None` o tipos inesperados) provoquen fallos silenciosos o cuelgues en el renderizado.
 - `2026-12-04T02:13:40` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando validaciones de tipo explícitas y una clausura de seguridad (`isinstance` checks) en `_apply_updates` para asegurar que solo se procesen datos escalares (int/float) y nunca se permitan objetos arbitrarios o maliciosos en el estado interno, reforzando el enfoque de manejo de errores y validación de entradas.
 - `2026-12-04T00:46:48` **startup.py** (seguridad defensiva): Se ha añadido un filtro de seguridad en `_is_valid_registry_path` para detectar y bloquear explícitamente rutas que contengan caracteres de redirección o control (como `>` o `&`) que podrían ser usados para inyección de comandos o manipulación de la ejecución vía registro, reforzando el aislamiento del motor de análisis.
-- `2026-12-04T00:46:17` **settings.py** (seguridad defensiva): Se ha mejorado la seguridad en `_is_write_operation_allowed` y `perform_atomic_write` para prevenir ataques de symlink y manipulación de rutas, asegurando que la operación de escritura no sea redirigida fuera de la carpeta autorizada incluso si el sistema operativo permite la creación del archivo.
