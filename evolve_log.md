@@ -1024,3 +1024,11 @@ FAILED evolve/tests/test_integrity.py::test_is_safe_returns_bool_and_never_raise
 - `2026-12-04T12:06:38` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_check_path_syntax_integrity` para utilizar un conjunto de validadores internos, y añadí docstrings explicativos a las constantes de configuración de bajo nivel, siguiendo las directrices de documentación y limpieza.
 - `2026-12-04T12:06:38` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T12:06:38` Corrida terminada. Total usado hoy: 284.
+- `2026-12-04T12:14:06` Arrancando corrida. Quedan hoy ~16 peticiones objetivo.
+- `2026-12-04T12:14:34` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-04T12:14:42` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-04T12:15:11` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: legibilidad y documentación): el archivo se encogió al 13% del original (posible pérdida de código)
+- `2026-12-04T12:15:34` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: Scanner._is_relevant_extension, Scanner._is_reparse_point, Scanner._should_process_file
+- `2026-12-04T12:15:48` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._parse_as_type
+- `2026-12-04T12:15:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T12:15:48` Corrida terminada. Total usado hoy: 288.
