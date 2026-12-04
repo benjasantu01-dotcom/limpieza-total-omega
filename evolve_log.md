@@ -679,3 +679,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-04T08:31:08` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Mejoré la robustez de `_is_safe_payload_structure` y `_is_input_too_deep_or_complex` para manejar correctamente objetos con estados recursivos o cíclicos (usando `memo`) y evitando que la validación sea una fuente de errores si el objeto de entrada tiene una estructura inesperada, cumpliendo estrictamente con el enfoque de robustez ante casos límite.
 - `2026-12-04T08:31:08` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T08:31:08` Corrida terminada. Total usado hoy: 200.
+- `2026-12-04T08:39:19` Arrancando corrida. Quedan hoy ~100 peticiones objetivo.
+- `2026-12-04T08:39:54` ✅ Mejora aceptada en branding.py (enfoque: robustez ante casos límite). Se introdujo un bloque de validación robusto en `save_logo_svg` y `draw_logo` para prevenir errores de renderizado ante valores no finitos o desbordamientos, fortaleciendo la resiliencia de la interfaz ante configuraciones inesperadas.
+- `2026-12-04T08:40:18` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-12-04T08:40:43` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `_collect_summary_data` y `walk_files` ante condiciones de carrera (archivos desapareciendo durante el escaneo) y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ni genere excepciones no manejadas al interactuar con el sistema de archivos.
+- `2026-12-04T08:40:52` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-04T08:40:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T08:40:52` Corrida terminada. Total usado hoy: 204.

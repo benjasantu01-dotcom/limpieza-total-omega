@@ -359,7 +359,7 @@ def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_S
     if destination is None: return None
     try:
         target = Path(destination).resolve()
-        # Verificar seguridad antes de cualquier operación de I/O
+        # Validación: descartar rutas inválidas, nombres vacíos o desbordamientos lógicos
         if not is_safe_to_modify(target): return None
         
         parent = target.parent
@@ -452,6 +452,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
     try:
         s_val = float(size)
         x_off, y_off = float(canvas_x), float(canvas_y)
+        # Validación de finitud para evitar errores en el motor de renderizado geométrico
         if not all(math.isfinite(v) for v in (s_val, x_off, y_off)): return
         scale = max(MIN_SCALE_FACTOR, min(MAX_SCALE_FACTOR, s_val / GEOM.width))
         poly = _get_translated_poly(scale, x_off, y_off)

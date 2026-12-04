@@ -336,8 +336,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
-                            if st.st_size >= 0:
-                                yield p_entry, st.st_size
+                            yield p_entry, st.st_size
                     except (OSError, PermissionError, FileNotFoundError):
                         continue
         except (PermissionError, OSError, FileNotFoundError):
@@ -402,6 +401,7 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     
     for path, size in walk_files(directory, skip_protected):
         try:
+            if size < 0: continue
             stats.register_file(size, _get_extension(path.name))
             
             if limit > 0:
