@@ -1481,3 +1481,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T04:26:54` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `quarantine_dir` añadiendo un chequeo preventivo para detectar si el directorio está marcado como punto de montaje (mount point) o si la ruta es un camino absoluto que apunta a un volumen diferente al esperado, mitigando riesgos de seguridad en sistemas de archivos complejos.
 - `2026-12-04T04:26:54` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T04:26:54` Corrida terminada. Total usado hoy: 104.
+- `2026-12-04T04:34:28` Arrancando corrida. Quedan hoy ~196 peticiones objetivo.
+- `2026-12-04T04:34:48` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-04T04:35:47` ✅ Mejora aceptada en safety.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez ante casos límite en la validación de rutas mediante la implementación de `_is_path_accessible_robust`, que unifica la lógica de detección de errores de Windows (`ERROR_SHARING_VIOLATION`, `ERROR_ACCESS_DENIED`, etc.) y previene el bloqueo del hilo principal ante estados de E/S inestables o transitorios.
+- `2026-12-04T04:36:15` ✅ Mejora aceptada en scanner.py (enfoque: robustez ante casos límite). Se introdujo una comprobación explícita para evitar procesar archivos "en uso" (sharing violation) dentro de `_run_file_heuristics`, mejorando la robustez ante archivos bloqueados por el sistema sin interrumpir el escaneo con excepciones innecesarias.
+- `2026-12-04T04:36:28` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._parse_as_type
+- `2026-12-04T04:36:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T04:36:28` Corrida terminada. Total usado hoy: 108.

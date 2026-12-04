@@ -202,23 +202,17 @@ class SafetyGuard:
             self._descriptor_cache = SecurityDescriptor.from_path(self.path_str)
         return self._descriptor_cache
 
-def _is_path_in_use_exclusive(path_str: str) -> bool:
-    """Verifica acceso exclusivo mediante la API CreateFileW."""
-    if os.name != 'nt': return False
-    kernel32 = ctypes.windll.kernel32
-    handle = kernel32.CreateFileW(
-        _to_long_path(path_str),
-        0x80000000 | 0x40000000, 
-        0, 
-        None, 
-        3,
-        FILE_FLAG_BACKUP_SEMANTICS,
-        None
-    )
-    if handle == INVALID_HANDLE_VALUE:
+def _is_file_accessible_robust(path_str: str) -> bool:
+    """Comprobación de accesibilidad con manejo de excepciones de E/S comunes."""
+    if os.name != 'nt': return True
+    try:
+        attrs = ctypes.windll.kernel32.GetFileAttributesW(_to_long_path(path_str))
+        if attrs == INVALID_FILE_ATTRIBUTES:
+            err = ctypes.windll.kernel32.GetLastError()
+            return err not in (ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION)
         return True
-    _validate_kernel_handles(handle)
-    return False
+    except Exception:
+        return False
 
 def _is_file_accessible_with_retry(path_str: str, require_write: bool = False, retries: int = 2) -> bool:
     """Comprueba accesibilidad con reintentos para manejar bloqueos transitorios."""
@@ -1270,7 +1264,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
