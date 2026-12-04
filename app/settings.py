@@ -460,10 +460,11 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
         if val is not None:
-            entry = _VALIDATOR_MAP[key_enum]
-            validated = entry.func(key_enum, val)
-            if validated is not None: 
-                coerced[key_enum.value] = validated
+            entry = _VALIDATOR_MAP.get(key_enum)
+            if entry:
+                validated = entry.func(key_enum, val)
+                if validated is not None: 
+                    coerced[key_enum.value] = validated
     
     if coerced["asistente_activado"] and not (coerced["asistente_clave_api"] or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False
