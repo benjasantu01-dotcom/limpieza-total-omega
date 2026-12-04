@@ -107,7 +107,7 @@ def _get_extension(name: str) -> str:
 
 
 class ExtStats:
-    """Acumulador de métricas: peso total y conteo de archivos por extensión."""
+    """Acumulador de métricas: peso total en bytes y cantidad total de archivos por extensión."""
     __slots__ = ('total_bytes', 'count')
     
     def __init__(self) -> None:
@@ -115,21 +115,21 @@ class ExtStats:
         self.count: int = 0
 
     def add(self, size: int) -> None:
-        """Incrementa el contador y tamaño total para esta extensión."""
+        """Suma el tamaño del archivo y actualiza el contador de ocurrencias."""
         if isinstance(size, int) and size >= 0:
             self.total_bytes += size
             self.count += 1
 
 
 class GlobalStats:
-    """Orquestador de métricas globales durante el recorrido de archivos."""
+    """Orquestador central que mantiene el estado global durante el recorrido del sistema de archivos."""
     def __init__(self) -> None:
         self.total_bytes: int = 0
         self.total_files: int = 0
         self.ext_stats: Dict[str, ExtStats] = defaultdict(ExtStats)
 
     def register_file(self, size: int, ext: str) -> None:
-        """Registra los datos de un archivo en los totales globales."""
+        """Registra el peso y tipo de un archivo en las métricas consolidadas."""
         if isinstance(size, int) and size >= 0:
             self.total_bytes += size
             self.total_files += 1
@@ -137,7 +137,7 @@ class GlobalStats:
 
 
 class FolderMetrics:
-    """Métricas acumuladas para el análisis de directorios raíz."""
+    """Métricas acumuladas para el cálculo de peso total en directorios específicos."""
     __slots__ = ('size', 'file_count')
     
     def __init__(self) -> None:
@@ -145,7 +145,7 @@ class FolderMetrics:
         self.file_count: int = 0
 
     def add(self, size: int) -> None:
-        """Acumula tamaño y conteo para el análisis de carpetas."""
+        """Acumula peso en bytes y contador de archivos de un directorio."""
         if isinstance(size, int) and size >= 0:
             self.size += size
             self.file_count += 1

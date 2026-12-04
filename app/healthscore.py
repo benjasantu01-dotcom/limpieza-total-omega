@@ -86,7 +86,6 @@ def _validate_numeric(value: Any, default: float, min_val: float, max_val: float
     try:
         val = float(value) if value is not None else default
         if not math.isfinite(val): return default
-        # Asegura que min_val siempre sea menor o igual que max_val
         low, high = (min(min_val, max_val), max(min_val, max_val))
         return float(max(low, min(high, val)))
     except (ValueError, TypeError):
@@ -178,7 +177,15 @@ class Grade(Enum):
         return cls._get_letter(float(score))
 
 class RecommendationRule(NamedTuple):
-    """Regla lógica: determina si emitir una recomendación según umbrales de métricas."""
+    """
+    Regla lógica para emitir alertas.
+    
+    Attributes:
+        area: Identificador del área afectada.
+        threshold: Valor límite (0.0-1.0) para disparar la recomendación.
+        msg_factory: Callback que genera el mensaje según el estado actual del sistema.
+        is_triggered: Lógica booleana para decidir si la regla se aplica.
+    """
     area: MetricKey
     threshold: float
     msg_factory: Callable[[SystemMetrics], str]
@@ -186,14 +193,14 @@ class RecommendationRule(NamedTuple):
 
 class PipelineEntry(NamedTuple):
     """
-    Nodo de procesamiento para el Pipeline de salud.
+    Define un nodo en el proceso de evaluación de salud.
     
     Attributes:
         area: Identificador único de la categoría.
-        weight: Peso relativo (1-100) usado para la media ponderada del score.
-        scorer: Función de normalización (Raw -> [0.0, 1.0]).
-        rules: Reglas asociadas para emitir alertas o consejos.
-        formatted_label: Nombre para visualización en reportes.
+        weight: Peso relativo (puntos) usado para calcular el score final ponderado.
+        scorer: Función que normaliza métricas crudas a un ratio [0.0, 1.0].
+        rules: Colección de reglas de negocio para emitir advertencias específicas.
+        formatted_label: Etiqueta textual para reportes e interfaz.
     """
     area: MetricKey
     weight: int
@@ -202,7 +209,7 @@ class PipelineEntry(NamedTuple):
     formatted_label: str = ""
 
     def validate_integrity(self) -> bool:
-        """Verifica que los componentes sean ejecutables."""
+        """Verifica que los componentes de la definición sean ejecutables."""
         return isinstance(self.weight, int) and callable(self.scorer)
 
 # --- Parámetros de Configuración ---
@@ -280,7 +287,6 @@ def _msg_junk(m: SystemMetrics) -> str: return _sanitize_msg(f"Acumulacion de ar
 def _msg_duplicates(m: SystemMetrics) -> str: return _sanitize_msg(f"Recuperacion posible: {m.safe_get('duplicate_mb', 0.0):.0f} MB en duplicados.")
 def _msg_startup(m: SystemMetrics) -> str: return _sanitize_msg(f"Exceso de programas en arranque: {m.safe_get('startup_count', 0)} entradas.")
 
-# Funciones estáticas de trigger para evitar re-creación en cada ciclo
 def _t_low(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_LOW
 def _t_med(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_MED
 def _t_high(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_HIGH
@@ -292,7 +298,6 @@ def _adapt_junk(m: SystemMetrics) -> NormalizedRatio: return score_junk(m.safe_g
 def _adapt_duplicates(m: SystemMetrics) -> NormalizedRatio: return score_duplicates(m.safe_get('duplicate_mb', 0.0))
 def _adapt_startup(m: SystemMetrics) -> NormalizedRatio: return score_startup(m.safe_get('startup_count', 0))
 
-# Pipeline central para orquestar la evaluación
 PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("seguridad", 30, _adapt_security, (RecommendationRule("seguridad", WARN_THRESHOLD_HIGH, _msg_security, _t_high),), "Seguridad  "),
     PipelineEntry("disco", 20, _adapt_disk, (RecommendationRule("disco", WARN_THRESHOLD_LOW, _msg_disk, _t_low),), "Disco      "),
@@ -308,6 +313,7 @@ _TOTAL_POSSIBLE_POINTS: Final[float] = float(sum(max(0, p.weight) for p in PIPEL
 class SystemMetrics:
     """
     Contenedor inmutable (vía __slots__ y validación estricta) para métricas de sistema.
+    Asegura que los datos brutos no excedan límites físicos durante el ciclo de vida.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -323,7 +329,6 @@ class SystemMetrics:
     def __post_init__(self) -> None: 
         for f in _ALL_METRICS:
             val = getattr(self, f)
-            # Normalización inicial para asegurar tipos correctos antes de la validación
             clean_val = float(val) if val is not None else 0.0
             object.__setattr__(self, f, clean_val)
         self.validate()
@@ -352,6 +357,7 @@ class SystemMetrics:
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
+        """Obtiene una métrica de forma segura tras validación de nombre."""
         return getattr(self, field_name, default)
 
     def get_clamped_metric(self, field_name: str) -> float:
@@ -361,6 +367,7 @@ class SystemMetrics:
         return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *limits)
 
     def validate(self) -> None:
+        """Verifica que todos los campos críticos contengan valores numéricos finitos."""
         valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
         object.__setattr__(self, "_is_valid", valid)
 
@@ -385,7 +392,6 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     """
     Orquesta el flujo principal de cálculo con validaciones de entrada rigurosas.
     """
-    # Validación explícita de entrada antes de operar
     if not isinstance(metrics, SystemMetrics):
         return HealthResult(0, "F", {}, ["Error: Tipo de métricas inválido."])
     if not metrics.is_finite:
@@ -398,7 +404,6 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     for entry in PIPELINE_DEFINITIONS:
         if not entry.validate_integrity(): continue
         
-        # El scorer recibe la instancia, las validaciones de acceso están dentro
         ratio: NormalizedRatio = entry.scorer(metrics)
         if not _is_finite_numeric(ratio): continue
         
@@ -408,7 +413,6 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
         
         for rule in entry.rules:
             try:
-                # Regla dispara solo si el ratio es numérico y las métricas sanas
                 if rule.is_triggered(metrics, ratio):
                     msg = _sanitize_msg(rule.msg_factory(metrics))
                     if msg: recommendations.append(msg)

@@ -148,7 +148,9 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """
     Calcula el hash SHA256 completo del archivo mediante streaming. 
     Usa caché para evitar re-cálculos si el archivo fue procesado en el mismo ciclo.
-    Retorna None si el archivo es inaccesible o está bloqueado.
+    
+    Por qué: Se utiliza un tamaño de bloque de 1MB para balancear el uso de RAM 
+    con la velocidad de lectura secuencial.
     """
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
     if not _is_valid_candidate(path) or not is_safe_to_modify(path) or is_file_locked(path): return None
@@ -166,8 +168,11 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """
-    Calcula un hash SHA256 de los primeros N bytes (definido por PARTIAL_READ_BYTES) 
-    para filtrado rápido. Permite descartar rápidamente archivos con encabezados distintos.
+    Calcula un hash SHA256 de los primeros N bytes para filtrado rápido.
+    
+    Por qué: La mayoría de los archivos duplicados difieren en sus encabezados. 
+    Hashar solo los primeros 64KB elimina la gran mayoría de falsos positivos 
+    antes de acceder al resto del archivo (reduciendo E/S pesada).
     """
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
     if not _is_valid_candidate(path) or not is_safe_to_modify(path) or is_file_locked(path): return None
@@ -183,7 +188,7 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
         return None
 
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
-    """Agrupa una lista de rutas por su tamaño en bytes (Paso 1)."""
+    """Agrupa una lista de rutas por su tamaño en bytes (Paso 1 del algoritmo)."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
     if paths is None: return {}
     for raw_path in paths:
@@ -200,7 +205,11 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
-    Recolecta candidatos recorriendo directorios con eficiencia optimizada mediante scandir.
+    Realiza un escaneo recursivo de directorios buscando archivos candidatos.
+    
+    Utiliza os.scandir para eficiencia en el sistema de archivos y un mapa 
+    de inodos para prevenir el procesamiento redundante de enlaces físicos o 
+    entradas duplicadas en el árbol.
     """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
@@ -254,8 +263,10 @@ def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
     """
-    Elige entre hashing directo o cascada basado en el tamaño.
-    Evita leer archivos pequeños por partes innecesariamente (hash directo).
+    Elige entre hashing directo o cascada basado en el tamaño del archivo.
+    
+    Por qué: Archivos pequeños (menores a 64KB) se hashean directamente por ser 
+    más eficiente que realizar múltiples lecturas parciales/totales.
     """
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (

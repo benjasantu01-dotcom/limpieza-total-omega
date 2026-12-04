@@ -87,9 +87,11 @@ class DirectoryScanner:
     """
     Motor recursivo diseñado para calcular el uso de disco de cachés.
     
-    Utiliza `os.scandir` para obtener metadatos (tipo de archivo, atributos) 
-    durante la iteración inicial sin llamadas adicionales al SO, lo cual es
-    más seguro y eficiente para evitar condiciones de carrera en el FS.
+    Estrategia de escaneo:
+    1. Utiliza `os.scandir` para minimizar llamadas al sistema por entrada.
+    2. Valida inodos (st_dev, st_ino) para detectar enlaces duros y ciclos.
+    3. Aplica chequeos de seguridad (`is_safe_to_modify`) por directorio.
+    4. Implementa un sandbox virtual basado en la normalización de rutas.
     """
     def __init__(self, context: ScanContext) -> None:
         self.ctx = context
@@ -104,8 +106,11 @@ class DirectoryScanner:
 
     def _is_entry_valid(self, entry: os.DirEntry) -> bool:
         """
-        Valida si una entrada del sistema de archivos es apta para procesar.
-        Descarta enlaces, puntos de reparse y archivos ocultos/sistema.
+        Aplica filtros de seguridad sobre la entrada actual:
+        - Verifica caracteres prohibidos en nombres.
+        - Excluye enlaces simbólicos y junctions.
+        - Descarta archivos marcados como ocultos o de sistema vía Win32.
+        - Asegura que la ruta resuelta permanezca dentro del sandbox base.
         """
         if self._is_restricted_name(entry.name):
             return False
@@ -144,7 +149,11 @@ class DirectoryScanner:
             return False
 
     def _handle_directory(self, entry: os.DirEntry, depth: int) -> int:
-        """Recorre subdirectorios solo si son seguros y accesibles."""
+        """
+        Recursión controlada para directorios:
+        - Verifica permisos de lectura.
+        - Verifica integridad de seguridad antes de entrar.
+        """
         try:
             if not os.access(entry.path, os.R_OK):
                 return 0
@@ -159,7 +168,10 @@ class DirectoryScanner:
         return 0
 
     def _handle_file(self, entry: os.DirEntry) -> int:
-        """Obtiene el tamaño de archivo deduplicando inodos para evitar conteo doble."""
+        """
+        Obtiene el tamaño de archivo deduplicando inodos para evitar conteo doble
+        en caso de archivos vinculados o estructuras de caché redundantes.
+        """
         try:
             if not os.access(entry.path, os.R_OK):
                 return 0
@@ -190,7 +202,11 @@ class DirectoryScanner:
         return total_bytes
 
     def get_size(self, root_path: str, depth: int = 0) -> ScanResult:
-        """Escanea recursivamente el árbol de archivos."""
+        """
+        Escanea recursivamente el árbol de archivos.
+        Mantiene el registro de visited_dirs para prevenir ciclos infinitos
+        en el sistema de archivos (ej. enlaces recursivos malformados).
+        """
         if depth > self.ctx.max_depth or not os.access(root_path, os.R_OK) or _is_unc_path(root_path):
             return ScanResult(0, True)
 
@@ -338,7 +354,11 @@ def directory_size(path: Optional[OSPath]) -> int:
         return 0
 
 def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
-    """Valida la integridad de la ruta destino antes del escaneo."""
+    """
+    Validación de integridad de la ruta destino.
+    Verifica que la carpeta no sea crítica, no sea una unión y que
+    la resolución de la ruta no escape del sandbox definido por el perfil.
+    """
     if not isinstance(target, Path): return False
     try:
         if not target.exists(): return False
