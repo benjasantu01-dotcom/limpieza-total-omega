@@ -381,7 +381,7 @@ def validate(raw_values: Any) -> AppSettings:
     for k, v in raw_values.items():
         if isinstance(k, str) and k in _KEY_TO_ENUM:
             entry = _VALIDATOR_MAP.get(_KEY_TO_ENUM[k])
-            if entry:
+            if entry and v is not None:
                 val = entry.func(_KEY_TO_ENUM[k], v)
                 if val is not None: 
                     config[_KEY_TO_ENUM[k].value] = val
@@ -408,7 +408,6 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 def _validate_structure(data: Any) -> bool:
     """Verifica que el JSON contenga todas las claves requeridas y tipos esperados."""
     if not isinstance(data, dict): return False
-    # Uso de _DEFAULT_KEYS cacheado
     if not _DEFAULT_KEYS.issubset(set(data.keys())): return False
     for k, v in data.items():
         if k in _DEFAULT_TYPES:
@@ -431,7 +430,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat
                 content_hash = hashlib.sha256(content).hexdigest()
                 data = json.loads(content.decode("utf-8"))
                 
-                # Validación estricta del esquema antes de aceptar el contenido
                 if not _validate_structure(data): return None
                 return data, st, content_hash
         except (MemoryError, IOError, OSError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):
@@ -449,12 +447,11 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
         entry = _VALIDATOR_MAP.get(key_enum)
-        if entry:
+        if entry and val is not None:
             validated = entry.func(key_enum, val)
             if validated is not None: 
                 coerced[key_enum.value] = validated
     
-    # Lógica de negocio: Asistente desactivado si no existe API key configurada
     if coerced["asistente_activado"] and not (coerced["asistente_clave_api"] or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False
         
@@ -532,7 +529,7 @@ def update(changes: dict[str, Any], custom_base: PathLike | None = None) -> AppS
     current = load(custom_base)
     modified = False
     for key_str, value in changes.items():
-        if key_str in _KEY_TO_ENUM:
+        if key_str in _KEY_TO_ENUM and value is not None:
             key_enum = _KEY_TO_ENUM[key_str]
             entry = _VALIDATOR_MAP.get(key_enum)
             if entry:

@@ -645,12 +645,15 @@ def list_startup_entries() -> StartupEntries:
     return _FULL_SCAN_CACHE
 
 
-def estimate_impact(entries: Iterable[StartupEntry]) -> str:
+def estimate_impact(entries: Iterable[StartupEntry] | None) -> str:
     """Clasifica el impacto en el rendimiento según el volumen de carga al inicio."""
-    try:
-        count: int = sum(1 for _ in entries) if entries is not None else 0
-    except (TypeError, AttributeError):
-        count = 0
+    count: int = 0
+    if entries is not None:
+        try:
+            count = sum(1 for _ in entries)
+        except (TypeError, AttributeError):
+            count = 0
+            
     if count <= 5: return "ok"
     if count <= 10: return "info"
     if count <= 18: return "warning"

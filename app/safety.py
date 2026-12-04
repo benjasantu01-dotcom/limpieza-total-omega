@@ -241,42 +241,43 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
     kernel32 = ctypes.windll.kernel32
     long_path = _to_long_path(path_str)
     
-    attrs = kernel32.GetFileAttributesW(long_path)
-    if attrs == INVALID_FILE_ATTRIBUTES:
-        if kernel32.GetLastError() == ERROR_SHARING_VIOLATION:
-            return False
-            
-    share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
-    old_error_mode = kernel32.SetErrorMode(0x0001 | 0x8000)
-    handle = kernel32.CreateFileW(
-        long_path, 
-        0x40000000 if require_write else 0,
-        share_mode,
-        None, 
-        3,
-        FILE_FLAG_BACKUP_SEMANTICS, 
-        None
-    )
-    
     try:
-        if handle != INVALID_HANDLE_VALUE:
-            ol = ctypes.c_ulong(0)
-            if not kernel32.LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK, 0, 1, 0, ctypes.byref(ctypes.c_void_p(0))):
+        attrs = kernel32.GetFileAttributesW(long_path)
+        if attrs == INVALID_FILE_ATTRIBUTES:
+            if kernel32.GetLastError() == ERROR_SHARING_VIOLATION:
                 return False
-            kernel32.UnlockFile(handle, 0, 0, 1, 0)
-            
-            buf = ctypes.create_unicode_buffer(1024)
-            if kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0) > 0:
-                final_path = Path(buf.value)
-                if final_path.anchor != Path(path_str).anchor and not _is_unc_path(path_str):
+                
+        share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
+        old_error_mode = kernel32.SetErrorMode(0x0001 | 0x8000)
+        handle = kernel32.CreateFileW(
+            long_path, 
+            0x40000000 if require_write else 0,
+            share_mode,
+            None, 
+            3,
+            FILE_FLAG_BACKUP_SEMANTICS, 
+            None
+        )
+        
+        try:
+            if handle != INVALID_HANDLE_VALUE:
+                ol = ctypes.c_ulong(0)
+                if not kernel32.LockFileEx(handle, LOCKFILE_EXCLUSIVE_LOCK, 0, 1, 0, ctypes.byref(ctypes.c_void_p(0))):
                     return False
-            return True
-        return kernel32.GetLastError() not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED)
-    except (OSError, ctypes.ArgumentError, AttributeError):
+                kernel32.UnlockFile(handle, 0, 0, 1, 0)
+                
+                buf = ctypes.create_unicode_buffer(1024)
+                if kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0) > 0:
+                    final_path = Path(buf.value)
+                    if final_path.anchor != Path(path_str).anchor and not _is_unc_path(path_str):
+                        return False
+                return True
+            return kernel32.GetLastError() not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED)
+        finally:
+            _validate_kernel_handles(handle)
+            kernel32.SetErrorMode(old_error_mode)
+    except (OSError, ctypes.ArgumentError, AttributeError, TypeError):
         return False
-    finally:
-        _validate_kernel_handles(handle)
-        kernel32.SetErrorMode(old_error_mode)
 
 class FILE_ID_128(ctypes.Structure):
     _fields_ = [("Identifier", ctypes.c_ubyte * 16)]
@@ -328,6 +329,8 @@ def _get_volume_serial(root_path: str) -> int:
     try:
         if kernel32.GetVolumeInformationW(root_path, None, 0, ctypes.byref(serial), None, None, None, 0):
             return serial.value
+    except (ctypes.ArgumentError, TypeError):
+        pass
     finally:
         kernel32.SetErrorMode(old_error_mode)
     return 0
@@ -795,7 +798,8 @@ def _is_volume_readonly(path_str: Optional[str]) -> bool:
                 return bool(flags.value & 0x80000)
         finally:
             kernel32.SetErrorMode(old_error_mode)
-    except (AttributeError, OSError, ctypes.ArgumentError, TypeError): pass
+    except (AttributeError, OSError, ctypes.ArgumentError, TypeError): 
+        pass
     return True
 
 @lru_cache(maxsize=32)
