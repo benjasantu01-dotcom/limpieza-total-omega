@@ -262,7 +262,6 @@ class Scanner:
         self._relevant_exts: Final[frozenset[str]] = SUSPICIOUS_ALL_EXTS
 
     def _is_inside_base_root(self, norm_entry: str) -> bool:
-        # Optimizado: recibe ya la ruta normalizada para evitar re-calculo
         return bool(norm_entry and norm_entry.startswith(self.root_canonical))
 
     def _has_invalid_name(self, name: str) -> bool:
@@ -272,17 +271,19 @@ class Scanner:
         return bool(_get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask)
 
     def _is_safe_entry(self, entry: os.DirEntry, norm_path: str) -> bool:
+        """Verifica si una entrada cumple con las políticas de seguridad para continuar el recorrido."""
         if not norm_path or len(norm_path) > SCAN_LIMITS.path_length_limit: return False
         if _cached_is_protected(norm_path) or not self._is_inside_base_root(norm_path): return False
         if self._is_reparse_point(entry): return False
         return True
 
     def _should_process_file(self, entry: os.DirEntry, norm_path: str) -> bool:
+        """Determina si un archivo debe ser analizado mediante las heurísticas de seguridad."""
         return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
+        """Gestiona el descenso en directorios, evitando ciclos y profundidades no permitidas."""
         if not entry.path: return
-        # Validar seguridad antes de continuar
         if not self._is_safe_entry(entry, norm_path):
             return
         try:
@@ -300,6 +301,7 @@ class Scanner:
         return ext.lower() in self._relevant_exts
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
+        """Analiza una entrada del sistema de archivos, decidiendo si tratarla como directorio o archivo."""
         if not entry or not hasattr(entry, 'path') or entry.path is None: return
         try:
             if self._has_invalid_name(entry.name): return
@@ -314,6 +316,7 @@ class Scanner:
             return
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
+        """Ejecuta toda la suite de heurísticas sobre un archivo dado."""
         try:
             if not path.exists(): return
             stats = _safe_stat(entry)

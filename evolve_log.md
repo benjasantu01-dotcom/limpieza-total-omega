@@ -1431,3 +1431,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T03:14:59` Gemini no devolvió un bloque de archivo válido para safety.py (enfoque: legibilidad y documentación).
 - `2026-12-04T03:14:59` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T03:14:59` Corrida terminada. Total usado hoy: 76.
+- `2026-12-04T03:23:06` Arrancando corrida. Quedan hoy ~224 peticiones objetivo.
+- `2026-12-04T03:23:34` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Se introdujeron type hints en los parámetros de los métodos de la clase `Scanner` y se mejoró la documentación de los métodos de navegación y procesamiento para esclarecer el flujo de datos del escaneo, facilitando el mantenimiento y la auditoría del código.
+- `2026-12-04T03:24:26` ✅ Mejora aceptada en settings.py (enfoque: legibilidad y documentación). Se ha mejorado la legibilidad y mantenibilidad del archivo documentando mediante `docstrings` las responsabilidades de las clases principales y añadiendo `type hints` explícitos en las funciones críticas de validación que carecían de ellos.
+- `2026-12-04T03:25:00` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints en las funciones de procesamiento de carpetas, la estandarización de los nombres de los parámetros de retorno y la clarificación del flujo de validación en `_process_folder_entry` para reflejar mejor el compromiso con la seguridad defensiva.
+- `2026-12-04T03:25:27` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Optimicé el método `_compute_active_problems` de `SystemContext` para evitar el re-procesamiento redundante de criterios de salud mediante el uso de un filtro basado en el mapa `_KEYS_WITH_CRITERIA` y la pre-computación de la tupla de claves activas, reduciendo la carga de cómputo en cada iteración del asistente.
+- `2026-12-04T03:25:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T03:25:27` Corrida terminada. Total usado hoy: 80.

@@ -158,7 +158,10 @@ _ENUM_VALS: Final[MappingProxyType[ConfigKey, frozenset[str]]] = MappingProxyTyp
 })
 
 class _SettingsManager:
-    """Gestiona la persistencia física, caché de memoria y escritura atómica."""
+    """
+    Gestiona el ciclo de vida de la configuración: caché de lectura, 
+    verificación de espacio en disco y escritura atómica en archivo.
+    """
     def __init__(self) -> None:
         self.data_cache: OrderedDict[str, CacheEntry] = OrderedDict()
         self.max_cache_size: int = 8

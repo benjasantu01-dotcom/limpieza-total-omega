@@ -6,46 +6,50 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **164** (32.5% de aceptación)
+- Mejoras aceptadas: **168** (33.3% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 68
-- Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 239
+- Rechazadas por guardia de seguridad: 67
+- Sin cambios (nada sustancial que mejorar): 19
+- Sin respuesta de la IA (error o límite): 237
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 14 | 1 | 8 | 3 | 52 |
+| 2026-12-02 | 14 | 1 | 7 | 2 | 50 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
-| 2026-12-04 | 25 | 4 | 9 | 3 | 35 |
+| 2026-12-04 | 29 | 4 | 9 | 3 | 35 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
 - seguridad defensiva: **39**
-- legibilidad y documentación: **31**
+- legibilidad y documentación: **34**
 - robustez ante casos límite: **29**
-- rendimiento: **23**
+- rendimiento: **24**
 
 ## Mejoras aceptadas por archivo
 
-- `settings.py`: **17**
+- `settings.py`: **18**
 - `duplicates.py`: **16**
 - `healthscore.py`: **16**
 - `safety.py`: **15**
 - `memory.py`: **15**
 - `quarantine.py`: **14**
 - `diskreport.py`: **14**
-- `startup.py`: **12**
-- `scanner.py`: **11**
+- `startup.py`: **13**
+- `scanner.py`: **12**
+- `assistant.py`: **11**
 - `organizer.py`: **11**
-- `assistant.py`: **10**
 - `branding.py`: **7**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T03:25:27` **assistant.py** (rendimiento): Optimicé el método `_compute_active_problems` de `SystemContext` para evitar el re-procesamiento redundante de criterios de salud mediante el uso de un filtro basado en el mapa `_KEYS_WITH_CRITERIA` y la pre-computación de la tupla de claves activas, reduciendo la carga de cómputo en cada iteración del asistente.
+- `2026-12-04T03:25:00` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints en las funciones de procesamiento de carpetas, la estandarización de los nombres de los parámetros de retorno y la clarificación del flujo de validación en `_process_folder_entry` para reflejar mejor el compromiso con la seguridad defensiva.
+- `2026-12-04T03:24:26` **settings.py** (legibilidad y documentación): Se ha mejorado la legibilidad y mantenibilidad del archivo documentando mediante `docstrings` las responsabilidades de las clases principales y añadiendo `type hints` explícitos en las funciones críticas de validación que carecían de ellos.
+- `2026-12-04T03:23:34` **scanner.py** (legibilidad y documentación): Se introdujeron type hints en los parámetros de los métodos de la clase `Scanner` y se mejoró la documentación de los métodos de navegación y procesamiento para esclarecer el flujo de datos del escaneo, facilitando el mantenimiento y la auditoría del código.
 - `2026-12-04T03:13:29` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación mediante docstrings de nivel de módulo y función, estandarizando la terminología y clarificando las precondiciones de seguridad de las operaciones críticas (como el sandbox y la prevención de *path traversal*), facilitando la lectura para futuros colaboradores.
 - `2026-12-04T03:03:23` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna mediante docstrings detallados en funciones críticas y se han estandarizado los type hints para mejorar la legibilidad y el mantenimiento, asegurando que la intención de cada paso en el proceso de detección esté clara para futuros desarrolladores.
 - `2026-12-04T02:54:35` **diskreport.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del módulo `diskreport.py` mediante la adición de Type Hints detallados en funciones críticas, la consolidación de la lógica de ordenamiento de archivos en una única fuente de verdad y la simplificación de los docstrings para cumplir con los estándares de documentación exigidos por la misión actual.
@@ -57,7 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T02:34:54` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `save_manifest` mediante la captura de excepciones específicas durante la escritura atómica y se añadió una validación crítica sobre el resultado del `json.dump` para asegurar que el manifiesto no quede en un estado corrupto o vacío en caso de fallos de E/S.
 - `2026-12-04T02:33:11` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de entrada más estrictas y manejo de excepciones específico para evitar desbordamientos, rutas inválidas o corrupción de estado durante operaciones críticas.
 - `2026-12-04T02:24:02` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `compute_score` agregando validaciones de tipo y estructura antes de procesar las reglas, evitando posibles excepciones de atributos nulos o tipos inesperados que podrían interrumpir el pipeline.
-- `2026-12-04T02:22:51` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez del módulo agregando validación de tipos `isinstance` y chequeos de `None` en puntos críticos de `_collect_candidates` y `suggest_keeper`, además de asegurar que las rutas se resuelvan antes de cualquier operación de comparación para evitar errores de tipo `Path`.
-- `2026-12-04T02:14:14` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y las funciones de dibujo agregando validaciones de tipo explícitas y capturas de excepciones más específicas, evitando que errores de entrada (valores `None` o tipos inesperados) provoquen fallos silenciosos o cuelgues en el renderizado.
-- `2026-12-04T02:13:40` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando validaciones de tipo explícitas y una clausura de seguridad (`isinstance` checks) en `_apply_updates` para asegurar que solo se procesen datos escalares (int/float) y nunca se permitan objetos arbitrarios o maliciosos en el estado interno, reforzando el enfoque de manejo de errores y validación de entradas.
-- `2026-12-04T00:46:48` **startup.py** (seguridad defensiva): Se ha añadido un filtro de seguridad en `_is_valid_registry_path` para detectar y bloquear explícitamente rutas que contengan caracteres de redirección o control (como `>` o `&`) que podrían ser usados para inyección de comandos o manipulación de la ejecución vía registro, reforzando el aislamiento del motor de análisis.

@@ -478,7 +478,6 @@ class SystemContext:
         Calcula qué criterios de salud están activados basándose en el estado actual.
         """
         snap = self.metrics_snapshot
-        # Filtramos solo las que tienen criterios definidos para optimizar el hashing de lru_cache
         items = tuple((k, snap[k]) for k in snap if k in _KEYS_WITH_CRITERIA)
         return _evaluate_active_problems(items)
 

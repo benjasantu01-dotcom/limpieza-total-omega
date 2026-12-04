@@ -448,8 +448,12 @@ def startup_folders() -> List[Path]:
 
 
 def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
-    """Transforma una entrada de directorio en StartupEntry tras validar seguridad."""
-    if not entry or entry.path in _FOLDER_SCAN_PROCESS_CACHE: return None
+    """
+    Transforma una entrada de directorio en StartupEntry tras validar seguridad.
+    Retorna None si el elemento es inseguro, no es un ejecutable o está protegido.
+    """
+    if not entry or entry.path in _FOLDER_SCAN_PROCESS_CACHE: 
+        return None
     
     try:
         # Validación defensiva contra puntos de reparse (junciones/enlaces)
@@ -466,7 +470,7 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
             
-        path_obj = _safe_path_factory(entry.path)
+        path_obj: Optional[Path] = _safe_path_factory(entry.path)
         if not path_obj or is_protected_path(path_obj) or not _is_safe_path_structure(path_obj):
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
