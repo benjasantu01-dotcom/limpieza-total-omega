@@ -622,3 +622,53 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T08:11:02` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimicé el rendimiento de `_iter_process_memory` al pre-asignar el buffer de PIDs en lugar de realizar una llamada doble innecesaria a `EnumProcesses` para obtener el tamaño, reduciendo la carga de llamadas a la API de Windows durante el escaneo.
 - `2026-12-04T08:11:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T08:11:02` Corrida terminada. Total usado hoy: 192.
+- `2026-12-04T08:18:57` Arrancando corrida. Quedan hoy ~108 peticiones objetivo.
+- `2026-12-04T08:19:28` Tests FALLARON:
+```
+ry.is_dir(follow_symlinks=False):
+                        _process_directory(entry.path, junk_candidates, depth + 1, visited)
+                    else:
+                        ext = Path(entry.name).suffix.lower()
+                        if ext in JUNK_EXTENSIONS:
+                            stats = entry.stat(follow_symlinks=False)
+>                           if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and not bool(stats.st_file_attributes & LIMITS.ATTRS.MASK_PROTECTED):
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^
+E                           AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+
+app/organizer.py:293: AttributeError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_finds_junk_and_ignores_other_files - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_recurses_into_subfolders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_scan_for_junk_skips_system_folders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_deleting_them - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+4 failed, 295 passed in 1.09s
+
+```
+- `2026-12-04T08:19:28` ❌ Mejora descartada en organizer.py (no pasó los tests), se revirtió. Intento: Se optimizó el escaneo recursivo mediante la pre-compilación de la lista de extensiones `JUNK_EXTENSIONS` en un `frozenset` (ya existente) y la eliminación de llamadas redundantes a `Path.resolve()` dentro de `_process_directory`, reemplazándolas por acceso directo a los atributos ya obtenidos mediante `os.scandir` para reducir drásticamente las llamadas al sistema.
+- `2026-12-04T08:19:57` 🛑 Propuesta bloqueada por la guardia en quarantine.py (enfoque: rendimiento): el archivo se encogió al 15% del original (posible pérdida de código)
+- `2026-12-04T08:20:19` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 101): unterminated string literal (detected at line 101)
+- `2026-12-04T08:21:09` Tests FALLARON:
+```
+  where 'Entrada no válida.' = Answer(text='Entrada no válida.', source='local', notice='', suggestions=[]).text
+FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer - AssertionError: assert 'buen estado' in 'entrada no válida.'
+ +  where 'entrada no válida.' = <built-in method lower of str object at 0x7d62e9689e80>()
+ +    where <built-in method lower of str object at 0x7d62e9689e80> = 'Entrada no válida.'.lower
+ +      where 'Entrada no válida.' = Answer(text='Entrada no válida.', source='local', notice='', suggestions=[]).text
+FAILED evolve/tests/test_assistant.py::test_local_answer_always_says_it_did_not_send_anything - AssertionError: assert 'sin conexión' in ''
+ +  where '' = Answer(text='Entrada no válida.', source='local', notice='', suggestions=[]).notice
+FAILED evolve/tests/test_assistant.py::test_ask_uses_the_online_engine_when_authorized - AssertionError: assert 'local' == 'gemini'
+  
+  - gemini
+  + local
+FAILED evolve/tests/test_assistant.py::test_online_failure_falls_back_to_local - AssertionError: assert 'motor local' in ''
+ +  where '' = Answer(text='Entrada no válida.', source='local', notice='', suggestions=[]).notice
+FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_says_no - KeyError: 'texto'
+FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_command - AssertionError: assert '' == 'C:\\Program ...\App\\app.exe'
+  
+  - C:\Program Files\App\app.exe
+13 failed, 286 passed in 1.12s
+
+```
+- `2026-12-04T08:21:09` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Optimicé el rendimiento de `is_protected_path` reemplazando la resolución completa de rutas (`Path.resolve()`) —que realiza llamadas al sistema de archivos pesadas— por un chequeo lógico y normalización de componentes, reduciendo drásticamente la latencia en escaneos masivos.
+- `2026-12-04T08:21:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T08:21:09` Corrida terminada. Total usado hoy: 196.
