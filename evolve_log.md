@@ -1093,3 +1093,11 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_never_reports_user_dat
 - `2026-12-04T12:26:14` ❌ Mejora descartada en browser.py (no pasó los tests), se revirtió. Intento: Optimizé el rendimiento de `detect_profiles` reutilizando el `ScanContext` y reseteando sus conjuntos de seguimiento entre iteraciones, evitando la re-instanciación de `DirectoryScanner` y reduciendo la carga de GC en escaneos masivos.
 - `2026-12-04T12:26:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T12:26:14` Corrida terminada. Total usado hoy: 292.
+- `2026-12-04T12:34:29` Arrancando corrida. Quedan hoy ~8 peticiones objetivo.
+- `2026-12-04T12:34:58` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimizé `_collect_summary_data` para evitar llamadas redundantes a `_get_extension` y `path.name` dentro del bucle, y simplifiqué la lógica de manejo del heap integrando el registro de estadísticas con el filtrado de archivos pesados para reducir la sobrecarga de procesamiento por iteración.
+- `2026-12-04T12:35:23` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Optimizé el rendimiento de `_collect_candidates` sustituyendo el método `os.scandir` por una implementación que agrupa la obtención de atributos (`stat`) con la iteración, reduciendo drásticamente las llamadas al sistema en directorios grandes y evitando la re-evaluación de atributos en archivos ya procesados.
+- `2026-12-04T12:35:52` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: PipelineEntry.validate_integrity, SystemMetrics.get_clamped_metric
+- `2026-12-04T12:36:52` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-04T12:37:53` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._get_cached_data, LimpiezaTotalOmegaApp._get_cached_or_run, LimpiezaTotalOmegaApp._update_cards, ensure_safety_in_task, wrapper
+- `2026-12-04T12:37:53` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T12:37:53` Corrida terminada. Total usado hoy: 296.

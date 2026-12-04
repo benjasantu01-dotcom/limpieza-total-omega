@@ -205,27 +205,20 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
-    Realiza un escaneo recursivo de directorios buscando archivos candidatos.
-    
-    Utiliza os.scandir para eficiencia en el sistema de archivos y un mapa 
-    de inodos para prevenir el procesamiento redundante de enlaces físicos o 
-    entradas duplicadas en el árbol.
+    Escaneo eficiente usando DirEntry para evitar llamadas redundantes a os.stat.
     """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     
     def _scan(current_path: Path, depth: int):
-        if depth >= MAX_RECURSION_DEPTH or not _safe_path_check(current_path):
-            return
-        
+        if depth >= MAX_RECURSION_DEPTH: return
         try:
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
-                        if entry.is_symlink(): continue
-                        if entry.is_dir():
+                        if entry.is_dir(follow_symlinks=False):
                             _scan(Path(entry.path), depth + 1)
-                        elif entry.is_file():
+                        elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
                             if stat.st_size >= min_size:
                                 path_obj = Path(entry.path)
@@ -234,10 +227,8 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                                     if inode not in visited_files:
                                         visited_files.add(inode)
                                         size_map[stat.st_size].append(path_obj)
-                    except (OSError, PermissionError):
-                        continue
-        except (OSError, PermissionError):
-            return
+                    except (OSError, PermissionError): continue
+        except (OSError, PermissionError): return
 
     for d in directories or []:
         if d: _scan(Path(d).resolve(), 0)

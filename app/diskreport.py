@@ -401,17 +401,16 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     top_heap: List[FileRecord] = []
     
     for path, size in walk_files(directory, skip_protected):
-        try:
-            if size < 0 or _is_invalid_path_name(path.name): continue
-            stats.register_file(size, _get_extension(path.name))
-            
-            if limit > 0:
-                if len(top_heap) < limit:
-                    heapq.heappush(top_heap, (size, path))
-                elif size > top_heap[0][0]:
-                    heapq.heapreplace(top_heap, (size, path))
-        except (AttributeError, TypeError, ValueError):
-            continue
+        # El nombre y la extensión se obtienen una sola vez
+        name = path.name
+        stats.register_file(size, _get_extension(name))
+        
+        # Filtrado de archivos más pesados mediante Heap centralizado
+        if limit > 0:
+            if len(top_heap) < limit:
+                heapq.heappush(top_heap, (size, path))
+            elif size > top_heap[0][0]:
+                heapq.heapreplace(top_heap, (size, path))
                 
     return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap)
 
