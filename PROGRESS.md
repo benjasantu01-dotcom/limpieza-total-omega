@@ -6,23 +6,23 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **184** (36.5% de aceptación)
+- Mejoras aceptadas: **185** (36.7% de aceptación)
 - Rechazadas por tests: 16
-- Rechazadas por guardia de seguridad: 73
+- Rechazadas por guardia de seguridad: 75
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 210
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 51 | 4 | 20 | 10 | 91 |
-| 2026-12-04 | 133 | 12 | 53 | 11 | 119 |
+| 2026-12-03 | 51 | 4 | 20 | 10 | 87 |
+| 2026-12-04 | 134 | 12 | 55 | 11 | 120 |
 
 ## Mejoras aceptadas por enfoque
 
+- seguridad defensiva: **43**
 - manejo de errores y validación de entradas: **42**
-- seguridad defensiva: **42**
 - legibilidad y documentación: **40**
 - robustez ante casos límite: **31**
 - rendimiento: **29**
@@ -34,17 +34,18 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **18**
 - `settings.py`: **17**
 - `duplicates.py`: **14**
+- `quarantine.py`: **14**
 - `safety.py`: **14**
 - `scanner.py`: **14**
 - `startup.py`: **14**
 - `assistant.py`: **13**
-- `quarantine.py`: **13**
 - `organizer.py`: **13**
 - `branding.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T14:07:08` **quarantine.py** (seguridad defensiva): Se ha mejorado la robustez de `_get_sha256` y `_compute_file_hash` implementando un manejo explícito de errores de I/O y bloqueo de archivos para asegurar que la verificación de integridad no falle silenciosamente ni deje identificadores de hash incompletos (vacíos) que podrían invalidar la cuarentena.
 - `2026-12-04T13:58:13` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` añadiendo una comprobación explícita con `is_protected_path` sobre el proceso destino antes de intentar cualquier operación, asegurando que no se acceda a ejecutables que residan en directorios protegidos del sistema, reforzando la integridad operativa.
 - `2026-12-04T13:56:30` **healthscore.py** (seguridad defensiva): Mejoré la seguridad defensiva del módulo `healthscore.py` mediante la implementación de `_is_safe_path` para validar que cualquier ruta procesada en la lógica de recomendación o diagnóstico sea legítima, evitando la inyección de rutas externas mediante una verificación estricta de prefijos y normalización, previniendo posibles desbordamientos lógicos en los mensajes de sistema.
 - `2026-12-04T13:47:15` **diskreport.py** (seguridad defensiva): Se ha mejorado la seguridad del módulo `diskreport.py` implementando una validación estricta en `walk_files` para asegurar que cada archivo procesado sea verificado mediante `is_safe_to_modify` inmediatamente después de obtener su ruta, evitando posibles race conditions o seguimientos de enlaces simbólicos fuera del alcance permitido, manteniendo siempre el uso de `os.scandir` para mayor eficiencia.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T13:05:56` **assistant.py** (robustez ante casos límite): Se mejora la robustez de la ingesta de datos en `SystemContext` implementando una validación explícita para evitar que tipos de datos no esperados (como listas o diccionarios anidados que podrían causar desbordamiento de pila o comportamiento inesperado) se filtren en los atributos internos, asegurando que solo se acepten primitivos numéricos o strings validados.
 - `2026-12-04T12:57:25` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y `entries_from_folders` introduciendo un filtrado preventivo mediante `is_protected_path` antes de realizar operaciones de I/O costosas o validaciones de `os.scandir`, evitando así exploraciones innecesarias en rutas protegidas.
 - `2026-12-04T12:57:07` **settings.py** (rendimiento): Optimicé el rendimiento de `load()` al evitar el parseo completo del JSON cuando el archivo no ha cambiado, implementando una verificación temprana del hash `SHA256` almacenado en caché antes de cualquier deserialización pesada.
-- `2026-12-04T12:56:32` **scanner.py** (rendimiento): Optimicé el método `_is_relevant_extension` en la clase `Scanner` pre-compilando la verificación de extensiones mediante un conjunto (ya existente) y eliminando el uso de `os.path.splitext` dentro del bucle principal, usando acceso directo a `entry.name` y un `endswith` más eficiente sobre una tupla de extensiones, reduciendo drásticamente la carga de I/O y procesamiento de cadenas.

@@ -396,6 +396,7 @@ def _compute_file_hash(path: Path) -> str:
                 hasher.update(chunk)
         return hasher.hexdigest()
     except (OSError, IOError, PermissionError):
+        # Retornar vacío solo si hubo un error real de I/O, no se usa hash inválido
         return ""
 
 def _is_file_in_use_by_system(path: Path) -> bool:

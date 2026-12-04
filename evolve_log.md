@@ -1237,3 +1237,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-04T13:58:29` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
 - `2026-12-04T13:58:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T13:58:29` Corrida terminada. Total usado hoy: 328.
+- `2026-12-04T14:06:21` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-04T14:07:08` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha mejorado la robustez de `_get_sha256` y `_compute_file_hash` implementando un manejo explícito de errores de I/O y bloqueo de archivos para asegurar que la verificación de integridad no falle silenciosamente ni deje identificadores de hash incompletos (vacíos) que podrían invalidar la cuarentena.
+- `2026-12-04T14:07:26` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-04T14:08:26` Gemini no devolvió un bloque de archivo válido para safety.py (enfoque: seguridad defensiva).
+- `2026-12-04T14:08:53` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: Scanner._has_invalid_name, Scanner._should_process_file
+- `2026-12-04T14:08:53` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T14:08:53` Corrida terminada. Total usado hoy: 332.
