@@ -1495,3 +1495,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T04:46:35` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-04T04:46:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T04:46:35` Corrida terminada. Total usado hoy: 112.
+- `2026-12-04T04:54:49` Arrancando corrida. Quedan hoy ~188 peticiones objetivo.
+- `2026-12-04T04:55:19` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Mejoré `_safe_stat` y `walk_files` para asegurar el uso de `is_safe_to_modify` como filtro booleano (en lugar de confiar solo en el manejo de excepciones), protegiendo el recorrido de disco ante intentos de acceso a rutas restringidas de forma más explícita y coherente con las reglas de seguridad.
+- `2026-12-04T04:55:42` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: seguridad defensiva).
+- `2026-12-04T04:56:16` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva mediante la implementación de `_guard_execution_flow` para asegurar que los procesos de cálculo nunca se vean comprometidos por excepciones inesperadas durante la evaluación de reglas, y se añadió `typing.Final` a las colecciones mutables internas para prevenir modificaciones accidentales en tiempo de ejecución.
+- `2026-12-04T04:57:11` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-04T04:57:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T04:57:11` Corrida terminada. Total usado hoy: 116.

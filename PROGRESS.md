@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **177** (35.1% de aceptación)
+- Mejoras aceptadas: **179** (35.5% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 71
+- Rechazadas por guardia de seguridad: 72
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 226
+- Sin respuesta de la IA (error o límite): 223
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 6 | 0 | 2 | 0 | 34 |
+| 2026-12-02 | 6 | 0 | 2 | 0 | 30 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
-| 2026-12-04 | 46 | 4 | 18 | 4 | 40 |
+| 2026-12-04 | 48 | 4 | 19 | 4 | 41 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
-- seguridad defensiva: **37**
+- seguridad defensiva: **39**
 - legibilidad y documentación: **34**
 - robustez ante casos límite: **34**
 - rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
-- `healthscore.py`: **17**
+- `healthscore.py`: **18**
 - `memory.py`: **17**
 - `duplicates.py`: **16**
 - `settings.py`: **16**
 - `safety.py`: **16**
+- `diskreport.py`: **16**
 - `quarantine.py`: **15**
-- `diskreport.py`: **15**
 - `startup.py`: **14**
 - `scanner.py`: **13**
 - `assistant.py`: **12**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T04:56:16` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad defensiva mediante la implementación de `_guard_execution_flow` para asegurar que los procesos de cálculo nunca se vean comprometidos por excepciones inesperadas durante la evaluación de reglas, y se añadió `typing.Final` a las colecciones mutables internas para prevenir modificaciones accidentales en tiempo de ejecución.
+- `2026-12-04T04:55:19` **diskreport.py** (seguridad defensiva): Mejoré `_safe_stat` y `walk_files` para asegurar el uso de `is_safe_to_modify` como filtro booleano (en lugar de confiar solo en el manejo de excepciones), protegiendo el recorrido de disco ante intentos de acceso a rutas restringidas de forma más explícita y coherente con las reglas de seguridad.
 - `2026-12-04T04:46:27` **branding.py** (seguridad defensiva): Se ha mejorado la robustez en `save_logo_svg` utilizando `is_safe_to_modify` para verificar la seguridad de la ruta antes de intentar cualquier operación de archivo, eliminando el riesgo de excepciones no controladas durante la resolución de rutas o creación de directorios.
 - `2026-12-04T04:45:56` **assistant.py** (seguridad defensiva): Se endureció la validación en `_ensure_safe_text` y `_sanitize_query` para prevenir la inyección de caracteres de control o secuencias de escape no permitidas que podrían alterar el comportamiento de la interfaz o ser malinterpretadas por terminales o parsers aguas abajo, garantizando que todo texto que cruce el límite del módulo sea puramente imprimible y seguro.
 - `2026-12-04T04:45:16` **startup.py** (robustez ante casos límite): Se reforzó la robustez de `parse_registry_csv` añadiendo una validación de caracteres de control en el `raw_cmd` y una normalización explícita, previniendo que rutas malformadas (o con caracteres de escape invisibles) evadan los filtros de seguridad antes de ser procesadas por el sistema de caché.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T04:05:36` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `SystemContext` ante valores numéricos mal formados o tipos inesperados durante la ingesta, asegurando que `_apply_field` realice una validación de rango y tipo más estricta antes de asignar valores al estado, previniendo estados inconsistentes o errores de tipo en el motor de inferencia.
 - `2026-12-04T04:04:54` **startup.py** (rendimiento): Optimicé el rendimiento de `startup.py` reemplazando la lectura repetida de atributos (como `path.stem` y `path.is_symlink`) por una caché local en la función `_process_folder_entry`, reduciendo significativamente las llamadas al sistema operativo dentro del loop de escaneo.
 - `2026-12-04T03:57:11` **scanner.py** (rendimiento): Optimizamos `Scanner.process_entry` reemplazando la llamada redundante y costosa a `_get_canonical_path` (que involucra normalización de rutas y validaciones extensivas) por un chequeo directo de `name` contra un conjunto pre-filtrado, evitando el procesamiento de archivos con extensiones no relevantes antes de realizar operaciones de I/O innecesarias.
-- `2026-12-04T03:56:58` **safety.py** (rendimiento): Se ha optimizado `_get_file_attrs` reemplazando la lógica de caché basada en `_CACHE` (diccionario manual con TTL complejo) por `@lru_cache`, lo cual reduce drásticamente el overhead de cómputo y la presión de memoria en iteraciones intensivas sobre el sistema de archivos al ser una operación de solo lectura frecuente.
-- `2026-12-04T03:55:38` **quarantine.py** (rendimiento): Se ha optimizado `load_manifest` mediante la implementación de una estrategia de lectura en modo no exclusivo (Shared Lock) solo cuando es estrictamente necesario, mejorando el rendimiento al reducir la contención en el archivo de manifiesto y evitando lecturas innecesarias mediante el uso del caché persistente `_MANIFEST_CACHE`.

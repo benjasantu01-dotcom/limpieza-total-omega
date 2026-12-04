@@ -102,9 +102,18 @@ def _is_potentially_unsafe(text: str) -> bool:
 
 # --- Decoradores de Seguridad ---
 
+def _guard_execution_flow(func: Callable[..., Any]) -> Callable[..., Any]:
+    """Interceptor para evitar que excepciones en reglas o lógica propaguen fallos."""
+    @wraps(func)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return func(*args, **kwargs)
+        except Exception:
+            return None
+    return wrapper
+
 def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
-    """
-    Interceptor para funciones de scoring: garantiza que cualquier error interno
+    """Interceptor para funciones de scoring: garantiza que cualquier error interno
     en la lógica matemática no propague excepciones y retorne un score neutro (0.0).
     """
     @wraps(func)
@@ -270,7 +279,7 @@ def _msg_junk(m: SystemMetrics) -> str: return _sanitize_msg(f"Acumulacion de ar
 def _msg_duplicates(m: SystemMetrics) -> str: return _sanitize_msg(f"Recuperacion posible: {m.safe_get('duplicate_mb', 0.0):.0f} MB en duplicados.")
 def _msg_startup(m: SystemMetrics) -> str: return _sanitize_msg(f"Exceso de programas en arranque: {m.safe_get('startup_count', 0)} entradas.")
 
-_TRIGGER_MAP: Final = {
+_TRIGGER_MAP: Final[dict[str, Callable[[SystemMetrics, NormalizedRatio], bool]]] = {
     "low": lambda m, r: r < WARN_THRESHOLD_LOW,
     "med": lambda m, r: r < WARN_THRESHOLD_MED,
     "high": lambda m, r: r < WARN_THRESHOLD_HIGH
@@ -294,7 +303,6 @@ PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
 )
 
 _TOTAL_POSSIBLE_POINTS: Final[int] = sum(max(0, p.weight) for p in PIPELINE_DEFINITIONS)
-_PIPELINE_WEIGHT_MAP: Final[MappingProxyType[str, int]] = MappingProxyType({p.area: p.weight for p in PIPELINE_DEFINITIONS})
 
 @dataclass(slots=True)
 class SystemMetrics:
@@ -372,6 +380,7 @@ class HealthResult:
 
 def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(score)
 
+@_guard_execution_flow
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
@@ -382,24 +391,18 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     
     for entry in PIPELINE_DEFINITIONS:
         if not entry.validate_integrity() or not isinstance(entry.rules, tuple): continue
-        try:
-            ratio = entry.scorer(metrics)
-            if not _is_finite_numeric(ratio): continue
-            
-            contrib = float(ratio * entry.weight)
-            metric_breakdown[entry.area] = int(contrib)
-            total_points += contrib
-            
-            for rule in entry.rules:
-                if not isinstance(rule, RecommendationRule): continue
-                try:
-                    if rule.is_triggered(metrics, ratio):
-                        msg = _sanitize_msg(rule.msg_factory(metrics))
-                        if msg: recommendations.append(msg)
-                except (ValueError, TypeError, AttributeError, KeyError):
-                    continue
-        except (ValueError, TypeError, AttributeError, ZeroDivisionError):
-            continue
+        ratio = entry.scorer(metrics)
+        if not _is_finite_numeric(ratio): continue
+        
+        contrib = float(ratio * entry.weight)
+        metric_breakdown[entry.area] = int(contrib)
+        total_points += contrib
+        
+        for rule in entry.rules:
+            if not isinstance(rule, RecommendationRule): continue
+            if rule.is_triggered(metrics, ratio):
+                msg = _sanitize_msg(rule.msg_factory(metrics))
+                if msg: recommendations.append(msg)
     
     if metrics.safe_get("quarantined_count", 0) > 0:
         recommendations.append("Existen elementos en cuarentena.")

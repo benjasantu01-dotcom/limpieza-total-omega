@@ -72,12 +72,12 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
     """Obtiene metadatos (lstat) validando seguridad de acceso."""
     if path is None:
         return None
+    p = Path(path)
+    if not is_safe_to_modify(p) or is_protected_path(p):
+        return None
     try:
-        p = Path(path)
-        if not is_safe_to_modify(p) or is_protected_path(p):
-            return None
         return p.lstat()
-    except (OSError, PermissionError, FileNotFoundError, TypeError, RuntimeError):
+    except (OSError, PermissionError, FileNotFoundError, TypeError):
         return None
 
 
@@ -285,7 +285,7 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     try:
         if not mount: return None
         p = Path(mount).resolve(strict=True)
-        if not p.is_dir() or _is_unc_path(p) or not is_safe_to_modify(p) or is_protected_path(p):
+        if _is_unc_path(p) or not is_safe_to_modify(p) or is_protected_path(p):
             return None
         usage = shutil.disk_usage(p)
         return DriveUsage(str(p), usage.total, usage.used, usage.free)
@@ -320,11 +320,11 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_excluded_path(entry.name):
                         continue
                     try:
+                        p_entry = Path(entry.path)
+                        if skip_protected and (not is_safe_to_modify(p_entry) or is_protected_path(p_entry)):
+                            continue
                         if entry.is_dir(follow_symlinks=False):
                             if not _is_reparse_point(entry):
-                                p_entry = Path(entry.path)
-                                if skip_protected and (not is_safe_to_modify(p_entry) or is_protected_path(p_entry)):
-                                    continue
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
@@ -332,12 +332,8 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
-                            if skip_protected:
-                                p_file = Path(entry.path)
-                                if not is_safe_to_modify(p_file) or is_protected_path(p_file):
-                                    continue
                             if st.st_size >= 0:
-                                yield Path(entry.path), st.st_size
+                                yield p_entry, st.st_size
                     except (OSError, PermissionError, FileNotFoundError):
                         continue
         except (PermissionError, OSError, FileNotFoundError):
