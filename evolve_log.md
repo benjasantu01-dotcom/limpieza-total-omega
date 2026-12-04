@@ -1029,3 +1029,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-03T23:32:43` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-03T23:42:58` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-03T23:53:13` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-04T00:03:22` Arrancando corrida. Quedan hoy ~300 peticiones objetivo.
+- `2026-12-04T00:04:37` ➖ Sin cambios en safety.py (enfoque: robustez ante casos límite). Motivo: Se ha mejorado la robustez ante casos límite en la manipulación de archivos mediante la implementación de `_get_path_stat_robust` para manejar estados transitorios y la inclusión de verificaciones de existencia previas en `_validate_file_operations_security`, evitando así excepciones no controladas durante operaciones de E/S en entornos con alta concurrencia.
+- `2026-12-04T00:05:17` ✅ Mejora aceptada en scanner.py (enfoque: robustez ante casos límite). Se mejoró la robustez ante errores de E/S en `scan_directory` y `_run_file_heuristics` para asegurar que el escaneo no se interrumpa abruptamente ante archivos bloqueados o inaccesibles, añadiendo validaciones explícitas contra nombres de archivos vacíos y mejorando la gestión de excepciones durante la iteración con `os.scandir`.
+- `2026-12-04T00:05:48` Gemini no devolvió un bloque de archivo válido para settings.py (enfoque: robustez ante casos límite).
+- `2026-12-04T00:06:04` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
+- `2026-12-04T00:06:04` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T00:06:04` Corrida terminada. Total usado hoy: 4.

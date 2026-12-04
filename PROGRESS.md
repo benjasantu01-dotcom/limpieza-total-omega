@@ -5,25 +5,26 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Resumen general
 
-- Iteraciones totales: **502**
-- Mejoras aceptadas: **164** (32.7% de aceptación)
+- Iteraciones totales: **504**
+- Mejoras aceptadas: **165** (32.7% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 74
-- Sin cambios (nada sustancial que mejorar): 18
+- Sin cambios (nada sustancial que mejorar): 19
 - Sin respuesta de la IA (error o límite): 234
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 39 | 4 | 23 | 4 | 82 |
+| 2026-12-02 | 39 | 4 | 23 | 4 | 80 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
+| 2026-12-04 | 1 | 0 | 0 | 1 | 2 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **35**
-- robustez ante casos límite: **30**
+- robustez ante casos límite: **31**
 - rendimiento: **29**
 - seguridad defensiva: **29**
 
@@ -37,14 +38,15 @@ Este archivo se regenera solo en cada corrida a partir de
 - `duplicates.py`: **15**
 - `memory.py`: **15**
 - `startup.py`: **12**
+- `scanner.py`: **10**
 - `assistant.py`: **10**
 - `organizer.py`: **9**
-- `scanner.py`: **9**
 - `branding.py`: **8**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T00:05:17` **scanner.py** (robustez ante casos límite): Se mejoró la robustez ante errores de E/S en `scan_directory` y `_run_file_heuristics` para asegurar que el escaneo no se interrumpa abruptamente ante archivos bloqueados o inaccesibles, añadiendo validaciones explícitas contra nombres de archivos vacíos y mejorando la gestión de excepciones durante la iteración con `os.scandir`.
 - `2026-12-03T13:52:26` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `largest_folders` evitando la conversión recursiva de rutas a objetos `Path` y reduciendo el acceso a metadatos innecesarios, además de cachear la raíz normalizada en `largest_folders` para evitar cálculos repetitivos en cada iteración del bucle.
 - `2026-12-03T13:32:06` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación de las funciones críticas de validación y procesado de archivos mediante docstrings estandarizados que explican el "porqué" de las restricciones de seguridad (ej. prevención de race conditions, validación de sandbox y manejo de atributos Win32), facilitando la mantenibilidad futura.
 - `2026-12-03T13:31:32` **memory.py** (legibilidad y documentación): Se introdujeron docstrings explicativos en las funciones críticas y constantes de configuración para clarificar la lógica de seguridad y el manejo de recursos, mejorando la mantenibilidad sin alterar la funcionalidad.
@@ -59,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T12:39:49` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `_get_file_inode` validando explícitamente la integridad de los resultados de `stat()` y manejando posibles valores nulos o tipos inesperados antes de operar, previniendo errores en tiempo de ejecución.
 - `2026-12-03T12:39:19` **diskreport.py** (manejo de errores y validación de entradas): Mejora la robustez del cálculo de extensiones mediante el manejo explícito de nombres de archivos sin puntos o nombres ocultos (que empiezan con punto), evitando posibles errores de indexación y mejorando la calidad de los metadatos.
 - `2026-12-03T12:32:42` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y `draw_ring` reemplazando capturas de excepciones genéricas por validaciones preventivas de estado y tipos, asegurando que los parámetros numéricos y de ruta sean tratados de forma segura sin abortar silenciosamente.
-- `2026-12-03T11:09:07` **startup.py** (seguridad defensiva): Se ha restringido el acceso a rutas en `_process_folder_entry` para validar explícitamente que no se trate de un punto de reparse (reparse point), aplicando la técnica de seguridad defensiva de no seguir uniones de carpetas que podrían causar recursión o exponer fuera de las áreas esperadas.

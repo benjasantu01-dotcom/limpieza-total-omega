@@ -266,7 +266,7 @@ class Scanner:
         return bool(norm_entry and norm_entry.startswith(self.root_canonical))
 
     def _has_invalid_name(self, name: str) -> bool:
-        return _is_reserved_name(name) or _has_suspicious_chars(name)
+        return not name or _is_reserved_name(name) or _has_suspicious_chars(name)
 
     def _is_reparse_point(self, entry: os.DirEntry) -> bool:
         return bool(_get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask)
