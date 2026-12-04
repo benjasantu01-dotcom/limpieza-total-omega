@@ -6,22 +6,22 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **194** (38.5% de aceptación)
+- Mejoras aceptadas: **195** (38.7% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 71
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 207
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 98 | 5 | 35 | 12 | 126 |
-| 2026-12-04 | 96 | 8 | 36 | 7 | 81 |
+| 2026-12-03 | 98 | 5 | 35 | 12 | 122 |
+| 2026-12-04 | 97 | 8 | 36 | 7 | 84 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **45**
+- seguridad defensiva: **46**
 - manejo de errores y validación de entradas: **42**
 - legibilidad y documentación: **41**
 - robustez ante casos límite: **34**
@@ -34,8 +34,8 @@ Este archivo se regenera solo en cada corrida a partir de
 - `settings.py`: **19**
 - `healthscore.py`: **19**
 - `safety.py`: **17**
+- `startup.py`: **16**
 - `duplicates.py`: **15**
-- `startup.py`: **15**
 - `quarantine.py`: **14**
 - `scanner.py`: **14**
 - `branding.py`: **13**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T09:51:32` **startup.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_process_folder_entry` reemplazando la verificación de `is_protected_path` por `is_safe_to_modify(path_obj)` para alinearse con la política de seguridad establecida, asegurando que cualquier manipulación de rutas sea consistente con el estado de protección global.
 - `2026-12-04T09:43:59` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_write_operation_allowed` y `perform_atomic_write` para impedir ataques de "Symlink Race" y asegurar que el archivo temporal no sea un punto de reparse antes de la operación `os.replace`.
 - `2026-12-04T09:32:08` **memory.py** (seguridad defensiva): Mejoré la seguridad en `trim_working_set` al asegurar que el handle obtenido sea utilizado exclusivamente para operaciones de memoria sobre el mismo proceso, evitando posibles errores de validación mediante una verificación explícita de `GetModuleFileNameExW` antes de cualquier acción de limpieza.
 - `2026-12-04T09:22:06` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad defensiva mediante la restricción de los límites físicos en `_METRIC_LIMITS` y la validación de `SystemMetrics` ante posibles inyecciones de valores desbordados o negativos que podrían causar comportamientos inesperados en las funciones de cálculo matemático (como `ZeroDivisionError` o `ValueError` en cascada).
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T08:53:24` **memory.py** (robustez ante casos límite): Se mejoró la robustez ante errores de API en `trim_working_set` añadiendo una validación explícita para el handle nulo antes de invocar `GetModuleFileNameExW` y asegurando que las comparaciones de tipos sean seguras incluso si el sistema operativo devuelve rutas inesperadas o truncadas.
 - `2026-12-04T08:50:38` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la recolección de métricas mediante la implementación de `_validate_numeric` para prevenir DivisionByZero, asegurando que `total_points` y los ratios se calculen incluso con configuraciones vacías o valores extremos, evitando así la propagación de excepciones en el cálculo de salud.
 - `2026-12-04T08:40:43` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante condiciones de carrera (archivos desapareciendo durante el escaneo) y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ni genere excepciones no manejadas al interactuar con el sistema de archivos.
-- `2026-12-04T08:39:54` **branding.py** (robustez ante casos límite): Se introdujo un bloque de validación robusto en `save_logo_svg` y `draw_logo` para prevenir errores de renderizado ante valores no finitos o desbordamientos, fortaleciendo la resiliencia de la interfaz ante configuraciones inesperadas.

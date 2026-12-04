@@ -479,7 +479,7 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             return None
             
         path_obj: Optional[Path] = _safe_path_factory(entry.path)
-        if not path_obj or is_protected_path(path_obj) or not _is_safe_path_structure(path_obj):
+        if not path_obj or not is_safe_to_modify(path_obj) or not _is_safe_path_structure(path_obj):
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
             
