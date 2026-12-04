@@ -368,18 +368,19 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     """Iteración eficiente y protegida de procesos."""
     if WindowsAPI.psapi is None or WindowsAPI.kernel32 is None: return
     
+    # Pre-asignación generosa de buffer para PIDs, evitando doble llamada a API
+    max_pids = 1024
+    pids_array = (wintypes.DWORD * max_pids)()
     needed = wintypes.DWORD(0)
-    WindowsAPI.psapi.EnumProcesses(None, 0, ctypes.byref(needed))
     
-    count = needed.value // ctypes.sizeof(wintypes.DWORD)
-    pids_array = (wintypes.DWORD * count)()
     if not WindowsAPI.psapi.EnumProcesses(ctypes.byref(pids_array), ctypes.sizeof(pids_array), ctypes.byref(needed)):
         return
     
+    count = needed.value // ctypes.sizeof(wintypes.DWORD)
     counters = PROCESS_MEMORY_COUNTERS()
     counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
     
-    for i in range(count):
+    for i in range(min(count, max_pids)):
         pid = int(pids_array[i])
         if _is_system_process(pid): continue
         

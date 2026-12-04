@@ -200,49 +200,38 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
-    Recolecta candidatos recorriendo directorios mediante un walk controlado. 
-    Implementa límites de profundidad y validaciones de seguridad para evitar ciclos.
+    Recolecta candidatos recorriendo directorios con eficiencia optimizada mediante scandir.
     """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     
-    if directories is None: return {}
-    for d in directories:
-        if d is None: continue
+    def _scan(current_path: Path, depth: int):
+        if depth >= MAX_RECURSION_DEPTH or not _safe_path_check(current_path):
+            return
+        
         try:
-            root_path = Path(d).resolve()
-            if not _safe_path_check(root_path): continue
-            
-            for root, dirs, files in os.walk(root_path):
-                current_root = Path(root)
-                if not _safe_path_check(current_root) or current_root.is_symlink():
-                    dirs.clear()
-                    continue
-                
-                try:
-                    depth = len(current_root.relative_to(root_path).parts)
-                except ValueError:
-                    continue
-                    
-                if depth >= MAX_RECURSION_DEPTH:
-                    dirs.clear()
-                    continue
+            with os.scandir(current_path) as it:
+                for entry in it:
+                    try:
+                        if entry.is_symlink(): continue
+                        if entry.is_dir():
+                            _scan(Path(entry.path), depth + 1)
+                        elif entry.is_file():
+                            stat = entry.stat()
+                            if stat.st_size >= min_size:
+                                path_obj = Path(entry.path)
+                                if _is_valid_candidate(path_obj):
+                                    inode = _get_file_inode(stat, path_obj)
+                                    if inode not in visited_files:
+                                        visited_files.add(inode)
+                                        size_map[stat.st_size].append(path_obj)
+                    except (OSError, PermissionError):
+                        continue
+        except (OSError, PermissionError):
+            return
 
-                for name in files:
-                    if not isinstance(name, str): continue
-                    p = current_root / name
-                    if _is_valid_candidate(p):
-                        try:
-                            st = p.stat()
-                            if st.st_size >= min_size:
-                                inode = _get_file_inode(st, p)
-                                if inode not in visited_files:
-                                    visited_files.add(inode)
-                                    size_map[st.st_size].append(p)
-                        except (OSError, PermissionError):
-                            continue
-        except (OSError, ValueError):
-            continue
+    for d in directories or []:
+        if d: _scan(Path(d).resolve(), 0)
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
@@ -269,7 +258,6 @@ def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[Dupl
     Evita leer archivos pequeños por partes innecesariamente (hash directo).
     """
     if size <= 0 or not paths: return []
-    # Usar hash completo directo si el archivo es menor o igual al umbral parcial
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
         if size <= PARTIAL_READ_BYTES 

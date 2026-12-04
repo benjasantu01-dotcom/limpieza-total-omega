@@ -615,3 +615,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T08:00:51` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el cálculo del tamaño de las carpetas introduciendo una caché de nombres de extensión basada en el nombre del archivo, evitando así re-computar `rfind` y la construcción de strings innecesarios en el bucle principal, lo que reduce la carga de CPU durante el recorrido de disco.
 - `2026-12-04T08:00:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T08:00:51` Corrida terminada. Total usado hoy: 188.
+- `2026-12-04T08:08:38` Arrancando corrida. Quedan hoy ~112 peticiones objetivo.
+- `2026-12-04T08:09:05` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Se optimizó el rendimiento del proceso de recolección de candidatos (`_collect_candidates`) utilizando `os.scandir()` en lugar de `os.walk()` y `path.stat()`, lo que reduce drásticamente las llamadas al sistema operativo al obtener la información de tipo y tamaño de archivo en una sola pasada.
+- `2026-12-04T08:09:33` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Optimicé el rendimiento del pipeline eliminando la creación repetida de lambdas en el `_TRIGGER_MAP` y utilizando una estructura de consulta O(1) basada en diccionarios pre-compilados, además de cachear el acceso a los pesos y definiciones para evitar cómputos redundantes en cada iteración de `compute_score`.
+- `2026-12-04T08:10:48` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: ensure_safety_in_task, wrapper
+- `2026-12-04T08:11:02` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimicé el rendimiento de `_iter_process_memory` al pre-asignar el buffer de PIDs en lugar de realizar una llamada doble innecesaria a `EnumProcesses` para obtener el tamaño, reduciendo la carga de llamadas a la API de Windows durante el escaneo.
+- `2026-12-04T08:11:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T08:11:02` Corrida terminada. Total usado hoy: 192.

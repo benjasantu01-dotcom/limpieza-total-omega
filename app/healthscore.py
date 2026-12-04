@@ -278,11 +278,10 @@ def _msg_junk(m: SystemMetrics) -> str: return _sanitize_msg(f"Acumulacion de ar
 def _msg_duplicates(m: SystemMetrics) -> str: return _sanitize_msg(f"Recuperacion posible: {m.safe_get('duplicate_mb', 0.0):.0f} MB en duplicados.")
 def _msg_startup(m: SystemMetrics) -> str: return _sanitize_msg(f"Exceso de programas en arranque: {m.safe_get('startup_count', 0)} entradas.")
 
-_TRIGGER_MAP: Final[dict[str, Callable[[SystemMetrics, NormalizedRatio], bool]]] = {
-    "low": lambda m, r: r < WARN_THRESHOLD_LOW,
-    "med": lambda m, r: r < WARN_THRESHOLD_MED,
-    "high": lambda m, r: r < WARN_THRESHOLD_HIGH
-}
+# Funciones estáticas de trigger para evitar re-creación en cada ciclo
+def _t_low(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_LOW
+def _t_med(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_MED
+def _t_high(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_HIGH
 
 def _adapt_security(m: SystemMetrics) -> NormalizedRatio: return score_security(m.safe_get('suspicious_count', 0), m.safe_get('suspicious_warnings', 0))
 def _adapt_disk(m: SystemMetrics) -> NormalizedRatio: return score_disk(m.safe_get('disk_free_percent', 100.0))
@@ -293,12 +292,12 @@ def _adapt_startup(m: SystemMetrics) -> NormalizedRatio: return score_startup(m.
 
 # Pipeline central para orquestar la evaluación
 PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
-    PipelineEntry("seguridad", 30, _adapt_security, (RecommendationRule("seguridad", WARN_THRESHOLD_HIGH, _msg_security, _TRIGGER_MAP["high"]),), "Seguridad  "),
-    PipelineEntry("disco", 20, _adapt_disk, (RecommendationRule("disco", WARN_THRESHOLD_LOW, _msg_disk, _TRIGGER_MAP["low"]),), "Disco      "),
-    PipelineEntry("memoria", 18, _adapt_memory, (RecommendationRule("memoria", WARN_THRESHOLD_LOW, _msg_memory, _TRIGGER_MAP["low"]),), "Memoria    "),
-    PipelineEntry("basura", 14, _adapt_junk, (RecommendationRule("basura", WARN_THRESHOLD_MED, _msg_junk, _TRIGGER_MAP["med"]),), "Basura     "),
-    PipelineEntry("duplicados", 10, _adapt_duplicates, (RecommendationRule("duplicados", WARN_THRESHOLD_MED, _msg_duplicates, _TRIGGER_MAP["med"]),), "Duplicados "),
-    PipelineEntry("arranque", 8, _adapt_startup, (RecommendationRule("arranque", WARN_THRESHOLD_LOW, _msg_startup, _TRIGGER_MAP["low"]),), "Arranque   "),
+    PipelineEntry("seguridad", 30, _adapt_security, (RecommendationRule("seguridad", WARN_THRESHOLD_HIGH, _msg_security, _t_high),), "Seguridad  "),
+    PipelineEntry("disco", 20, _adapt_disk, (RecommendationRule("disco", WARN_THRESHOLD_LOW, _msg_disk, _t_low),), "Disco      "),
+    PipelineEntry("memoria", 18, _adapt_memory, (RecommendationRule("memoria", WARN_THRESHOLD_LOW, _msg_memory, _t_low),), "Memoria    "),
+    PipelineEntry("basura", 14, _adapt_junk, (RecommendationRule("basura", WARN_THRESHOLD_MED, _msg_junk, _t_med),), "Basura     "),
+    PipelineEntry("duplicados", 10, _adapt_duplicates, (RecommendationRule("duplicados", WARN_THRESHOLD_MED, _msg_duplicates, _t_med),), "Duplicados "),
+    PipelineEntry("arranque", 8, _adapt_startup, (RecommendationRule("arranque", WARN_THRESHOLD_LOW, _msg_startup, _t_low),), "Arranque   "),
 )
 
 _TOTAL_POSSIBLE_POINTS: Final[int] = sum(max(0, p.weight) for p in PIPELINE_DEFINITIONS)
@@ -394,7 +393,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     recommendations: List[str] = []
     
     for entry in PIPELINE_DEFINITIONS:
-        if not entry.validate_integrity() or not isinstance(entry.rules, tuple): continue
+        if not entry.validate_integrity(): continue
         ratio: NormalizedRatio = entry.scorer(metrics)
         if not _is_finite_numeric(ratio): continue
         
@@ -403,7 +402,6 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
         total_points += contrib
         
         for rule in entry.rules:
-            if not isinstance(rule, RecommendationRule): continue
             try:
                 if rule.is_triggered(metrics, ratio):
                     msg = _sanitize_msg(rule.msg_factory(metrics))
@@ -414,8 +412,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if metrics.safe_get("quarantined_count", 0) > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
-    divisor = float(_TOTAL_POSSIBLE_POINTS) if _TOTAL_POSSIBLE_POINTS > 0 else 1.0
-    final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
+    final_score = int(_clamp((total_points * 100.0) / float(_TOTAL_POSSIBLE_POINTS or 1.0), 0.0, 100.0))
             
     return HealthResult(
         score=final_score, grade=grade_for_score(final_score), 
