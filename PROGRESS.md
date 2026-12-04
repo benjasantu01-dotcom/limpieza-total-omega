@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **177** (35.1% de aceptación)
+- Mejoras aceptadas: **180** (35.7% de aceptación)
 - Rechazadas por tests: 16
 - Rechazadas por guardia de seguridad: 72
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 218
+- Sin respuesta de la IA (error o límite): 215
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 51 | 4 | 20 | 10 | 103 |
-| 2026-12-04 | 126 | 12 | 52 | 11 | 115 |
+| 2026-12-03 | 51 | 4 | 20 | 10 | 99 |
+| 2026-12-04 | 129 | 12 | 52 | 11 | 116 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
 - legibilidad y documentación: **40**
-- seguridad defensiva: **37**
+- seguridad defensiva: **38**
+- robustez ante casos límite: **31**
 - rendimiento: **29**
-- robustez ante casos límite: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `healthscore.py`: **17**
 - `memory.py`: **17**
+- `settings.py`: **17**
 - `diskreport.py`: **17**
-- `settings.py`: **16**
 - `duplicates.py`: **14**
 - `safety.py`: **14**
+- `scanner.py`: **14**
 - `startup.py`: **14**
+- `assistant.py`: **13**
 - `quarantine.py`: **13**
-- `scanner.py`: **13**
 - `organizer.py`: **13**
-- `assistant.py`: **12**
 - `branding.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T13:38:20` **assistant.py** (seguridad defensiva): Se endurece la validación de entrada en `_extract_text_from_gemini_json` implementando un chequeo explícito de caracteres de control y una restricción más estricta sobre el contenido retornado por el motor externo, asegurando que cualquier respuesta maliciosa sea descartada antes de llegar a la interfaz.
+- `2026-12-04T13:37:15` **settings.py** (robustez ante casos límite): Se reforzó la robustez de `settings.py` ante errores de entrada y casos límite mediante un validador de tipos más estricto y la adición de un chequeo preventivo de existencias de claves en `_coerce_and_verify` para evitar `KeyError` ante esquemas de configuración degradados.
+- `2026-12-04T13:36:41` **scanner.py** (robustez ante casos límite): Se ha mejorado la resiliencia del motor de escaneo ante rutas extremadamente largas o inválidas y se añadió una capa extra de validación en `_get_canonical_path` para prevenir fallos silenciosos al procesar caracteres especiales o rutas malformadas que pueden ocurrir durante el recorrido de disco.
 - `2026-12-04T13:27:56` **safety.py** (robustez ante casos límite): Se ha implementado una mejora en `_validate_preconditions` para detectar si el archivo objetivo es un archivo disperso (sparse file) mediante una comprobación de atributos nativa, previniendo su modificación ya que su estructura física es compleja y suele ser utilizada por el sistema o por procesos de respaldo, reforzando la robustez frente a casos límite de E/S.
 - `2026-12-04T13:26:55` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `quarantine.py` implementando un chequeo de existencia de "hijos" del directorio de cuarentena antes de purgar o listar, evitando errores silenciosos ante la eliminación manual externa de archivos, y añadiendo una validación explícita de `is_file()` en el escaneo de directorios para evitar procesar subcarpetas que podrían haberse creado accidentalmente en el sandbox.
 - `2026-12-04T13:26:01` **organizer.py** (robustez ante casos límite): Mejoré la robustez de `_process_directory` y `scan_for_junk` añadiendo un manejo de excepciones más granular que evita la interrupción del escaneo ante permisos denegados o rutas inválidas, garantizando que el bucle continúe incluso si un subdirectorio bloquea el acceso.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T12:45:37` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo en `_process_directory` eliminando las llamadas repetitivas y costosas a `os.stat` y `Path.exists` dentro del loop, utilizando los metadatos ya disponibles en el objeto `os.DirEntry` devuelto por `os.scandir` para reducir la carga de E/S.
 - `2026-12-04T12:35:23` **duplicates.py** (rendimiento): Optimizé el rendimiento de `_collect_candidates` sustituyendo el método `os.scandir` por una implementación que agrupa la obtención de atributos (`stat`) con la iteración, reduciendo drásticamente las llamadas al sistema en directorios grandes y evitando la re-evaluación de atributos en archivos ya procesados.
 - `2026-12-04T12:34:58` **diskreport.py** (rendimiento): Optimizé `_collect_summary_data` para evitar llamadas redundantes a `_get_extension` y `path.name` dentro del bucle, y simplifiqué la lógica de manejo del heap integrando el registro de estadísticas con el filtrado de archivos pesados para reducir la sobrecarga de procesamiento por iteración.
-- `2026-12-04T12:06:38` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_check_path_syntax_integrity` para utilizar un conjunto de validadores internos, y añadí docstrings explicativos a las constantes de configuración de bajo nivel, siguiendo las directrices de documentación y limpieza.
-- `2026-12-04T12:06:02` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `organizer.py` mediante la integración de docstrings explicativos para la lógica crítica de validación y la simplificación de estructuras condicionales complejas (como en `_is_safe_for_disk_op`), facilitando el mantenimiento y la auditoría de seguridad.
-- `2026-12-04T12:05:34` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `memory.py` mediante la adición de docstrings técnicos en las estructuras de datos y funciones clave, clarificando las responsabilidades de los tipos de datos y los criterios de seguridad aplicados.

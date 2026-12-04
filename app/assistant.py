@@ -920,7 +920,6 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
     """Valida la estructura del JSON de respuesta de Gemini evitando inyecciones o errores."""
     if not isinstance(data, dict): return None
     try:
-        # Validación granular de estructura de respuesta para evitar errores en tiempo de ejecución
         if "candidates" not in data or not isinstance(data["candidates"], list) or not data["candidates"]:
             return None
         
@@ -937,12 +936,15 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
             return None
         
         text = parts[0]["text"]
-        if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH or _contains_forbidden_patterns(text):
+        if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH:
             return None
         
-        # Sanitización de caracteres prohibidos y control en la respuesta bruta
-        clean_text = _REGEX_CONTROL_CHARS.sub(" ", text)
-        # Validación extra contra caracteres prohibidos para prevenir inyecciones lógicas
+        # Bloqueo estricto de cualquier respuesta que contenga caracteres de control peligrosos o patrones prohibidos
+        if _contains_forbidden_patterns(text) or _has_invalid_meta_characters(text):
+            return None
+            
+        clean_text = _REGEX_CONTROL_CHARS.sub(" ", text).strip()
+        # Validación final contra caracteres de inyección lógicos
         if any(c in _FORBIDDEN_CHARS for c in clean_text):
             return None
         return clean_text if _ensure_safe_text(clean_text) else None

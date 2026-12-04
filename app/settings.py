@@ -466,7 +466,7 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
                 if validated is not None: 
                     coerced[key_enum.value] = validated
     
-    if coerced["asistente_activado"] and not (coerced["asistente_clave_api"] or os.environ.get(API_KEY_ENV_VAR)):
+    if coerced["asistente_activado"] and not (coerced.get("asistente_clave_api") or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False
         
     return coerced
@@ -550,7 +550,7 @@ def update(changes: dict[str, Any], custom_base: PathLike | None = None) -> AppS
             entry = _VALIDATOR_MAP.get(key_enum)
             if entry:
                 val = entry.func(key_enum, value)
-                if val is not None and val != current[key_str]:
+                if val is not None and val != current.get(key_str):
                     current[key_str] = val
                     modified = True
     if modified: save(current, custom_base)

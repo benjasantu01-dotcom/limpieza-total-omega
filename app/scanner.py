@@ -127,7 +127,8 @@ def _get_canonical_path(path_str: str) -> str:
     try:
         if UNC_PATH_RE.match(path_str):
             return ""
-        normalized_path = os.path.abspath(path_str)
+        # Usar realpath para resolver segmentos y asegurar unicidad de ruta
+        normalized_path = os.path.realpath(os.path.abspath(path_str))
         if len(normalized_path) > SCAN_LIMITS.path_length_limit: 
             return ""
         return normalized_path
