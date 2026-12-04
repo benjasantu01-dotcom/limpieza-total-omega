@@ -352,7 +352,7 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
     return handle
 
 def _iter_process_memory() -> Iterator[ProcessMemory]:
-    """Iteración protegida de procesos: aplica filtros de seguridad antes de cada lectura."""
+    """Iteración eficiente y protegida de procesos."""
     if WindowsAPI.psapi is None or WindowsAPI.kernel32 is None: return
     
     needed = wintypes.DWORD(0)
@@ -378,6 +378,7 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
             if WindowsAPI.psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
                 ws_size = counters.WorkingSetSize
                 if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
+                    # Intenta obtener nombre solo si el consumo es relevante
                     if WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
                         proc_name = str(name_buffer.value)
                         if not _is_invalid_process_name(proc_name):

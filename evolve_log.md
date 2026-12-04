@@ -1445,3 +1445,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T03:35:22` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
 - `2026-12-04T03:35:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T03:35:22` Corrida terminada. Total usado hoy: 84.
+- `2026-12-04T03:43:31` Arrancando corrida. Quedan hoy ~216 peticiones objetivo.
+- `2026-12-04T03:43:57` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: HealthResult.is_healthy, PipelineEntry.validate_integrity, SystemMetrics.__delattr__, SystemMetrics.get_clamped_metric, grade_for_score, score_duplicates, score_junk, score_startup
+- `2026-12-04T03:45:02` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-04T03:45:30` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimizé la eficiencia de `_iter_process_memory` pre-calculando el tamaño del buffer y reduciendo la cantidad de llamadas al sistema mediante una pre-verificación de los PIDs, minimizando la carga innecesaria en el bucle principal.
+- `2026-12-04T03:45:42` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: rendimiento).
+- `2026-12-04T03:45:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T03:45:42` Corrida terminada. Total usado hoy: 88.

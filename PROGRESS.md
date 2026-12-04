@@ -6,46 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **168** (33.3% de aceptación)
+- Mejoras aceptadas: **166** (32.9% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 67
-- Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 237
+- Rechazadas por guardia de seguridad: 69
+- Sin cambios (nada sustancial que mejorar): 18
+- Sin respuesta de la IA (error o límite): 238
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 13 | 1 | 6 | 2 | 48 |
+| 2026-12-02 | 10 | 1 | 6 | 1 | 48 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
-| 2026-12-04 | 30 | 4 | 10 | 3 | 37 |
+| 2026-12-04 | 31 | 4 | 12 | 3 | 38 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
 - seguridad defensiva: **39**
 - legibilidad y documentación: **34**
-- robustez ante casos límite: **28**
-- rendimiento: **25**
+- rendimiento: **26**
+- robustez ante casos límite: **25**
 
 ## Mejoras aceptadas por archivo
 
-- `settings.py`: **18**
+- `settings.py`: **17**
 - `duplicates.py`: **16**
 - `healthscore.py`: **16**
+- `memory.py`: **16**
 - `safety.py`: **15**
-- `memory.py`: **15**
 - `diskreport.py`: **14**
-- `startup.py`: **13**
 - `quarantine.py`: **13**
-- `scanner.py`: **12**
+- `startup.py`: **12**
 - `assistant.py`: **11**
 - `organizer.py`: **11**
+- `scanner.py`: **11**
 - `branding.py`: **8**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T03:45:30` **memory.py** (rendimiento): Optimizé la eficiencia de `_iter_process_memory` pre-calculando el tamaño del buffer y reduciendo la cantidad de llamadas al sistema mediante una pre-verificación de los PIDs, minimizando la carga innecesaria en el bucle principal.
 - `2026-12-04T03:34:03` **branding.py** (rendimiento): Se ha optimizado `get_gradient_segments` para evitar la creación innecesaria de objetos `ColorSegment` y llamadas a funciones lambda durante el procesamiento de degradados, aprovechando una técnica de agregación lineal más eficiente en el bucle principal.
 - `2026-12-04T03:25:27` **assistant.py** (rendimiento): Optimicé el método `_compute_active_problems` de `SystemContext` para evitar el re-procesamiento redundante de criterios de salud mediante el uso de un filtro basado en el mapa `_KEYS_WITH_CRITERIA` y la pre-computación de la tupla de claves activas, reduciendo la carga de cómputo en cada iteración del asistente.
 - `2026-12-04T03:25:00` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints en las funciones de procesamiento de carpetas, la estandarización de los nombres de los parámetros de retorno y la clarificación del flujo de validación en `_process_folder_entry` para reflejar mejor el compromiso con la seguridad defensiva.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T02:43:55` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas agregando validaciones de tipo `None` y tipos de datos esperados (`os.stat_result`) en los parámetros críticos de las funciones de chequeo, evitando excepciones en tiempo de ejecución al manipular atributos de archivos que podrían haber cambiado durante el recorrido.
 - `2026-12-04T02:43:26` **safety.py** (manejo de errores y validación de entradas): Se introdujo una gestión robusta de excepciones en `_is_file_accessible` y `_is_volume_readonly` para capturar `ctypes.ArgumentError` y `TypeError`, asegurando que errores de tipo en las llamadas a la API de Windows no propaguen excepciones hacia el bucle principal de la aplicación, manteniendo la estabilidad frente a entradas inesperadas.
 - `2026-12-04T02:34:54` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `save_manifest` mediante la captura de excepciones específicas durante la escritura atómica y se añadió una validación crítica sobre el resultado del `json.dump` para asegurar que el manifiesto no quede en un estado corrupto o vacío en caso de fallos de E/S.
-- `2026-12-04T02:33:11` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de entrada más estrictas y manejo de excepciones específico para evitar desbordamientos, rutas inválidas o corrupción de estado durante operaciones críticas.
