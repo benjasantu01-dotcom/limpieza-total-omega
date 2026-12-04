@@ -356,7 +356,7 @@ def logo_svg(size: int = DEFAULT_SVG_SIZE) -> str:
 
 def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_SIZE) -> Optional[Path]:
     """Guarda el logo SVG tras validación de seguridad de ruta."""
-    if not destination: return None
+    if destination is None: return None
     try:
         target = Path(destination).resolve()
         if not is_safe_to_modify(target): return None
@@ -369,7 +369,7 @@ def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_S
         ensure_safe_to_modify(target)
         target.write_text(logo_svg(size), encoding="utf-8")
         return target
-    except (OSError, PermissionError, ValueError):
+    except (OSError, PermissionError, ValueError, TypeError):
         return None
 
 _ASCII_LOGO: Final[str] = (
@@ -397,7 +397,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza el resplandor radial de fondo posicionado detrás del escudo."""
-    if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
+    if canvas is None or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     p_surf, p_glow = PALETTE["surface"], PALETTE["glow"]
     radius = GEOM.glow_offset * scale
     canvas.create_oval(
@@ -408,7 +408,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Dibuja las bandas interiores del escudo usando parámetros precalculados."""
-    if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
+    if canvas is None or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     n = max(6, int(GEOM.stripe_count_factor * scale))
     params = _get_stripe_params(scale, n)
     if not params: return
@@ -423,7 +423,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza los elementos gráficos (línea, flecha y glifo omega) sobre el escudo."""
-    if canvas is None or not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
+    if canvas is None or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     p_back = PALETTE["background"]
     ts = max(8, int(UI_CONFIG.header_size * scale))
     canvas.create_line(

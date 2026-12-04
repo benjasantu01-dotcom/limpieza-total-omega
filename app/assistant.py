@@ -634,7 +634,7 @@ class SystemContext:
         validated_batch = {}
         for k, v in updates.items():
             if _is_safe_key(k):
-                # Validación estricta: verificar integridad y evitar rutas protegidas
+                # Validación estricta: asegurar tipos escalares antes de asignar
                 if not isinstance(v, (int, float, str)) or isinstance(v, bool):
                     continue
                 if isinstance(v, str) and is_protected_path(v):
