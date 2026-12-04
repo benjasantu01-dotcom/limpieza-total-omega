@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **171** (33.9% de aceptación)
+- Mejoras aceptadas: **172** (34.1% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 67
+- Rechazadas por guardia de seguridad: 68
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 236
+- Sin respuesta de la IA (error o límite): 234
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 7 | 0 | 2 | 0 | 45 |
+| 2026-12-02 | 6 | 0 | 2 | 0 | 42 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
-| 2026-12-04 | 39 | 4 | 14 | 4 | 39 |
+| 2026-12-04 | 41 | 4 | 15 | 4 | 40 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
-- seguridad defensiva: **36**
+- seguridad defensiva: **35**
 - legibilidad y documentación: **34**
+- robustez ante casos límite: **31**
 - rendimiento: **30**
-- robustez ante casos límite: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `settings.py`: **17**
 - `healthscore.py`: **17**
+- `memory.py`: **17**
 - `duplicates.py`: **16**
-- `memory.py`: **16**
+- `settings.py`: **16**
+- `quarantine.py`: **15**
 - `safety.py`: **15**
 - `diskreport.py`: **15**
-- `quarantine.py`: **14**
 - `startup.py`: **13**
 - `scanner.py`: **12**
 - `assistant.py`: **11**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T04:26:54` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `quarantine_dir` añadiendo un chequeo preventivo para detectar si el directorio está marcado como punto de montaje (mount point) o si la ruta es un camino absoluto que apunta a un volumen diferente al esperado, mitigando riesgos de seguridad en sistemas de archivos complejos.
+- `2026-12-04T04:25:50` **memory.py** (robustez ante casos límite): Mejoré la robustez de `trim_working_set` al centralizar la validación de rutas mediante `_is_path_safe` y asegurar que el `handle` se cierre en todas las rutas de ejecución, incluyendo casos de error, previniendo fugas de recursos al intentar realizar operaciones de limpieza en procesos sospechosos.
 - `2026-12-04T04:15:41` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez ante estados inesperados de `SystemMetrics` mediante la implementación de `get_clamped_metric` para evitar propagación de errores en el acceso a datos y se mejoró la resiliencia en `compute_score` ante fallos en los `msg_factory` mediante un bloque `try-except` más granular que protege contra excepciones de atributo o acceso a memoria.
 - `2026-12-04T04:15:02` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen durante el escaneo o errores de E/S inesperados, asegurando que el recorrido no se interrumpa silenciosamente por excepciones de acceso y manteniendo la integridad de las métricas.
 - `2026-12-04T04:05:52` **branding.py** (robustez ante casos límite): Mejoré la robustez de `draw_logo` y las funciones auxiliares de renderizado agregando validaciones de tipo y estado para prevenir errores de ejecución ante valores de entrada inesperados, como escalas no finitas o canvas nulos, asegurando un comportamiento defensivo sin alterar la lógica visual.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T03:25:27` **assistant.py** (rendimiento): Optimicé el método `_compute_active_problems` de `SystemContext` para evitar el re-procesamiento redundante de criterios de salud mediante el uso de un filtro basado en el mapa `_KEYS_WITH_CRITERIA` y la pre-computación de la tupla de claves activas, reduciendo la carga de cómputo en cada iteración del asistente.
 - `2026-12-04T03:25:00` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints en las funciones de procesamiento de carpetas, la estandarización de los nombres de los parámetros de retorno y la clarificación del flujo de validación en `_process_folder_entry` para reflejar mejor el compromiso con la seguridad defensiva.
 - `2026-12-04T03:24:26` **settings.py** (legibilidad y documentación): Se ha mejorado la legibilidad y mantenibilidad del archivo documentando mediante `docstrings` las responsabilidades de las clases principales y añadiendo `type hints` explícitos en las funciones críticas de validación que carecían de ellos.
-- `2026-12-04T03:23:34` **scanner.py** (legibilidad y documentación): Se introdujeron type hints en los parámetros de los métodos de la clase `Scanner` y se mejoró la documentación de los métodos de navegación y procesamiento para esclarecer el flujo de datos del escaneo, facilitando el mantenimiento y la auditoría del código.
-- `2026-12-04T03:13:29` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación mediante docstrings de nivel de módulo y función, estandarizando la terminología y clarificando las precondiciones de seguridad de las operaciones críticas (como el sandbox y la prevención de *path traversal*), facilitando la lectura para futuros colaboradores.

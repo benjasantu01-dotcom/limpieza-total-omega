@@ -1474,3 +1474,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T04:15:41` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se reforzó la robustez ante estados inesperados de `SystemMetrics` mediante la implementación de `get_clamped_metric` para evitar propagación de errores en el acceso a datos y se mejoró la resiliencia en `compute_score` ante fallos en los `msg_factory` mediante un bloque `try-except` más granular que protege contra excepciones de atributo o acceso a memoria.
 - `2026-12-04T04:15:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T04:15:41` Corrida terminada. Total usado hoy: 100.
+- `2026-12-04T04:24:16` Arrancando corrida. Quedan hoy ~200 peticiones objetivo.
+- `2026-12-04T04:25:21` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-04T04:25:50` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Mejoré la robustez de `trim_working_set` al centralizar la validación de rutas mediante `_is_path_safe` y asegurar que el `handle` se cierre en todas las rutas de ejecución, incluyendo casos de error, previniendo fugas de recursos al intentar realizar operaciones de limpieza en procesos sospechosos.
+- `2026-12-04T04:26:19` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-12-04T04:26:54` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `quarantine_dir` añadiendo un chequeo preventivo para detectar si el directorio está marcado como punto de montaje (mount point) o si la ruta es un camino absoluto que apunta a un volumen diferente al esperado, mitigando riesgos de seguridad en sistemas de archivos complejos.
+- `2026-12-04T04:26:54` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T04:26:54` Corrida terminada. Total usado hoy: 104.

@@ -462,11 +462,10 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
         
         if res > 0:
-            path_val = str(path_buf.value)
-            if not _is_path_safe(path_val):
+            if not _is_path_safe(str(path_buf.value)):
                 return False, "Operación denegada por política de seguridad de rutas."
             
-            if _is_invalid_process_name(path_val.split(os.sep)[-1]):
+            if _is_invalid_process_name(str(path_buf.value).split(os.sep)[-1]):
                 return False, "Proceso con nombre sospechoso o mal formado."
 
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:

@@ -537,6 +537,11 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
         if not is_safe_to_modify(path): raise UnsafePathError("Inseguro.")
         if not os.access(path, os.W_OK | os.R_OK): raise PermissionError("Inaccesible.")
         if _is_filesystem_read_only(path): raise PermissionError("Read-only.")
+        
+        # Validar si estamos cruzando montajes o si es un punto de montaje en POSIX
+        if os.name != 'nt' and path.exists():
+            if path.stat().st_dev != path.parent.stat().st_dev:
+                raise UnsafePathError("No se permiten directorios en diferentes volúmenes.")
     else:
         try:
             path.mkdir(parents=True, exist_ok=True)
