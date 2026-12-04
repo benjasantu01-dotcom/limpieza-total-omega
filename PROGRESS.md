@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **183** (36.3% de aceptación)
+- Mejoras aceptadas: **181** (35.9% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 64
-- Sin cambios (nada sustancial que mejorar): 18
+- Rechazadas por guardia de seguridad: 65
+- Sin cambios (nada sustancial que mejorar): 19
 - Sin respuesta de la IA (error o límite): 226
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 84 | 5 | 27 | 11 | 113 |
-| 2026-12-04 | 99 | 8 | 37 | 7 | 113 |
+| 2026-12-03 | 80 | 5 | 27 | 11 | 113 |
+| 2026-12-04 | 101 | 8 | 38 | 8 | 113 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **46**
-- legibilidad y documentación: **36**
-- manejo de errores y validación de entradas: **35**
+- manejo de errores y validación de entradas: **37**
 - robustez ante casos límite: **34**
 - rendimiento: **32**
+- legibilidad y documentación: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `settings.py`: **18**
+- `healthscore.py`: **19**
+- `memory.py`: **19**
 - `diskreport.py`: **18**
-- `healthscore.py`: **18**
-- `memory.py`: **18**
-- `safety.py`: **16**
-- `startup.py`: **15**
+- `settings.py`: **17**
+- `safety.py`: **15**
 - `duplicates.py`: **14**
-- `scanner.py`: **13**
+- `startup.py`: **14**
 - `assistant.py`: **13**
 - `quarantine.py`: **12**
+- `scanner.py`: **12**
 - `branding.py`: **11**
 - `organizer.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T11:25:06` **memory.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `trim_working_set` y `_collect_process_memory_usage` mediante la validación explícita de los punteros a funciones de la API y la captura de errores específicos para evitar cierres inesperados al interactuar con el sistema.
+- `2026-12-04T11:23:29` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `compute_score` implementando un chequeo explícito de `metrics` y añadiendo validación ante valores `None` o estados inconsistentes para evitar propagación de errores, además de asegurar que las reglas de recomendación reciban métricas validadas.
 - `2026-12-04T11:14:02` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `_collect_summary_data` ante errores de acceso a disco, envolviendo las llamadas de obtención de metadatos en bloques `try-except` más granulares para prevenir que una excepción aislada (como un archivo bloqueado o permiso denegado durante el escaneo) detenga el análisis completo, asegurando además que los tamaños negativos no corrompan las métricas.
 - `2026-12-04T11:06:14` **assistant.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_apply_updates` en `SystemContext` para asegurar que, ante cualquier falla durante la actualización parcial del estado, el objeto retorne a su integridad original mediante una restauración explícita desde `previous_state`, además de agregar validación de tipos estricta para evitar la inyección de subtipos booleanos que podrían alterar la lógica de comparación.
 - `2026-12-04T09:51:32` **startup.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_process_folder_entry` reemplazando la verificación de `is_protected_path` por `is_safe_to_modify(path_obj)` para alinearse con la política de seguridad establecida, asegurando que cualquier manipulación de rutas sea consistente con el estado de protección global.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T09:11:52` **assistant.py** (seguridad defensiva): Mejoré la seguridad defensiva al inyectar una validación de rutas mediante `is_protected_path` en el decorador `_guard_safe_query`, asegurando que ninguna consulta (ni sus argumentos) contenga rutas sensibles antes de que sea procesada por los motores del asistente.
 - `2026-12-04T09:10:35` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante errores de lectura mediante la implementación de un mecanismo de validación de tamaño y estructura más estricto, asegurando que `_read_and_parse_json` detecte archivos truncados o con contenido malicioso antes de intentar procesarlos.
 - `2026-12-04T09:01:59` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_volume_busy_or_invalid` añadiendo un manejo de excepciones más granular (específicamente `PermissionError`) y asegurando que las llamadas a la API de Windows se realicen siempre sobre rutas normalizadas y validadas, evitando bloqueos por rutas relativas o caracteres inválidos en situaciones de alta presión sobre el disco.
-- `2026-12-04T09:00:39` **quarantine.py** (robustez ante casos límite): Se mejoró la robustez de `purge_all` y `_safe_unlink` al añadir una verificación explícita de `st.st_nlink` para prevenir borrados no deseados en casos de hardlinks creados fuera de la aplicación, alineando la lógica de purga con la de integridad definida en `QuarantineItem`.
-- `2026-12-04T08:53:24` **memory.py** (robustez ante casos límite): Se mejoró la robustez ante errores de API en `trim_working_set` añadiendo una validación explícita para el handle nulo antes de invocar `GetModuleFileNameExW` y asegurando que las comparaciones de tipos sean seguras incluso si el sistema operativo devuelve rutas inesperadas o truncadas.

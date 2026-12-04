@@ -383,12 +383,13 @@ def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(sc
 @_guard_execution_flow
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     """
-    Orquesta el flujo principal de cálculo.
-    Itera sobre PIPELINE_DEFINITIONS para normalizar métricas, calcular pesos
-    y generar recomendaciones basadas en reglas configuradas.
+    Orquesta el flujo principal de cálculo con validaciones de entrada rigurosas.
     """
-    if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
-        return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
+    # Validación explícita de entrada antes de operar
+    if not isinstance(metrics, SystemMetrics):
+        return HealthResult(0, "F", {}, ["Error: Tipo de métricas inválido."])
+    if not metrics.is_finite:
+        return HealthResult(0, "F", {}, ["Error: Métricas en estado inestable."])
     
     metric_breakdown: Dict[str, int] = {}
     total_points = 0.0
@@ -396,6 +397,8 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     
     for entry in PIPELINE_DEFINITIONS:
         if not entry.validate_integrity(): continue
+        
+        # El scorer recibe la instancia, las validaciones de acceso están dentro
         ratio: NormalizedRatio = entry.scorer(metrics)
         if not _is_finite_numeric(ratio): continue
         
@@ -405,6 +408,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
         
         for rule in entry.rules:
             try:
+                # Regla dispara solo si el ratio es numérico y las métricas sanas
                 if rule.is_triggered(metrics, ratio):
                     msg = _sanitize_msg(rule.msg_factory(metrics))
                     if msg: recommendations.append(msg)

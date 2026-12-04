@@ -989,3 +989,10 @@ FAILED evolve/tests/test_integrity.py::test_is_safe_returns_bool_and_never_raise
 - `2026-12-04T11:14:10` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
 - `2026-12-04T11:14:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T11:14:10` Corrida terminada. Total usado hoy: 264.
+- `2026-12-04T11:22:52` Arrancando corrida. Quedan hoy ~36 peticiones objetivo.
+- `2026-12-04T11:23:29` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `compute_score` implementando un chequeo explícito de `metrics` y añadiendo validación ante valores `None` o estados inconsistentes para evitar propagación de errores, además de asegurar que las reglas de recomendación reciban métricas validadas.
+- `2026-12-04T11:24:34` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-04T11:25:06` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Se mejora el manejo de errores en `trim_working_set` y `_collect_process_memory_usage` mediante la validación explícita de los punteros a funciones de la API y la captura de errores específicos para evitar cierres inesperados al interactuar con el sistema.
+- `2026-12-04T11:25:18` ➖ Sin cambios en organizer.py (enfoque: manejo de errores y validación de entradas). Motivo: Mejora la robustez de `stage_for_review` y `delete_reviewed` mediante la captura explícita y el manejo de `PermissionError` y `OSError` en las llamadas a `ensure_safe_to_modify`, evitando que una excepción en un solo archivo detenga el proceso completo de limpieza y asegurando que las rutas se validen correctamente antes de cualquier acción.
+- `2026-12-04T11:25:18` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T11:25:18` Corrida terminada. Total usado hoy: 268.

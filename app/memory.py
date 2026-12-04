@@ -353,11 +353,13 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
 
 def _collect_process_memory_usage(pid: int, proc_handle: wintypes.HANDLE, counters: PROCESS_MEMORY_COUNTERS) -> Optional[ProcessMemory]:
     """Helper para leer el uso de memoria de un handle de proceso validado."""
+    if WindowsAPI.psapi is None or not hasattr(WindowsAPI.psapi, "GetProcessMemoryInfo"):
+        return None
     if WindowsAPI.psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
         ws_size = counters.WorkingSetSize
         if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
             name_buffer = ctypes.create_unicode_buffer(256)
-            if WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
+            if hasattr(WindowsAPI.psapi, "GetModuleBaseNameW") and WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
                 proc_name = str(name_buffer.value)
                 if not _is_invalid_process_name(proc_name):
                     return ProcessMemory(proc_name, pid, BytesValue(ws_size))
@@ -368,7 +370,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     """Iteración eficiente y protegida de procesos."""
     if WindowsAPI.psapi is None or WindowsAPI.kernel32 is None: return
     
-    # Pre-asignación generosa de buffer para PIDs, evitando doble llamada a API
     max_pids = 1024
     pids_array = (wintypes.DWORD * max_pids)()
     needed = wintypes.DWORD(0)
@@ -465,6 +466,9 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     try:
         buffer_size: Final[int] = 1024
         path_buf = ctypes.create_unicode_buffer(buffer_size)
+        if not hasattr(WindowsAPI.psapi, "GetModuleFileNameExW"):
+            return False, "Función de integridad no disponible."
+            
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
         
         if res > 0:
