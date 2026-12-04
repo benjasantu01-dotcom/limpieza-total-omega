@@ -1223,3 +1223,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-04T13:38:20` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se endurece la validación de entrada en `_extract_text_from_gemini_json` implementando un chequeo explícito de caracteres de control y una restricción más estricta sobre el contenido retornado por el motor externo, asegurando que cualquier respuesta maliciosa sea descartada antes de llegar a la interfaz.
 - `2026-12-04T13:38:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T13:38:20` Corrida terminada. Total usado hoy: 320.
+- `2026-12-04T13:45:45` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-04T13:46:22` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-04T13:46:49` ✅ Mejora aceptada en browser.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva al incorporar una validación estricta de puntos de reparse (junctions/symlinks) en el proceso de resolución de rutas, asegurando que `_is_target_valid` detecte anomalías antes de permitir cualquier operación de lectura sobre las rutas de caché.
+- `2026-12-04T13:47:15` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad del módulo `diskreport.py` implementando una validación estricta en `walk_files` para asegurar que cada archivo procesado sea verificado mediante `is_safe_to_modify` inmediatamente después de obtener su ruta, evitando posibles race conditions o seguimientos de enlaces simbólicos fuera del alcance permitido, manteniendo siempre el uso de `os.scandir` para mayor eficiencia.
+- `2026-12-04T13:47:25` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: seguridad defensiva).
+- `2026-12-04T13:47:25` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T13:47:25` Corrida terminada. Total usado hoy: 324.

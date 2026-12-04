@@ -325,6 +325,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         continue
                     try:
                         p_entry = Path(entry.path)
+                        # Verificación de seguridad proactiva ante el acceso al disco
                         if skip_protected and (not is_safe_to_modify(p_entry) or is_protected_path(p_entry)):
                             continue
                         if entry.is_dir(follow_symlinks=False):

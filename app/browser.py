@@ -366,8 +366,10 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
         # Validación de profundidad preventiva
         if len(target.parts) > 50: return False
 
+        # Verificación explícita de puntos de reparse antes de resolver
         st = os.lstat(target)
-        if (getattr(st, 'st_file_attributes', 0) & FileAttributes.REPARSE_POINT) or os.path.islink(target):
+        attrs = getattr(st, 'st_file_attributes', 0)
+        if (attrs & FileAttributes.REPARSE_POINT) or os.path.islink(target) or _IS_JUNCTION_FN(str(target)):
             return False
 
         resolved_target = target.resolve()
