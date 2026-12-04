@@ -510,6 +510,9 @@ def _is_path_syntax_safe(path_str: str) -> bool:
 def _is_valid_registry_path(path_str: str) -> bool:
     """Verifica si una ruta proveniente del registro del sistema es segura."""
     if not isinstance(path_str, str) or not _is_path_syntax_safe(path_str): return False
+    # Filtro adicional de seguridad defensiva: bloquear caracteres de control de shell
+    if any(c in path_str for c in "&|><^"): return False
+    
     if path_str in _REGISTRY_PATH_VALIDATION_CACHE: return _REGISTRY_PATH_VALIDATION_CACHE[path_str]
     if path_str in _EXCLUDED_PATH_CACHE: return False
         

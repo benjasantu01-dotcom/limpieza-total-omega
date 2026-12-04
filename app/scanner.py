@@ -282,9 +282,10 @@ class Scanner:
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
         if not entry.path: return
+        # Validar seguridad antes de continuar
+        if not self._is_safe_entry(entry, norm_path):
+            return
         try:
-            if not self._is_safe_entry(entry, norm_path) or is_protected_path(Path(norm_path)):
-                return
             st = entry.stat(follow_symlinks=False)
             node_id: Tuple[int, int] = (st.st_dev, st.st_ino)
             if depth >= SCAN_LIMITS.max_recursion_depth or node_id in visited:

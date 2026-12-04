@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **172** (34.1% de aceptación)
+- Mejoras aceptadas: **175** (34.7% de aceptación)
 - Rechazadas por tests: 14
 - Rechazadas por guardia de seguridad: 76
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 223
+- Sin respuesta de la IA (error o límite): 220
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 39 | 4 | 23 | 4 | 68 |
+| 2026-12-02 | 39 | 4 | 23 | 4 | 64 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
-| 2026-12-04 | 8 | 2 | 2 | 1 | 3 |
+| 2026-12-04 | 11 | 2 | 2 | 1 | 4 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
-- seguridad defensiva: **36**
+- seguridad defensiva: **39**
 - legibilidad y documentación: **35**
 - robustez ante casos límite: **31**
 - rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
+- `settings.py`: **18**
 - `healthscore.py`: **17**
 - `safety.py`: **17**
-- `settings.py`: **17**
 - `diskreport.py`: **16**
 - `duplicates.py`: **16**
 - `quarantine.py`: **16**
 - `memory.py`: **16**
-- `startup.py`: **12**
+- `startup.py`: **13**
+- `scanner.py`: **11**
 - `organizer.py`: **10**
-- `scanner.py`: **10**
 - `assistant.py`: **10**
 - `branding.py`: **8**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T00:46:48` **startup.py** (seguridad defensiva): Se ha añadido un filtro de seguridad en `_is_valid_registry_path` para detectar y bloquear explícitamente rutas que contengan caracteres de redirección o control (como `>` o `&`) que podrían ser usados para inyección de comandos o manipulación de la ejecución vía registro, reforzando el aislamiento del motor de análisis.
+- `2026-12-04T00:46:17` **settings.py** (seguridad defensiva): Se ha mejorado la seguridad en `_is_write_operation_allowed` y `perform_atomic_write` para prevenir ataques de symlink y manipulación de rutas, asegurando que la operación de escritura no sea redirigida fuera de la carpeta autorizada incluso si el sistema operativo permite la creación del archivo.
+- `2026-12-04T00:45:45` **scanner.py** (seguridad defensiva): Se ha refactorizado `_handle_directory` para utilizar la lógica de validación centralizada `_is_safe_entry` antes de realizar operaciones de disco, asegurando que solo se sigan directorios que pasan los filtros de seguridad y evitando procesar rutas que podrían ser puntos de reanálisis fuera del alcance permitido.
 - `2026-12-04T00:37:07` **safety.py** (seguridad defensiva): Se ha implementado un chequeo adicional en `_validate_high_level_constraints` para detectar y bloquear específicamente los archivos que presentan atributos de "archivos de sistema ocultos" mediante el uso de la API de Win32, fortaleciendo la defensa contra la manipulación inadvertida de archivos críticos que podrían no estar explícitamente en la lista de nombres protegidos.
 - `2026-12-04T00:35:22` **organizer.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `delete_reviewed` implementando una validación estricta de identidad mediante `samefile` antes de la eliminación, asegurando que el archivo a borrar sea efectivamente el que reside dentro de la carpeta de revisión y no un enlace o referencia externa manipulada tras la validación inicial.
 - `2026-12-04T00:25:57` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad en `trim_working_set` al asegurar que el manejo del recurso sea más robusto ante errores de la API de Windows y se ha centralizado la validación de integridad del handle antes de proceder con cualquier operación, evitando posibles fugas de recursos o manipulaciones de estados de procesos no autorizados.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T13:32:06` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación de las funciones críticas de validación y procesado de archivos mediante docstrings estandarizados que explican el "porqué" de las restricciones de seguridad (ej. prevención de race conditions, validación de sandbox y manejo de atributos Win32), facilitando la mantenibilidad futura.
 - `2026-12-03T13:31:32` **memory.py** (legibilidad y documentación): Se introdujeron docstrings explicativos en las funciones críticas y constantes de configuración para clarificar la lógica de seguridad y el manejo de recursos, mejorando la mantenibilidad sin alterar la funcionalidad.
 - `2026-12-03T13:22:27` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `healthscore.py` añadiendo explicaciones sobre la semántica de la inmutabilidad en `SystemMetrics` y aclarando el propósito de los decoradores de seguridad para facilitar futuras auditorías.
-- `2026-12-03T13:21:26` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación de los métodos de hashing y recolección para clarificar la estrategia de cascada y las garantías de seguridad de cada etapa, facilitando la comprensión del flujo de procesamiento de archivos.
-- `2026-12-03T13:11:46` **browser.py** (legibilidad y documentación): Mejoré la documentación de `DirectoryScanner` y `_is_target_valid` mediante docstrings detallados que explican el "porqué" de las restricciones de seguridad, y añadí un comentario de diseño sobre el uso de `os.DirEntry` para justificar por qué es más eficiente y seguro que `os.listdir` en escaneos profundos.
-- `2026-12-03T13:02:14` **settings.py** (manejo de errores y validación de entradas): Mejora la robustez de `_read_and_parse_json` al implementar una validación estricta del esquema antes de asignar los valores, asegurando que si el JSON es estructuralmente inválido o contiene tipos incorrectos, se descarte correctamente en lugar de propagar errores o aceptar datos corruptos.

@@ -188,6 +188,7 @@ class _SettingsManager:
         if not is_safe_to_modify(str(target)): return False
         if is_protected_path(str(target)) or is_protected_path(str(target.parent)): return False
         if not target.parent.is_dir() or not self._has_free_space(target.parent): return False
+        if _Validators._is_reparse_point(str(target.parent)): return False
         if target.exists():
             st = target.stat()
             # Impide sobreescribir archivos bloqueados, ocultos, ejecutables o enlaces simbólicos
@@ -214,10 +215,10 @@ class _SettingsManager:
                 if not config_path.parent.exists(): config_path.parent.mkdir(parents=True, exist_ok=True)
                 if not self._is_write_operation_allowed(config_path): return False
                 
-                resolved_path = config_path.resolve()
-                temporary_file = resolved_path.parent / f".tmp_{os.getpid()}_{hashlib.md5(str(resolved_path).encode()).hexdigest()}"
+                resolved_parent = config_path.parent.resolve()
+                temporary_file = resolved_parent / f".tmp_{os.getpid()}_{hashlib.md5(str(config_path).encode()).hexdigest()}"
                 
-                if is_protected_path(str(temporary_file)): return False
+                if not is_safe_to_modify(str(temporary_file)): return False
                 
                 fd = os.open(temporary_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 if os.write(fd, serialized_bytes) != len(serialized_bytes): return False
@@ -225,10 +226,11 @@ class _SettingsManager:
                 os.close(fd)
                 fd = -1
                 
-                if _Validators._is_reparse_point(str(resolved_path.parent)): return False
+                # Verificación final post-creación para evitar carrera de symlinks
+                if _Validators._is_reparse_point(str(temporary_file)): return False
                 
-                os.replace(temporary_file, resolved_path)
-                self.clear(str(resolved_path))
+                os.replace(temporary_file, config_path.resolve())
+                self.clear(str(config_path.resolve()))
                 return True
             except (OSError, PermissionError, IOError):
                 if attempt < 2:
