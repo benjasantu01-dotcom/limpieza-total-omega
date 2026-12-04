@@ -474,8 +474,8 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
             
             if _is_invalid_process_name(path_val.split(os.sep)[-1]):
                 return False, "Proceso con nombre sospechoso o mal formado."
-        elif not handle:
-            return False, "No se pudo obtener acceso al ejecutable del proceso."
+        else:
+            return False, "No se pudo verificar la integridad del ejecutable del proceso."
 
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"

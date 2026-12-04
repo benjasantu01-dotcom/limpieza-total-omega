@@ -6,22 +6,22 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
-- Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 69
+- Mejoras aceptadas: **193** (38.3% de aceptación)
+- Rechazadas por tests: 12
+- Rechazadas por guardia de seguridad: 70
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 213
+- Sin respuesta de la IA (error o límite): 210
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 98 | 5 | 35 | 12 | 134 |
-| 2026-12-04 | 94 | 6 | 34 | 7 | 79 |
+| 2026-12-03 | 98 | 5 | 35 | 12 | 130 |
+| 2026-12-04 | 95 | 7 | 35 | 7 | 80 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **43**
+- seguridad defensiva: **44**
 - manejo de errores y validación de entradas: **42**
 - legibilidad y documentación: **41**
 - robustez ante casos límite: **34**
@@ -29,8 +29,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Mejoras aceptadas por archivo
 
+- `memory.py`: **20**
 - `diskreport.py`: **19**
-- `memory.py`: **19**
 - `healthscore.py`: **19**
 - `settings.py`: **18**
 - `safety.py`: **17**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T09:32:08` **memory.py** (seguridad defensiva): Mejoré la seguridad en `trim_working_set` al asegurar que el handle obtenido sea utilizado exclusivamente para operaciones de memoria sobre el mismo proceso, evitando posibles errores de validación mediante una verificación explícita de `GetModuleFileNameExW` antes de cualquier acción de limpieza.
 - `2026-12-04T09:22:06` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad defensiva mediante la restricción de los límites físicos en `_METRIC_LIMITS` y la validación de `SystemMetrics` ante posibles inyecciones de valores desbordados o negativos que podrían causar comportamientos inesperados en las funciones de cálculo matemático (como `ZeroDivisionError` o `ValueError` en cascada).
 - `2026-12-04T09:21:51` **duplicates.py** (seguridad defensiva): Se ha mejorado la robustez de las validaciones de seguridad integrando `is_safe_to_modify` antes de cualquier operación de I/O en `hash_file` y `partial_hash`, garantizando que la lectura sea consistente con los criterios de seguridad del sistema y evitando el uso de archivos en zonas protegidas o puntos de unión.
 - `2026-12-04T09:21:26` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_collect_summary_data` y `walk_files` para evitar la recolección o procesamiento de archivos que, aunque no estén en rutas protegidas, poseen nombres que violan las convenciones de seguridad (`SUSPICIOUS_CHARS` y `RESERVED_NAMES`), mitigando posibles inyecciones o lecturas erróneas al procesar rutas peligrosas.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T08:40:43` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante condiciones de carrera (archivos desapareciendo durante el escaneo) y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ni genere excepciones no manejadas al interactuar con el sistema de archivos.
 - `2026-12-04T08:39:54` **branding.py** (robustez ante casos límite): Se introdujo un bloque de validación robusto en `save_logo_svg` y `draw_logo` para prevenir errores de renderizado ante valores no finitos o desbordamientos, fortaleciendo la resiliencia de la interfaz ante configuraciones inesperadas.
 - `2026-12-04T08:31:08` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `_is_safe_payload_structure` y `_is_input_too_deep_or_complex` para manejar correctamente objetos con estados recursivos o cíclicos (usando `memo`) y evitando que la validación sea una fuente de errores si el objeto de entrada tiene una estructura inesperada, cumpliendo estrictamente con el enfoque de robustez ante casos límite.
-- `2026-12-04T08:30:41` **startup.py** (rendimiento): Optimicé el rendimiento del escaneo mediante la implementación de una caché de rutas normalizadas (`_NORM_PATH_CACHE`) y la refactorización de `_is_valid_registry_path` para evitar llamadas redundantes a `resolve()` y chequeos de acceso en disco cuando la ruta ya ha sido validada previamente en la misma sesión.

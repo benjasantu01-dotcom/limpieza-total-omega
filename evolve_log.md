@@ -715,3 +715,32 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-04T09:22:06` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva mediante la restricción de los límites físicos en `_METRIC_LIMITS` y la validación de `SystemMetrics` ante posibles inyecciones de valores desbordados o negativos que podrían causar comportamientos inesperados en las funciones de cálculo matemático (como `ZeroDivisionError` o `ValueError` en cascada).
 - `2026-12-04T09:22:06` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T09:22:06` Corrida terminada. Total usado hoy: 220.
+- `2026-12-04T09:30:35` Arrancando corrida. Quedan hoy ~80 peticiones objetivo.
+- `2026-12-04T09:31:40` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-04T09:32:08` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Mejoré la seguridad en `trim_working_set` al asegurar que el handle obtenido sea utilizado exclusivamente para operaciones de memoria sobre el mismo proceso, evitando posibles errores de validación mediante una verificación explícita de `GetModuleFileNameExW` antes de cualquier acción de limpieza.
+- `2026-12-04T09:32:42` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
+- `2026-12-04T09:33:17` Tests FALLARON:
+```
+osixPath('/tmp/pytest-of-runner/pytest-2/test_quarantine_summary_report0/_Cuarentena')
+
+    def test_quarantine_summary_reports_size_and_origin(tmp_path, cuarentena):
+        origen = tmp_path / "pesado.bin"
+        origen.write_bytes(b"0" * 2048)
+        quarantine.quarantine_file(origen, reason="motivo de prueba", base=cuarentena)
+    
+        texto = "\n".join(quarantine.summarize(cuarentena))
+        assert "pesado.bin" in texto
+        assert "motivo de prueba" in texto
+>       assert "restaurar" in texto
+E       AssertionError: assert 'restaurar' in '1 archivo(s) en cuarentena — 0.00 MB\n\n  [95ca057ca669] pesado.bin — 0.0 MB\n      Motivo: motivo de prueba\n      Origen: /tmp/pytest-of-runner/pytest-2/test_quarantine_summary_report0/pesado.bin\n      Aislado: 2026-12-04T09:33:17'
+
+evolve/tests/test_safety.py:311: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - safety.UnsafePathError: [ENVIRONMENT] [SENSITIVE_EXTENSIONS] Extensión de archivo bloqueada.
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - AssertionError: assert 'restaurar' in '1 archivo(s) en cuarentena — 0.00 MB\n\n  [95ca057ca669] pesado.bin — 0.0 MB\n      Motivo: motivo de prueba\n      Origen: /tmp/pytest-of-runner/pytest-2/test_quarantine_summary_report0/pesado.bin\n      Aislado: 2026-12-04T09:33:17'
+2 failed, 297 passed in 1.71s
+
+```
+- `2026-12-04T09:33:17` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Mejoré la seguridad defensiva en `quarantine.py` mediante una validación explícita de inodos y dispositivos antes de realizar cualquier operación de borrado o movimiento, asegurando que `ensure_safe_to_modify` se utilice como una barrera de excepción y no como condición booleana, cumpliendo estrictamente con las reglas de seguridad del proyecto.
+- `2026-12-04T09:33:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T09:33:17` Corrida terminada. Total usado hoy: 224.
