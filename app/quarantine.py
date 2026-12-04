@@ -49,11 +49,11 @@ P = ParamSpec("P")
 # --- Constantes de Configuración ---
 DEFAULT_QUARANTINE_DIR: str = "~/LimpiezaTotalOmega/_Cuarentena"
 MANIFEST_NAME: str = "manifest.json"
-CHUNK_SIZE: int = 262144        # 256 KB para lectura en streams
-CACHE_TTL: float = 30.0        # Segundos de validez para caché de metadatos
-TEMP_FILE_TTL: float = 3600.0  # Tiempo máximo de vida para archivos temporales
+CHUNK_SIZE: int = 262144        # 256 KB: Balance entre uso de memoria y rendimiento de I/O
+CACHE_TTL: float = 30.0        # Segundos de validez para caché de metadatos (evita syscalls excesivas)
+TEMP_FILE_TTL: float = 3600.0  # Tiempo máximo de vida para archivos temporales huérfanos
 
-# Atributos de archivo binarios (Windows)
+# Atributos de archivo binarios (Windows API constants)
 WIN_FILE_ATTRIBUTES = {
     "READONLY": 0x01,
     "HIDDEN": 0x02,
@@ -477,16 +477,24 @@ def _safe_unlink(path: Path, expected_hash: Optional[str] = None, expected_inode
 def _check_path_syntax_integrity(path: Path) -> None:
     """Audita la sintaxis de una ruta (largo, caracteres, inyección de comandos)."""
     if path is None: raise UnsafePathError("Ruta nula.")
+    
     path = _is_path_canonical(path)
     path_str: str = os.fspath(path)
-    if len(path_str) > 260: raise UnsafePathError("Longitud excedida.")
-    if any(ord(c) < 32 for c in path_str) or "\0" in path_str: raise UnsafePathError("Caracteres de control prohibidos.")
-    if "~" in path_str[1:]: raise UnsafePathError("Inyección de tilde.")
-    if len(path.parts) > 32: raise UnsafePathError("Profundidad excesiva.")
-    if ":" in path.name: raise UnsafePathError("ADS (Alternative Data Streams) bloqueado.")
-    if path.name.upper() in WINDOWS_RESERVED_NAMES: raise UnsafePathError("Nombre de sistema reservado.")
-    if path.name != unicodedata.normalize("NFC", path.name): raise UnsafePathError("Normalización Unicode inválida.")
-    if path.name.endswith(" ") or path.name.endswith("."): raise UnsafePathError("Terminación peligrosa.")
+    
+    validators = [
+        (len(path_str) > 260, "Longitud excedida."),
+        (any(ord(c) < 32 for c in path_str) or "\0" in path_str, "Caracteres de control prohibidos."),
+        ("~" in path_str[1:], "Inyección de tilde."),
+        (len(path.parts) > 32, "Profundidad excesiva."),
+        (":" in path.name, "ADS (Alternative Data Streams) bloqueado."),
+        (path.name.upper() in WINDOWS_RESERVED_NAMES, "Nombre de sistema reservado."),
+        (path.name != unicodedata.normalize("NFC", path.name), "Normalización Unicode inválida."),
+        (path.name.endswith(" ") or path.name.endswith("."), "Terminación peligrosa.")
+    ]
+    
+    for condition, error_msg in validators:
+        if condition: raise UnsafePathError(error_msg)
+        
     _check_path_for_junctions(path)
 
 def _sanitize_filename(filename: str) -> str:

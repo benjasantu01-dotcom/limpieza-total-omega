@@ -154,7 +154,7 @@ def _is_unc_path(path: Path) -> bool:
     return str(path).startswith(("\\\\", "//"))
 
 def _generate_unique_target(target: Path) -> Path:
-    """Genera una ruta única usando un contador incremental para evitar colisiones en la carpeta de cuarentena."""
+    """Genera una ruta única mediante un contador incremental, evitando colisiones en cuarentena."""
     base_target = target
     counter = 1
     while target.exists() and counter <= 999:
@@ -167,7 +167,7 @@ def _is_allowed_directory(name: str) -> bool:
     return name.lower() not in SYSTEM_FOLDER_BLOCKLIST
 
 def _try_open_win_file(path: Path) -> bool:
-    """Intenta obtener un handle exclusivo sobre un archivo en Windows para comprobar si está en uso."""
+    """Intenta abrir un handle exclusivo (Windows) para verificar si el archivo está bloqueado por otro proceso."""
     path_str = str(path)
     if len(path_str) >= LIMITS.MAX_PATH_LENGTH: return False
     try:
@@ -190,7 +190,7 @@ def _is_file_locked(path: Path) -> bool:
         return True
 
 def _is_recursive_violation(src: Path, dest: Path) -> bool:
-    """Previene que una operación de movimiento resulte en una jerarquía circular."""
+    """Previene que una operación de movimiento resulte en una jerarquía circular (ej. mover carpeta dentro de sí misma)."""
     try:
         src_res = src.resolve(strict=False)
         dest_res = dest.resolve(strict=False)
@@ -199,7 +199,7 @@ def _is_recursive_violation(src: Path, dest: Path) -> bool:
         return True
 
 def _has_forbidden_chars(path: Path) -> bool:
-    """Detecta caracteres que violan la integridad del sistema de archivos o facilitan inyección."""
+    """Detecta caracteres inválidos para el sistema de archivos que podrían facilitar ataques de inyección."""
     path_str = str(path).lower()
     return any(c in path_str for c in ["<", ">", "|", "\0"])
 
@@ -208,7 +208,7 @@ def _is_system_hidden(entry: Union[os.DirEntry, Path]) -> bool:
     return bool(_get_win_attributes(entry) & LIMITS.ATTRS.MASK_PROTECTED)
 
 def _validate_file_identity(junk_file: JunkFile, source_path: Path) -> bool:
-    """Verifica si los identificadores de bajo nivel (ino, dev) coinciden, previniendo reemplazos maliciosos entre verificaciones."""
+    """Verifica los identificadores de bajo nivel (ino, dev) para mitigar ataques TOCTOU."""
     try:
         stat = source_path.lstat()
         return (junk_file._inode_id == stat.st_ino) and (junk_file._device_id == stat.st_dev)
@@ -216,7 +216,7 @@ def _validate_file_identity(junk_file: JunkFile, source_path: Path) -> bool:
         return False
 
 def _can_write_to_destination(dest_real: Path, size: int) -> bool:
-    """Confirma que existe suficiente espacio en la unidad de destino considerando una reserva de seguridad."""
+    """Confirma disponibilidad de espacio en disco considerando una reserva de seguridad para el sistema."""
     try:
         target_dir = dest_real if dest_real.is_dir() else dest_real.parent
         if not target_dir.exists() or not os.access(target_dir, os.W_OK): return False
@@ -230,28 +230,31 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
     except (OSError, AttributeError, TypeError, OverflowError): return False
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
-    """Verifica todas las condiciones de seguridad (sandbox, permisos, locks, identidad) previas a una operación de movimiento."""
+    """
+    Validación de seguridad integral antes de cualquier movimiento de archivos.
+    Incluye chequeos de topología, política de seguridad, identidad y locks.
+    """
     src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
 
-    def _check_topology() -> bool:
-        return src.is_file() and dst.is_dir() and src.stat().st_dev == dst.stat().st_dev
+    # 1. Validar topología básica y consistencia de dispositivo
+    if not (src.is_file() and dst.is_dir() and src.stat().st_dev == dst.stat().st_dev):
+        return False
 
-    def _check_security_policy() -> bool:
-        return not (_is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH or 
-                    is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src) or
-                    _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES)
+    # 2. Validar contra políticas de seguridad estrictas
+    if (_is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH or 
+        is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src) or
+        _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES):
+        return False
 
+    # 3. Validar estado operativo (permisos, identidad TOCTOU, locks y espacio)
     try:
-        if not _check_topology() or not _check_security_policy():
-            return False
-        
-        # Validaciones de estado operativo y consistencia
         if not (os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)):
             return False
         if junk_file.size_bytes == 0 and not _try_open_win_file(src):
             return False
-        
-        return not _is_file_locked(src) and _can_write_to_destination(dst, junk_file.size_bytes)
+        if _is_file_locked(src) or not _can_write_to_destination(dst, junk_file.size_bytes):
+            return False
+        return True
     except (OSError, AttributeError, ValueError, PermissionError):
         return False
 
@@ -272,7 +275,7 @@ def _should_process_entry(entry: os.DirEntry) -> bool:
         return False
 
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
-    """Escanea un directorio de forma recursiva, rastreando inodos para detectar ciclos en la estructura del sistema de archivos."""
+    """Escanea directorios recursivamente, detectando ciclos de inodos para evitar recursión infinita."""
     if depth > LIMITS.MAX_SCAN_DEPTH: return
     try:
         st = os.stat(current_path)
