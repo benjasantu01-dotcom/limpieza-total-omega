@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **194** (38.5% de aceptación)
+- Mejoras aceptadas: **192** (38.1% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 70
+- Rechazadas por guardia de seguridad: 69
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 208
+- Sin respuesta de la IA (error o límite): 211
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 97 | 5 | 34 | 12 | 116 |
-| 2026-12-04 | 97 | 8 | 36 | 7 | 92 |
+| 2026-12-03 | 95 | 5 | 33 | 12 | 115 |
+| 2026-12-04 | 97 | 8 | 36 | 7 | 96 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **46**
-- manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **41**
+- manejo de errores y validación de entradas: **39**
 - robustez ante casos límite: **34**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `memory.py`: **20**
-- `diskreport.py`: **19**
 - `settings.py`: **19**
 - `healthscore.py`: **19**
+- `diskreport.py`: **18**
 - `safety.py`: **17**
 - `startup.py`: **16**
-- `duplicates.py`: **15**
 - `quarantine.py`: **14**
 - `scanner.py`: **14**
+- `duplicates.py`: **14**
 - `branding.py`: **12**
 - `assistant.py`: **12**
 - `organizer.py`: **11**
