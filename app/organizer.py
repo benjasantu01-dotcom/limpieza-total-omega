@@ -313,10 +313,7 @@ def sort_junk(files: Sequence[JunkFile], by: SortField = "size", ascending: bool
     return sorted(files, key=config.key_func, reverse=not bool(ascending))
 
 def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> Optional[Path]:
-    """
-    Mueve los archivos validados a la zona de cuarentena definida.
-    Realiza verificaciones de integridad antes y durante la operación de movimiento.
-    """
+    """Mueve los archivos validados a la zona de cuarentena, manejando errores por archivo individual."""
     if not files: return None
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
@@ -327,23 +324,22 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             return None
             
         for junk_file in files:
-            if not isinstance(junk_file, JunkFile): continue
             try:
+                if not isinstance(junk_file, JunkFile): continue
                 if junk_file.path.parent.resolve(strict=False) == dest_base: continue
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
                 
                 target = _can_move_file(junk_file, dest_base)
                 if target and target.parent == dest_base: 
                     ensure_safe_to_modify(junk_file.path)
-                    # Doble validación final antes de la operación de escritura (atomicity check)
                     if _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
                         os.replace(str(junk_file.path), str(target))
             except (OSError, PermissionError, ValueError, FileNotFoundError) as e:
-                logger.error(f"Error procesando archivo {junk_file.path.name}: {e}")
+                logger.error(f"Error procesando {junk_file.path}: {e}")
                 continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError) as e:
-        logger.error(f"Error crítico en stage_for_review: {e}")
+        logger.error(f"Error fatal en stage_for_review: {e}")
         return None
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
@@ -362,25 +358,24 @@ def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     except (OSError, AttributeError, ValueError, OverflowError): return None
 
 def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> int:
-    """Realiza el borrado definitivo de archivos confirmados, validando nuevamente su integridad en el sandbox."""
+    """Borrado definitivo de archivos confirmados con manejo de errores por archivo."""
     try:
         dest = Path(review_dir).expanduser().resolve(strict=False)
-        if not dest.exists() or not dest.is_dir() or _is_junction(dest): return 0
-        if not is_safe_to_modify(dest) or is_protected_path(dest): return 0
+        if not dest.exists() or not dest.is_dir() or _is_junction(dest) or not is_safe_to_modify(dest) or is_protected_path(dest): 
+            return 0
         
         count = 0
         for item in dest.iterdir():
             try:
-                if not item.is_file() or _is_junction(item): continue
-                if not str(item.resolve()).startswith(str(dest)): continue
+                if not item.is_file() or _is_junction(item) or not str(item.resolve()).startswith(str(dest)): 
+                    continue
                 if not is_valid_junk_extension(item.name) or is_protected_path(item) or not is_safe_to_modify(item): 
                     continue
-                
                 ensure_safe_to_modify(item)
                 item.unlink()
                 count += 1
             except (OSError, PermissionError, FileNotFoundError) as e:
-                logger.warning(f"No se pudo eliminar {item}: {e}")
+                logger.warning(f"Error al eliminar {item}: {e}")
                 continue
         return count
     except (OSError, RuntimeError): return 0
