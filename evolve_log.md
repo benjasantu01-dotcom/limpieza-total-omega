@@ -590,3 +590,13 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T07:30:05` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-04T07:30:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T07:30:05` Corrida terminada. Total usado hoy: 176.
+- `2026-12-04T07:38:08` Arrancando corrida. Quedan hoy ~124 peticiones objetivo.
+- `2026-12-04T07:38:10` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-04T07:38:42` ✅ Mejora aceptada en memory.py (enfoque: legibilidad y documentación). Se ha mejorado la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints en la estructura de datos `MEMORYSTATUSEX`, la extracción de lógica compleja en `_get_process_snapshot` hacia funciones con nombres autodescriptivos y la mejora de docstrings para aclarar la lógica de interacción con la API de Windows.
+- `2026-12-04T07:39:11` ✅ Mejora aceptada en organizer.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad del módulo `organizer.py` mediante la refactorización de `_is_safe_for_disk_op` (cuyos múltiples condicionales eran opacos) hacia sub-métodos con nombres descriptivos, y añadí type hints y documentación en funciones que carecían de ella para clarificar el flujo de seguridad.
+- `2026-12-04T07:40:10` 🛑 Propuesta bloqueada por la guardia en quarantine.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: retry_io
+- `2026-12-04T07:40:12` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-04T07:40:17` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-04T07:40:26` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 113): unterminated string literal (detected at line 113)
+- `2026-12-04T07:40:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T07:40:26` Corrida terminada. Total usado hoy: 180.

@@ -231,21 +231,25 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     """Verifica todas las condiciones de seguridad (sandbox, permisos, locks, identidad) previas a una operación de movimiento."""
+    src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
+
+    def _check_topology() -> bool:
+        return src.is_file() and dst.is_dir() and src.stat().st_dev == dst.stat().st_dev
+
+    def _check_security_policy() -> bool:
+        return not (_is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH or 
+                    is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src) or
+                    _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES)
+
     try:
-        src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
+        if not _check_topology() or not _check_security_policy():
+            return False
         
-        # Validación de jerarquía y estado
-        if not (src.is_file() and dst.is_dir()): return False
-        if src.stat().st_dev != dst.stat().st_dev: return False
-        if _is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH: return False
-        
-        # Reglas de protección y sandbox
-        if is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src): return False
-        if _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES: return False
-        
-        # Validaciones operativas
-        if not (os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)): return False
-        if junk_file.size_bytes == 0 and not _try_open_win_file(src): return False
+        # Validaciones de estado operativo y consistencia
+        if not (os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)):
+            return False
+        if junk_file.size_bytes == 0 and not _try_open_win_file(src):
+            return False
         
         return not _is_file_locked(src) and _can_write_to_destination(dst, junk_file.size_bytes)
     except (OSError, AttributeError, ValueError, PermissionError):

@@ -351,6 +351,19 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
         return None
     return handle
 
+def _collect_process_memory_usage(pid: int, proc_handle: wintypes.HANDLE, counters: PROCESS_MEMORY_COUNTERS) -> Optional[ProcessMemory]:
+    """Helper para leer el uso de memoria de un handle de proceso validado."""
+    if WindowsAPI.psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
+        ws_size = counters.WorkingSetSize
+        if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
+            name_buffer = ctypes.create_unicode_buffer(256)
+            if WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
+                proc_name = str(name_buffer.value)
+                if not _is_invalid_process_name(proc_name):
+                    return ProcessMemory(proc_name, pid, BytesValue(ws_size))
+            return ProcessMemory(f"PID-{pid}", pid, BytesValue(ws_size))
+    return None
+
 def _iter_process_memory() -> Iterator[ProcessMemory]:
     """Iteración eficiente y protegida de procesos."""
     if WindowsAPI.psapi is None or WindowsAPI.kernel32 is None: return
@@ -365,7 +378,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     
     counters = PROCESS_MEMORY_COUNTERS()
     counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
-    name_buffer = ctypes.create_unicode_buffer(256)
     
     for i in range(count):
         pid = int(pids_array[i])
@@ -375,22 +387,15 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
         if not proc_handle: continue
         
         try:
-            if WindowsAPI.psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
-                ws_size = counters.WorkingSetSize
-                if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
-                    # Intenta obtener nombre solo si el consumo es relevante
-                    if WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
-                        proc_name = str(name_buffer.value)
-                        if not _is_invalid_process_name(proc_name):
-                            yield ProcessMemory(proc_name, pid, BytesValue(ws_size))
-                    else:
-                        yield ProcessMemory(f"PID-{pid}", pid, BytesValue(ws_size))
+            result = _collect_process_memory_usage(pid, proc_handle, counters)
+            if result: yield result
         except (OSError, AttributeError, ctypes.ArgumentError):
             continue
         finally:
             WindowsAPI.kernel32.CloseHandle(proc_handle)
 
 def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
+    """Obtiene y ordena los procesos que más consumen memoria."""
     try:
         data = list(_iter_process_memory())
         return heapq.nlargest(limit, data) if data else []
