@@ -160,16 +160,10 @@ def _is_valid_file_path(path: Union[Path, str, None]) -> bool:
     except (OSError, PermissionError, ValueError, TypeError, FileNotFoundError):
         return False
 
-def _is_readable(path: Union[Path, str, None]) -> bool:
-    """Comprueba permisos de lectura antes de intentar acceder, evitando excepciones bloqueantes."""
-    if path is None: return False
-    abs_path = _get_canonical_path(str(path))
-    if not abs_path or _cached_is_protected(abs_path):
-        return False
-    try:
-        return os.access(abs_path, os.R_OK)
-    except (OSError, PermissionError, ValueError, TypeError):
-        return False
+def _is_readable(path_str: str) -> bool:
+    """Verifica existencia básica de una ruta, evitando os.access que es inconsistente con ACLs de Windows."""
+    if not path_str or _cached_is_protected(path_str): return False
+    return os.path.exists(path_str)
 
 def _get_file_attributes(entry: os.DirEntry) -> int:
     """Obtiene atributos de Win32 sin seguir enlaces, para identificar tipos de archivos de forma eficiente."""
@@ -187,8 +181,7 @@ def _safe_stat(entry: os.DirEntry) -> Optional[os.stat_result]:
             return None
         return entry.stat(follow_symlinks=False)
     except OSError as e:
-        win_err = getattr(e, 'winerror', 0)
-        if win_err not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED, ERROR_FILE_NOT_FOUND, ERROR_NOT_READY):
+        if getattr(e, 'winerror', 0) not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED, ERROR_FILE_NOT_FOUND, ERROR_NOT_READY):
             logger.debug(f"Error accediendo a metadatos en {entry.path}: {e}")
         return None
     except (PermissionError, ValueError, TypeError, AttributeError):
@@ -321,7 +314,6 @@ class Scanner:
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
         """Ejecuta toda la suite de heurísticas sobre un archivo dado, manejando bloqueos de sistema."""
         try:
-            if not path.exists(): return
             stats = _safe_stat(entry)
             if not _is_valid_stat(stats): 
                 return
@@ -345,7 +337,7 @@ def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) ->
     if not _is_safe_by_attributes(path): return []
     
     try:
-        if not path.exists() or not path.is_file(): return []
+        if not path.is_file(): return []
         stats = entry.stat(follow_symlinks=False) if entry else path.stat()
     except (OSError, PermissionError, FileNotFoundError, TypeError, ValueError): 
         return []
@@ -378,7 +370,6 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
             try:
                 with os.scandir(current_dir) as it:
                     for entry in it:
-                        # Validación proactiva contra protección central antes de pasar al proceso interno
                         if _cached_is_protected(str(entry.path)): continue
                         scanner.process_entry(entry, stack, depth, visited)
             except (PermissionError, OSError, ValueError, TypeError, FileNotFoundError):

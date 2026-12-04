@@ -729,7 +729,7 @@ def _validate_file_transfer_preconditions(source: Path, destination: Path) -> No
 
 @retry_io
 def _create_temp_file(source: Path, destination: Path) -> Path:
-    """Crea una copia temporal con permisos restrictivos (600)."""
+    """Crea una copia temporal con permisos restrictivos (600) y validación de integridad."""
     parent = destination.parent
     ensure_safe_to_modify(parent)
     fd, temp_path_str = tempfile.mkstemp(dir=parent, prefix=".tmp_", text=False)
@@ -737,6 +737,9 @@ def _create_temp_file(source: Path, destination: Path) -> Path:
     try:
         if temp_path.is_symlink():
             raise UnsafePathError("Ataque de enlace simbólico detectado.")
+        # Verificación adicional tras creación
+        if os.path.islink(temp_path) or (os.name == 'nt' and (_get_win_attributes(temp_path) & WIN_FILE_ATTRIBUTES["REPARSE_POINT"])):
+             raise UnsafePathError("Creación temporal comprometida.")
         os.close(fd)
         if os.name == 'posix':
             os.chmod(temp_path, 0o600)

@@ -460,8 +460,10 @@ def _to_long_path(path_str: str) -> str:
         if path_str.startswith("\\\\"):
             return "\\\\?\\UNC" + path_str[1:] if not path_str.startswith("\\\\?\\") else path_str
         try:
-            return LONG_PATH_PREFIX + os.fspath(Path(path_str).absolute())
-        except (OSError, AttributeError):
+            # Uso de fspath y Path asegurando manejo de tipos
+            p_obj = Path(path_str)
+            return LONG_PATH_PREFIX + os.fspath(p_obj.absolute())
+        except (OSError, AttributeError, TypeError):
             return path_str
     return path_str
 
@@ -486,7 +488,7 @@ def _get_file_attrs(path_str: str) -> int:
             else:
                 return INVALID_FILE_ATTRIBUTES
         return attrs
-    except (OSError, ctypes.ArgumentError, AttributeError, Exception):
+    except (OSError, ctypes.ArgumentError, AttributeError, TypeError, Exception):
         return 0
 
 class UnsafePathError(Exception):
