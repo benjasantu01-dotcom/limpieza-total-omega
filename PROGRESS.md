@@ -6,18 +6,18 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **183** (36.3% de aceptación)
+- Mejoras aceptadas: **185** (36.7% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 68
-- Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 223
+- Sin cambios (nada sustancial que mejorar): 19
+- Sin respuesta de la IA (error o límite): 222
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 110 | 6 | 41 | 13 | 150 |
-| 2026-12-04 | 73 | 4 | 27 | 7 | 73 |
+| 2026-12-03 | 110 | 6 | 40 | 12 | 148 |
+| 2026-12-04 | 75 | 4 | 28 | 7 | 74 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -25,14 +25,14 @@ Este archivo se regenera solo en cada corrida a partir de
 - manejo de errores y validación de entradas: **42**
 - legibilidad y documentación: **41**
 - robustez ante casos límite: **29**
-- rendimiento: **25**
+- rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
 - `settings.py`: **18**
+- `diskreport.py`: **18**
 - `memory.py`: **18**
 - `safety.py`: **17**
-- `diskreport.py`: **17**
 - `healthscore.py`: **17**
 - `startup.py`: **15**
 - `duplicates.py`: **14**
@@ -40,11 +40,13 @@ Este archivo se regenera solo en cada corrida a partir de
 - `scanner.py`: **14**
 - `organizer.py`: **12**
 - `assistant.py`: **11**
-- `branding.py`: **10**
+- `branding.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T08:00:51` **diskreport.py** (rendimiento): Optimicé el cálculo del tamaño de las carpetas introduciendo una caché de nombres de extensión basada en el nombre del archivo, evitando así re-computar `rfind` y la construcción de strings innecesarios en el bucle principal, lo que reduce la carga de CPU durante el recorrido de disco.
+- `2026-12-04T08:00:06` **branding.py** (rendimiento): Se introdujo una cache local `_CACHED_STRIPES` en `_draw_shield_stripes` para evitar el cálculo redundante de `get_gradient_segments` y `_get_stripe_params` en cada frame o llamado al canvas, optimizando el rendimiento de renderizado del logotipo.
 - `2026-12-04T07:51:07` **startup.py** (legibilidad y documentación): Se han añadido docstrings descriptivos a las constantes de configuración y se han refinado los comentarios internos para clarificar el propósito de las validaciones de seguridad, facilitando la comprensión del flujo de control ante terceros.
 - `2026-12-04T07:50:47` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación del sistema de validación y la claridad de las dependencias lógicas mediante la adición de docstrings técnicos, la clarificación de tipos en las funciones de validación de `_Validators` y la reestructuración de la lógica de guardado atómico para hacerla más explícita y fácil de auditar.
 - `2026-12-04T07:50:10` **scanner.py** (legibilidad y documentación): Se introdujo documentación técnica detallada mediante docstrings en las funciones críticas de la suite de heurísticas y se normalizaron los nombres de parámetros para asegurar consistencia, facilitando la auditoría y el mantenimiento del motor de escaneo.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T07:19:36` **branding.py** (legibilidad y documentación): Mejora la documentación técnica de `branding.py` mediante la adición de docstrings detallados en las funciones de renderizado y la clarificación del flujo de datos entre las constantes geométricas, asegurando que los parámetros de `CanvasElement` sean auto-explicativos.
 - `2026-12-04T07:19:01` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo un bloque de `TypeDoc` estructurado al inicio y mejorando los docstrings de los métodos de `SystemContext` para aclarar el propósito de seguridad en la ingesta, manteniendo intacta la lógica funcional.
 - `2026-12-04T07:09:43` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save` al integrar explícitamente `ensure_safe_to_modify` dentro de la lógica de persistencia, asegurando que cualquier intento de escritura valide la integridad de la ruta mediante una excepción controlada antes de intentar la operación atómica, alineándome con el enfoque de manejo de errores y validación.
-- `2026-12-04T07:08:57` **safety.py** (manejo de errores y validación de entradas): Se introdujo una gestión de errores más robusta y específica en el pipeline `_execute_safety_pipeline`, reemplazando el bloque `except Exception` genérico por una captura que distingue errores de validación de fallos inesperados de E/S, mejorando la trazabilidad del motivo de rechazo de una ruta.
-- `2026-12-04T06:59:40` **organizer.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `stage_for_review` y `delete_reviewed` mediante la captura explícita de excepciones al realizar operaciones de E/S, evitando que fallos parciales en un archivo detengan el procesamiento de toda la lista y asegurando que las validaciones de seguridad sean el primer filtro.

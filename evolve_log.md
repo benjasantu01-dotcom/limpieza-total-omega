@@ -608,3 +608,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T07:51:07` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Se han añadido docstrings descriptivos a las constantes de configuración y se han refinado los comentarios internos para clarificar el propósito de las validaciones de seguridad, facilitando la comprensión del flujo de control ante terceros.
 - `2026-12-04T07:51:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T07:51:07` Corrida terminada. Total usado hoy: 184.
+- `2026-12-04T07:58:27` Arrancando corrida. Quedan hoy ~116 peticiones objetivo.
+- `2026-12-04T07:59:13` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemContext._cached_active_problems, SystemContext._compute_active_problems
+- `2026-12-04T08:00:06` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Se introdujo una cache local `_CACHED_STRIPES` en `_draw_shield_stripes` para evitar el cálculo redundante de `get_gradient_segments` y `_get_stripe_params` en cada frame o llamado al canvas, optimizando el rendimiento de renderizado del logotipo.
+- `2026-12-04T08:00:36` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: rendimiento).
+- `2026-12-04T08:00:51` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el cálculo del tamaño de las carpetas introduciendo una caché de nombres de extensión basada en el nombre del archivo, evitando así re-computar `rfind` y la construcción de strings innecesarios en el bucle principal, lo que reduce la carga de CPU durante el recorrido de disco.
+- `2026-12-04T08:00:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T08:00:51` Corrida terminada. Total usado hoy: 188.

@@ -383,6 +383,8 @@ _ASCII_LOGO: Final[str] = (
 
 def logo_ascii() -> str: return _ASCII_LOGO
 
+_CACHED_STRIPES: dict[tuple[float, int], Tuple[StripeParams, ...]] = {}
+
 @lru_cache(maxsize=16)
 def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     """Precalcula parámetros para bandas internas del escudo."""
