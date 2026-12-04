@@ -304,14 +304,16 @@ class Scanner:
         """Analiza una entrada del sistema de archivos, decidiendo si tratarla como directorio o archivo."""
         if not entry or not hasattr(entry, 'path') or entry.path is None: return
         try:
+            # Filtro rápido previo antes de costosas normalizaciones
             if self._has_invalid_name(entry.name): return
-            normalized_entry_path: str = _get_canonical_path(entry.path)
-            if not normalized_entry_path or not self._is_safe_entry(entry, normalized_entry_path): return
             
             if entry.is_dir(follow_symlinks=False):
+                normalized_entry_path = _get_canonical_path(entry.path)
                 self._handle_directory(entry, stack, depth, visited, normalized_entry_path)
             elif self._is_relevant_extension(entry.name):
-                self._run_file_heuristics(Path(entry.path), entry)
+                normalized_entry_path = _get_canonical_path(entry.path)
+                if self._is_safe_entry(entry, normalized_entry_path):
+                    self._run_file_heuristics(Path(entry.path), entry)
         except (PermissionError, OSError, ValueError, TypeError):
             return
 

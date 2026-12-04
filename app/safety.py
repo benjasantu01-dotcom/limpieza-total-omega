@@ -475,13 +475,11 @@ def _is_path_too_long(path_str: str) -> bool:
     """Verifica si la ruta supera la constante de sistema MAX_PATH."""
     return isinstance(path_str, str) and len(path_str) > MAX_PATH_LENGTH
 
-def _get_file_attrs(path_str: Optional[str]) -> int:
+@lru_cache(maxsize=1024)
+def _get_file_attrs(path_str: str) -> int:
     """Obtiene atributos de Win32 para una ruta."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str):
         return 0
-    cache_key = f"attr_{path_str}"
-    cached = _get_from_cache(cache_key)
-    if cached is not None: return cached
     
     try:
         long_p = _to_long_path(path_str)
@@ -493,7 +491,6 @@ def _get_file_attrs(path_str: Optional[str]) -> int:
                 attrs = Win32Attr.SYSTEM
             else:
                 return INVALID_FILE_ATTRIBUTES
-        _set_cache(cache_key, attrs)
         return attrs
     except (OSError, ctypes.ArgumentError, AttributeError, Exception):
         return 0

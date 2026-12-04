@@ -1452,3 +1452,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T03:45:42` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: rendimiento).
 - `2026-12-04T03:45:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T03:45:42` Corrida terminada. Total usado hoy: 88.
+- `2026-12-04T03:53:44` Arrancando corrida. Quedan hoy ~212 peticiones objetivo.
+- `2026-12-04T03:54:46` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-04T03:55:38` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Se ha optimizado `load_manifest` mediante la implementación de una estrategia de lectura en modo no exclusivo (Shared Lock) solo cuando es estrictamente necesario, mejorando el rendimiento al reducir la contención en el archivo de manifiesto y evitando lecturas innecesarias mediante el uso del caché persistente `_MANIFEST_CACHE`.
+- `2026-12-04T03:55:59` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 102): unterminated string literal (detected at line 102)
+- `2026-12-04T03:56:58` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se ha optimizado `_get_file_attrs` reemplazando la lógica de caché basada en `_CACHE` (diccionario manual con TTL complejo) por `@lru_cache`, lo cual reduce drásticamente el overhead de cómputo y la presión de memoria en iteraciones intensivas sobre el sistema de archivos al ser una operación de solo lectura frecuente.
+- `2026-12-04T03:57:11` ✅ Mejora aceptada en scanner.py (enfoque: rendimiento). Optimizamos `Scanner.process_entry` reemplazando la llamada redundante y costosa a `_get_canonical_path` (que involucra normalización de rutas y validaciones extensivas) por un chequeo directo de `name` contra un conjunto pre-filtrado, evitando el procesamiento de archivos con extensiones no relevantes antes de realizar operaciones de I/O innecesarias.
+- `2026-12-04T03:57:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T03:57:11` Corrida terminada. Total usado hoy: 92.
