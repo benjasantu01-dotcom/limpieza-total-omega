@@ -435,8 +435,7 @@ def diagnose(snapshot: MemorySnapshot, processes: Optional[List[ProcessMemory]] 
 
 def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     """
-    Intenta vaciar el Working Set de un proceso.
-    NOTA: Se aplica validación de seguridad de rutas antes de cualquier acción.
+    Intenta vaciar el Working Set de un proceso tras validar su integridad y ruta.
     """
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
@@ -462,10 +461,11 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
         
         if res > 0:
-            if not _is_path_safe(str(path_buf.value)):
+            path_val = str(path_buf.value)
+            if not _is_path_safe(path_val):
                 return False, "Operación denegada por política de seguridad de rutas."
             
-            if _is_invalid_process_name(str(path_buf.value).split(os.sep)[-1]):
+            if _is_invalid_process_name(path_val.split(os.sep)[-1]):
                 return False, "Proceso con nombre sospechoso o mal formado."
 
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:

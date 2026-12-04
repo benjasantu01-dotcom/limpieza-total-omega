@@ -134,7 +134,9 @@ def _safe_path_check(path: Path) -> bool:
         if is_too_long or has_null or not path.is_absolute() or path.is_symlink():
             return False
 
-        return is_safe_to_modify(path) and not is_protected_path(path) and not is_junction(path)
+        # Verificamos tanto la ruta actual como su padre para evitar inyección en estructuras superiores
+        parent_safe = is_safe_to_modify(path.parent) if path.parent != path else True
+        return is_safe_to_modify(path) and parent_safe and not is_protected_path(path) and not is_junction(path)
     except (OSError, PermissionError):
         return False
 

@@ -300,10 +300,6 @@ _PIPELINE_WEIGHT_MAP: Final[MappingProxyType[str, int]] = MappingProxyType({p.ar
 class SystemMetrics:
     """
     Contenedor inmutable (vía __slots__ y validación estricta) para métricas de sistema.
-    
-    La inmutabilidad se aplica mediante el flag '_frozen' post-inicialización,
-    impidiendo alteraciones accidentales durante el procesamiento del pipeline.
-    Cada asignación pasa por '_set_validated_field' para asegurar límites físicos.
     """
     junk_mb: float = 0.0
     suspicious_count: int = 0
@@ -317,7 +313,6 @@ class SystemMetrics:
     _frozen: bool = False
 
     def __post_init__(self) -> None: 
-        # Asegura que ninguna métrica sea None antes de validar
         for f in _ALL_METRICS:
             val = getattr(self, f)
             if val is None:
@@ -327,7 +322,6 @@ class SystemMetrics:
         object.__setattr__(self, "_frozen", True)
 
     def _set_validated_field(self, name: str, value: Any) -> None:
-        """Aplica límites físicos al asignar un campo."""
         if getattr(self, "_frozen", False):
             return
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
@@ -335,9 +329,8 @@ class SystemMetrics:
         object.__setattr__(self, name, clean_val)
 
     def __setattr__(self, name: str, value: Any) -> None:
-        """Interceptor estricto: impide modificaciones post-inicialización."""
         if getattr(self, "_frozen", False):
-            raise AttributeError("Instancia inmutable: no se pueden modificar métricas post-inicialización.")
+            raise AttributeError("Instancia inmutable: sin acceso post-inicialización.")
         if name in _ALL_METRICS:
             self._set_validated_field(name, value)
             self.validate()
@@ -347,24 +340,17 @@ class SystemMetrics:
             raise AttributeError(f"Campo protegido o inexistente: {name}")
     
     def __delattr__(self, name: str) -> None:
-        """Bloqueo de eliminación para prevenir inconsistencias de estado."""
-        raise AttributeError(f"La eliminación de métricas ({name}) está estrictamente prohibida.")
+        raise AttributeError(f"Acción prohibida.")
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
-        """Retorna el valor de una métrica si es válida, caso contrario el default."""
         return getattr(self, field_name, default)
 
     def get_clamped_metric(self, field_name: str) -> float:
-        """Recupera la métrica garantizando que esté dentro del rango configurado."""
         limits = _METRIC_LIMITS.get(field_name, (0.0, 0.0))
         return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *limits)
 
     def validate(self) -> None:
-        """
-        Verifica la integridad de las métricas.
-        Confirma que todos los campos críticos sean números finitos y válidos.
-        """
         valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
         object.__setattr__(self, "_is_valid", valid)
 
@@ -374,7 +360,6 @@ class SystemMetrics:
 
 @dataclass
 class HealthResult:
-    """Resultado final del Pipeline: score (0-100), nota, desglose y recomendaciones."""
     score: int = 0
     grade: str = "F"
     breakdown: Dict[MetricKey, ScoreContribution] = field(default_factory=dict)
@@ -386,10 +371,6 @@ class HealthResult:
 def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(score)
 
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
-    """
-    Coordina el Pipeline central: normaliza métricas de sistema y evalúa reglas de salud.
-    Recorre las definiciones del pipeline, normaliza valores y aplica reglas de advertencia.
-    """
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
@@ -420,7 +401,6 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if metrics.safe_get("quarantined_count", 0) > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
-    # Prevenir division por cero si _TOTAL_POSSIBLE_POINTS es invalidado accidentalmente
     divisor = float(_TOTAL_POSSIBLE_POINTS) if _TOTAL_POSSIBLE_POINTS > 0 else 1.0
     final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
             
@@ -431,13 +411,11 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
 
 @lru_cache(maxsize=128)
 def _render_bar(points: int, max_val: int) -> str:
-    """Crea una representación visual de la puntuación (ASCII bar) para la UI."""
     if max_val <= 0 or not _is_finite_numeric(points): return ""
     progress = max(0, min(points, max_val))
     return "#" * progress + "." * (max_val - progress)
 
 def summarize(result: Union[HealthResult, None]) -> List[str]:
-    """Formatea el resultado de HealthResult como lista de strings para visualización en la UI."""
     if not isinstance(result, HealthResult):
         return ["Error: Informe no disponible."]
     

@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **167** (33.1% de aceptación)
+- Mejoras aceptadas: **170** (33.7% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 74
+- Rechazadas por guardia de seguridad: 75
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 231
+- Sin respuesta de la IA (error o límite): 227
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 39 | 4 | 23 | 4 | 76 |
+| 2026-12-02 | 39 | 4 | 23 | 4 | 72 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
-| 2026-12-04 | 3 | 1 | 0 | 1 | 3 |
+| 2026-12-04 | 6 | 1 | 1 | 1 | 3 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **35**
+- seguridad defensiva: **34**
 - robustez ante casos límite: **31**
-- seguridad defensiva: **31**
 - rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
+- `healthscore.py`: **17**
 - `settings.py`: **17**
 - `diskreport.py`: **16**
-- `healthscore.py`: **16**
+- `duplicates.py`: **16**
 - `quarantine.py`: **16**
 - `safety.py`: **16**
-- `duplicates.py`: **15**
-- `memory.py`: **15**
+- `memory.py`: **16**
 - `startup.py`: **12**
 - `scanner.py`: **10**
 - `assistant.py`: **10**
@@ -46,6 +46,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T00:25:57` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad en `trim_working_set` al asegurar que el manejo del recurso sea más robusto ante errores de la API de Windows y se ha centralizado la validación de integridad del handle antes de proceder con cualquier operación, evitando posibles fugas de recursos o manipulaciones de estados de procesos no autorizados.
+- `2026-12-04T00:24:38` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad defensiva de `healthscore.py` mediante una validación más estricta en el acceso a los datos del pipeline y la protección de los métodos críticos, asegurando que los fallos en la lógica de las reglas no puedan corromper la ejecución global o inyectar datos no autorizados.
+- `2026-12-04T00:24:10` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_safe_path_check` incluyendo una validación explícita mediante `is_safe_to_modify(path.parent)` para asegurar que no solo el archivo sea seguro, sino que su acceso no implique atravesar o manipular directorios fuera de las políticas permitidas, integrando así una defensa en profundidad contra posibles ataques de salto de directorio o manipulación de rutas.
 - `2026-12-04T00:15:33` **diskreport.py** (seguridad defensiva): Se ha robustecido el escaneo de directorios en `walk_files` incorporando un chequeo preventivo con `is_safe_to_modify` antes de entrar a cualquier subdirectorio, evitando así que el iterador intente acceder a rutas bloqueadas o protegidas que podrían disparar excepciones de sistema o violar las reglas de seguridad defensiva.
 - `2026-12-04T00:15:22` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_target_valid` para garantizar que la normalización de rutas y la verificación de sandboxing sean más estrictas ante manipulaciones de sistema de archivos, previniendo explícitamente el acceso a rutas que contengan caracteres nulos o secuencias de escape inesperadas que puedan burlar las comprobaciones de `Path`.
 - `2026-12-04T00:05:17` **scanner.py** (robustez ante casos límite): Se mejoró la robustez ante errores de E/S en `scan_directory` y `_run_file_heuristics` para asegurar que el escaneo no se interrumpa abruptamente ante archivos bloqueados o inaccesibles, añadiendo validaciones explícitas contra nombres de archivos vacíos y mejorando la gestión de excepciones durante la iteración con `os.scandir`.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-03T13:02:14` **settings.py** (manejo de errores y validación de entradas): Mejora la robustez de `_read_and_parse_json` al implementar una validación estricta del esquema antes de asignar los valores, asegurando que si el JSON es estructuralmente inválido o contiene tipos incorrectos, se descarte correctamente en lugar de propagar errores o aceptar datos corruptos.
 - `2026-12-03T13:00:54` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado `_get_file_attrs` para robustecer el manejo de errores al interactuar con la API Win32, asegurando que `INVALID_FILE_ATTRIBUTES` sea gestionado correctamente y evitando que excepciones inesperadas durante la llamada a `ctypes` dejen a la aplicación en un estado inconsistente o silencien errores críticos.
 - `2026-12-03T12:50:52` **quarantine.py** (manejo de errores y validación de entradas): Mejora la robustez de `quarantine_file` envolviendo la llamada crítica a `_register_quarantine_item` en un bloque `try-except` más granular, y añadiendo validaciones de estado previas explícitas para evitar condiciones de carrera antes de intentar la escritura en el manifiesto.
-- `2026-12-03T12:49:38` **memory.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_get_process_snapshot` agregando una validación explícita para evitar errores en llamadas concurrentes o fallidas a `_iter_process_memory`, asegurando que `heapq.nlargest` siempre reciba una lista iterable válida y evitando excepciones inesperadas.
-- `2026-12-03T12:40:28` **healthscore.py** (manejo de errores y validación de entradas): Mejora la robustez del `PipelineEntry` y el cálculo de `total_points` añadiendo validaciones específicas de tipos y manejo de errores ante posibles configuraciones inconsistentes en el pipeline, asegurando que las reglas y scorers no propaguen fallos de ejecución.
-- `2026-12-03T12:39:49` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `_get_file_inode` validando explícitamente la integridad de los resultados de `stat()` y manejando posibles valores nulos o tipos inesperados antes de operar, previniendo errores en tiempo de ejecución.
