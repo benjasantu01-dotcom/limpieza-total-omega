@@ -126,7 +126,6 @@ def _get_canonical_path(path_str: str) -> str:
     try:
         if UNC_PATH_RE.match(path_str):
             return ""
-        # os.path.abspath resuelve el path eliminando redundancias y resolviendo relativas
         normalized_path = os.path.abspath(path_str)
         if len(normalized_path) > SCAN_LIMITS.path_length_limit: 
             return ""
@@ -304,16 +303,14 @@ class Scanner:
         """Analiza una entrada del sistema de archivos, decidiendo si tratarla como directorio o archivo."""
         if not entry or not hasattr(entry, 'path') or entry.path is None: return
         try:
-            # Filtro rápido previo antes de costosas normalizaciones
             if self._has_invalid_name(entry.name): return
+            normalized_entry_path = _get_canonical_path(entry.path)
+            if not self._is_safe_entry(entry, normalized_entry_path): return
             
             if entry.is_dir(follow_symlinks=False):
-                normalized_entry_path = _get_canonical_path(entry.path)
                 self._handle_directory(entry, stack, depth, visited, normalized_entry_path)
             elif self._is_relevant_extension(entry.name):
-                normalized_entry_path = _get_canonical_path(entry.path)
-                if self._is_safe_entry(entry, normalized_entry_path):
-                    self._run_file_heuristics(Path(entry.path), entry)
+                self._run_file_heuristics(Path(entry.path), entry)
         except (PermissionError, OSError, ValueError, TypeError):
             return
 
@@ -331,7 +328,6 @@ class Scanner:
                     if isinstance(finding, Suspicion):
                         self.results.append(finding)
                 except (OSError, ValueError, TypeError, AttributeError, KeyError) as e:
-                    # Si es una violación de acceso o archivo en uso, silenciar log
                     if hasattr(e, 'winerror') and e.winerror == ERROR_SHARING_VIOLATION:
                         continue
                     continue
@@ -376,6 +372,8 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
             try:
                 with os.scandir(current_dir) as it:
                     for entry in it:
+                        # Validación proactiva contra protección central antes de pasar al proceso interno
+                        if _cached_is_protected(str(entry.path)): continue
                         scanner.process_entry(entry, stack, depth, visited)
             except (PermissionError, OSError, ValueError, TypeError, FileNotFoundError):
                 continue

@@ -618,7 +618,11 @@ def entries_from_registry(keys: RegistryKeySet = REGISTRY_RUN_KEYS, seen_command
             $item = Get-ItemProperty -LiteralPath $path -ErrorAction SilentlyContinue
             if ($item) {{
                 $item.PSObject.Properties | Where-Object {{ $_.Name -notmatch '^PS' -and $null -ne $_.Value }} | 
-                Select-Object @{{Name='Name';Expression={{$_.Name}}}}, @{{Name='Value';Expression={{[string]$_.Value}}}}
+                Select-Object @{{Name='Name';Expression={{$_.Name}}}}, @{{Name='Value';Expression={{
+                    $cmd = [string]$_.Value;
+                    # Solo retorna si el comando no contiene caracteres de shell maliciosos
+                    if ($cmd -match '[&|<>;\\^]') {{ "" }} else {{ $cmd }}
+                }}}}
             }}
         }} | ConvertTo-Csv -NoTypeInformation
     }} catch {{ }}

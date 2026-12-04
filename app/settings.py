@@ -229,8 +229,9 @@ class _SettingsManager:
                 os.close(fd)
                 fd = -1
                 
-                # Verificación final post-creación para evitar carrera de symlinks
+                # Verificación final post-creación para evitar carrera de symlinks y confirmar propiedad
                 if _Validators._is_reparse_point(str(temporary_file)): return False
+                if os.lstat(temporary_file).st_uid != os.getuid(): return False
                 
                 os.replace(temporary_file, config_path.resolve())
                 self.clear(str(config_path.resolve()))
@@ -396,12 +397,13 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
         if not stat.S_ISREG(st.st_mode) or st.st_size == 0 or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         
+        # Validación de propiedad para prevenir ataques de symlink/permisos
+        if st.st_uid != os.getuid(): return False
+        
         if platform.system() == "Windows":
             if hasattr(st, 'st_file_attributes') and (st.st_file_attributes & (0x2 | 0x4)): return False
-            if st.st_uid != 0 and st.st_uid != os.getuid(): return False
         else:
             if (st.st_mode & 0o022) != 0: return False 
-            if st.st_uid != os.getuid(): return False
             
         if is_protected_path(resolved_str) or is_protected_path(str(file_path.parent)): return False
         if _Validators._is_reparse_point(str(file_path)): return False
@@ -422,6 +424,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat
     for attempt in range(3):
         try:
             if not file_path.exists(): return None
+            # Re-verificar estado para evitar TOCTOU
             st = file_path.stat()
             if st.st_ino != st_initial.st_ino: return None
             if not _is_file_secure_to_read(file_path, resolved_str, st): return None

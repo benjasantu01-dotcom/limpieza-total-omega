@@ -1136,6 +1136,9 @@ def _get_final_path_normalized(p: Path) -> Path:
         buf = ctypes.create_unicode_buffer(1024)
         if kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0) > 0:
             final = Path(buf.value)
+            # Evitar junctions si es posible verificando el atributo
+            if _is_system_directory_junction(str(p)):
+                raise UnsafePathError("Operar sobre punto de unión es inseguro.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
             if final.anchor != p.anchor and not _is_unc_path(str(p)):
                 raise UnsafePathError("Redirección fuera de volumen.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
             if any(d in str(final).lower().split(os.sep) for d in _SYSTEM_CRITICAL_DIRS):
@@ -1188,6 +1191,10 @@ def _validate_structural_safety(target_path: Path, path_string: str) -> None:
         return
 
     try:
+        # Prevenir explícitamente el uso de junctions
+        if _is_system_directory_junction(str(target_path)):
+             raise UnsafePathError("Operación sobre punto de unión prohibida.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.STRUCTURE)
+
         final_p = _get_final_path_normalized(target_path)
         if final_p != target_path.resolve(strict=False):
              if _is_system_directory_junction(str(target_path.parent)):
