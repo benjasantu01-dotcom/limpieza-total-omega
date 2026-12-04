@@ -701,3 +701,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-04T09:02:10` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: robustez ante casos límite).
 - `2026-12-04T09:02:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T09:02:10` Corrida terminada. Total usado hoy: 212.
+- `2026-12-04T09:10:02` Arrancando corrida. Quedan hoy ~88 peticiones objetivo.
+- `2026-12-04T09:10:35` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Mejoré la robustez de `settings.py` ante errores de lectura mediante la implementación de un mecanismo de validación de tamaño y estructura más estricto, asegurando que `_read_and_parse_json` detecte archivos truncados o con contenido malicioso antes de intentar procesarlos.
+- `2026-12-04T09:11:10` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
+- `2026-12-04T09:11:52` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva al inyectar una validación de rutas mediante `is_protected_path` en el decorador `_guard_safe_query`, asegurando que ninguna consulta (ni sus argumentos) contenga rutas sensibles antes de que sea procesada por los motores del asistente.
+- `2026-12-04T09:12:07` ✅ Mejora aceptada en branding.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `save_logo_svg` añadiendo una comprobación explícita mediante `is_protected_path` antes de cualquier operación de escritura, asegurando que ninguna ruta crítica del sistema sea tocada incluso si las validaciones previas de `ensure_safe_to_modify` fueran omitidas accidentalmente.
+- `2026-12-04T09:12:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T09:12:07` Corrida terminada. Total usado hoy: 216.

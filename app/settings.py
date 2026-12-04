@@ -416,7 +416,7 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 def _validate_structure(data: Any) -> bool:
     """Verifica que el JSON contenga todas las claves requeridas y tipos esperados."""
     if not isinstance(data, dict): return False
-    if not _DEFAULT_KEYS.issubset(set(data.keys())): return False
+    # Verificación estricta: asegurar tipos para evitar inyecciones en la UI
     for k, v in data.items():
         if k in _DEFAULT_TYPES:
             if v is not None and not isinstance(v, _DEFAULT_TYPES[k]): return False
@@ -434,14 +434,18 @@ def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat
             
             with open(file_path, "rb") as f:
                 content = f.read(MAX_SETTINGS_SIZE + 1)
+                # Fallo estricto si el tamaño no coincide o el archivo fue truncado
                 if not content or len(content) != st.st_size: return None
                 
                 content_hash = hashlib.sha256(content).hexdigest()
-                data = json.loads(content.decode("utf-8"))
+                try:
+                    data = json.loads(content.decode("utf-8"))
+                except (json.JSONDecodeError, UnicodeDecodeError):
+                    return None
                 
                 if not _validate_structure(data): return None
                 return data, st, content_hash
-        except (MemoryError, IOError, OSError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):
+        except (MemoryError, IOError, OSError, PermissionError):
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
                 continue

@@ -191,7 +191,7 @@ def _guard_safe_query(func: Callable[[SystemContext, str], Answer]) -> Callable[
     """
     @wraps(func)
     def wrapper(ctx: SystemContext, q: str) -> Answer:
-        if not _ensure_safe_text(q):
+        if not _ensure_safe_text(q) or is_protected_path(q):
             return Answer("Consulta bloqueada por motivos de seguridad.")
         return func(ctx, q)
     return wrapper
