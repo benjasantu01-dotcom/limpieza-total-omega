@@ -1467,3 +1467,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T04:05:52` ✅ Mejora aceptada en branding.py (enfoque: robustez ante casos límite). Mejoré la robustez de `draw_logo` y las funciones auxiliares de renderizado agregando validaciones de tipo y estado para prevenir errores de ejecución ante valores de entrada inesperados, como escalas no finitas o canvas nulos, asegurando un comportamiento defensivo sin alterar la lógica visual.
 - `2026-12-04T04:05:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T04:05:52` Corrida terminada. Total usado hoy: 96.
+- `2026-12-04T04:14:04` Arrancando corrida. Quedan hoy ~204 peticiones objetivo.
+- `2026-12-04T04:14:35` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-04T04:15:02` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `_collect_summary_data` y `walk_files` ante archivos que desaparecen durante el escaneo o errores de E/S inesperados, asegurando que el recorrido no se interrumpa silenciosamente por excepciones de acceso y manteniendo la integridad de las métricas.
+- `2026-12-04T04:15:26` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-04T04:15:41` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se reforzó la robustez ante estados inesperados de `SystemMetrics` mediante la implementación de `get_clamped_metric` para evitar propagación de errores en el acceso a datos y se mejoró la resiliencia en `compute_score` ante fallos en los `msg_factory` mediante un bloque `try-except` más granular que protege contra excepciones de atributo o acceso a memoria.
+- `2026-12-04T04:15:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T04:15:41` Corrida terminada. Total usado hoy: 100.

@@ -419,8 +419,8 @@ def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = T
     
     try:
         data = _collect_summary_data(root, skip_protected, limit=20)
-    except Exception as e:
-        return [f"Error al analizar el disco: {str(e)}"]
+    except Exception:
+        return ["Error crítico al procesar archivos del sistema."]
         
     if data.total_files == 0: return ["Aviso: No se encontraron archivos procesables."]
     

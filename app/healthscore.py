@@ -347,7 +347,9 @@ class SystemMetrics:
         return getattr(self, field_name, default)
 
     def get_clamped_metric(self, field_name: str) -> float:
-        limits = _METRIC_LIMITS.get(field_name, (0.0, 0.0))
+        """Acceso robusto a métricas con validación de límites físicos."""
+        if field_name not in _ALL_METRICS: return 0.0
+        limits = _METRIC_LIMITS.get(field_name, (0.0, 1e9))
         return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *limits)
 
     def validate(self) -> None:
@@ -394,7 +396,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
                     if rule.is_triggered(metrics, ratio):
                         msg = _sanitize_msg(rule.msg_factory(metrics))
                         if msg: recommendations.append(msg)
-                except (ValueError, TypeError, AttributeError, ZeroDivisionError):
+                except (ValueError, TypeError, AttributeError, KeyError):
                     continue
         except (ValueError, TypeError, AttributeError, ZeroDivisionError):
             continue
