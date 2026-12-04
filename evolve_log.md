@@ -1077,3 +1077,38 @@ FAILED evolve/tests/test_assistant.py::test_build_context_reads_fields_one_by_on
 - `2026-12-04T00:25:57` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad en `trim_working_set` al asegurar que el manejo del recurso sea más robusto ante errores de la API de Windows y se ha centralizado la validación de integridad del handle antes de proceder con cualquier operación, evitando posibles fugas de recursos o manipulaciones de estados de procesos no autorizados.
 - `2026-12-04T00:25:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T00:25:57` Corrida terminada. Total usado hoy: 12.
+- `2026-12-04T00:34:51` Arrancando corrida. Quedan hoy ~288 peticiones objetivo.
+- `2026-12-04T00:35:22` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `delete_reviewed` implementando una validación estricta de identidad mediante `samefile` antes de la eliminación, asegurando que el archivo a borrar sea efectivamente el que reside dentro de la carpeta de revisión y no un enlace o referencia externa manipulada tras la validación inicial.
+- `2026-12-04T00:36:06` Tests FALLARON:
+```
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+app/quarantine.py:968: in quarantine_file
+    _validate_isolation_request(p_source, dest_dir)
+app/quarantine.py:612: in _validate_isolation_request
+    _check_isolation_safety_strict(source_path, resolved_target)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+source_abs = PosixPath('/tmp/pytest-of-runner/pytest-2/test_quarantine_moves_the_file0/sospechoso.exe')
+target_abs = PosixPath('/tmp/pytest-of-runner/pytest-2/test_quarantine_moves_the_file0/_Cuarentena')
+
+    def _check_isolation_safety_strict(source_abs: Path, target_abs: Path) -> None:
+        """Auditoria estricta previa a mover un archivo a cuarentena."""
+        _check_for_reparse_points(source_abs)
+        if not source_abs.is_file(): raise UnsafePathError("Solo archivos regulares.")
+        if source_abs.lstat().st_size == 0: raise UnsafePathError("Archivos vacíos no permitidos.")
+        if _is_filesystem_read_only(target_abs): raise PermissionError("Destino read-only.")
+        if not _is_file_accessible_for_copy(source_abs) or not _is_file_exclusive(source_abs):
+>           raise IOError("Origen bloqueado o en uso.")
+E           OSError: Origen bloqueado o en uso.
+
+app/quarantine.py:579: OSError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - OSError: Origen bloqueado o en uso.
+1 failed, 298 passed in 1.72s
+
+```
+- `2026-12-04T00:36:06` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad defensiva en `_is_file_exclusive` y `_create_temp_file` mediante la validación explícita de `is_safe_to_modify` antes de interactuar con el sistema de archivos, asegurando que las operaciones de bajo nivel no operen sobre rutas fuera del alcance permitido, incluso si los chequéos previos fueron omitidos en alguna rama de ejecución.
+- `2026-12-04T00:36:24` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-04T00:37:07` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se ha implementado un chequeo adicional en `_validate_high_level_constraints` para detectar y bloquear específicamente los archivos que presentan atributos de "archivos de sistema ocultos" mediante el uso de la API de Win32, fortaleciendo la defensa contra la manipulación inadvertida de archivos críticos que podrían no estar explícitamente en la lista de nombres protegidos.
+- `2026-12-04T00:37:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T00:37:07` Corrida terminada. Total usado hoy: 16.

@@ -86,7 +86,6 @@ _BIDI_CONTROL_PATTERN: Final[re.Pattern] = re.compile(
     r'[\u200E\u200F\u202A-\u202E\u206A-\u206F\u0000-\u001F]'
 )
 
-# Cache estática para paths de sistema pre-normalizados
 @lru_cache(maxsize=1)
 def _get_app_managed_prefixes() -> tuple[str, ...]:
     """Retorna rutas base normalizadas de la aplicación y sistema para evitar cómputo repetido."""
@@ -1467,10 +1466,17 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
 
 def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
     """Evalúa reglas de alto nivel para abortado temprano."""
+    # Chequeo adicional de atributos de archivo para detectar archivos de sistema ocultos
+    is_hidden_system = False
+    if os.name == 'nt':
+        attrs = _get_file_attrs(str(p))
+        if attrs != INVALID_FILE_ATTRIBUTES:
+            is_hidden_system = bool(attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN))
+
     rules = {
         "Ruta de sistema bloqueada.": (is_protected_path(str(p)), SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
         "Operación raíz no permitida.": (len(p.parts) <= 1, SafetyValidationErrorCode.ROOT_ACCESS),
-        "Archivo crítico del sistema.": (p.name.lower() in _KERNEL_PROTECTED_FILES, SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
+        "Archivo crítico del sistema.": (p.name.lower() in _KERNEL_PROTECTED_FILES or is_hidden_system, SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
         "Volumen inaccesible.": (_is_volume_busy_or_invalid(str(p)), SafetyValidationErrorCode.IO_ERROR),
         "Extensión de archivo bloqueada.": (not allow_sensitive and is_sensitive_file(p), SafetyValidationErrorCode.SENSITIVE_EXTENSIONS),
         "Ofuscación detectada en directorio.": (any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts), SafetyValidationErrorCode.INVALID_CHARS)

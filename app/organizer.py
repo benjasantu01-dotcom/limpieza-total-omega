@@ -367,8 +367,11 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
         count = 0
         for item in dest.iterdir():
             try:
+                # Verificación de integridad: asegurar que 'item' está realmente dentro de 'dest'
                 if not item.is_file() or _is_junction(item): continue
                 if not item.resolve().parent == dest: continue
+                # Doble validación para confirmar identidad física antes del unlink
+                if not item.exists() or not os.path.samefile(item, dest / item.name): continue
                 if not is_valid_junk_extension(item.name) or is_protected_path(item) or not is_safe_to_modify(item): 
                     continue
                 
