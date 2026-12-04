@@ -540,7 +540,7 @@ class SystemContext:
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
             
-            # Rechazar explícitamente booleanos (subclases de int en Python)
+            # Rechazar explícitamente booleanos (subclases de int en Python), listas y diccionarios
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
             
             # Conversión segura y validación preliminar

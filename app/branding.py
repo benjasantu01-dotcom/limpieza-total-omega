@@ -260,7 +260,7 @@ def bar(percent: Union[float, int, None], width: int = 24, filled: str = "\u2588
 @lru_cache(maxsize=512)
 def _hex_to_rgb(value: ColorHex) -> RGBTuple:
     """Conversión de #RRGGBB a RGB Tuple, con validación estricta."""
-    if not isinstance(value, str) or len(value) != 7 or not value.startswith("#"):
+    if not isinstance(value, str) or not value.startswith("#") or len(value) != 7:
         return (0, 0, 0)
     try:
         return (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16))
@@ -275,7 +275,7 @@ def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
             return "#000000"
         vals = [max(0, min(255, int(round(float(v))))) for v in rgb]
         return f"#{vals[0]:02x}{vals[1]:02x}{vals[2]:02x}"
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, OverflowError):
         return "#000000"
 
 @lru_cache(maxsize=256)

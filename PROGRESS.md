@@ -16,35 +16,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 56 | 4 | 22 | 11 | 107 |
-| 2026-12-04 | 121 | 12 | 49 | 9 | 113 |
+| 2026-12-03 | 54 | 4 | 21 | 10 | 107 |
+| 2026-12-04 | 123 | 12 | 50 | 10 | 113 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **42**
 - manejo de errores y validación de entradas: **42**
+- seguridad defensiva: **40**
 - legibilidad y documentación: **40**
 - rendimiento: **29**
-- robustez ante casos límite: **24**
+- robustez ante casos límite: **26**
 
 ## Mejoras aceptadas por archivo
 
-- `memory.py`: **18**
 - `settings.py`: **17**
 - `healthscore.py`: **17**
+- `memory.py`: **17**
 - `diskreport.py`: **17**
 - `startup.py`: **15**
 - `safety.py`: **14**
 - `duplicates.py`: **14**
-- `quarantine.py`: **13**
 - `scanner.py`: **13**
+- `assistant.py`: **12**
+- `quarantine.py`: **12**
 - `organizer.py`: **12**
-- `assistant.py`: **11**
-- `branding.py`: **10**
+- `branding.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T13:06:28` **branding.py** (robustez ante casos límite): Mejoré la robustez de `_hex_to_rgb` y `_rgb_to_hex` ante entradas malformadas mediante la adición de validaciones explícitas de formato y tipo, garantizando que el sistema de renderizado no aborte silenciosamente ante valores inesperados de configuración o datos corruptos.
+- `2026-12-04T13:05:56` **assistant.py** (robustez ante casos límite): Se mejora la robustez de la ingesta de datos en `SystemContext` implementando una validación explícita para evitar que tipos de datos no esperados (como listas o diccionarios anidados que podrían causar desbordamiento de pila o comportamiento inesperado) se filtren en los atributos internos, asegurando que solo se acepten primitivos numéricos o strings validados.
 - `2026-12-04T12:57:25` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y `entries_from_folders` introduciendo un filtrado preventivo mediante `is_protected_path` antes de realizar operaciones de I/O costosas o validaciones de `os.scandir`, evitando así exploraciones innecesarias en rutas protegidas.
 - `2026-12-04T12:57:07` **settings.py** (rendimiento): Optimicé el rendimiento de `load()` al evitar el parseo completo del JSON cuando el archivo no ha cambiado, implementando una verificación temprana del hash `SHA256` almacenado en caché antes de cualquier deserialización pesada.
 - `2026-12-04T12:56:32` **scanner.py** (rendimiento): Optimicé el método `_is_relevant_extension` en la clase `Scanner` pre-compilando la verificación de extensiones mediante un conjunto (ya existente) y eliminando el uso de `os.path.splitext` dentro del bucle principal, usando acceso directo a `entry.name` y un `endswith` más eficiente sobre una tupla de extensiones, reduciendo drásticamente la carga de I/O y procesamiento de cadenas.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T11:55:09` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación y la legibilidad de la lógica de evaluación mediante la adición de docstrings estructurados en el `PipelineEntry` y la clarificación de los métodos de validación en `SystemMetrics`, asegurando que las responsabilidades de los componentes sean autoexplicativas para futuros desarrollos.
 - `2026-12-04T11:54:54` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación y la tipificación del módulo `duplicates.py` mediante docstrings detallados que explican el "porqué" de las estrategias de hashing, junto con la corrección de inconsistencias en la documentación de `collect_candidates` para mayor claridad del equipo.
 - `2026-12-04T11:54:28` **diskreport.py** (legibilidad y documentación): Se introdujeron type hints más precisos (específicamente en `GlobalStats` y `ExtStats`) y se documentaron con mayor claridad los métodos de acumulación para reflejar el comportamiento esperado del motor de escaneo, facilitando la comprensión del flujo de datos en el análisis de disco.
-- `2026-12-04T11:54:02` **browser.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `browser.py` añadiendo docstrings detallados sobre las estrategias de seguridad, el manejo de inodos para evitar ciclos/duplicados y la lógica de validación de rutas, facilitando la comprensión del código para futuros colaboradores.
-- `2026-12-04T11:45:11` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de la lógica de evaluación de problemas mediante la transición de una lista plana a un diccionario nombrado y la adición de docstrings específicos que explican la intención del diseño.
