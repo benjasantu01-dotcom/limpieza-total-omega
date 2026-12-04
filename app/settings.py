@@ -203,7 +203,6 @@ class _SettingsManager:
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
         """Escribe el archivo de forma atómica: crea un temporal, vuelca contenido y reemplaza."""
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
-        if is_protected_path(str(config_path.parent)): return False
         try:
             serialized_bytes: bytes = serialized.encode("utf-8")
         except (UnicodeEncodeError, AttributeError):
@@ -216,6 +215,8 @@ class _SettingsManager:
             temporary_file: Optional[Path] = None
             try:
                 if not config_path.parent.exists(): config_path.parent.mkdir(parents=True, exist_ok=True)
+                # Validamos seguridad explícita antes de operar
+                ensure_safe_to_modify(str(config_path))
                 if not self._is_write_operation_allowed(config_path): return False
                 
                 resolved_parent = config_path.parent.resolve()
