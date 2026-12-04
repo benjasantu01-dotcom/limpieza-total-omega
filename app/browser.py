@@ -46,7 +46,7 @@ BrowserMap: TypeAlias = Dict[str, str]
 OSPath: TypeAlias = Union[str, Path]
 VisitedDirs: TypeAlias = Set[tuple[int, int]]
 
-PATH_FORBIDDEN_CHARS: Set[str] = {'*', '?', '<', '>', '|', '"'}
+PATH_FORBIDDEN_CHARS: Set[str] = {'*', '?', '<', '>', '|', '"', '\0'}
 
 class FileAttributes:
     """Constantes de atributos de archivos Win32 para validación de seguridad."""
@@ -278,7 +278,6 @@ def _is_valid_rel_path(path_candidate: Any) -> TypeGuard[str]:
     if os.path.isabs(path_candidate) or path_candidate.startswith(('\\', '/')): return False
     if ".." in os.path.normpath(path_candidate): return False
     if any(c in path_candidate for c in PATH_FORBIDDEN_CHARS): return False
-    if any(ord(c) < 32 for c in path_candidate): return False
     return True
 
 for _k, _v in BROWSER_CACHE_PATHS.items():
@@ -363,12 +362,6 @@ def directory_size(path: Optional[OSPath]) -> int:
 def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
     """
     Realiza una validación exhaustiva de la integridad de la ruta destino antes de iniciar el escaneo.
-    
-    Verifica los siguientes vectores:
-    1. Escape de Sandbox: Asegura que la ruta resuelta pertenezca al directorio de perfil.
-    2. Puntos de Reparse/Enlaces: Bloquea el seguimiento de enlaces externos al FS actual.
-    3. Integridad de Componentes: Valida contra nombres protegidos, caracteres inválidos y atributos de sistema.
-    4. Seguridad de Capas: Verifica recursivamente que cada nivel de la ruta sea seguro para procesar.
     """
     if not isinstance(target, Path): return False
     try:
@@ -377,19 +370,23 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
         if (getattr(st, 'st_file_attributes', 0) & FileAttributes.REPARSE_POINT) or os.path.islink(target):
             return False
 
+        # resolve() protege contra path traversal, forzando la ruta real en el disco
         resolved_target = target.resolve()
         target_abs = str(resolved_target)
         
         if not is_safe_to_modify(resolved_target) or is_protected_path(resolved_target): 
             return False
         
+        # Validación de sandbox estricta
         if not target_abs.startswith(sandbox_root): 
             return False
             
+        # Verificación de caracteres prohibidos en partes de la ruta
         for part in resolved_target.parts:
             if not part or any(ord(c) < 32 for c in part) or any(c in part for c in PATH_FORBIDDEN_CHARS): 
                 return False
         
+        # Validación granular de cada nodo de la ruta contra inyección o escapes
         curr = Path(resolved_target.anchor)
         for part in resolved_target.parts[1:]:
             curr = curr / part

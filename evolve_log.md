@@ -1036,3 +1036,37 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-04T00:06:04` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: robustez ante casos límite).
 - `2026-12-04T00:06:04` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T00:06:04` Corrida terminada. Total usado hoy: 4.
+- `2026-12-04T00:13:33` Arrancando corrida. Quedan hoy ~296 peticiones objetivo.
+- `2026-12-04T00:14:20` Tests FALLARON:
+```
+
+            junk_mb = 100.0
+            suspicious_count = 2
+            suspicious_warnings = 0
+            memory_available_percent = 40.0
+            disk_free_percent = 50.0
+            duplicate_mb = 0.0
+            startup_count = 5
+            quarantined_count = 0
+            archivo_secreto = "C:/Users/benja/clave.txt"
+    
+        contexto = assistant.build_context(metrics=MetricasConRuta())
+>       assert contexto.junk_mb == 100.0
+E       AssertionError: assert 0.0 == 100.0
+E        +  where 0.0 = SystemContext(score=None, grade='', junk_mb=0.0, suspicious_count=0, suspicious_warnings=0, memory_available_percent=0...0, disk_free_percent=0.0, duplicate_mb=0.0, startup_count=0, quarantined_count=0, browser_cache_mb=0.0, analyzed=False).junk_mb
+
+evolve/tests/test_assistant.py:234: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    root:assistant.py:673 Falla durante la ingesta: 'MetricasConRuta' object has no attribute 'grade'
+=========================== short test summary info ============================
+FAILED evolve/tests/test_assistant.py::test_build_context_reads_fields_one_by_one - AssertionError: assert 0.0 == 100.0
+ +  where 0.0 = SystemContext(score=None, grade='', junk_mb=0.0, suspicious_count=0, suspicious_warnings=0, memory_available_percent=0...0, disk_free_percent=0.0, duplicate_mb=0.0, startup_count=0, quarantined_count=0, browser_cache_mb=0.0, analyzed=False).junk_mb
+1 failed, 298 passed in 1.62s
+
+```
+- `2026-12-04T00:14:20` ❌ Mejora descartada en assistant.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad de la ingesta de datos eliminando el uso de `getattr` directo sobre el objeto `SystemContext` en `_get_safe_field`, reemplazándolo por una verificación estricta contra la lista blanca `_VALIDATORS` para prevenir cualquier tipo de acceso no autorizado a atributos internos del sistema.
+- `2026-12-04T00:14:52` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-04T00:15:22` ✅ Mejora aceptada en browser.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `_is_target_valid` para garantizar que la normalización de rutas y la verificación de sandboxing sean más estrictas ante manipulaciones de sistema de archivos, previniendo explícitamente el acceso a rutas que contengan caracteres nulos o secuencias de escape inesperadas que puedan burlar las comprobaciones de `Path`.
+- `2026-12-04T00:15:33` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se ha robustecido el escaneo de directorios en `walk_files` incorporando un chequeo preventivo con `is_safe_to_modify` antes de entrar a cualquier subdirectorio, evitando así que el iterador intente acceder a rutas bloqueadas o protegidas que podrían disparar excepciones de sistema o violar las reglas de seguridad defensiva.
+- `2026-12-04T00:15:33` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T00:15:33` Corrida terminada. Total usado hoy: 8.

@@ -334,13 +334,12 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     try:
                         if entry.is_dir(follow_symlinks=False):
                             if not _is_reparse_point(entry):
+                                p_entry = Path(entry.path)
+                                if skip_protected and (not is_safe_to_modify(p_entry) or is_protected_path(p_entry)):
+                                    continue
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
-                                    if skip_protected:
-                                        p_entry = Path(entry.path)
-                                        if not is_safe_to_modify(p_entry) or is_protected_path(p_entry):
-                                            continue
                                     visited_inodes.add(inode)
                                     stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
