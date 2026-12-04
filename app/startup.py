@@ -46,6 +46,8 @@ __all__ = [
 ]
 
 # --- Configuración de rutas y límites operativos ---
+
+# Rutas del registro donde se definen las tareas que inician con el sistema.
 REGISTRY_RUN_KEYS: Tuple[str, ...] = (
     r"HKCU:\Software\Microsoft\Windows\CurrentVersion\Run",
     r"HKLM:\Software\Microsoft\Windows\CurrentVersion\Run",
@@ -54,15 +56,16 @@ REGISTRY_RUN_KEYS: Tuple[str, ...] = (
 
 VALID_RUN_KEYS: Set[str] = set(REGISTRY_RUN_KEYS)
 
-# Extensiones permitidas para considerar un archivo como ejecutable de inicio.
+# Extensiones estándar que identifican procesos ejecutables en Windows.
 EXECUTABLE_EXTS: Set[str] = {'.exe', '.bat', '.cmd', '.scr', '.lnk'}
 
-# Caracteres prohibidos para prevenir inyección de comandos o manipulación de shell.
+# Caracteres que podrían utilizarse para el escape de comandos o inyección shell.
 SUSPICIOUS_CHARS: str = '<>|?*\0&;%^$'
 
-# Nombres reservados por el kernel que causan excepciones al intentar abrirlos como archivos.
+# Nombres de dispositivos reservados por Windows que causan errores al intentar accederlos como archivos.
 RESERVED_DEVICE_NAMES: Set[str] = {"CON", "PRN", "AUX", "NUL", "COM1", "LPT1", "COM2", "COM3", "COM4", "LPT2", "LPT3"}
 
+# Límites de longitud de ruta según estándares de la API de Windows.
 MAX_PATH_LIMIT: int = 260
 MAX_PATH_PART_LIMIT: int = 64
 MIN_PRINTABLE_ASCII: int = 32
@@ -191,8 +194,6 @@ class StartupEntry:
         try:
             if not path.is_absolute() or str(path).startswith(r"\\"):
                 return False
-            # Check existencial y acceso de lectura: os.path.exists sigue symlinks, 
-            # pero necesitamos verificar que no sea dispositivo o bloqueado.
             if not path.exists() or path.is_dir():
                 return False
             st = path.stat()
@@ -456,7 +457,6 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
         return None
     
     try:
-        # Cacheamos resultados de is_file/is_symlink/name para evitar syscalls redundantes
         is_file = entry.is_file()
         is_sym = entry.is_symlink()
         name_upper = entry.name.upper()

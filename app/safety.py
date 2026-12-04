@@ -1468,26 +1468,33 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
 
 def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
     """Evalúa reglas de alto nivel para abortado temprano."""
-    # Chequeo adicional de atributos de archivo para detectar archivos de sistema ocultos
+    # Validación de atributos de archivo de sistema
     is_hidden_system = False
     if os.name == 'nt':
         attrs = _get_file_attrs(str(p))
         if attrs != INVALID_FILE_ATTRIBUTES:
             is_hidden_system = bool(attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN))
 
-    rules = {
-        "Ruta de sistema bloqueada.": (is_protected_path(str(p)), SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
-        "Operación raíz no permitida.": (len(p.parts) <= 1, SafetyValidationErrorCode.ROOT_ACCESS),
-        "Archivo crítico del sistema.": (p.name.lower() in _KERNEL_PROTECTED_FILES or is_hidden_system, SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH),
-        "Volumen inaccesible.": (_is_volume_busy_or_invalid(str(p)), SafetyValidationErrorCode.IO_ERROR),
-        "Extensión de archivo bloqueada.": (not allow_sensitive and is_sensitive_file(p), SafetyValidationErrorCode.SENSITIVE_EXTENSIONS),
-        "Ofuscación detectada en directorio.": (any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts), SafetyValidationErrorCode.INVALID_CHARS)
-    }
+    # Lista de condiciones de riesgo detectadas
+    if is_protected_path(str(p)):
+        return PathValidationResult(False, UnsafePathError("Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
     
-    for msg, (condition, code) in rules.items():
-        if condition:
-            return PathValidationResult(False, UnsafePathError(msg, code, SafetyValidationCategory.ENVIRONMENT))
-            
+    if len(p.parts) <= 1:
+        return PathValidationResult(False, UnsafePathError("Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.ENVIRONMENT))
+        
+    if p.name.lower() in _KERNEL_PROTECTED_FILES or is_hidden_system:
+        return PathValidationResult(False, UnsafePathError("Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
+    
+    if _is_volume_busy_or_invalid(str(p)):
+        return PathValidationResult(False, UnsafePathError("Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT))
+    
+    if not allow_sensitive and is_sensitive_file(p):
+        return PathValidationResult(False, UnsafePathError("Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS, SafetyValidationCategory.ENVIRONMENT))
+    
+    if any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts):
+        return PathValidationResult(False, UnsafePathError("Ofuscación detectada en directorio.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.ENVIRONMENT))
+
+    # Verificación de alias 8.3 en zonas críticas
     if "~" in p.name and any(protected.upper() in str(p).upper() for protected in PROTECTED_DIR_NAMES):
         return PathValidationResult(False, UnsafePathError("Uso de alias 8.3 en zona crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
 

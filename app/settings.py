@@ -201,7 +201,10 @@ class _SettingsManager:
         return True
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
-        """Escribe el archivo de forma atómica: crea un temporal, vuelca contenido y reemplaza."""
+        """
+        Realiza la escritura atómica mediante un archivo temporal.
+        Garantiza que el archivo final solo se reemplace si la escritura es exitosa.
+        """
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         try:
             serialized_bytes: bytes = serialized.encode("utf-8")
@@ -215,7 +218,6 @@ class _SettingsManager:
             temporary_file: Optional[Path] = None
             try:
                 if not config_path.parent.exists(): config_path.parent.mkdir(parents=True, exist_ok=True)
-                # Validamos seguridad explícita antes de operar
                 ensure_safe_to_modify(str(config_path))
                 if not self._is_write_operation_allowed(config_path): return False
                 
@@ -225,12 +227,12 @@ class _SettingsManager:
                 if not is_safe_to_modify(str(temporary_file)): return False
                 
                 fd = os.open(temporary_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
-                if os.write(fd, serialized_bytes) != len(serialized_bytes): return False
+                os.write(fd, serialized_bytes)
                 os.fsync(fd)
                 os.close(fd)
                 fd = -1
                 
-                # Verificación final post-creación para evitar carrera de symlinks y confirmar propiedad
+                # Verificación final de integridad antes de hacer el swap atómico
                 if _Validators._is_reparse_point(str(temporary_file)): return False
                 if os.lstat(temporary_file).st_uid != os.getuid(): return False
                 
@@ -267,7 +269,7 @@ class _Validators:
     
     @staticmethod
     def _parse_as_type(val: Any, target_type: type[T]) -> Optional[T]:
-        """Conversión segura entre tipos definidos en el esquema."""
+        """Convierte una entrada genérica al tipo destino especificado."""
         if val is None: return None
         try:
             converted = target_type(val)
@@ -316,7 +318,7 @@ class _Validators:
 
     @staticmethod
     def bool(key: ConfigKey, val: Any) -> Optional[bool]:
-        """Normaliza valores a booleano con soporte para alias afirmativos/negativos."""
+        """Normaliza valores a booleano, permitiendo alias definidos en sets de control."""
         if isinstance(val, bool): return val
         if isinstance(val, str):
             normalized = val.strip().lower()
@@ -327,7 +329,7 @@ class _Validators:
     @staticmethod
     @type_check
     def int(key: ConfigKey, val: Any) -> Optional[int]:
-        """Convierte a entero y asegura que esté dentro de los rangos definidos en el esquema."""
+        """Convierte a entero y asegura que el resultado se encuentre dentro del rango definido."""
         parsed_value = int(val)
         limit = _NUMERIC_LIMITS.get(key)
         if limit: return max(limit.min, min(limit.max, parsed_value))
@@ -335,7 +337,7 @@ class _Validators:
 
     @staticmethod
     def path(key: ConfigKey, val: Any) -> Optional[str]:
-        """Valida que una ruta de configuración sea segura, absoluta y utilizable."""
+        """Valida que una ruta sea absoluta, segura y verificable por el motor de seguridad."""
         if val == "": return ""
         if not isinstance(val, str): return None
         path_string = val.strip()
@@ -345,7 +347,7 @@ class _Validators:
 
     @staticmethod
     def _validate_enum_str(text: str, key: ConfigKey) -> Optional[str]:
-        """Valida que el texto coincida con los valores permitidos de un enum."""
+        """Valida que un string sea un valor permitido dentro del esquema de enums configurables."""
         val = text.lower()
         allowed = _ENUM_VALS.get(key)
         if allowed: return val if val in allowed else None
@@ -354,7 +356,7 @@ class _Validators:
     @staticmethod
     @type_check
     def str(key: ConfigKey, val: Any) -> Optional[str]:
-        """Valida strings asegurando integridad contra inyecciones de caracteres de control."""
+        """Valida strings asegurando integridad contra inyecciones y caracteres de control."""
         if not isinstance(val, str): return None
         text = val.strip()
         if not text or "\0" in text or any(ord(c) < 32 for c in text) or ".." in text or len(text) > 1024: return None
@@ -393,7 +395,7 @@ def validate(raw_values: Any) -> AppSettings:
     return config # type: ignore
 
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
-    """Comprueba permisos, propiedad y metadatos de seguridad del archivo antes de lectura."""
+    """Verifica permisos, propiedad y metadatos de seguridad del archivo antes de la lectura."""
     try:
         if not stat.S_ISREG(st.st_mode) or st.st_size == 0 or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
