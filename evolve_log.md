@@ -1438,3 +1438,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T03:25:27` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Optimicé el método `_compute_active_problems` de `SystemContext` para evitar el re-procesamiento redundante de criterios de salud mediante el uso de un filtro basado en el mapa `_KEYS_WITH_CRITERIA` y la pre-computación de la tupla de claves activas, reduciendo la carga de cómputo en cada iteración del asistente.
 - `2026-12-04T03:25:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T03:25:27` Corrida terminada. Total usado hoy: 80.
+- `2026-12-04T03:33:18` Arrancando corrida. Quedan hoy ~220 peticiones objetivo.
+- `2026-12-04T03:34:03` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Se ha optimizado `get_gradient_segments` para evitar la creación innecesaria de objetos `ColorSegment` y llamadas a funciones lambda durante el procesamiento de degradados, aprovechando una técnica de agregación lineal más eficiente en el bucle principal.
+- `2026-12-04T03:34:31` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: rendimiento).
+- `2026-12-04T03:34:55` 🛑 Propuesta bloqueada por la guardia en diskreport.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: FolderMetrics.size_mb
+- `2026-12-04T03:35:22` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
+- `2026-12-04T03:35:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T03:35:22` Corrida terminada. Total usado hoy: 84.

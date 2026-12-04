@@ -16,17 +16,17 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-02 | 14 | 1 | 7 | 2 | 50 |
+| 2026-12-02 | 13 | 1 | 6 | 2 | 48 |
 | 2026-12-03 | 125 | 8 | 51 | 14 | 152 |
-| 2026-12-04 | 29 | 4 | 9 | 3 | 35 |
+| 2026-12-04 | 30 | 4 | 10 | 3 | 37 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
 - seguridad defensiva: **39**
 - legibilidad y documentación: **34**
-- robustez ante casos límite: **29**
-- rendimiento: **24**
+- robustez ante casos límite: **28**
+- rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
@@ -35,17 +35,18 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **16**
 - `safety.py`: **15**
 - `memory.py`: **15**
-- `quarantine.py`: **14**
 - `diskreport.py`: **14**
 - `startup.py`: **13**
+- `quarantine.py`: **13**
 - `scanner.py`: **12**
 - `assistant.py`: **11**
 - `organizer.py`: **11**
-- `branding.py`: **7**
+- `branding.py`: **8**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T03:34:03` **branding.py** (rendimiento): Se ha optimizado `get_gradient_segments` para evitar la creación innecesaria de objetos `ColorSegment` y llamadas a funciones lambda durante el procesamiento de degradados, aprovechando una técnica de agregación lineal más eficiente en el bucle principal.
 - `2026-12-04T03:25:27` **assistant.py** (rendimiento): Optimicé el método `_compute_active_problems` de `SystemContext` para evitar el re-procesamiento redundante de criterios de salud mediante el uso de un filtro basado en el mapa `_KEYS_WITH_CRITERIA` y la pre-computación de la tupla de claves activas, reduciendo la carga de cómputo en cada iteración del asistente.
 - `2026-12-04T03:25:00` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints en las funciones de procesamiento de carpetas, la estandarización de los nombres de los parámetros de retorno y la clarificación del flujo de validación en `_process_folder_entry` para reflejar mejor el compromiso con la seguridad defensiva.
 - `2026-12-04T03:24:26` **settings.py** (legibilidad y documentación): Se ha mejorado la legibilidad y mantenibilidad del archivo documentando mediante `docstrings` las responsabilidades de las clases principales y añadiendo `type hints` explícitos en las funciones críticas de validación que carecían de ellos.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T02:43:26` **safety.py** (manejo de errores y validación de entradas): Se introdujo una gestión robusta de excepciones en `_is_file_accessible` y `_is_volume_readonly` para capturar `ctypes.ArgumentError` y `TypeError`, asegurando que errores de tipo en las llamadas a la API de Windows no propaguen excepciones hacia el bucle principal de la aplicación, manteniendo la estabilidad frente a entradas inesperadas.
 - `2026-12-04T02:34:54` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `save_manifest` mediante la captura de excepciones específicas durante la escritura atómica y se añadió una validación crítica sobre el resultado del `json.dump` para asegurar que el manifiesto no quede en un estado corrupto o vacío en caso de fallos de E/S.
 - `2026-12-04T02:33:11` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de entrada más estrictas y manejo de excepciones específico para evitar desbordamientos, rutas inválidas o corrupción de estado durante operaciones críticas.
-- `2026-12-04T02:24:02` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `compute_score` agregando validaciones de tipo y estructura antes de procesar las reglas, evitando posibles excepciones de atributos nulos o tipos inesperados que podrían interrumpir el pipeline.

@@ -319,20 +319,20 @@ def gradient_colors(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) ->
 
 @lru_cache(maxsize=128)
 def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> Tuple[ColorSegment, ...]:
-    """Optimiza el renderizado agrupando segmentos de colores idénticos."""
+    """Optimiza el renderizado agrupando segmentos de colores idénticos mediante agregación lineal."""
     try:
         steps_int = max(1, int(steps))
         colors = gradient_colors(steps_int, stops)
         if not colors: return ()
-        def _gen():
-            start = 0
-            current = colors[0]
-            for i in range(1, len(colors)):
-                if colors[i] != current:
-                    yield ColorSegment(current, start, i, 0.0)
-                    start, current = i, colors[i]
-            yield ColorSegment(current, start, len(colors), 0.0)
-        return tuple(_gen())
+        segments = []
+        start = 0
+        current = colors[0]
+        for i in range(1, len(colors)):
+            if colors[i] != current:
+                segments.append(ColorSegment(current, start, i, 0.0))
+                start, current = i, colors[i]
+        segments.append(ColorSegment(current, start, len(colors), 0.0))
+        return tuple(segments)
     except (TypeError, ValueError, IndexError): return ()
 
 @lru_cache(maxsize=64)
