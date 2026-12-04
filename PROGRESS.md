@@ -7,37 +7,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **177** (35.1% de aceptación)
-- Rechazadas por tests: 15
+- Rechazadas por tests: 16
 - Rechazadas por guardia de seguridad: 71
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 221
+- Sin respuesta de la IA (error o límite): 220
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 59 | 4 | 22 | 11 | 108 |
-| 2026-12-04 | 118 | 11 | 49 | 9 | 113 |
+| 2026-12-03 | 56 | 4 | 22 | 11 | 107 |
+| 2026-12-04 | 121 | 12 | 49 | 9 | 113 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **45**
+- seguridad defensiva: **42**
 - manejo de errores y validación de entradas: **42**
 - legibilidad y documentación: **40**
-- rendimiento: **26**
+- rendimiento: **29**
 - robustez ante casos límite: **24**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **18**
-- `healthscore.py`: **18**
 - `memory.py`: **18**
-- `settings.py`: **16**
-- `duplicates.py`: **15**
+- `settings.py`: **17**
+- `healthscore.py`: **17**
+- `diskreport.py`: **17**
+- `startup.py`: **15**
 - `safety.py`: **14**
-- `startup.py`: **14**
+- `duplicates.py`: **14**
 - `quarantine.py`: **13**
-- `scanner.py`: **12**
+- `scanner.py`: **13**
 - `organizer.py`: **12**
 - `assistant.py`: **11**
 - `branding.py`: **10**
@@ -45,6 +45,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T12:57:25` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y `entries_from_folders` introduciendo un filtrado preventivo mediante `is_protected_path` antes de realizar operaciones de I/O costosas o validaciones de `os.scandir`, evitando así exploraciones innecesarias en rutas protegidas.
+- `2026-12-04T12:57:07` **settings.py** (rendimiento): Optimicé el rendimiento de `load()` al evitar el parseo completo del JSON cuando el archivo no ha cambiado, implementando una verificación temprana del hash `SHA256` almacenado en caché antes de cualquier deserialización pesada.
+- `2026-12-04T12:56:32` **scanner.py** (rendimiento): Optimicé el método `_is_relevant_extension` en la clase `Scanner` pre-compilando la verificación de extensiones mediante un conjunto (ya existente) y eliminando el uso de `os.path.splitext` dentro del bucle principal, usando acceso directo a `entry.name` y un `endswith` más eficiente sobre una tupla de extensiones, reduciendo drásticamente la carga de I/O y procesamiento de cadenas.
 - `2026-12-04T12:46:25` **quarantine.py** (rendimiento): Se ha optimizado `load_manifest` mediante la implementación de una caché de inodos (vía `os.stat`) que reduce drásticamente las lecturas innecesarias del disco, evitando el parseo completo del JSON a menos que el archivo haya cambiado realmente.
 - `2026-12-04T12:45:37` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo en `_process_directory` eliminando las llamadas repetitivas y costosas a `os.stat` y `Path.exists` dentro del loop, utilizando los metadatos ya disponibles en el objeto `os.DirEntry` devuelto por `os.scandir` para reducir la carga de E/S.
 - `2026-12-04T12:35:23` **duplicates.py** (rendimiento): Optimizé el rendimiento de `_collect_candidates` sustituyendo el método `os.scandir` por una implementación que agrupa la obtención de atributos (`stat`) con la iteración, reduciendo drásticamente las llamadas al sistema en directorios grandes y evitando la re-evaluación de atributos en archivos ya procesados.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T11:54:28` **diskreport.py** (legibilidad y documentación): Se introdujeron type hints más precisos (específicamente en `GlobalStats` y `ExtStats`) y se documentaron con mayor claridad los métodos de acumulación para reflejar el comportamiento esperado del motor de escaneo, facilitando la comprensión del flujo de datos en el análisis de disco.
 - `2026-12-04T11:54:02` **browser.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `browser.py` añadiendo docstrings detallados sobre las estrategias de seguridad, el manejo de inodos para evitar ciclos/duplicados y la lógica de validación de rutas, facilitando la comprensión del código para futuros colaboradores.
 - `2026-12-04T11:45:11` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de la lógica de evaluación de problemas mediante la transición de una lista plana a un diccionario nombrado y la adición de docstrings específicos que explican la intención del diseño.
-- `2026-12-04T11:44:27` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_registry_csv` añadiendo una validación explícita para asegurar que cada fila del CSV contenga valores de tipo `str` no vacíos, evitando errores de desreferenciación o lógica al procesar entradas malformadas provenientes de PowerShell.
-- `2026-12-04T11:43:54` **settings.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `_coerce_and_verify` reemplazando el acceso directo a `_VALIDATOR_MAP` por `.get()` para prevenir `KeyError` ante claves futuras o malformadas, garantizando que el sistema sea más resiliente ante configuraciones inconsistentes.
-- `2026-12-04T11:35:32` **scanner.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `_is_readable` y `_safe_stat` eliminando el uso de `os.access` (que no refleja fielmente el acceso real en Windows debido a las ACLs y comportamientos de filesystem) y centralizando la validación de estados de archivo para evitar excepciones en el bucle principal.

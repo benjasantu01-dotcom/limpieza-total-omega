@@ -88,6 +88,7 @@ UNC_PATH_RE: Final[re.Pattern] = re.compile(r"^\\\\[^\\\\]+\\")
 
 # Conjuntos inmutables para filtrado rápido de heurísticas
 SUSPICIOUS_ALL_EXTS: Final[frozenset[str]] = frozenset((".exe", ".scr", ".bat", ".cmd", ".js", ".vbs", ".ps1", ".pdf"))
+SUSPICIOUS_EXTS_TUPLE: Final[Tuple[str, ...]] = tuple(SUSPICIOUS_ALL_EXTS)
 SYSTEM_LOOKALIKES: Final[frozenset[str]] = frozenset({"svchost.exe", "explorer.exe", "csrss.exe", "winlogon.exe", "lsass.exe"})
 TARGETED_DOWNLOAD_FOLDERS: Final[frozenset[str]] = frozenset({"downloads", "temp", "desktop"})
 SYSTEM32_LOWER: Final[str] = "system32"
@@ -255,7 +256,7 @@ class Scanner:
         self.attr_cache: dict[str, os.stat_result] = {}
         self.root_canonical: str = _get_canonical_path(str(base_root))
         self.now_ts: float = datetime.now().timestamp()
-        self._relevant_exts: Final[frozenset[str]] = SUSPICIOUS_ALL_EXTS
+        self._relevant_exts_tuple: Final[Tuple[str, ...]] = SUSPICIOUS_EXTS_TUPLE
 
     def _is_inside_base_root(self, norm_entry: str) -> bool:
         return bool(norm_entry and norm_entry.startswith(self.root_canonical))
@@ -293,8 +294,7 @@ class Scanner:
             return
 
     def _is_relevant_extension(self, name: str) -> bool:
-        _, ext = os.path.splitext(name)
-        return ext.lower() in self._relevant_exts
+        return name.lower().endswith(self._relevant_exts_tuple)
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
         """Analiza una entrada del sistema de archivos, decidiendo si tratarla como directorio o archivo."""

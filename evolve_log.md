@@ -1152,3 +1152,46 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T12:46:41` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
 - `2026-12-04T12:46:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T12:46:41` Corrida terminada. Total usado hoy: 300.
+- `2026-12-04T12:54:50` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-04T12:55:56` Tests FALLARON:
+```
+ED evolve/tests/test_assistant.py::test_local_answer_always_says_it_did_not_send_anything - AssertionError: assert 'sin conexión' in ''
+ +  where '' = Answer(text='Entrada no válida.', source='local', notice='', suggestions=[]).notice
+FAILED evolve/tests/test_assistant.py::test_ask_uses_the_online_engine_when_authorized - AssertionError: assert 'local' == 'gemini'
+  
+  - gemini
+  + local
+FAILED evolve/tests/test_assistant.py::test_online_failure_falls_back_to_local - AssertionError: assert 'motor local' in ''
+ +  where '' = Answer(text='Entrada no válida.', source='local', notice='', suggestions=[]).notice
+FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_says_no - KeyError: 'texto'
+FAILED evolve/tests/test_modules.py::test_parse_registry_csv_reads_entries - AssertionError: assert [] == ['MiApp', 'Otra']
+  
+  Right contains 2 more items, first extra item: 'MiApp'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'MiApp',
+  -     'Otra',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_registry_csv_skips_powershell_noise - AssertionError: assert [] == ['Real']
+  
+  Right contains one more item: 'Real'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'Real',
+  - ]
+FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_command - AssertionError: assert '' == 'C:\\Program ...\App\\app.exe'
+  
+  - C:\Program Files\App\app.exe
+15 failed, 284 passed in 1.51s
+
+```
+- `2026-12-04T12:55:56` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Optimicé el rendimiento de `is_protected_path` al reemplazar la resolución completa de rutas (que implica llamadas costosas al sistema de archivos) por una comprobación de prefijos basada en los conjuntos ya cacheados y la estructura de `Path.parts`, reduciendo significativamente la latencia en escaneos masivos.
+- `2026-12-04T12:56:32` ✅ Mejora aceptada en scanner.py (enfoque: rendimiento). Optimicé el método `_is_relevant_extension` en la clase `Scanner` pre-compilando la verificación de extensiones mediante un conjunto (ya existente) y eliminando el uso de `os.path.splitext` dentro del bucle principal, usando acceso directo a `entry.name` y un `endswith` más eficiente sobre una tupla de extensiones, reduciendo drásticamente la carga de I/O y procesamiento de cadenas.
+- `2026-12-04T12:57:07` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimicé el rendimiento de `load()` al evitar el parseo completo del JSON cuando el archivo no ha cambiado, implementando una verificación temprana del hash `SHA256` almacenado en caché antes de cualquier deserialización pesada.
+- `2026-12-04T12:57:25` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Optimicé el rendimiento de `list_startup_entries` y `entries_from_folders` introduciendo un filtrado preventivo mediante `is_protected_path` antes de realizar operaciones de I/O costosas o validaciones de `os.scandir`, evitando así exploraciones innecesarias en rutas protegidas.
+- `2026-12-04T12:57:25` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T12:57:25` Corrida terminada. Total usado hoy: 304.

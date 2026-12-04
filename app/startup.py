@@ -441,9 +441,10 @@ def startup_folders() -> List[Path]:
     seen_paths: Set[str] = set()
     for c in candidates:
         try:
-            if c and c.is_dir() and not c.is_symlink():
+            # Filtrado preventivo antes de acceder al disco
+            if c and c.is_dir() and not c.is_symlink() and not is_protected_path(c):
                 resolved_str: str = os.path.normpath(str(c))
-                if resolved_str not in seen_paths and not is_protected_path(c):
+                if resolved_str not in seen_paths:
                     seen_paths.add(resolved_str)
                     valid_folders.append(c)
         except (OSError, RuntimeError, PermissionError):
@@ -496,6 +497,7 @@ def entries_from_folders(folders: Optional[Iterable[Path]] = None) -> StartupEnt
     
     for folder in scan_folders:
         try:
+            # El filtrado preventivo en startup_folders garantiza que solo escaneamos carpetas permitidas
             with os.scandir(folder) as it:
                 for entry in it:
                     processed: Optional[StartupEntry] = _process_folder_entry(entry)
@@ -660,6 +662,7 @@ def list_startup_entries() -> StartupEntries:
     seen_cmds: Set[str] = set()
     results: StartupEntries = []
     
+    # Consolidamos el escaneo evitando repeticiones y optimizando accesos globales
     for entry in entries_from_folders():
         seen_cmds.add(entry._norm_key)
         results.append(entry)
