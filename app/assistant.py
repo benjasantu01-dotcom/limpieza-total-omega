@@ -591,13 +591,13 @@ class SystemContext:
             return False
 
     def _extract_grade(self, source: Any) -> str:
-        """Extracts the system grade securely."""
+        """Extrae la nota del sistema de forma segura desde la fuente de datos."""
         val = source.get("grade") if isinstance(source, Mapping) else _get_safe_field(source, "grade")
         if isinstance(val, bool): return ""
         return self._clean_grade(val)
 
     def _validate_and_sanitize_data(self, source: Any) -> Dict[str, Any]:
-        """Normaliza datos de entrada crudos hacia un diccionario de métricas validadas."""
+        """Normaliza y valida datos de entrada hacia un diccionario de métricas."""
         if not isinstance(source, (Mapping, object)): return {}
         if isinstance(source, Mapping) and not self._validate_keys_safe(source): return {}
         
@@ -612,7 +612,7 @@ class SystemContext:
         return updates
 
     def _validate_ingestion_source(self, source: Any) -> bool:
-        """Valida que el objeto de entrada contenga datos estructurados seguros para procesar."""
+        """Valida si el origen de la ingesta tiene la estructura adecuada y segura."""
         if source is None or not isinstance(source, (Mapping, dict, object)): return False
         if isinstance(source, (set, bytearray, bytes, type, Callable, Path)): return False
         try:
@@ -626,41 +626,36 @@ class SystemContext:
             return False
 
     def _apply_updates(self, updates: Mapping[str, Any]) -> None:
-        """Aplica cambios validados al estado, revirtiendo ante cualquier fallo crítico."""
+        """Actualiza el estado interno con un lote de métricas validadas, con rollback."""
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
         
         validated_batch = {}
         for k, v in updates.items():
             if _is_safe_key(k):
-                # Validación estricta: asegurar tipos escalares antes de asignar
                 if not isinstance(v, (int, float, str)) or isinstance(v, bool):
                     continue
                 if isinstance(v, str) and is_protected_path(v):
                     continue
                 validated_batch[k] = v
 
-        # Guardar estado anterior para rollback
         previous_state = {k: getattr(self, k) for k in validated_batch}
         
         try:
-            # Aplicar actualizaciones
             for k, v in validated_batch.items():
                 setattr(self, k, v)
             self.analyzed = True
             
-            # Invalidar cachés
             for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
                 self.__dict__.pop(attr, None)
         except Exception as e:
-            # Revertir
             for k, v in previous_state.items():
                 setattr(self, k, v)
             logging.error(f"Falla en _apply_updates, estado revertido: {e}")
             raise
 
     def ingest(self, source_data: Any) -> bool:
-        """Valida, sanitiza e ingesta los datos proporcionados para actualizar el estado."""
+        """Ingesta pública: orquesta validación, sanitización y actualización de estado."""
         if not self._validate_ingestion_source(source_data): 
             return False
         try:

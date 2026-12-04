@@ -96,18 +96,16 @@ class DirectoryScanner:
 
     def _is_restricted_name(self, name: str) -> bool:
         """
-        Verifica si el nombre de archivo es ilegal o está en la lista de exclusión.
-        Evita procesar archivos con caracteres de control o nombres prohibidos.
+        Valida si el nombre del archivo contiene caracteres ilegales o está en 
+        la lista de exclusión (NEVER_TOUCH).
         """
         if not name: return True
         return any(ord(c) < 32 for c in name) or name.lower() in self.ctx.never_touch_lower
 
     def _is_entry_valid(self, entry: os.DirEntry) -> bool:
         """
-        Valida que una entrada del sistema de archivos sea apta para el escaneo.
-        Descartamos enlaces simbólicos, puntos de unión y archivos con flags de sistema
-        para asegurar que solo leemos caché de navegador auténtica y no enlaces 
-        a otros directorios del sistema o unidades montadas.
+        Valida si una entrada del sistema de archivos es apta para procesar.
+        Descarta enlaces, puntos de reparse y archivos ocultos/sistema.
         """
         if self._is_restricted_name(entry.name):
             return False
@@ -116,7 +114,6 @@ class DirectoryScanner:
         if _is_system_hidden(entry.path, self.ctx.kernel32):
             return False
         
-        # Validación extra: impedir que el resolved path escape del sandbox
         try:
             if not str(Path(entry.path).resolve()).startswith(self.ctx.sandbox_base_norm):
                 return False
@@ -126,10 +123,7 @@ class DirectoryScanner:
         return True
 
     def _should_stop_traversal(self, entry: os.DirEntry, depth: int) -> bool:
-        """
-        Determina si se debe abandonar el procesamiento de un nodo o rama, 
-        evaluando restricciones de seguridad y profundidad máxima de recursión.
-        """
+        """Determina si se debe detener la recursión por profundidad o seguridad."""
         if not self._is_entry_valid(entry):
             return True
         if depth > self.ctx.max_depth:
@@ -137,10 +131,7 @@ class DirectoryScanner:
         return False
 
     def _is_path_allowed(self, path_str: str) -> bool:
-        """
-        Valida que una ruta resida dentro del sandbox de ejecución permitido 
-        y cumpla con las normas de integridad definidas en safety.py.
-        """
+        """Valida que una ruta esté dentro del sandbox y sea segura según `safety.py`."""
         if not isinstance(path_str, str) or not path_str or _is_unc_path(path_str): 
             return False
         
@@ -153,10 +144,7 @@ class DirectoryScanner:
             return False
 
     def _handle_directory(self, entry: os.DirEntry, depth: int) -> int:
-        """
-        Recorre subdirectorios asegurando permisos de lectura y evitando el 
-        seguimiento de enlaces que escapen del control parental.
-        """
+        """Recorre subdirectorios solo si son seguros y accesibles."""
         try:
             if not os.access(entry.path, os.R_OK):
                 return 0
@@ -171,12 +159,8 @@ class DirectoryScanner:
         return 0
 
     def _handle_file(self, entry: os.DirEntry) -> int:
-        """
-        Obtiene el tamaño de archivo deduplicando inodos. Esto previene 
-        sobredimensionar el reporte cuando existen múltiples enlaces duros.
-        """
+        """Obtiene el tamaño de archivo deduplicando inodos para evitar conteo doble."""
         try:
-            # Si el archivo está en uso exclusivo, os.access fallará o no será posible leerlo
             if not os.access(entry.path, os.R_OK):
                 return 0
             st_file = entry.stat(follow_symlinks=False)
@@ -189,10 +173,7 @@ class DirectoryScanner:
         return 0
 
     def _process_entry(self, entry: os.DirEntry, depth: int, total_bytes: int) -> int:
-        """
-        Nodo central de filtrado para `os.scandir`. Coordina la validación de 
-        seguridad, detección de tipos y la suma acumulada de bytes encontrada.
-        """
+        """Coordina el filtrado y cálculo de tamaño para una entrada de directorio."""
         try:
             if not self._is_entry_valid(entry):
                 return total_bytes
@@ -209,10 +190,7 @@ class DirectoryScanner:
         return total_bytes
 
     def get_size(self, root_path: str, depth: int = 0) -> ScanResult:
-        """
-        Inicia el escaneo recursivo de una ruta específica, validando inodos 
-        raíz para evitar ciclos recursivos infinitos en el FS.
-        """
+        """Escanea recursivamente el árbol de archivos."""
         if depth > self.ctx.max_depth or not os.access(root_path, os.R_OK) or _is_unc_path(root_path):
             return ScanResult(0, True)
 
@@ -252,7 +230,7 @@ def safe_path_operation(default: Any) -> Callable[[Callable], Callable]:
     return decorator
 
 class ScanResult(NamedTuple):
-    """Resultado final del cálculo de tamaño."""
+    """Resultado del cálculo de tamaño."""
     bytes_found: int
     success: bool
 
@@ -273,7 +251,7 @@ BROWSER_CACHE_PATHS: BrowserMap = {
 }
 
 def _is_valid_rel_path(path_candidate: Any) -> TypeGuard[str]:
-    """Valida que una ruta relativa sea segura contra path traversal y chars prohibidos."""
+    """Valida que una ruta relativa sea segura (sin traversal ni caracteres prohibidos)."""
     if not isinstance(path_candidate, str) or not path_candidate.strip(): return False
     if os.path.isabs(path_candidate) or path_candidate.startswith(('\\', '/')): return False
     if ".." in os.path.normpath(path_candidate): return False
@@ -299,14 +277,14 @@ BYTES_TO_MB: float = 1024 * 1024
 
 @dataclass
 class BrowserCache:
-    """Modelo de datos que representa una ubicación de caché de navegador detectada."""
+    """Representa una ubicación de caché de navegador detectada."""
     browser: str
     path: Path
     size_bytes: int
 
     @property
     def size_mb(self) -> float:
-        """Representa el tamaño ocupado en MB con redondeo a dos decimales."""
+        """Tamaño ocupado en MB con redondeo a dos decimales."""
         return round(self.size_bytes / BYTES_TO_MB, 2)
 
 @safe_path_operation(None)
@@ -317,11 +295,11 @@ def _get_kernel32() -> Optional[ctypes.WinDLL]:
     return dll if hasattr(dll, 'GetFileAttributesW') else None
 
 def _is_unc_path(path_str: Optional[str]) -> TypeGuard[str]:
-    """Detecta si la ruta es una ruta de red UNC (fuera de alcance de la app)."""
+    """Verifica si la ruta es una ruta de red (UNC)."""
     return isinstance(path_str, str) and (path_str.startswith(r"\\") or path_str.startswith("//"))
 
 def base_directories() -> List[Path]:
-    """Identifica los directorios raíz donde reside la caché del usuario."""
+    """Identifica las rutas raíz base del perfil de usuario."""
     local_env = os.environ.get("LOCALAPPDATA")
     if not isinstance(local_env, str) or not local_env.strip() or _is_unc_path(local_env):
         return []
@@ -337,14 +315,14 @@ def base_directories() -> List[Path]:
 
 @safe_path_operation(False)
 def _is_system_hidden(entry_path: str, kernel32: Optional[ctypes.WinDLL]) -> bool:
-    """Verifica si un archivo posee atributos de sistema o está oculto mediante llamadas a Win32 API."""
+    """Verifica atributos de sistema/oculto mediante Win32 API."""
     if kernel32 is None: return False
     attrs = kernel32.GetFileAttributesW(entry_path)
     return attrs != 0xFFFFFFFF and bool(attrs & SYSTEM_HIDDEN_FLAGS)
 
 @safe_path_operation(0)
 def directory_size(path: Optional[OSPath]) -> int:
-    """Encapsula `DirectoryScanner` para calcular el tamaño en bytes de un directorio dado."""
+    """Calcula el tamaño en bytes de un directorio mediante DirectoryScanner."""
     if not isinstance(path, (str, Path)): return 0
     path_str = str(path)
     if not path_str or _is_unc_path(path_str): return 0
@@ -360,9 +338,7 @@ def directory_size(path: Optional[OSPath]) -> int:
         return 0
 
 def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
-    """
-    Realiza una validación exhaustiva de la integridad de la ruta destino antes de iniciar el escaneo.
-    """
+    """Valida la integridad de la ruta destino antes del escaneo."""
     if not isinstance(target, Path): return False
     try:
         if not target.exists(): return False
@@ -370,23 +346,19 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
         if (getattr(st, 'st_file_attributes', 0) & FileAttributes.REPARSE_POINT) or os.path.islink(target):
             return False
 
-        # resolve() protege contra path traversal, forzando la ruta real en el disco
         resolved_target = target.resolve()
         target_abs = str(resolved_target)
         
         if not is_safe_to_modify(resolved_target) or is_protected_path(resolved_target): 
             return False
         
-        # Validación de sandbox estricta
         if not target_abs.startswith(sandbox_root): 
             return False
             
-        # Verificación de caracteres prohibidos en partes de la ruta
         for part in resolved_target.parts:
             if not part or any(ord(c) < 32 for c in part) or any(c in part for c in PATH_FORBIDDEN_CHARS): 
                 return False
         
-        # Validación granular de cada nodo de la ruta contra inyección o escapes
         curr = Path(resolved_target.anchor)
         for part in resolved_target.parts[1:]:
             curr = curr / part
@@ -400,7 +372,7 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
         return False
 
 def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optional[BrowserMap] = None) -> List[BrowserCache]:
-    """Realiza un escaneo sistemático de los directorios de caché de navegadores configurados."""
+    """Escanea sistemáticamente las cachés de navegadores instalados."""
     if bases is not None and not isinstance(bases, (list, tuple)): return []
     raw_bases = list(bases) if isinstance(bases, (list, tuple)) else base_directories()
     
@@ -417,7 +389,6 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
         except (OSError, RuntimeError):
             continue
             
-        # Reutilizamos el contexto y el escáner para reducir allocs en el loop
         ctx = ScanContext(base_norm, kernel, _IS_JUNCTION_FN, set(), set(), NEVER_TOUCH, MAX_SCAN_DEPTH)
         scanner = DirectoryScanner(ctx)
         
@@ -441,12 +412,12 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
     return found
 
 def total_cache_bytes(caches: Optional[Iterable[BrowserCache]] = None) -> int:
-    """Suma total de bytes de una lista de hallazgos de caché."""
+    """Suma total de bytes de una lista de hallazgos."""
     if not isinstance(caches, (list, tuple, set)): return 0
     return sum(c.size_bytes for c in caches if isinstance(c, BrowserCache) and c.size_bytes > 0)
 
 def summarize(caches: Optional[List[BrowserCache]] = None) -> List[str]:
-    """Genera resumen formateado para interfaz de usuario."""
+    """Genera resumen formateado para la interfaz de usuario."""
     if caches is not None and not isinstance(caches, list):
         return ["Error: Formato de datos no válido para resumen."]
         

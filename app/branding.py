@@ -397,7 +397,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     return tuple(res)
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza el resplandor radial de fondo posicionado detrás del escudo."""
+    """Renderiza el resplandor radial posicionado detrás del escudo en el canvas."""
     if canvas is None or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     p_surf, p_glow = PALETTE["surface"], PALETTE["glow"]
     radius = GEOM.glow_offset * scale
@@ -408,7 +408,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     )
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Dibuja las bandas interiores del escudo usando parámetros precalculados."""
+    """Renderiza las bandas interiores decorativas del escudo."""
     if canvas is None or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     n = max(6, int(GEOM.stripe_count_factor * scale))
     params = _get_stripe_params(scale, n)
@@ -423,7 +423,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
         canvas.create_rectangle(center_x - avg_thick, y_start, center_x + avg_thick, y_end, fill=seg.hex_color, outline="")
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza los elementos gráficos (línea, flecha y glifo omega) sobre el escudo."""
+    """Renderiza la línea central, flecha indicadora y el glifo Omega del escudo."""
     if canvas is None or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
     p_back = PALETTE["background"]
     ts = max(8, int(UI_CONFIG.header_size * scale))
@@ -445,7 +445,7 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
     )
 
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:
-    """Renderiza el logotipo compuesto mediante la composición de capas sobre un canvas."""
+    """Renderiza el logotipo compuesto mediante la composición de capas sobre un canvas Tkinter."""
     if canvas is None: return
     try:
         s_val = float(size)
@@ -472,7 +472,7 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
         )
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:
-    """Dibuja un indicador de progreso circular basado en un porcentaje (0-100)."""
+    """Dibuja un indicador circular de progreso basado en un porcentaje (0-100)."""
     if canvas is None or percent is None: return
     try:
         val = max(0.0, min(100.0, float(percent)))
