@@ -982,3 +982,10 @@ FAILED evolve/tests/test_integrity.py::test_is_safe_returns_bool_and_never_raise
 - `2026-12-04T11:06:14` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `_apply_updates` en `SystemContext` para asegurar que, ante cualquier falla durante la actualización parcial del estado, el objeto retorne a su integridad original mediante una restauración explícita desde `previous_state`, además de agregar validación de tipos estricta para evitar la inyección de subtipos booleanos que podrían alterar la lógica de comparación.
 - `2026-12-04T11:06:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T11:06:14` Corrida terminada. Total usado hoy: 260.
+- `2026-12-04T11:12:35` Arrancando corrida. Quedan hoy ~40 peticiones objetivo.
+- `2026-12-04T11:13:10` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-04T11:13:34` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-04T11:14:02` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `walk_files` y `_collect_summary_data` ante errores de acceso a disco, envolviendo las llamadas de obtención de metadatos en bloques `try-except` más granulares para prevenir que una excepción aislada (como un archivo bloqueado o permiso denegado durante el escaneo) detenga el análisis completo, asegurando además que los tamaños negativos no corrompan las métricas.
+- `2026-12-04T11:14:10` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-04T11:14:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T11:14:10` Corrida terminada. Total usado hoy: 264.
