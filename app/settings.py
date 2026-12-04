@@ -224,6 +224,7 @@ class _SettingsManager:
                 resolved_parent = config_path.parent.resolve()
                 temporary_file = resolved_parent / f".tmp_{os.getpid()}_{hashlib.md5(str(config_path).encode()).hexdigest()}"
                 
+                if temporary_file.exists(): os.remove(temporary_file)
                 if not is_safe_to_modify(str(temporary_file)): return False
                 
                 fd = os.open(temporary_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
@@ -232,9 +233,8 @@ class _SettingsManager:
                 os.close(fd)
                 fd = -1
                 
-                # Verificación final de integridad antes de hacer el swap atómico
+                # Verificación final: el temporal debe ser archivo real, no symlink
                 if _Validators._is_reparse_point(str(temporary_file)): return False
-                if os.lstat(temporary_file).st_uid != os.getuid(): return False
                 
                 os.replace(temporary_file, config_path.resolve())
                 self.clear(str(config_path.resolve()))

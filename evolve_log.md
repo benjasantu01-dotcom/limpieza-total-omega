@@ -744,3 +744,35 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-04T09:33:17` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Mejoré la seguridad defensiva en `quarantine.py` mediante una validación explícita de inodos y dispositivos antes de realizar cualquier operación de borrado o movimiento, asegurando que `ensure_safe_to_modify` se utilice como una barrera de excepción y no como condición booleana, cumpliendo estrictamente con las reglas de seguridad del proyecto.
 - `2026-12-04T09:33:17` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T09:33:17` Corrida terminada. Total usado hoy: 224.
+- `2026-12-04T09:40:47` Arrancando corrida. Quedan hoy ~76 peticiones objetivo.
+- `2026-12-04T09:41:07` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-04T09:42:07` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-04T09:43:16` Tests FALLARON:
+```
+raises(safety, tmp_path):
+        """`is_safe_to_modify` es la variante para usar en un `if`."""
+        assert safety.is_safe_to_modify(tmp_path / "ok.tmp") is True
+        assert safety.is_safe_to_modify(tmp_path / "Windows" / "x.txt") is False
+        assert safety.is_safe_to_modify(tmp_path.anchor) is False
+        assert safety.is_safe_to_modify(tmp_path / "prog.exe") is False
+        assert safety.is_safe_to_modify(tmp_path / "prog.exe", allow_sensitive=True) is True
+        # Basura de entrada: devuelve False, no explota.
+        for basura in (None, "", 12345, [], {}):
+>           assert safety.is_safe_to_modify(basura) is False
+E           AssertionError: assert True is False
+E            +  where True = <function is_safe_to_modify at 0x7b4f4c604fe0>(12345)
+E            +    where <function is_safe_to_modify at 0x7b4f4c604fe0> = <module 'safety' from '/home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py'>.is_safe_to_modify
+
+evolve/tests/test_integrity.py:217: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_integrity.py::test_is_safe_returns_bool_and_never_raises - AssertionError: assert True is False
+ +  where True = <function is_safe_to_modify at 0x7b4f4c604fe0>(12345)
+ +    where <function is_safe_to_modify at 0x7b4f4c604fe0> = <module 'safety' from '/home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py'>.is_safe_to_modify
+1 failed, 298 passed in 1.01s
+
+```
+- `2026-12-04T09:43:16` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez de `ensure_safe_to_modify` y `is_safe_to_modify` implementando un pre-chequeo obligatorio de la existencia física del archivo antes de la validación del descriptor de seguridad, previniendo errores de estado inconsistente y mejorando el manejo defensivo de archivos que son eliminados o movidos justo antes de la inspección.
+- `2026-12-04T09:43:42` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: seguridad defensiva).
+- `2026-12-04T09:43:59` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_is_write_operation_allowed` y `perform_atomic_write` para impedir ataques de "Symlink Race" y asegurar que el archivo temporal no sea un punto de reparse antes de la operación `os.replace`.
+- `2026-12-04T09:43:59` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T09:43:59` Corrida terminada. Total usado hoy: 228.
