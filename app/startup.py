@@ -586,12 +586,14 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             # Validación estricta antes de procesar: evitar errores por valores None de PowerShell
             if not isinstance(raw_name, str) or not isinstance(raw_cmd, str):
                 continue
-                
-            if len(raw_cmd) > MAX_PATH_LIMIT:
+            
+            clean_cmd = raw_cmd.strip()
+            # Bloqueo adicional de caracteres de control invisibles en el comando procesado
+            if any(ord(c) < MIN_PRINTABLE_ASCII for c in clean_cmd) or len(clean_cmd) > MAX_PATH_LIMIT:
                 continue
                 
-            if _is_registry_entry_safe(raw_name.strip(), raw_cmd.strip(), seen):
-                entry = StartupEntry(name=raw_name.strip(), command=raw_cmd.strip(), source=source)
+            if _is_registry_entry_safe(raw_name.strip(), clean_cmd, seen):
+                entry = StartupEntry(name=raw_name.strip(), command=clean_cmd, source=source)
                 seen.add(entry._norm_key)
                 parsed_entries.append(entry)
                 

@@ -710,6 +710,7 @@ def _ensure_safe_text(text: Any) -> bool:
     if _has_invalid_meta_characters(text) or _contains_forbidden_patterns(text): return False
     # Verificación de integridad: bloqueo de rutas y caracteres invisibles o de control peligrosos
     if not _is_safe_path_input(text): return False
+    # Bloqueo estricto de caracteres no imprimibles fuera de nueva línea, retorno y tabulación
     if any(ord(c) < 32 and c not in '\n\r\t' for c in text): return False
     return True
 
@@ -828,7 +829,9 @@ _TOKENS_MAP: Final[Dict[str, Callable[[SystemContext, str], Answer]]] = {
 def _sanitize_query(question: str) -> str:
     """Limpia la entrada del usuario eliminando caracteres de control y validando la longitud."""
     if not isinstance(question, str): return ""
+    # Se asegura de quitar caracteres de control explícitamente y limitar longitud
     clean: str = " ".join(_REGEX_CONTROL_CHARS.sub(' ', question).split())[:100]
+    # Aplicar chequeo de seguridad final
     if not _ensure_safe_text(clean): return ""
     return clean
 

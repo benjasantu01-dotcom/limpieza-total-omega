@@ -1488,3 +1488,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T04:36:28` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._parse_as_type
 - `2026-12-04T04:36:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T04:36:28` Corrida terminada. Total usado hoy: 108.
+- `2026-12-04T04:44:38` Arrancando corrida. Quedan hoy ~192 peticiones objetivo.
+- `2026-12-04T04:45:16` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `parse_registry_csv` añadiendo una validación de caracteres de control en el `raw_cmd` y una normalización explícita, previniendo que rutas malformadas (o con caracteres de escape invisibles) evadan los filtros de seguridad antes de ser procesadas por el sistema de caché.
+- `2026-12-04T04:45:56` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se endureció la validación en `_ensure_safe_text` y `_sanitize_query` para prevenir la inyección de caracteres de control o secuencias de escape no permitidas que podrían alterar el comportamiento de la interfaz o ser malinterpretadas por terminales o parsers aguas abajo, garantizando que todo texto que cruce el límite del módulo sea puramente imprimible y seguro.
+- `2026-12-04T04:46:26` ✅ Mejora aceptada en branding.py (enfoque: seguridad defensiva). Se ha mejorado la robustez en `save_logo_svg` utilizando `is_safe_to_modify` para verificar la seguridad de la ruta antes de intentar cualquier operación de archivo, eliminando el riesgo de excepciones no controladas durante la resolución de rutas o creación de directorios.
+- `2026-12-04T04:46:35` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-04T04:46:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T04:46:35` Corrida terminada. Total usado hoy: 112.
