@@ -253,15 +253,15 @@ def score_security(suspicious_count: Union[int, float], warnings: Union[int, flo
 @_guard_calculation
 def score_memory(available_percent: Union[float, int]) -> NormalizedRatio: 
     """Calcula ratio de salud de memoria (crítico si < _LIMIT_RAM_PERCENT)."""
-    denom = float(_LIMIT_RAM_PERCENT)
-    return float(available_percent) / denom if denom > 0 else 0.0
+    denom = _validate_numeric(_LIMIT_RAM_PERCENT, 1.0, 1.0, 100.0)
+    return float(available_percent) / denom
 
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_disk(free_percent: Union[float, int]) -> NormalizedRatio: 
     """Calcula ratio de salud de disco (crítico si < _LIMIT_DISK_PERCENT)."""
-    denom = float(_LIMIT_DISK_PERCENT)
-    return float(free_percent) / denom if denom > 0 else 0.0
+    denom = _validate_numeric(_LIMIT_DISK_PERCENT, 1.0, 1.0, 100.0)
+    return float(free_percent) / denom
 
 @lru_cache(maxsize=16)
 def score_duplicates(duplicate_mb: Union[float, int]) -> NormalizedRatio: return _DUP_SCORER(float(duplicate_mb))
@@ -300,7 +300,7 @@ PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("arranque", 8, _adapt_startup, (RecommendationRule("arranque", WARN_THRESHOLD_LOW, _msg_startup, _t_low),), "Arranque   "),
 )
 
-_TOTAL_POSSIBLE_POINTS: Final[int] = sum(max(0, p.weight) for p in PIPELINE_DEFINITIONS)
+_TOTAL_POSSIBLE_POINTS: Final[float] = float(sum(max(0, p.weight) for p in PIPELINE_DEFINITIONS))
 
 @dataclass(slots=True)
 class SystemMetrics:
@@ -412,7 +412,8 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if metrics.safe_get("quarantined_count", 0) > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
-    final_score = int(_clamp((total_points * 100.0) / float(_TOTAL_POSSIBLE_POINTS or 1.0), 0.0, 100.0))
+    divisor = _TOTAL_POSSIBLE_POINTS if _TOTAL_POSSIBLE_POINTS > 1e-6 else 1.0
+    final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
             
     return HealthResult(
         score=final_score, grade=grade_for_score(final_score), 
