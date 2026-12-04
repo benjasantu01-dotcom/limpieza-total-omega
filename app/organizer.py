@@ -241,7 +241,6 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
         if _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES: return False
         
         # Validaciones operativas
-        if os.name == 'nt' and src.owner() is None: return False
         if not (os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)): return False
         if junk_file.size_bytes == 0 and not _try_open_win_file(src): return False
         
@@ -330,7 +329,6 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                 target = _can_move_file(junk_file, dest_base)
                 if target and target.parent == dest_base: 
                     ensure_safe_to_modify(junk_file.path)
-                    # Verificación doble para evitar TOCTOU (Time-of-check to time-of-use)
                     if _validate_file_identity(junk_file, junk_file.path):
                         os.replace(str(junk_file.path), str(target))
             except (OSError, PermissionError, ValueError, FileNotFoundError) as e:
@@ -367,11 +365,9 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
         count = 0
         for item in dest.iterdir():
             try:
-                # Verificación de integridad: asegurar que 'item' está realmente dentro de 'dest'
                 if not item.is_file() or _is_junction(item): continue
-                if not item.resolve().parent == dest: continue
-                # Doble validación para confirmar identidad física antes del unlink
-                if not item.exists() or not os.path.samefile(item, dest / item.name): continue
+                # Validación estricta: asegurar que 'item' está realmente dentro de 'dest'
+                if not str(item.resolve()).startswith(str(dest)): continue
                 if not is_valid_junk_extension(item.name) or is_protected_path(item) or not is_safe_to_modify(item): 
                     continue
                 

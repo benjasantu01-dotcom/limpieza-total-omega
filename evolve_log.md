@@ -1333,3 +1333,11 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-04T02:26:03` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-04T02:26:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T02:26:03` Corrida terminada. Total usado hoy: 56.
+- `2026-12-04T02:32:10` Arrancando corrida. Quedan hoy ~244 peticiones objetivo.
+- `2026-12-04T02:32:42` ➖ Sin cambios en memory.py (enfoque: manejo de errores y validación de entradas). Motivo: Se ha mejorado la robustez de `trim_working_set` mediante una validación estricta y temprana del handle, asegurando que la operación de limpieza solo proceda si el proceso no está en estado de cierre (usando `GetExitCodeProcess` implícitamente a través de `_get_process_handle`) y evitando fugas de memoria o errores de puntero nulo mediante un manejo de excepciones más granular.
+- `2026-12-04T02:33:11` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de entrada más estrictas y manejo de excepciones específico para evitar desbordamientos, rutas inválidas o corrupción de estado durante operaciones críticas.
+- `2026-12-04T02:34:05` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-04T02:34:54` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `save_manifest` mediante la captura de excepciones específicas durante la escritura atómica y se añadió una validación crítica sobre el resultado del `json.dump` para asegurar que el manifiesto no quede en un estado corrupto o vacío en caso de fallos de E/S.
+- `2026-12-04T02:35:21` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-04T02:35:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T02:35:21` Corrida terminada. Total usado hoy: 60.

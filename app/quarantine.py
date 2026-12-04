@@ -662,6 +662,7 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
     try:
         serializable = [item.to_dict() for item in items if isinstance(item, QuarantineItem)]
         json_data = json.dumps(serializable, indent=2, ensure_ascii=False).encode('utf-8')
+        if not json_data: raise ValueError("Manifiesto vacío o inválido.")
     except (TypeError, ValueError) as e:
         raise RuntimeError(f"Fallo en serialización del manifiesto: {e}")
     
@@ -674,7 +675,7 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
             f.flush()
             os.fsync(f.fileno())
         os.replace(temp_name, target_path)
-    except (OSError, IOError) as e:
+    except (OSError, IOError, PermissionError) as e:
         if os.path.exists(temp_name): os.remove(temp_name)
         raise RuntimeError(f"Fallo persistencia: {e}")
         
