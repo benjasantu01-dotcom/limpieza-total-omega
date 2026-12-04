@@ -226,12 +226,11 @@ def create_linear_scorer(limit: float, inverse: bool = True) -> Callable[[float]
     Factory: genera funciones de normalización lineal.
     Si inverse es True, valores superiores al límite reducen el score (penalización).
     """
-    safe_limit = float(limit) if limit > 1e-6 else 1.0
+    safe_limit = float(limit) if isinstance(limit, (int, float)) and limit > 1e-6 else 1.0
     
     @lru_cache(maxsize=32)
     @_guard_calculation
     def scorer(val: float) -> NormalizedRatio:
-        if safe_limit <= 0: return 0.0
         ratio = val / safe_limit
         return 1.0 - ratio if inverse else ratio
     return scorer
@@ -400,9 +399,12 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
         
         for rule in entry.rules:
             if not isinstance(rule, RecommendationRule): continue
-            if rule.is_triggered(metrics, ratio):
-                msg = _sanitize_msg(rule.msg_factory(metrics))
-                if msg: recommendations.append(msg)
+            try:
+                if rule.is_triggered(metrics, ratio):
+                    msg = _sanitize_msg(rule.msg_factory(metrics))
+                    if msg: recommendations.append(msg)
+            except Exception:
+                continue
     
     if metrics.safe_get("quarantined_count", 0) > 0:
         recommendations.append("Existen elementos en cuarentena.")

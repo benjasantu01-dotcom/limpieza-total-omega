@@ -554,3 +554,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T06:40:03` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: manejo de errores y validación de entradas).
 - `2026-12-04T06:40:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T06:40:03` Corrida terminada. Total usado hoy: 156.
+- `2026-12-04T06:47:10` Arrancando corrida. Quedan hoy ~144 peticiones objetivo.
+- `2026-12-04T06:47:42` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-04T06:48:14` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez de `summarize` y `_collect_summary_data` capturando excepciones específicas en el iterador de archivos para evitar que una falla puntual de permisos o de acceso a un archivo durante el escaneo detenga el proceso completo de reporte, garantizando que el usuario siempre reciba un resumen parcial útil en lugar de un error.
+- `2026-12-04T06:48:23` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-04T06:48:51` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-04T06:49:06` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Se introdujo una validación explícita para el parámetro `limit` en `create_linear_scorer` para prevenir posibles divisiones por cero o comportamientos numéricos indefinidos, además de encapsular la evaluación de las reglas en `compute_score` para asegurar que el acceso a datos internos no provoque fallos inesperados.
+- `2026-12-04T06:49:06` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T06:49:06` Corrida terminada. Total usado hoy: 160.
