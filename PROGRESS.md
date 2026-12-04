@@ -6,32 +6,32 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **182** (36.1% de aceptación)
+- Mejoras aceptadas: **184** (36.5% de aceptación)
 - Rechazadas por tests: 16
-- Rechazadas por guardia de seguridad: 72
+- Rechazadas por guardia de seguridad: 73
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 213
+- Sin respuesta de la IA (error o límite): 210
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 51 | 4 | 20 | 10 | 95 |
-| 2026-12-04 | 131 | 12 | 52 | 11 | 118 |
+| 2026-12-03 | 51 | 4 | 20 | 10 | 91 |
+| 2026-12-04 | 133 | 12 | 53 | 11 | 119 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
+- seguridad defensiva: **42**
 - legibilidad y documentación: **40**
-- seguridad defensiva: **40**
 - robustez ante casos límite: **31**
 - rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
+- `healthscore.py`: **18**
+- `memory.py`: **18**
 - `diskreport.py`: **18**
-- `healthscore.py`: **17**
-- `memory.py`: **17**
 - `settings.py`: **17**
 - `duplicates.py`: **14**
 - `safety.py`: **14**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T13:58:13` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` añadiendo una comprobación explícita con `is_protected_path` sobre el proceso destino antes de intentar cualquier operación, asegurando que no se acceda a ejecutables que residan en directorios protegidos del sistema, reforzando la integridad operativa.
+- `2026-12-04T13:56:30` **healthscore.py** (seguridad defensiva): Mejoré la seguridad defensiva del módulo `healthscore.py` mediante la implementación de `_is_safe_path` para validar que cualquier ruta procesada en la lógica de recomendación o diagnóstico sea legítima, evitando la inyección de rutas externas mediante una verificación estricta de prefijos y normalización, previniendo posibles desbordamientos lógicos en los mensajes de sistema.
 - `2026-12-04T13:47:15` **diskreport.py** (seguridad defensiva): Se ha mejorado la seguridad del módulo `diskreport.py` implementando una validación estricta en `walk_files` para asegurar que cada archivo procesado sea verificado mediante `is_safe_to_modify` inmediatamente después de obtener su ruta, evitando posibles race conditions o seguimientos de enlaces simbólicos fuera del alcance permitido, manteniendo siempre el uso de `os.scandir` para mayor eficiencia.
 - `2026-12-04T13:46:49` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva al incorporar una validación estricta de puntos de reparse (junctions/symlinks) en el proceso de resolución de rutas, asegurando que `_is_target_valid` detecte anomalías antes de permitir cualquier operación de lectura sobre las rutas de caché.
 - `2026-12-04T13:38:20` **assistant.py** (seguridad defensiva): Se endurece la validación de entrada en `_extract_text_from_gemini_json` implementando un chequeo explícito de caracteres de control y una restricción más estricta sobre el contenido retornado por el motor externo, asegurando que cualquier respuesta maliciosa sea descartada antes de llegar a la interfaz.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T12:57:25` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y `entries_from_folders` introduciendo un filtrado preventivo mediante `is_protected_path` antes de realizar operaciones de I/O costosas o validaciones de `os.scandir`, evitando así exploraciones innecesarias en rutas protegidas.
 - `2026-12-04T12:57:07` **settings.py** (rendimiento): Optimicé el rendimiento de `load()` al evitar el parseo completo del JSON cuando el archivo no ha cambiado, implementando una verificación temprana del hash `SHA256` almacenado en caché antes de cualquier deserialización pesada.
 - `2026-12-04T12:56:32` **scanner.py** (rendimiento): Optimicé el método `_is_relevant_extension` en la clase `Scanner` pre-compilando la verificación de extensiones mediante un conjunto (ya existente) y eliminando el uso de `os.path.splitext` dentro del bucle principal, usando acceso directo a `entry.name` y un `endswith` más eficiente sobre una tupla de extensiones, reduciendo drásticamente la carga de I/O y procesamiento de cadenas.
-- `2026-12-04T12:46:25` **quarantine.py** (rendimiento): Se ha optimizado `load_manifest` mediante la implementación de una caché de inodos (vía `os.stat`) que reduce drásticamente las lecturas innecesarias del disco, evitando el parseo completo del JSON a menos que el archivo haya cambiado realmente.
-- `2026-12-04T12:45:37` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo en `_process_directory` eliminando las llamadas repetitivas y costosas a `os.stat` y `Path.exists` dentro del loop, utilizando los metadatos ya disponibles en el objeto `os.DirEntry` devuelto por `os.scandir` para reducir la carga de E/S.

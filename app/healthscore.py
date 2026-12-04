@@ -75,6 +75,14 @@ _ALL_METRICS: Final[frozenset[str]] = frozenset(_VALIDATION_KEYS + ("quarantined
 
 # --- Utilidades de Validación ---
 
+def _is_safe_path(path_str: str) -> bool:
+    """Valida que una ruta no intente escapar del contexto esperado o acceda a carpetas prohibidas."""
+    try:
+        p = Path(path_str).resolve()
+        return not any(part in _BLOCKED_TERMS for part in p.parts)
+    except (RuntimeError, OSError, ValueError):
+        return False
+
 def _is_finite_numeric(val: Any) -> bool:
     """Valida que un objeto sea un número real finito, excluyendo booleanos y NaN."""
     if isinstance(val, bool) or not isinstance(val, (int, float)):
