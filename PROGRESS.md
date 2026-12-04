@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **183** (36.3% de aceptación)
+- Mejoras aceptadas: **185** (36.7% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 68
+- Rechazadas por guardia de seguridad: 69
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 223
+- Sin respuesta de la IA (error o límite): 220
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 98 | 5 | 35 | 12 | 146 |
-| 2026-12-04 | 85 | 6 | 33 | 7 | 77 |
+| 2026-12-03 | 98 | 5 | 35 | 12 | 142 |
+| 2026-12-04 | 87 | 6 | 34 | 7 | 78 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **42**
 - legibilidad y documentación: **41**
 - seguridad defensiva: **37**
+- robustez ante casos límite: **33**
 - rendimiento: **32**
-- robustez ante casos límite: **31**
 
 ## Mejoras aceptadas por archivo
 
 - `memory.py`: **19**
 - `diskreport.py`: **18**
 - `healthscore.py`: **18**
+- `safety.py`: **17**
 - `settings.py`: **17**
-- `safety.py`: **16**
 - `startup.py`: **15**
 - `duplicates.py`: **14**
+- `quarantine.py`: **14**
 - `scanner.py`: **14**
-- `quarantine.py`: **13**
 - `branding.py`: **12**
 - `assistant.py`: **11**
 - `organizer.py`: **11**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T09:01:59` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_volume_busy_or_invalid` añadiendo un manejo de excepciones más granular (específicamente `PermissionError`) y asegurando que las llamadas a la API de Windows se realicen siempre sobre rutas normalizadas y validadas, evitando bloqueos por rutas relativas o caracteres inválidos en situaciones de alta presión sobre el disco.
+- `2026-12-04T09:00:39` **quarantine.py** (robustez ante casos límite): Se mejoró la robustez de `purge_all` y `_safe_unlink` al añadir una verificación explícita de `st.st_nlink` para prevenir borrados no deseados en casos de hardlinks creados fuera de la aplicación, alineando la lógica de purga con la de integridad definida en `QuarantineItem`.
 - `2026-12-04T08:53:24` **memory.py** (robustez ante casos límite): Se mejoró la robustez ante errores de API en `trim_working_set` añadiendo una validación explícita para el handle nulo antes de invocar `GetModuleFileNameExW` y asegurando que las comparaciones de tipos sean seguras incluso si el sistema operativo devuelve rutas inesperadas o truncadas.
 - `2026-12-04T08:50:38` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la recolección de métricas mediante la implementación de `_validate_numeric` para prevenir DivisionByZero, asegurando que `total_points` y los ratios se calculen incluso con configuraciones vacías o valores extremos, evitando así la propagación de excepciones en el cálculo de salud.
 - `2026-12-04T08:40:43` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `_collect_summary_data` y `walk_files` ante condiciones de carrera (archivos desapareciendo durante el escaneo) y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ni genere excepciones no manejadas al interactuar con el sistema de archivos.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T08:00:51` **diskreport.py** (rendimiento): Optimicé el cálculo del tamaño de las carpetas introduciendo una caché de nombres de extensión basada en el nombre del archivo, evitando así re-computar `rfind` y la construcción de strings innecesarios en el bucle principal, lo que reduce la carga de CPU durante el recorrido de disco.
 - `2026-12-04T08:00:06` **branding.py** (rendimiento): Se introdujo una cache local `_CACHED_STRIPES` en `_draw_shield_stripes` para evitar el cálculo redundante de `get_gradient_segments` y `_get_stripe_params` en cada frame o llamado al canvas, optimizando el rendimiento de renderizado del logotipo.
 - `2026-12-04T07:51:07` **startup.py** (legibilidad y documentación): Se han añadido docstrings descriptivos a las constantes de configuración y se han refinado los comentarios internos para clarificar el propósito de las validaciones de seguridad, facilitando la comprensión del flujo de control ante terceros.
-- `2026-12-04T07:50:47` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación del sistema de validación y la claridad de las dependencias lógicas mediante la adición de docstrings técnicos, la clarificación de tipos en las funciones de validación de `_Validators` y la reestructuración de la lógica de guardado atómico para hacerla más explícita y fácil de auditar.
-- `2026-12-04T07:50:10` **scanner.py** (legibilidad y documentación): Se introdujo documentación técnica detallada mediante docstrings en las funciones críticas de la suite de heurísticas y se normalizaron los nombres de parámetros para asegurar consistencia, facilitando la auditoría y el mantenimiento del motor de escaneo.

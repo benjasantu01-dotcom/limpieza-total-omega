@@ -694,3 +694,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-04T08:53:39` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
 - `2026-12-04T08:53:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T08:53:39` Corrida terminada. Total usado hoy: 208.
+- `2026-12-04T08:59:52` Arrancando corrida. Quedan hoy ~92 peticiones objetivo.
+- `2026-12-04T09:00:39` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se mejoró la robustez de `purge_all` y `_safe_unlink` al añadir una verificación explícita de `st.st_nlink` para prevenir borrados no deseados en casos de hardlinks creados fuera de la aplicación, alineando la lógica de purga con la de integridad definida en `QuarantineItem`.
+- `2026-12-04T09:00:57` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-04T09:01:59` ✅ Mejora aceptada en safety.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `_is_volume_busy_or_invalid` añadiendo un manejo de excepciones más granular (específicamente `PermissionError`) y asegurando que las llamadas a la API de Windows se realicen siempre sobre rutas normalizadas y validadas, evitando bloqueos por rutas relativas o caracteres inválidos en situaciones de alta presión sobre el disco.
+- `2026-12-04T09:02:10` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: robustez ante casos límite).
+- `2026-12-04T09:02:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T09:02:10` Corrida terminada. Total usado hoy: 212.

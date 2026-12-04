@@ -812,7 +812,7 @@ def _is_volume_busy_or_invalid(path_str: Optional[str]) -> bool:
         if kernel32.GetVolumeInformationW(drive, None, 0, None, None, None, None, 0) == 0:
             return kernel32.GetLastError() != ERROR_DEVICE_NOT_AVAILABLE
         return False
-    except (OSError, AttributeError, TypeError, ctypes.ArgumentError):
+    except (OSError, PermissionError, AttributeError, TypeError, ctypes.ArgumentError):
         return True
     finally:
         kernel32.SetErrorMode(old_error_mode)

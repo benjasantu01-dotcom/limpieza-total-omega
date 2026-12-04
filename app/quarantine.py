@@ -1070,7 +1070,8 @@ def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
         return True
     try:
         st = file_path.lstat()
-        if st.st_ino != item.file_inode or st.st_dev != item.device_id:
+        # Prevenir purga si el archivo actual ya no es el original aislado
+        if st.st_ino != item.file_inode or st.st_dev != item.device_id or st.st_nlink > 1:
             return False
         _validate_file_for_unlink(file_path, item.sha256, item.file_inode, item.device_id)
         return _safe_unlink(file_path, expected_hash=item.sha256, expected_inode=item.file_inode, expected_device=item.device_id)
