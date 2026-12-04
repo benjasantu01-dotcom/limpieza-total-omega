@@ -397,17 +397,20 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos, propiedad y metadatos de seguridad del archivo antes de la lectura."""
     try:
+        # Validación de integridad de archivo contra Path Traversal y enlaces maliciosos
         if not stat.S_ISREG(st.st_mode) or st.st_size == 0 or st.st_nlink != 1: return False
         if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
         
-        # Validación de propiedad para prevenir ataques de symlink/permisos
-        if st.st_uid != os.getuid(): return False
+        # Validación de propiedad (UID) para prevenir lectura cruzada (Unix)
+        if hasattr(os, 'getuid') and st.st_uid != os.getuid(): return False
         
+        # Verificaciones específicas de sistema de archivos
         if platform.system() == "Windows":
             if hasattr(st, 'st_file_attributes') and (st.st_file_attributes & (0x2 | 0x4)): return False
         else:
             if (st.st_mode & 0o022) != 0: return False 
             
+        # Re-validación del grafo de directorios para evitar bypass mediante Symlinks
         if is_protected_path(resolved_str) or is_protected_path(str(file_path.parent)): return False
         if _Validators._is_reparse_point(str(file_path)): return False
         return True

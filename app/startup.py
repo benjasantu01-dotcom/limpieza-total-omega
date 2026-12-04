@@ -131,9 +131,10 @@ class StartupEntry:
         """
         if not isinstance(path_str, str) or not path_str or len(path_str) > MAX_PATH_LIMIT:
             return False
+        # Bloqueo adicional contra caracteres de control y secuencias de escape no deseadas
         if any(ord(c) < MIN_PRINTABLE_ASCII for c in path_str) or "\0" in path_str:
             return False
-        if any(c in path_str for c in SUSPICIOUS_CHARS):
+        if any(c in path_str for c in SUSPICIOUS_CHARS) or any(c in path_str for c in "!()[]{}"):
             return False
         if ":" in path_str and (len(path_str) < 2 or path_str[1] != ":"):
             return False
@@ -527,7 +528,7 @@ def _is_valid_registry_path(path_str: str) -> bool:
     
     if not isinstance(path_str, str) or not _is_path_syntax_safe(path_str): return False
     # Filtro adicional de seguridad defensiva: bloquear caracteres de control de shell
-    if any(c in path_str for c in "&|><^"): return False
+    if any(c in path_str for c in "&|><^!{}[]"): return False
     
     if path_str in _EXCLUDED_PATH_CACHE: return False
         
@@ -568,7 +569,8 @@ def _is_registry_entry_safe(name: str, command: str, seen: Set[str]) -> bool:
         _NORM_PATH_CACHE[cmd_key] = os.path.normcase(os.path.normpath(cmd_key))
         
     if not clean_name or not clean_cmd or _NORM_PATH_CACHE[cmd_key] in seen: return False
-    if any(c in clean_cmd for c in SUSPICIOUS_CHARS): return False
+    # Bloqueo estricto contra caracteres de inyección de comandos
+    if any(c in clean_cmd for c in SUSPICIOUS_CHARS + "&|><^!{}[]"): return False
     if len(clean_cmd) > MAX_PATH_LIMIT or any(ord(c) < MIN_PRINTABLE_ASCII for c in clean_cmd) or "\0" in clean_cmd: return False
     
     return _is_valid_registry_path(clean_cmd)
@@ -635,7 +637,7 @@ def entries_from_registry(keys: RegistryKeySet = REGISTRY_RUN_KEYS, seen_command
                 Select-Object @{{Name='Name';Expression={{$_.Name}}}}, @{{Name='Value';Expression={{
                     $cmd = [string]$_.Value;
                     # Solo retorna si el comando no contiene caracteres de shell maliciosos
-                    if ($cmd -match '[&|<>;\\^]') {{ "" }} else {{ $cmd }}
+                    if ($cmd -match '[&|<>;\\^!{{}}\\[\\]]') {{ "" }} else {{ $cmd }}
                 }}}}
             }}
         }} | ConvertTo-Csv -NoTypeInformation

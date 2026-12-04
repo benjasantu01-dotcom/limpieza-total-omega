@@ -6,22 +6,22 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 16
 - Rechazadas por guardia de seguridad: 75
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 207
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 51 | 4 | 20 | 10 | 87 |
-| 2026-12-04 | 134 | 12 | 55 | 11 | 120 |
+| 2026-12-03 | 51 | 4 | 20 | 10 | 83 |
+| 2026-12-04 | 136 | 12 | 55 | 11 | 122 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **43**
+- seguridad defensiva: **45**
 - manejo de errores y validación de entradas: **42**
 - legibilidad y documentación: **40**
 - robustez ante casos límite: **31**
@@ -31,13 +31,13 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - `healthscore.py`: **18**
 - `memory.py`: **18**
+- `settings.py`: **18**
 - `diskreport.py`: **18**
-- `settings.py`: **17**
+- `startup.py`: **15**
 - `duplicates.py`: **14**
 - `quarantine.py`: **14**
 - `safety.py`: **14**
 - `scanner.py`: **14**
-- `startup.py`: **14**
 - `assistant.py`: **13**
 - `organizer.py`: **13**
 - `branding.py`: **11**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-04T14:17:36` **startup.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_path_well_formed` y `_is_registry_entry_safe` para bloquear explícitamente caracteres de control y secuencias de escape que podrían ser utilizados para ofuscar rutas o inyectar comandos en shells de Windows, reforzando la seguridad defensiva sin alterar la funcionalidad.
+- `2026-12-04T14:17:01` **settings.py** (seguridad defensiva): Se reforzó la seguridad de `settings.py` implementando una validación estricta de "Path Traversal" y "Owner Verification" en `_is_file_secure_to_read`, asegurando que el archivo de configuración no solo sea un archivo regular, sino que su acceso y metadatos sean coherentes con la identidad del usuario actual, evitando lecturas de archivos arbitrarios mediante manipulación de rutas o enlaces simbólicos.
 - `2026-12-04T14:07:08` **quarantine.py** (seguridad defensiva): Se ha mejorado la robustez de `_get_sha256` y `_compute_file_hash` implementando un manejo explícito de errores de I/O y bloqueo de archivos para asegurar que la verificación de integridad no falle silenciosamente ni deje identificadores de hash incompletos (vacíos) que podrían invalidar la cuarentena.
 - `2026-12-04T13:58:13` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` añadiendo una comprobación explícita con `is_protected_path` sobre el proceso destino antes de intentar cualquier operación, asegurando que no se acceda a ejecutables que residan en directorios protegidos del sistema, reforzando la integridad operativa.
 - `2026-12-04T13:56:30` **healthscore.py** (seguridad defensiva): Mejoré la seguridad defensiva del módulo `healthscore.py` mediante la implementación de `_is_safe_path` para validar que cualquier ruta procesada en la lógica de recomendación o diagnóstico sea legítima, evitando la inyección de rutas externas mediante una verificación estricta de prefijos y normalización, previniendo posibles desbordamientos lógicos en los mensajes de sistema.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T13:26:01` **organizer.py** (robustez ante casos límite): Mejoré la robustez de `_process_directory` y `scan_for_junk` añadiendo un manejo de excepciones más granular que evita la interrupción del escaneo ante permisos denegados o rutas inválidas, garantizando que el bucle continúe incluso si un subdirectorio bloquea el acceso.
 - `2026-12-04T13:06:28` **branding.py** (robustez ante casos límite): Mejoré la robustez de `_hex_to_rgb` y `_rgb_to_hex` ante entradas malformadas mediante la adición de validaciones explícitas de formato y tipo, garantizando que el sistema de renderizado no aborte silenciosamente ante valores inesperados de configuración o datos corruptos.
 - `2026-12-04T13:05:56` **assistant.py** (robustez ante casos límite): Se mejora la robustez de la ingesta de datos en `SystemContext` implementando una validación explícita para evitar que tipos de datos no esperados (como listas o diccionarios anidados que podrían causar desbordamiento de pila o comportamiento inesperado) se filtren en los atributos internos, asegurando que solo se acepten primitivos numéricos o strings validados.
-- `2026-12-04T12:57:25` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y `entries_from_folders` introduciendo un filtrado preventivo mediante `is_protected_path` antes de realizar operaciones de I/O costosas o validaciones de `os.scandir`, evitando así exploraciones innecesarias en rutas protegidas.
-- `2026-12-04T12:57:07` **settings.py** (rendimiento): Optimicé el rendimiento de `load()` al evitar el parseo completo del JSON cuando el archivo no ha cambiado, implementando una verificación temprana del hash `SHA256` almacenado en caché antes de cualquier deserialización pesada.
