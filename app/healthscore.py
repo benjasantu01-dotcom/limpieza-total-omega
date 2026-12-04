@@ -381,6 +381,11 @@ def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(sc
 
 @_guard_execution_flow
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
+    """
+    Orquesta el flujo principal de cálculo.
+    Itera sobre PIPELINE_DEFINITIONS para normalizar métricas, calcular pesos
+    y generar recomendaciones basadas en reglas configuradas.
+    """
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Datos de entrada inválidos."])
     
@@ -390,7 +395,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     
     for entry in PIPELINE_DEFINITIONS:
         if not entry.validate_integrity() or not isinstance(entry.rules, tuple): continue
-        ratio = entry.scorer(metrics)
+        ratio: NormalizedRatio = entry.scorer(metrics)
         if not _is_finite_numeric(ratio): continue
         
         contrib = float(ratio * entry.weight)
@@ -419,11 +424,13 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
 
 @lru_cache(maxsize=128)
 def _render_bar(points: int, max_val: int) -> str:
+    """Visualizador de barra de progreso en texto."""
     if max_val <= 0 or not _is_finite_numeric(points): return ""
     progress = max(0, min(points, max_val))
     return "#" * progress + "." * (max_val - progress)
 
 def summarize(result: Union[HealthResult, None]) -> List[str]:
+    """Genera una representación textual formateada del resultado del diagnóstico."""
     if not isinstance(result, HealthResult):
         return ["Error: Informe no disponible."]
     

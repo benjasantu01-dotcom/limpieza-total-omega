@@ -190,8 +190,8 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
         return None
 
 
-def _is_excluded_path(name: str | None) -> bool:
-    """Verifica si el nombre de archivo es reservado o potencialmente inseguro."""
+def _is_invalid_path_name(name: str | None) -> bool:
+    """Verifica si un nombre de archivo es inválido, reservado o contiene caracteres peligrosos."""
     if not isinstance(name, str) or not name or len(name) > 255:
         return True
     base_name = name.split('.')[0].upper()
@@ -317,7 +317,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
         try:
             with os.scandir(current_dir) as iterator:
                 for entry in iterator:
-                    if _is_excluded_path(entry.name):
+                    if _is_invalid_path_name(entry.name):
                         continue
                     try:
                         p_entry = Path(entry.path)

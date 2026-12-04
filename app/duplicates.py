@@ -200,8 +200,8 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
-    Recolecta candidatos recorriendo directorios (os.walk). Implementa límites de
-    profundidad y validaciones de seguridad para evitar ciclos en enlaces simbólicos.
+    Recolecta candidatos recorriendo directorios mediante un walk controlado. 
+    Implementa límites de profundidad y validaciones de seguridad para evitar ciclos.
     """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
@@ -264,8 +264,12 @@ def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Elige entre hash directo (para archivos pequeños) o cascada (archivos grandes)."""
+    """
+    Elige entre hashing directo o cascada basado en el tamaño.
+    Evita leer archivos pequeños por partes innecesariamente (hash directo).
+    """
     if size <= 0 or not paths: return []
+    # Usar hash completo directo si el archivo es menor o igual al umbral parcial
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
         if size <= PARTIAL_READ_BYTES 

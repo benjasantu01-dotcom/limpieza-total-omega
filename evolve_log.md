@@ -583,3 +583,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T07:19:52` ✅ Mejora aceptada en browser.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings estructurados y la normalización de la terminología de tipos en `browser.py`, facilitando el mantenimiento y la comprensión de las restricciones de seguridad del módulo.
 - `2026-12-04T07:19:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T07:19:52` Corrida terminada. Total usado hoy: 172.
+- `2026-12-04T07:27:53` Arrancando corrida. Quedan hoy ~128 peticiones objetivo.
+- `2026-12-04T07:28:20` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna agregando docstrings descriptivos y type hints consistentes en funciones críticas, junto con la corrección de una inconsistencia de nombrado en `_is_excluded_path` para reflejar con precisión su propósito como filtro de seguridad y validación de nombres.
+- `2026-12-04T07:28:45` ✅ Mejora aceptada en duplicates.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y el mantenimiento del módulo documentando los propósitos de las funciones internas, añadiendo type hints faltantes en el retorno de las funciones de hash y clarificando la lógica de `_decide_hash_strategy_and_process` para asegurar que el uso de memoria sea transparente.
+- `2026-12-04T07:29:14` ✅ Mejora aceptada en healthscore.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados a las funciones críticas y tipado explícito en estructuras de control, facilitando la comprensión del flujo de datos en el pipeline.
+- `2026-12-04T07:30:05` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-04T07:30:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T07:30:05` Corrida terminada. Total usado hoy: 176.
