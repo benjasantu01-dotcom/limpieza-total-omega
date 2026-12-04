@@ -1502,3 +1502,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-04T04:57:11` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-04T04:57:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T04:57:11` Corrida terminada. Total usado hoy: 116.
+- `2026-12-04T05:05:02` Arrancando corrida. Quedan hoy ~184 peticiones objetivo.
+- `2026-12-04T05:05:33` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `trim_working_set` al centralizar la validación de la ruta del ejecutable usando `is_protected_path` (vía `_is_path_safe`) antes de interactuar con el proceso, y encapsulé la lógica de resolución de la ruta en un método más robusto que evita filtrar operaciones si `GetModuleFileNameExW` falla, permitiendo un manejo de errores más explícito.
+- `2026-12-04T05:06:00` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Se reforzó `stage_for_review` para prevenir ataques de suplantación durante la operación de movimiento, verificando que el archivo de origen no haya sido reemplazado o modificado justo antes de llamar a `os.replace`.
+- `2026-12-04T05:06:45` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha implementado un control de integridad adicional en `_atomic_isolate_file` verificando explícitamente que el archivo de destino no exista antes de cualquier operación de escritura, previniendo condiciones de carrera donde un archivo legítimo podría haber sido creado en el sandbox entre el chequeo y el reemplazo atómico (`os.replace`).
+- `2026-12-04T05:06:48` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-04T05:06:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T05:06:48` Corrida terminada. Total usado hoy: 120.

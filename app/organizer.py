@@ -335,7 +335,8 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                 target = _can_move_file(junk_file, dest_base)
                 if target and target.parent == dest_base: 
                     ensure_safe_to_modify(junk_file.path)
-                    if _validate_file_identity(junk_file, junk_file.path):
+                    # Doble validación final antes de la operación de escritura (atomicity check)
+                    if _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
                         os.replace(str(junk_file.path), str(target))
             except (OSError, PermissionError, ValueError, FileNotFoundError) as e:
                 logger.error(f"Error procesando archivo {junk_file.path.name}: {e}")

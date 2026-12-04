@@ -797,6 +797,7 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
         if not temp_path.is_file() or temp_path.stat().st_nlink != 1:
             raise UnsafePathError("Integridad del archivo de staging comprometida.")
             
+        # Refuerzo: Doble chequeo final de inexistencia antes de commit
         if dest_path.exists(): raise FileExistsError("Colisión destino detectada durante el commit.")
         if not is_safe_to_modify(dest_path.parent): raise UnsafePathError("Destino inseguro.")
         
@@ -884,6 +885,7 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
     try:
         stat_orig = _check_file_metadata_consistency(source, original_size, destination.parent.parent)
         IsolationManager.validate_atomicity(source, stat_orig, destination)
+        # Prevención: Verificación final de colisión antes del commit
         if destination.exists(): raise FileExistsError("Destino presente.")
         destination.parent.mkdir(parents=True, exist_ok=True)
         h, i, d, mtime = _write_temp_to_final(source, destination)

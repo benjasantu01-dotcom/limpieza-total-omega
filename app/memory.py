@@ -461,12 +461,16 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         path_buf = ctypes.create_unicode_buffer(buffer_size)
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
         
+        # Validar la ruta del ejecutable antes de cualquier acción
         if res > 0:
             if not _is_path_safe(str(path_buf.value)):
                 return False, "Operación denegada por política de seguridad de rutas."
             
             if _is_invalid_process_name(str(path_buf.value).split(os.sep)[-1]):
                 return False, "Proceso con nombre sospechoso o mal formado."
+        else:
+            # Si no podemos resolver la ruta, asumimos precaución extrema y rechazamos
+            return False, "No se pudo verificar la integridad del ejecutable."
 
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"
