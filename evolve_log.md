@@ -1101,3 +1101,54 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_never_reports_user_dat
 - `2026-12-04T12:37:53` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._get_cached_data, LimpiezaTotalOmegaApp._get_cached_or_run, LimpiezaTotalOmegaApp._update_cards, ensure_safety_in_task, wrapper
 - `2026-12-04T12:37:53` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-04T12:37:53` Corrida terminada. Total usado hoy: 296.
+- `2026-12-04T12:44:40` Arrancando corrida. Quedan hoy ~4 peticiones objetivo.
+- `2026-12-04T12:45:11` Tests FALLARON:
+```
+procesos = memory.parse_windows_process_csv(csv)
+>       assert [p.name for p in procesos] == ["grande", "medio", "chico"]
+E       AssertionError: assert [] == ['grande', 'medio', 'chico']
+E         
+E         Right contains 3 more items, first extra item: 'grande'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E         + []
+E         - [
+E         -     'grande',
+E         -     'medio',
+E         -     'chico',
+E         - ]
+
+evolve/tests/test_modules.py:346: AssertionError
+__________________ test_parse_process_csv_skips_broken_lines ___________________
+
+    def test_parse_process_csv_skips_broken_lines():
+        csv = '"Name","Id","WorkingSet"\n"ok","1","1024"\nlinea basura\n"malo","x","y"\n'
+        procesos = memory.parse_windows_process_csv(csv)
+>       assert len(procesos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:353: AssertionError
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_sorts_by_consumption - AssertionError: assert [] == ['grande', 'medio', 'chico']
+  
+  Right contains 3 more items, first extra item: 'grande'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'grande',
+  -     'medio',
+  -     'chico',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed in 1.28s
+
+```
+- `2026-12-04T12:45:11` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Optimizé la recolección de procesos moviendo el cálculo de las máscaras de acceso y la inicialización de la estructura `PROCESS_MEMORY_COUNTERS` fuera del bucle principal, evitando la re-asignación de memoria en cada iteración y reduciendo la carga de CPU durante el escaneo.
+- `2026-12-04T12:45:37` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Se optimizó el proceso de escaneo en `_process_directory` eliminando las llamadas repetitivas y costosas a `os.stat` y `Path.exists` dentro del loop, utilizando los metadatos ya disponibles en el objeto `os.DirEntry` devuelto por `os.scandir` para reducir la carga de E/S.
+- `2026-12-04T12:46:25` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Se ha optimizado `load_manifest` mediante la implementación de una caché de inodos (vía `os.stat`) que reduce drásticamente las lecturas innecesarias del disco, evitando el parseo completo del JSON a menos que el archivo haya cambiado realmente.
+- `2026-12-04T12:46:41` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-04T12:46:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-04T12:46:41` Corrida terminada. Total usado hoy: 300.

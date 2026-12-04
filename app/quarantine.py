@@ -646,7 +646,6 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
                 return cached_items
             
         with open(m_path, "r", encoding="utf-8") as f:
-            # Uso de Lock compartido para evitar lecturas corruptas sin bloquear otros procesos
             if hasattr(fcntl, 'flock'):
                 fcntl.flock(f.fileno(), fcntl.LOCK_SH)
             content = json.load(f)
