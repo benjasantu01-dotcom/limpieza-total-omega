@@ -444,7 +444,7 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
     )
 
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:
-    """Renderiza el logotipo compuesto mediante la composición de capas."""
+    """Renderiza el logotipo compuesto mediante la composición de capas sobre un canvas."""
     if canvas is None: return
     try:
         s_val = float(size)
@@ -460,7 +460,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
     except (AttributeError, TypeError, ValueError, ZeroDivisionError): pass
 
 def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas_x: float = 0.0, canvas_y: float = 0.0, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> None:
-    """Renderiza una barra horizontal con degradado, dividida en segmentos por optimización de dibujado."""
+    """Renderiza una barra horizontal con degradado, segmentada por optimización de dibujado."""
     if canvas is None or not isinstance(width, int) or width < 1: return
     if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (canvas_x, canvas_y, height)): return
     for segment in get_gradient_segments(width, stops):
@@ -471,7 +471,7 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
         )
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:
-    """Dibuja un indicador de progreso circular (anillo) basado en un porcentaje de salud/progreso."""
+    """Dibuja un indicador de progreso circular basado en un porcentaje (0-100)."""
     if canvas is None or percent is None: return
     try:
         val = max(0.0, min(100.0, float(percent)))
