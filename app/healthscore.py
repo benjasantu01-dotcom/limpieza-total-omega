@@ -54,15 +54,16 @@ _BLOCKED_TERMS: Final[frozenset[str]] = frozenset([
 _MAX_MSG_LEN: Final[int] = 128
 
 # Límites físicos para validar la integridad de las métricas recibidas (Inmutables)
+# Se estrechan límites superiores para prevenir desbordamientos en cálculos de ratios
 _METRIC_LIMITS: Final[MappingProxyType[str, Tuple[float, float]]] = MappingProxyType({
-    "junk_mb": (0.0, 1048576.0),
-    "duplicate_mb": (0.0, 1048576.0),
-    "suspicious_count": (0.0, 5000.0),
-    "suspicious_warnings": (0.0, 5000.0),
-    "startup_count": (0.0, 1000.0),
+    "junk_mb": (0.0, 1000000.0),
+    "duplicate_mb": (0.0, 1000000.0),
+    "suspicious_count": (0.0, 1000.0),
+    "suspicious_warnings": (0.0, 1000.0),
+    "startup_count": (0.0, 500.0),
     "memory_available_percent": (0.0, 100.0),
     "disk_free_percent": (0.0, 100.0),
-    "quarantined_count": (0.0, 10000.0)
+    "quarantined_count": (0.0, 5000.0)
 })
 
 _VALIDATION_KEYS: Final[Tuple[str, ...]] = (
@@ -85,7 +86,8 @@ def _validate_numeric(value: Any, default: float, min_val: float, max_val: float
     try:
         val = float(value) if value is not None else default
         if not math.isfinite(val): return default
-        low, high = (min_val, max_val) if min_val <= max_val else (max_val, min_val)
+        # Asegura que min_val siempre sea menor o igual que max_val
+        low, high = (min(min_val, max_val), max(min_val, max_val))
         return float(max(low, min(high, val)))
     except (ValueError, TypeError):
         return default
@@ -321,9 +323,9 @@ class SystemMetrics:
     def __post_init__(self) -> None: 
         for f in _ALL_METRICS:
             val = getattr(self, f)
-            if val is None:
-                object.__setattr__(self, f, 0.0)
-            self._set_validated_field(f, val if val is not None else 0.0)
+            # Normalización inicial para asegurar tipos correctos antes de la validación
+            clean_val = float(val) if val is not None else 0.0
+            object.__setattr__(self, f, clean_val)
         self.validate()
         object.__setattr__(self, "_frozen", True)
 

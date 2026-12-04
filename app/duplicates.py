@@ -151,7 +151,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     Retorna None si el archivo es inaccesible o está bloqueado.
     """
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
-    if not _is_valid_candidate(path) or is_file_locked(path): return None
+    if not _is_valid_candidate(path) or not is_safe_to_modify(path) or is_file_locked(path): return None
     
     try:
         hasher = hashlib.sha256()
@@ -170,7 +170,7 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
     para filtrado rápido. Permite descartar rápidamente archivos con encabezados distintos.
     """
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
-    if not _is_valid_candidate(path) or is_file_locked(path): return None
+    if not _is_valid_candidate(path) or not is_safe_to_modify(path) or is_file_locked(path): return None
     
     try:
         with open(path, "rb") as f:

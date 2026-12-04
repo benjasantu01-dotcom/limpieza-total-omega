@@ -342,6 +342,10 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
     if not isinstance(target, Path): return False
     try:
         if not target.exists(): return False
+        
+        # Validación de profundidad preventiva
+        if len(target.parts) > 50: return False
+
         st = os.lstat(target)
         if (getattr(st, 'st_file_attributes', 0) & FileAttributes.REPARSE_POINT) or os.path.islink(target):
             return False

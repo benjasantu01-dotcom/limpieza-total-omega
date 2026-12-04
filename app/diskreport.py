@@ -401,7 +401,7 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     
     for path, size in walk_files(directory, skip_protected):
         try:
-            if size < 0: continue
+            if size < 0 or _is_invalid_path_name(path.name): continue
             stats.register_file(size, _get_extension(path.name))
             
             if limit > 0:
