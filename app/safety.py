@@ -291,6 +291,9 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
                 buf = ctypes.create_unicode_buffer(1024)
                 if kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0) > 0:
                     final_path = Path(buf.value)
+                    # Validación estricta de reparseo y pertenencia a volumen
+                    if _is_system_directory_junction(path_str):
+                        return False
                     if final_path.anchor != Path(path_str).anchor and not _is_unc_path(path_str):
                         return False
                 return True

@@ -158,11 +158,12 @@ def _sync_directory(directory: Path) -> None:
             finally:
                 ctypes.windll.kernel32.CloseHandle(handle)
     else:
+        # En POSIX, se usa os.fsync sobre un descriptor de directorio si es posible
         fd = -1
         try:
-            fd = os.open(str(directory), os.O_RDONLY)
+            fd = os.open(str(directory), os.O_DIRECTORY if hasattr(os, 'O_DIRECTORY') else os.O_RDONLY)
             os.fsync(fd)
-        except OSError:
+        except (OSError, PermissionError):
             pass
         finally:
             if fd != -1:
@@ -473,8 +474,7 @@ def _safe_unlink(path: Path, expected_hash: Optional[str] = None, expected_inode
     parent = path.parent
     try:
         path.unlink()
-        if parent.exists():
-            _sync_directory(parent)
+        _sync_directory(parent)
         return not path.exists()
     except (FileNotFoundError, OSError):
         return not path.exists()
