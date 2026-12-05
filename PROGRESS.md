@@ -6,46 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **178** (35.3% de aceptación)
-- Rechazadas por tests: 13
+- Mejoras aceptadas: **177** (35.1% de aceptación)
+- Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 74
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 224
+- Sin respuesta de la IA (error o límite): 226
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 19 | 1 | 6 | 2 | 66 |
+| 2026-12-03 | 17 | 0 | 6 | 2 | 65 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 23 | 0 | 13 | 2 | 22 |
+| 2026-12-05 | 24 | 0 | 13 | 2 | 25 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **43**
+- seguridad defensiva: **41**
 - legibilidad y documentación: **41**
 - manejo de errores y validación de entradas: **40**
 - rendimiento: **28**
-- robustez ante casos límite: **26**
+- robustez ante casos límite: **27**
 
 ## Mejoras aceptadas por archivo
 
-- `memory.py`: **18**
 - `diskreport.py`: **17**
+- `memory.py`: **17**
 - `settings.py`: **16**
 - `healthscore.py`: **15**
 - `safety.py`: **14**
 - `startup.py`: **14**
 - `quarantine.py`: **14**
 - `assistant.py`: **14**
-- `organizer.py`: **13**
 - `branding.py`: **13**
 - `scanner.py`: **13**
-- `duplicates.py`: **11**
+- `duplicates.py`: **12**
+- `organizer.py`: **12**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T02:38:01` **duplicates.py** (robustez ante casos límite): Se ha mejorado la robustez de `find_duplicates` y las funciones de hashing añadiendo una validación explícita de `path.exists()` y `path.is_file()` justo antes de cualquier operación de I/O, evitando excepciones por archivos eliminados o movidos por el usuario durante la ejecución del escaneo.
 - `2026-12-05T02:28:27` **assistant.py** (robustez ante casos límite): Mejora la robustez del asistente ante datos de entrada corruptos o inesperados al fortalecer el método `ingest` con una validación exhaustiva de tipos y límites, asegurando que cualquier valor malformado se descarte silenciosamente sin comprometer la integridad del estado del `SystemContext`.
 - `2026-12-05T02:27:36` **settings.py** (rendimiento): Optimicé el método `load` introduciendo una verificación preliminar de los metadatos del archivo mediante `os.stat` antes de cualquier operación de lectura o parseo, evitando así el procesamiento redundante y mejorando el rendimiento en accesos frecuentes.
 - `2026-12-05T02:18:09` **safety.py** (rendimiento): Optimicé el rendimiento de `is_protected_path` integrando el chequeo de `_get_system_root_paths()` (el cual ya está cacheado) dentro de la lógica principal para evitar llamadas repetitivas innecesarias a `Path.resolve()` y `Path.parts` en cada iteración del bucle, manteniendo la seguridad intacta mediante el uso de constantes cacheadas.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T01:35:42` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings (siguiendo PEP 257) y la adición de explicaciones técnicas sobre el uso de la API de Windows en funciones críticas, aclarando el propósito y las limitaciones de cada operación.
 - `2026-12-05T01:26:19` **healthscore.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del módulo `healthscore.py` mediante la documentación explícita del propósito de los decoradores de seguridad y la unificación de la lógica de normalización de errores en el pipeline de evaluación, evitando la duplicación de bloques `try-except` innecesarios.
 - `2026-12-05T01:25:24` **diskreport.py** (legibilidad y documentación): Se han añadido docstrings descriptivos a las funciones `_collect_summary_data`, `_is_reparse_point` y `walk_files`, aclarando la lógica de manejo de errores, la estrategia de recolección de métricas y la prevención de recursión infinita en sistemas de archivos.
-- `2026-12-05T01:16:36` **branding.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y type hints más precisos en las funciones de renderizado (`_draw_...`) y utilidades de color, clarificando la intención y los contratos de datos sin alterar la lógica de negocio.

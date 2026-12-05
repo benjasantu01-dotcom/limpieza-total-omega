@@ -85,7 +85,7 @@ def is_file_locked(path: Path) -> bool:
     Determina si un archivo está en uso exclusivo intentando abrirlo en modo lectura.
     Retorna True si el acceso es denegado o el archivo no existe.
     """
-    if not isinstance(path, Path): return True
+    if not isinstance(path, Path) or not path.exists(): return True
     try:
         with open(path, 'rb'):
             return False
@@ -153,7 +153,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     con la velocidad de lectura secuencial.
     """
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
-    if not _is_valid_candidate(path) or not is_safe_to_modify(path) or is_file_locked(path): return None
+    if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
         hasher = hashlib.sha256()
@@ -175,7 +175,7 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
     antes de acceder al resto del archivo (reduciendo E/S pesada).
     """
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
-    if not _is_valid_candidate(path) or not is_safe_to_modify(path) or is_file_locked(path): return None
+    if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
         with open(path, "rb") as f:

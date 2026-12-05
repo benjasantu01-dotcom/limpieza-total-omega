@@ -479,3 +479,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T02:28:27` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Mejora la robustez del asistente ante datos de entrada corruptos o inesperados al fortalecer el método `ingest` con una validación exhaustiva de tipos y límites, asegurando que cualquier valor malformado se descarte silenciosamente sin comprometer la integridad del estado del `SystemContext`.
 - `2026-12-05T02:28:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T02:28:27` Corrida terminada. Total usado hoy: 60.
+- `2026-12-05T02:36:28` Arrancando corrida. Quedan hoy ~240 peticiones objetivo.
+- `2026-12-05T02:37:00` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: robustez ante casos límite).
+- `2026-12-05T02:37:27` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-12-05T02:37:51` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: robustez ante casos límite).
+- `2026-12-05T02:38:01` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `find_duplicates` y las funciones de hashing añadiendo una validación explícita de `path.exists()` y `path.is_file()` justo antes de cualquier operación de I/O, evitando excepciones por archivos eliminados o movidos por el usuario durante la ejecución del escaneo.
+- `2026-12-05T02:38:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T02:38:01` Corrida terminada. Total usado hoy: 64.
