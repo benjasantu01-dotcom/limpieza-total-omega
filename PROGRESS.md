@@ -6,33 +6,33 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **208** (41.3% de aceptación)
+- Mejoras aceptadas: **209** (41.5% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 180
+- Sin respuesta de la IA (error o límite): 179
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 125 | 10 | 53 | 10 | 114 |
-| 2026-12-05 | 83 | 3 | 35 | 5 | 66 |
+| 2026-12-04 | 125 | 10 | 53 | 10 | 110 |
+| 2026-12-05 | 84 | 3 | 35 | 5 | 69 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
 - manejo de errores y validación de entradas: **44**
+- seguridad defensiva: **44**
 - legibilidad y documentación: **43**
-- seguridad defensiva: **43**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
 - `quarantine.py`: **19**
+- `settings.py`: **19**
 - `memory.py`: **19**
-- `settings.py`: **18**
 - `assistant.py`: **17**
 - `branding.py`: **17**
 - `organizer.py`: **16**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T08:13:12` **settings.py** (seguridad defensiva): Se endureció la seguridad en `_is_write_operation_allowed` agregando una validación estricta de permisos mediante `os.access` (W_OK) y una verificación explícita de `st.st_uid` contra el usuario actual cuando el sistema lo permite, asegurando que solo el dueño legítimo pueda modificar la configuración.
 - `2026-12-05T08:04:34` **safety.py** (seguridad defensiva): Se ha añadido una validación explícita para prevenir seguimientos de reparse points mediante puntos de unión (junctions) en la función `_is_file_accessible` y en la lógica de `SecurityDescriptor`, reforzando la defensa contra el acceso a rutas fuera del volumen esperado y mejorando la robustez ante condiciones de carrera.
 - `2026-12-05T08:03:10` **quarantine.py** (seguridad defensiva): Mejoré la seguridad en `_sync_directory` y `_safe_unlink` eliminando el uso de `os.open` con `O_RDONLY` en sistemas tipo POSIX (que puede fallar si el archivo es un directorio o tiene permisos restrictivos) y fortalecí la validación de directorios para evitar ataques de redirección durante el proceso de sincronización atómica.
 - `2026-12-05T07:54:43` **organizer.py** (seguridad defensiva): Reforcé la seguridad en `stage_for_review` y `delete_reviewed` implementando validaciones de prefijo estrictas para evitar ataques de salto de directorio (Path Traversal) y asegurando que las operaciones de borrado verifiquen explícitamente que la ruta resuelta permanezca dentro del sandbox de cuarentena antes de ejecutar cualquier acción.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T07:22:54` **quarantine.py** (robustez ante casos límite): Se introdujo una validación de existencia en la función `_perform_secure_copy` para manejar la posibilidad de que el archivo origen sea eliminado o movido por otro proceso durante la lectura bloque a bloque, mitigando un posible error transitorio no capturado adecuadamente.
 - `2026-12-05T07:22:04` **organizer.py** (robustez ante casos límite): Se introdujo una validación de integridad en `stage_for_review` y `delete_reviewed` para asegurar que las operaciones de archivo nunca salgan del directorio de cuarentena, protegiendo contra posibles desbordamientos de ruta o condiciones de carrera que permitan el borrado de archivos fuera del sandbox.
 - `2026-12-05T07:13:43` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` añadiendo una validación explícita mediante `_is_path_safe` antes de intentar abrir el proceso, asegurando que no se operen ejecutables en rutas protegidas incluso si el PID es válido, y se añade un chequeo preventivo para `EmptyWorkingSet` en `WindowsAPI`.
-- `2026-12-05T07:12:20` **healthscore.py** (robustez ante casos límite): Se ha fortalecido `SystemMetrics` mediante la implementación de una validación exhaustiva en `__post_init__` que garantiza la inmutabilidad y consistencia de los datos ante valores inesperados, previniendo errores de estado en el pipeline de cálculo.
