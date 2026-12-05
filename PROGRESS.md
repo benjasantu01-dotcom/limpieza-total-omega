@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **200** (39.7% de aceptación)
+- Mejoras aceptadas: **201** (39.9% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 91
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 182
+- Sin respuesta de la IA (error o límite): 181
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 81 | 8 | 35 | 7 | 77 |
-| 2026-12-05 | 119 | 5 | 56 | 11 | 105 |
+| 2026-12-04 | 81 | 8 | 35 | 7 | 73 |
+| 2026-12-05 | 120 | 5 | 56 | 11 | 108 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **41**
-- seguridad defensiva: **39**
+- seguridad defensiva: **40**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
@@ -39,12 +39,13 @@ Este archivo se regenera solo en cada corrida a partir de
 - `safety.py`: **15**
 - `branding.py`: **14**
 - `duplicates.py`: **13**
+- `startup.py`: **12**
 - `scanner.py`: **11**
-- `startup.py`: **11**
 - `browser.py`: **9**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T12:39:20` **startup.py** (seguridad defensiva): Mejoré la seguridad defensiva en `startup.py` al implementar un bloqueo preventivo de rutas que exceden los límites de longitud (MAX_PATH_LIMIT) y rutas relativas en la lógica de resolución, mitigando riesgos de inyección y errores en el manejo de I/O, siguiendo el enfoque estricto de no ejecución de código sospechoso.
 - `2026-12-05T12:29:57` **safety.py** (seguridad defensiva): Se ha mejorado `_validate_high_level_constraints` para detectar y bloquear específicamente la manipulación de archivos que residen en unidades de red (`DRIVE_REMOTE`), previniendo errores de E/S o comportamientos inesperados durante el escaneo autónomo de disco.
 - `2026-12-05T12:28:51` **quarantine.py** (seguridad defensiva): Se ha mejorado la seguridad del módulo `quarantine.py` reforzando la validación del directorio de cuarentena en `quarantine_dir` mediante una comprobación explícita de puntos de reparse (junctions) antes de la creación, evitando que la carpeta de cuarentena pueda ser redirigida fuera de la ruta segura definida por el usuario.
 - `2026-12-05T12:28:02` **organizer.py** (seguridad defensiva): He mejorado `_is_safe_for_disk_op` para prevenir que `os.replace` o cualquier operación de escritura sea engañada por un archivo que cambie de tipo (por ejemplo, de archivo a enlace simbólico) entre la validación y la ejecución, usando `is_symlink()` explícito.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T11:47:13` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` al agregar una verificación explícita mediante `GetExitCodeProcess` para confirmar que el proceso está activo antes de intentar liberar su memoria, evitando errores al intentar operar sobre procesos que finalizaron durante la ejecución del bucle.
 - `2026-12-05T11:37:50` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez del sistema ante posibles entradas malformadas o métricas nulas en `SystemMetrics` agregando una validación explícita en `__post_init__` y asegurando que las reglas de recomendación manejen la ausencia de datos mediante `safe_get` en lugar de acceso directo, evitando `AttributeError` en entornos con datos parciales.
 - `2026-12-05T11:37:01` **diskreport.py** (robustez ante casos límite): Se mejora la robustez de `walk_files` y `largest_folders` ante archivos bloqueados o inaccesibles añadiendo manejo explícito de errores durante el acceso a `stat()` y `scandir()`, evitando que una excepción puntual interrumpa el escaneo completo de grandes volúmenes de datos.
-- `2026-12-05T11:28:16` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de sistema y condiciones de carrera al asegurar que la ruta sea validada mediante `is_safe_to_modify` antes de cualquier operación de I/O, previniendo excepciones no controladas en entornos con restricciones de acceso.

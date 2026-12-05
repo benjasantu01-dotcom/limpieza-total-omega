@@ -200,7 +200,8 @@ class StartupEntry:
         if p_str in _PATH_VALIDATION_CACHE: return _PATH_VALIDATION_CACHE[p_str]
         
         try:
-            if not path.is_absolute() or str(path).startswith(r"\\"):
+            # Validación de integridad de ruta: debe ser absoluta y no una ruta de red
+            if not path.is_absolute() or p_str.startswith(r"\\") or len(p_str) > MAX_PATH_LIMIT:
                 _PATH_VALIDATION_CACHE[p_str] = False
                 return False
             # Verificación física previa para evitar errores de sistema con rutas muertas
@@ -245,6 +246,7 @@ class StartupEntry:
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
             
+            # Verificación redundante contra rutas de red tras resolución
             if resolved.parts and resolved.parts[0].startswith(r"\\"):
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
@@ -276,9 +278,10 @@ class StartupEntry:
                 return ""
                 
             path_str: str = raw_cmd[1:end_quote].strip()
-            if not path_str or self._is_path_suspicious(path_str):
+            # Validación preventiva de longitud antes de instanciar objetos complejos
+            if not path_str or len(path_str) > MAX_PATH_LIMIT or self._is_path_suspicious(path_str):
                 return ""
-            if self._is_reserved_device_name(path_str) or len(path_str) > MAX_PATH_LIMIT:
+            if self._is_reserved_device_name(path_str):
                 return ""
                 
             path_obj = _safe_path_factory(path_str)
@@ -334,14 +337,14 @@ class StartupEntry:
         asegurando que el proceso de resolución no abandone el sistema de archivos local.
         """
         if path_raw in _RESOLVED_PATH_CACHE: return _RESOLVED_PATH_CACHE[path_raw]
-        if not self._is_path_well_formed(path_raw) or self._is_path_suspicious(path_raw):
+        # Filtrado preventivo por longitud y sintaxis antes de llamar a resolve()
+        if not self._is_path_well_formed(path_raw) or self._is_path_suspicious(path_raw) or len(path_raw) > MAX_PATH_LIMIT:
             return ""
         if self._is_reserved_device_name(path_raw):
             return ""
             
         try:
             norm: str = os.path.normpath(path_raw)
-            if len(norm) > MAX_PATH_LIMIT: return ""
             p = _safe_path_factory(norm)
             
             if not p or not p.is_absolute() or not p.anchor or not _is_safe_path_structure(p):
@@ -380,9 +383,11 @@ class StartupEntry:
                 result = self._extract_quoted_path(cmd_line)
             else:
                 parts: List[str] = cmd_line.split(None, 1)
-                # Validar la existencia de elementos antes de procesar
+                # Validar la existencia de elementos antes de procesar y prevenir rutas relativas
                 if parts and isinstance(parts[0], str) and ("\\" in parts[0] or "/" in parts[0]):
-                    result = self._resolve_and_cache_path(parts[0])
+                    # Validar que no sea una ruta relativa implícita
+                    if not parts[0].startswith(('.', '..')):
+                        result = self._resolve_and_cache_path(parts[0])
         except (AttributeError, ValueError, IndexError, OSError, TypeError):
             result = ""
         
@@ -398,8 +403,6 @@ class StartupEntry:
             else:
                 self._exec_cache = ""
         except (OSError, PermissionError, RuntimeError, Exception):
-            # Ante errores de acceso al sistema (ej. dispositivo bloqueado o ruta corrupta)
-            # garantizamos un estado limpio
             self._exec_cache = ""
         finally:
             self._initialized = True
@@ -420,7 +423,8 @@ def _is_safe_path_structure(p: Path) -> bool:
         if p.is_symlink() or (hasattr(p, 'is_junction') and p.is_junction()):
             return False
         p_str: str = str(p)
-        if ".." in p_str or p_str.startswith(r"\\"):
+        # Bloqueo estricto de rutas de red y longitud excesiva
+        if ".." in p_str or p_str.startswith(r"\\") or len(p_str) > MAX_PATH_LIMIT:
             return False
         if len(p.parts) > MAX_PATH_PART_LIMIT:
             return False
@@ -479,7 +483,8 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
         is_sym = entry.is_symlink()
         name_upper = entry.name.upper()
         
-        if not is_file or is_sym:
+        # Bloqueo preventivo de rutas largas antes de procesar
+        if not is_file or is_sym or len(entry.path) > MAX_PATH_LIMIT:
             _FOLDER_SCAN_PROCESS_CACHE[entry.path] = False
             return None
             
@@ -510,7 +515,6 @@ def entries_from_folders(folders: Optional[Iterable[Path]] = None) -> StartupEnt
     
     for folder in scan_folders:
         try:
-            # El filtrado preventivo en startup_folders garantiza que solo escaneamos carpetas permitidas
             with os.scandir(folder) as it:
                 for entry in it:
                     processed: Optional[StartupEntry] = _process_folder_entry(entry)
@@ -529,6 +533,7 @@ def _is_path_syntax_safe(path_str: str) -> bool:
         return False
     if len(clean_path) > MAX_PATH_LIMIT or ".." in clean_path or any(c in clean_path for c in SUSPICIOUS_CHARS):
         return False
+    # Bloqueo explícito de rutas UNC
     if clean_path.startswith((r"\\", r"//")):
         return False
     return True
@@ -547,9 +552,6 @@ def _is_valid_registry_path(path_str: str) -> bool:
     try:
         clean_str: str = path_str.strip(' "')
         if any(c in clean_str for c in SUSPICIOUS_CHARS):
-            _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
-            return False
-        if clean_str.startswith(("\\\\.\\", "\\\\?\\")):
             _REGISTRY_PATH_VALIDATION_CACHE[path_str] = False
             return False
             
@@ -583,6 +585,7 @@ def _is_registry_entry_safe(name: str, command: str, seen: Set[str]) -> bool:
     if not clean_name or not clean_cmd or _NORM_PATH_CACHE[cmd_key] in seen: return False
     # Bloqueo estricto contra caracteres de inyección de comandos
     if any(c in clean_cmd for c in SUSPICIOUS_CHARS + "&|><^!{}[]"): return False
+    # Validación de longitud estricta antes de proceder
     if len(clean_cmd) > MAX_PATH_LIMIT or any(ord(c) < MIN_PRINTABLE_ASCII for c in clean_cmd) or "\0" in clean_cmd: return False
     
     return _is_valid_registry_path(clean_cmd)
@@ -599,7 +602,6 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
         f: io.StringIO = io.StringIO(csv_text.strip())
         reader: csv.DictReader = csv.DictReader(f)
         
-        # Validar la estructura del CSV antes de operar
         if reader.fieldnames is None or not {"Name", "Value"}.issubset(set(reader.fieldnames)): 
             return []
         
@@ -609,18 +611,13 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             raw_name = row.get("Name")
             raw_cmd = row.get("Value")
             
-            # Validación estricta para asegurar contenido válido antes de proceder
             if not isinstance(raw_name, str) or not isinstance(raw_cmd, str):
                 continue
             
             clean_name, clean_cmd = raw_name.strip(), raw_cmd.strip()
-            if not clean_name or not clean_cmd:
+            if not clean_name or not clean_cmd or len(clean_cmd) > MAX_PATH_LIMIT:
                 continue
 
-            # Bloqueo adicional de caracteres de control invisibles en el comando procesado
-            if any(ord(c) < MIN_PRINTABLE_ASCII for c in clean_cmd) or len(clean_cmd) > MAX_PATH_LIMIT:
-                continue
-                
             if _is_registry_entry_safe(clean_name, clean_cmd, seen):
                 entry = StartupEntry(name=clean_name, command=clean_cmd, source=source)
                 seen.add(entry._norm_key)
@@ -649,7 +646,6 @@ def entries_from_registry(keys: RegistryKeySet = REGISTRY_RUN_KEYS, seen_command
                 $item.PSObject.Properties | Where-Object {{ $_.Name -notmatch '^PS' -and $null -ne $_.Value }} | 
                 Select-Object @{{Name='Name';Expression={{$_.Name}}}}, @{{Name='Value';Expression={{
                     $cmd = [string]$_.Value;
-                    # Solo retorna si el comando no contiene caracteres de shell maliciosos
                     if ($cmd -match '[&|<>;\\^!{{}}\\[\\]]') {{ "" }} else {{ $cmd }}
                 }}}}
             }}
@@ -677,7 +673,6 @@ def list_startup_entries() -> StartupEntries:
     seen_cmds: Set[str] = set()
     results: StartupEntries = []
     
-    # Consolidamos el escaneo evitando repeticiones y optimizando accesos globales
     for entry in entries_from_folders():
         seen_cmds.add(entry._norm_key)
         results.append(entry)
