@@ -148,9 +148,6 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """
     Calcula el hash SHA256 completo del archivo mediante streaming. 
     Usa caché para evitar re-cálculos si el archivo fue procesado en el mismo ciclo.
-    
-    Por qué: Se utiliza un tamaño de bloque de 1MB para balancear el uso de RAM 
-    con la velocidad de lectura secuencial.
     """
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -169,10 +166,6 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """
     Calcula un hash SHA256 de los primeros N bytes para filtrado rápido.
-    
-    Por qué: La mayoría de los archivos duplicados difieren en sus encabezados. 
-    Hashar solo los primeros 64KB elimina la gran mayoría de falsos positivos 
-    antes de acceder al resto del archivo (reduciendo E/S pesada).
     """
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -204,9 +197,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """
-    Escaneo eficiente usando DirEntry con validación de rutas absoluta para prevenir escape.
-    """
+    """Escaneo eficiente usando DirEntry con validación de rutas absoluta."""
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     
@@ -216,7 +207,6 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
-                        # Resolver a path absoluto para validar integridad antes de procesar
                         path_obj = Path(entry.path).resolve()
                         if entry.is_dir(follow_symlinks=False):
                             _scan(path_obj, depth + 1)
@@ -244,19 +234,14 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """
-    Refina grupos grandes mediante estrategia de cascada: primero un hash parcial 
-    (rápido) y luego, solo en caso de colisión, se calcula el hash completo.
-    """
+    """Refina grupos grandes mediante estrategia de cascada."""
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """
-    Elige entre hashing directo o cascada basado en el tamaño del archivo.
-    """
+    """Elige entre hashing directo o cascada basado en el tamaño del archivo."""
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
@@ -266,10 +251,7 @@ def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[Dupl
     return [DuplicateGroup(d, size, sorted(p)) for d, p in results.items()]
 
 def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> List[DuplicateGroup]:
-    """
-    Flujo principal: limpia cachés, recolecta candidatos de los directorios 
-    indicados y agrupa duplicados por hash. Retorna una lista ordenada por ahorro.
-    """
+    """Flujo principal de detección de duplicados."""
     if directories is None: return []
     _partial_cache.clear()
     _full_hash_cache.clear()
@@ -282,18 +264,14 @@ def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
     return sum(g.wasted_bytes for g in groups) if groups else 0
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
-    """
-    Propone un archivo del grupo para conservarse, priorizando el más antiguo 
-    basado en su marca de tiempo de modificación (st_mtime).
-    """
+    """Propone un archivo del grupo para conservarse, priorizando el más antiguo."""
     if not isinstance(group, DuplicateGroup) or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
-        if not isinstance(p, Path) or not p.is_file(): continue
+        if not isinstance(p, Path): continue
         with suppress(OSError, PermissionError):
-            if _safe_path_check(p):
-                st = p.stat()
-                candidates.append((float(st.st_mtime), p))
+            if p.is_file() and _safe_path_check(p):
+                candidates.append((float(p.stat().st_mtime), p))
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:

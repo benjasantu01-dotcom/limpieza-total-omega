@@ -259,8 +259,8 @@ def bar(percent: Union[float, int, None], width: int = 24, filled: str = "\u2588
 
 @lru_cache(maxsize=512)
 def _hex_to_rgb(value: ColorHex) -> RGBTuple:
-    """Conversión de #RRGGBB a RGB Tuple, con validación estricta."""
-    if not isinstance(value, str) or not value.startswith("#") or len(value) != 7:
+    """Conversión de #RRGGBB a RGB Tuple con validación estricta."""
+    if not isinstance(value, str) or len(value) != 7 or not value.startswith("#"):
         return (0, 0, 0)
     try:
         return (int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16))
@@ -271,8 +271,6 @@ def _hex_to_rgb(value: ColorHex) -> RGBTuple:
 def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
     """Conversión de RGB Tuple a #RRGGBB, garantizando rango 0-255."""
     try:
-        if not isinstance(rgb, (tuple, list)) or len(rgb) != 3:
-            return "#000000"
         vals = [max(0, min(255, int(round(float(v))))) for v in rgb]
         return f"#{vals[0]:02x}{vals[1]:02x}{vals[2]:02x}"
     except (ValueError, TypeError, OverflowError):
@@ -284,11 +282,11 @@ def blend(start: ColorHex, end: ColorHex, ratio: float) -> ColorHex:
     try:
         r1, g1, b1 = _hex_to_rgb(start)
         r2, g2, b2 = _hex_to_rgb(end)
-        r_val = max(0.0, min(1.0, float(ratio) if math.isfinite(ratio) else 0.0))
+        ratio_clamped = max(0.0, min(1.0, float(ratio) if math.isfinite(ratio) else 0.0))
         return _rgb_to_hex((
-            r1 + (r2 - r1) * r_val, 
-            g1 + (g2 - g1) * r_val, 
-            b1 + (b2 - b1) * r_val
+            r1 + (r2 - r1) * ratio_clamped, 
+            g1 + (g2 - g1) * ratio_clamped, 
+            b1 + (b2 - b1) * ratio_clamped
         ))
     except (TypeError, ValueError):
         return start
@@ -355,22 +353,20 @@ def logo_svg(size: int = DEFAULT_SVG_SIZE) -> str:
     return _SVG_TEMPLATE_BASE.format(s=s, stops=_SVG_GRADIENT_STOPS)
 
 def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_SIZE) -> Optional[Path]:
-    """Guarda el logo SVG tras validación de seguridad de ruta."""
+    """Guarda el logo SVG tras validación estricta de seguridad de ruta."""
     if destination is None: return None
     try:
         target = Path(destination).resolve()
-        # Validar si la ruta es segura antes de intentar interactuar
+        # Verificar integridad de la ruta
         if not is_safe_to_modify(target) or is_protected_path(target):
             return None
             
         parent = target.parent
         if not parent.exists():
-            # Solo permitir crear directorios si la ruta padre es segura
             if not is_safe_to_modify(parent):
                 return None
             parent.mkdir(parents=True, exist_ok=True)
             
-        # ensure_safe_to_modify valida que la escritura sea a archivo y no protegida
         ensure_safe_to_modify(target)
         target.write_text(logo_svg(size), encoding="utf-8")
         return target
@@ -403,7 +399,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza el resplandor radial posicionado detrás del escudo en el canvas."""
     try:
-        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
+        if not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
         radius = GEOM.glow_offset * scale
         canvas.create_oval(
             x + (GEOM.center_x * scale) - radius, y + (GEOM.center_y * scale) - radius,
@@ -415,7 +411,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza las bandas interiores decorativas del escudo usando segmentos de degradado precalculados."""
     try:
-        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
+        if not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
         n = max(6, int(GEOM.stripe_count_factor * scale))
         params = _get_stripe_params(scale, n)
         if not params: return
@@ -432,7 +428,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Dibuja el glifo central del escudo y los elementos de estilización (líneas y triángulos)."""
     try:
-        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
+        if not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
         p_back, ts = PALETTE["background"], max(8, int(UI_CONFIG.header_size * scale))
         canvas.create_line(
             x + GEOM.line_x1 * scale, y + GEOM.line_y1 * scale,
@@ -471,7 +467,7 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
     """Renderiza una barra horizontal con degradado, segmentada por optimización de dibujado."""
     if canvas is None or not isinstance(width, int) or width < 1: return
     try:
-        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (canvas_x, canvas_y, height)): return
+        if not all(math.isfinite(v) for v in (canvas_x, canvas_y, height)): return
         for segment in get_gradient_segments(width, stops):
             canvas.create_line(
                 canvas_x + segment.start_index, canvas_y, 

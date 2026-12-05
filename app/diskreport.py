@@ -347,10 +347,15 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     stats: Dict[str, FolderMetrics] = defaultdict(FolderMetrics)
     
     for path, size in walk_files(root, skip_protected):
-        # Calcular el primer nivel de forma eficiente sin re-parsear rutas completas
-        relative = str(path)[len(root_str)+1:]
-        first_level = os.path.join(root_str, relative.split(os.sep)[0])
-        stats[first_level].add(size)
+        try:
+            relative = str(path)[len(root_str)+1:]
+            parts = relative.split(os.sep)
+            if not parts or not parts[0]:
+                continue
+            first_level = os.path.join(root_str, parts[0])
+            stats[first_level].add(size)
+        except (IndexError, ValueError, TypeError):
+            continue
             
     results = [FolderUsage(Path(p), m.size, m.file_count) for p, m in stats.items() if m.size > 0]
     return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
