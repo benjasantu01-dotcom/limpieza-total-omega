@@ -195,7 +195,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
         if raw_path is None: continue
         try:
             path_obj = Path(raw_path).resolve()
-            if _is_valid_candidate(path_obj) and path_obj.is_file():
+            if path_obj.is_file() and _is_valid_candidate(path_obj):
                 st = path_obj.stat()
                 if st.st_size > 0:
                     groups_by_size[st.st_size].append(path_obj)
@@ -291,12 +291,11 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     if not isinstance(group, DuplicateGroup) or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
-        if not isinstance(p, Path): continue
+        if not isinstance(p, Path) or not p.is_file(): continue
         with suppress(OSError, PermissionError):
             if _safe_path_check(p):
                 st = p.stat()
-                if hasattr(st, 'st_mtime'):
-                    candidates.append((float(st.st_mtime), p))
+                candidates.append((float(st.st_mtime), p))
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:

@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **176** (34.9% de aceptación)
+- Mejoras aceptadas: **175** (34.7% de aceptación)
 - Rechazadas por tests: 15
-- Rechazadas por guardia de seguridad: 70
-- Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 223
+- Rechazadas por guardia de seguridad: 69
+- Sin cambios (nada sustancial que mejorar): 21
+- Sin respuesta de la IA (error o límite): 224
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 38 | 3 | 15 | 9 | 73 |
+| 2026-12-03 | 36 | 3 | 13 | 9 | 73 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 2 | 0 | 0 | 0 | 14 |
+| 2026-12-05 | 3 | 0 | 1 | 1 | 15 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **45**
-- legibilidad y documentación: **36**
-- manejo de errores y validación de entradas: **35**
+- manejo de errores y validación de entradas: **36**
+- legibilidad y documentación: **34**
 - robustez ante casos límite: **31**
 - rendimiento: **29**
 
@@ -35,17 +35,18 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **16**
 - `memory.py`: **16**
 - `startup.py`: **14**
-- `organizer.py`: **13**
-- `quarantine.py`: **13**
 - `scanner.py`: **13**
+- `duplicates.py`: **13**
 - `safety.py`: **13**
 - `assistant.py`: **13**
-- `duplicates.py`: **12**
+- `organizer.py`: **12**
+- `quarantine.py`: **12**
 - `branding.py`: **12**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T00:45:32` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `group_by_size` agregando validaciones de tipo y estructura más estrictas para prevenir excepciones inesperadas (como `FileNotFoundError` o errores en `stat()`) que podrían interrumpir el proceso de escaneo.
 - `2026-12-05T00:37:10` **branding.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `save_logo_svg` y las funciones de renderizado gráfico mediante la implementación de validaciones de entrada más estrictas y el uso de bloques `try-except` específicos para evitar que errores en el flujo de datos (como valores `None` o tipos inesperados) comprometan la estabilidad de la interfaz.
 - `2026-12-05T00:36:52` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de `SystemContext._apply_updates` mediante la validación explícita de tipos numéricos y la limpieza de caché, asegurando que los fallos en la actualización de estados no dejen el objeto en un estado inconsistente o con caché desactualizado.
 - `2026-12-04T14:17:36` **startup.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_path_well_formed` y `_is_registry_entry_safe` para bloquear explícitamente caracteres de control y secuencias de escape que podrían ser utilizados para ofuscar rutas o inyectar comandos en shells de Windows, reforzando la seguridad defensiva sin alterar la funcionalidad.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T13:36:41` **scanner.py** (robustez ante casos límite): Se ha mejorado la resiliencia del motor de escaneo ante rutas extremadamente largas o inválidas y se añadió una capa extra de validación en `_get_canonical_path` para prevenir fallos silenciosos al procesar caracteres especiales o rutas malformadas que pueden ocurrir durante el recorrido de disco.
 - `2026-12-04T13:27:56` **safety.py** (robustez ante casos límite): Se ha implementado una mejora en `_validate_preconditions` para detectar si el archivo objetivo es un archivo disperso (sparse file) mediante una comprobación de atributos nativa, previniendo su modificación ya que su estructura física es compleja y suele ser utilizada por el sistema o por procesos de respaldo, reforzando la robustez frente a casos límite de E/S.
 - `2026-12-04T13:26:55` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `quarantine.py` implementando un chequeo de existencia de "hijos" del directorio de cuarentena antes de purgar o listar, evitando errores silenciosos ante la eliminación manual externa de archivos, y añadiendo una validación explícita de `is_file()` en el escaneo de directorios para evitar procesar subcarpetas que podrían haberse creado accidentalmente en el sandbox.
-- `2026-12-04T13:26:01` **organizer.py** (robustez ante casos límite): Mejoré la robustez de `_process_directory` y `scan_for_junk` añadiendo un manejo de excepciones más granular que evita la interrupción del escaneo ante permisos denegados o rutas inválidas, garantizando que el bucle continúe incluso si un subdirectorio bloquea el acceso.

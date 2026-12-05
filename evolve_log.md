@@ -402,3 +402,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T00:37:10` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `save_logo_svg` y las funciones de renderizado gráfico mediante la implementación de validaciones de entrada más estrictas y el uso de bloques `try-except` específicos para evitar que errores en el flujo de datos (como valores `None` o tipos inesperados) comprometan la estabilidad de la interfaz.
 - `2026-12-05T00:37:10` Rotación — log: 1109 líneas archivadas; metrics: 4 registros archivados; 2 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T00:37:10` Corrida terminada. Total usado hoy: 16.
+- `2026-12-05T00:44:15` Arrancando corrida. Quedan hoy ~284 peticiones objetivo.
+- `2026-12-05T00:44:41` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed, DirectoryScanner._should_stop_traversal
+- `2026-12-05T00:45:06` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-05T00:45:32` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `suggest_keeper` y `group_by_size` agregando validaciones de tipo y estructura más estrictas para prevenir excepciones inesperadas (como `FileNotFoundError` o errores en `stat()`) que podrían interrumpir el proceso de escaneo.
+- `2026-12-05T00:45:46` ➖ Sin cambios en healthscore.py (enfoque: manejo de errores y validación de entradas). Motivo: Se reforzó la robustez del método `validate` y la inmutabilidad de `SystemMetrics` ante valores `None` o estados no finitos, evitando que una instancia parcialmente corrupta logre eludir las protecciones iniciales.
+- `2026-12-05T00:45:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T00:45:46` Corrida terminada. Total usado hoy: 20.
