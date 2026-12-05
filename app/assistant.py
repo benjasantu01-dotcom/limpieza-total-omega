@@ -336,6 +336,7 @@ SYSTEM_PROMPT: Final[str] = (
 _TIMEOUT_SECONDS: Final[int] = 30
 _API_HOST_ROOT: Final[str] = "generativelanguage.googleapis.com"
 
+# Patrones de seguridad para sanitización de texto
 _REGEX_STRUCTURE_INJECTION: Final[re.Pattern] = re.compile(r"([a-zA-Z]:[\\/]|/|\\|\.\.|\0|[\u202e\u202d\u200e\u200f])")
 _REGEX_CONTROL_CHARS: Final[re.Pattern] = re.compile(r"[\x00-\x1f\x7f\u0080-\u009f\u202b-\u202f\u200b-\u200d\uFEFF]")
 _REGEX_PATH_TRAVERSAL: Final[re.Pattern] = re.compile(r"(\.\.[\\/])|([\\/]\.\.)", re.IGNORECASE)
@@ -697,7 +698,10 @@ def _is_safe_text_length(text: Any) -> bool:
     return isinstance(text, str) and 0 < len(text) <= _MAX_TEXT_LENGTH
 
 def _ensure_safe_text(text: Any) -> bool:
-    """Pipeline principal de validación de seguridad para todo texto que ingresa o sale de los motores."""
+    """
+    Pipeline principal de validación de seguridad.
+    Verifica longitud, caracteres de control, patrones de inyección y rutas restringidas.
+    """
     if not _is_safe_text_length(text): return False
     if _has_invalid_meta_characters(text) or _contains_forbidden_patterns(text): return False
     if not _is_safe_path_input(text): return False
