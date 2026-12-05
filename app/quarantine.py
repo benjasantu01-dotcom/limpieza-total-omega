@@ -1099,6 +1099,7 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         items = load_manifest(base)
         if not items: return 0
         
+        # Mapeo optimizado para búsqueda rápida
         valid_items_map = {item.stored_name: item for item in items}
         purgado_ids: Set[str] = set()
         
@@ -1106,11 +1107,13 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
             for entry in iterator:
                 if entry.name == MANIFEST_NAME: continue
                 item = valid_items_map.get(entry.name)
-                try:
-                    if item and _is_item_purgable(Path(entry.path), item):
-                        purgado_ids.add(item.item_id)
-                except Exception:
-                    continue
+                # Solo procesamos si el archivo está en el manifiesto y es purgable
+                if item:
+                    try:
+                        if _is_item_purgable(Path(entry.path), item):
+                            purgado_ids.add(item.item_id)
+                    except Exception:
+                        continue
         
         if purgado_ids:
             new_manifest = [i for i in items if i.item_id not in purgado_ids]

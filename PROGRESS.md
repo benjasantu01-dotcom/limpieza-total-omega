@@ -6,18 +6,18 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **195** (38.7% de aceptación)
-- Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 83
+- Mejoras aceptadas: **197** (39.1% de aceptación)
+- Rechazadas por tests: 13
+- Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 198
+- Sin respuesta de la IA (error o límite): 196
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 135 | 12 | 55 | 10 | 136 |
-| 2026-12-05 | 60 | 2 | 28 | 4 | 62 |
+| 2026-12-04 | 135 | 11 | 55 | 10 | 133 |
+| 2026-12-05 | 62 | 2 | 29 | 4 | 63 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -25,26 +25,28 @@ Este archivo se regenera solo en cada corrida a partir de
 - manejo de errores y validación de entradas: **44**
 - legibilidad y documentación: **43**
 - robustez ante casos límite: **34**
-- rendimiento: **28**
+- rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
 - `memory.py`: **18**
 - `settings.py`: **17**
+- `quarantine.py`: **17**
 - `assistant.py`: **16**
-- `quarantine.py`: **16**
 - `healthscore.py`: **15**
+- `organizer.py`: **15**
 - `scanner.py`: **15**
 - `startup.py`: **15**
 - `branding.py`: **15**
-- `organizer.py`: **14**
 - `safety.py`: **14**
 - `duplicates.py`: **13**
 - `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T06:42:37` **quarantine.py** (rendimiento): Se ha optimizado `purge_all` para reducir drásticamente las syscalls innecesarias al escanear el directorio de cuarentena, consolidando el uso de `load_manifest` y evitando re-verificaciones redundantes mediante el aprovechamiento de la estructura del diccionario `valid_items_map`.
+- `2026-12-05T06:41:50` **organizer.py** (rendimiento): Optimizé el rendimiento de `scan_for_junk` y `_process_directory` reemplazando la validación redundante de extensiones y evitando llamadas repetitivas a `os.path.abspath` o `Path.absolute` dentro de los bucles, centralizando la lógica de filtrado inicial mediante la pre-conversión a `set` de las extensiones y aprovechando el atributo `suffix` de `os.DirEntry` directamente.
 - `2026-12-05T06:31:10` **diskreport.py** (rendimiento): Optimicé `_get_extension` eliminando la duplicidad de cómputo y el uso de un diccionario de caché que crecía ilimitadamente, reemplazándolo por una lógica de extracción directa que evita el consumo de memoria innecesario durante escaneos masivos.
 - `2026-12-05T06:11:37` **scanner.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos en los métodos de la clase `Scanner` y la estandarización de las firmas de los métodos de escaneo, facilitando la comprensión de los mecanismos de protección contra recursión infinita y puntos de reanálisis.
 - `2026-12-05T06:03:05` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización y expansión de los `docstrings` en las funciones de validación de bajo nivel y utilidades, clarificando las precondiciones de seguridad y el comportamiento ante errores críticos para mejorar la mantenibilidad.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T05:32:02` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas agregando validaciones preventivas de tipos y estados para evitar que errores en atributos opcionales (`st_size`, `st_mtime`) propaguen excepciones durante el escaneo, utilizando `_is_valid_stat` como filtro de seguridad obligatorio antes de cualquier cálculo.
 - `2026-12-05T05:30:26` **quarantine.py** (manejo de errores y validación de entradas): Se introdujo un bloque `try-except` específico en `quarantine_file` para asegurar que, ante cualquier fallo durante el proceso de aislamiento o registro, se limpie el archivo temporal remanente, evitando dejar "basura" en el directorio de cuarentena y mejorando la robustez de la operación atómica.
 - `2026-12-05T05:21:49` **organizer.py** (manejo de errores y validación de entradas): Se ha mejorado `stage_for_review` para validar explícitamente el estado de los archivos antes y durante el movimiento, capturando errores específicos de `OSError` y evitando el uso de bloques `try-except` demasiado amplios que ocultaban fallos en la lógica de seguridad.
-- `2026-12-05T05:21:36` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `bytes_to_mb` y `format_bytes` añadiendo validaciones preventivas ante entradas inválidas, y reforcé `_safe_int_conversion` para manejar explícitamente el desbordamiento de enteros, asegurando que la app no falle al procesar datos del kernel potencialmente corruptos.
-- `2026-12-05T05:20:02` **healthscore.py** (manejo de errores y validación de entradas): Se reforzó la robustez del cálculo de salud ante entradas nulas o mal formadas mediante el uso de `getattr(..., default=...)` en lugar de acceso directo, evitando `AttributeError` en caso de que un objeto `SystemMetrics` sea manipulado externamente de forma inconsistente.

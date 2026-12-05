@@ -849,3 +849,10 @@ FAILED evolve/tests/test_modules.py::test_breakdown_covers_every_weighted_area -
 - `2026-12-05T06:32:51` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._update_cards, wrapper
 - `2026-12-05T06:32:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T06:32:51` Corrida terminada. Total usado hoy: 156.
+- `2026-12-05T06:40:53` Arrancando corrida. Quedan hoy ~144 peticiones objetivo.
+- `2026-12-05T06:41:23` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: rendimiento).
+- `2026-12-05T06:41:50` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Optimizé el rendimiento de `scan_for_junk` y `_process_directory` reemplazando la validación redundante de extensiones y evitando llamadas repetitivas a `os.path.abspath` o `Path.absolute` dentro de los bucles, centralizando la lógica de filtrado inicial mediante la pre-conversión a `set` de las extensiones y aprovechando el atributo `suffix` de `os.DirEntry` directamente.
+- `2026-12-05T06:42:37` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Se ha optimizado `purge_all` para reducir drásticamente las syscalls innecesarias al escanear el directorio de cuarentena, consolidando el uso de `load_manifest` y evitando re-verificaciones redundantes mediante el aprovechamiento de la estructura del diccionario `valid_items_map`.
+- `2026-12-05T06:42:40` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 104): unterminated string literal (detected at line 104)
+- `2026-12-05T06:42:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T06:42:40` Corrida terminada. Total usado hoy: 160.
