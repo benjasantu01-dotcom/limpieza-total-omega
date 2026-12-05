@@ -231,7 +231,9 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     """Validación de seguridad integral antes de cualquier movimiento de archivos."""
     if not junk_file.path.exists(): return False
-    src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
+    try:
+        src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
+    except (OSError, RuntimeError): return False
 
     if not (src.is_file() and dst.is_dir() and src.stat().st_dev == dst.stat().st_dev):
         return False
@@ -290,7 +292,6 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                     if entry.is_dir(follow_symlinks=False):
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
                     else:
-                        # Optimizacion: acceso directo a propiedades de entrada
                         if entry.path.endswith(tuple(JUNK_EXTENSIONS)):
                             stats = entry.stat(follow_symlinks=False)
                             if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES:
@@ -337,8 +338,8 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             return None
             
         for junk_file in files:
+            if not isinstance(junk_file, JunkFile) or not junk_file.path: continue
             try:
-                if not isinstance(junk_file, JunkFile): continue
                 if junk_file.path.parent.resolve(strict=False) == dest_base: continue
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
                 
@@ -348,10 +349,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                     if _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
                         os.replace(str(junk_file.path), str(target))
             except (OSError, PermissionError) as e:
-                logger.error(f"Error específico de E/S procesando {junk_file.path}: {e}")
-                continue
-            except Exception as e:
-                logger.error(f"Error inesperado procesando {junk_file.path}: {e}")
+                logger.error(f"Error procesando {junk_file.path}: {e}")
                 continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError) as e:
@@ -360,7 +358,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     """Calcula la ruta destino para el archivo y asegura que se mantenga dentro del sandbox de cuarentena."""
-    if not junk_file.path.exists() or not junk_file.path.is_file(): return None
+    if not junk_file or not junk_file.path.exists() or not junk_file.path.is_file(): return None
     try:
         timestamp = int(junk_file.modified.timestamp())
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"

@@ -1145,3 +1145,28 @@ FAILED evolve/tests/test_modules.py::test_quarantined_files_are_mentioned - asse
 - `2026-12-05T09:46:40` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `bytes_to_mb` y `format_bytes` ante entradas inválidas o desbordamientos, evitando excepciones no capturadas al validar explícitamente tipos y valores `inf`/`nan` de forma coherente en todo el módulo.
 - `2026-12-05T09:46:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T09:46:40` Corrida terminada. Total usado hoy: 232.
+- `2026-12-05T09:54:28` Arrancando corrida. Quedan hoy ~68 peticiones objetivo.
+- `2026-12-05T09:54:59` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Se reforzó el manejo de errores en `stage_for_review` y `_can_move_file` mediante la validación explícita de `None` y el uso de bloques `try-except` más granulares, evitando que excepciones en la resolución de rutas detengan el procesamiento de la lista de archivos.
+- `2026-12-05T09:55:46` Tests FALLARON:
+```
+afety.py:488: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas estándar a formato UNC largo (`\\?\`) para superar restricciones del sistema."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - PermissionError: Archivo con atributos restringidos.
+FAILED evolve/tests/test_safety.py::test_quarantine_records_the_original_path_for_restoring - PermissionError: Archivo con atributos restringidos.
+FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_where_it_was - PermissionError: Archivo con atributos restringidos.
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - PermissionError: Archivo con atributos restringidos.
+FAILED evolve/tests/test_safety.py::test_purge_item_cannot_delete_outside_the_quarantine - PermissionError: Archivo con atributos restringidos.
+FAILED evolve/tests/test_safety.py::test_purge_all_only_deletes_inside_the_quarantine - PermissionError: Archivo con atributos restringidos.
+FAILED evolve/tests/test_safety.py::test_quarantine_two_files_with_the_same_name_do_not_collide - PermissionError: Archivo con atributos restringidos.
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - PermissionError: Archivo con atributos restringidos.
+8 failed, 291 passed, 4 warnings in 1.75s
+
+```
+- `2026-12-05T09:55:46` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Se mejora `_get_win_attributes` y `_win_has_system_attributes` para manejar correctamente errores de bajo nivel en sistemas donde la API de Windows pueda devolver valores inesperados o fallar silenciosamente, reemplazando el retorno de `-1` por una estructura de control de errores más robusta y añadiendo validaciones de tipo explícitas para evitar excepciones durante el acceso a atributos.
+- `2026-12-05T09:56:16` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-05T09:57:05` ➖ Sin cambios en safety.py (enfoque: manejo de errores y validación de entradas). Motivo: Se introdujo una estrategia de manejo de errores centralizada y robusta al reemplazar los bloqueos genéricos en `_validate_high_level_constraints` por la propagación de `PathValidationResult` con códigos de error específicos, evitando que excepciones de E/S silencien fallos críticos de seguridad.
+- `2026-12-05T09:57:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T09:57:05` Corrida terminada. Total usado hoy: 236.
