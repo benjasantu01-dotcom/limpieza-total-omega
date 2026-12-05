@@ -371,7 +371,8 @@ class StartupEntry:
                 result = self._extract_quoted_path(cmd_line)
             else:
                 parts: List[str] = cmd_line.split(None, 1)
-                if parts and ("\\" in parts[0] or "/" in parts[0]):
+                # Validar la existencia de elementos antes de procesar
+                if parts and isinstance(parts[0], str) and ("\\" in parts[0] or "/" in parts[0]):
                     result = self._resolve_and_cache_path(parts[0])
         except (AttributeError, ValueError, IndexError, OSError, TypeError):
             result = ""

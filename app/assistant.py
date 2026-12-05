@@ -125,9 +125,9 @@ def _is_nan_or_inf(val: Any) -> bool:
     return math.isnan(val) or math.isinf(val)
 
 def _is_safe_key(key: str) -> bool:
-    """Valida que la clave de métrica no contenga caracteres de inyección."""
+    """Valida que la clave de métrica no contenga caracteres de inyección y sea permitida."""
     if not isinstance(key, str) or any(c in _FORBIDDEN_CHARS for c in key): return False
-    # Evitar acceso a claves de sistema mediante reflexión
+    # Evitar acceso a claves de sistema mediante reflexión y asegurar pertenencia al dominio
     if is_protected_path(key): return False
     return key in _VALIDATORS or key in ("grade", "analyzed")
 
@@ -176,10 +176,10 @@ def _is_valid_numeric_update(val: Any, spec: MetricSpec) -> Optional[float]:
     return None
 
 def _get_safe_field(obj: Any, name: str) -> Any:
-    """Extrae un campo de forma segura, limitándose estrictamente a los atributos permitidos."""
-    if not _is_safe_key(name): return None
-    # Solo permitir lectura de atributos definidos en _VALIDATORS o estado interno
-    if hasattr(obj, name):
+    """
+    Extrae un campo de forma segura, verificando que la clave esté permitida y el atributo exista.
+    """
+    if _is_safe_key(name) and hasattr(obj, name):
         val = getattr(obj, name)
         if isinstance(val, (int, float, str)):
             return val

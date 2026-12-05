@@ -408,7 +408,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     except (AttributeError, TypeError): pass
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza las bandas interiores decorativas del escudo."""
+    """Renderiza las bandas interiores decorativas del escudo usando segmentos de degradado precalculados."""
     try:
         if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
         n = max(6, int(GEOM.stripe_count_factor * scale))
@@ -425,7 +425,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     except (AttributeError, TypeError, ZeroDivisionError): pass
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza la línea central, flecha indicadora y el glifo Omega del escudo."""
+    """Dibuja el glifo central del escudo y los elementos de estilización (líneas y triángulos)."""
     try:
         if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
         p_back, ts = PALETTE["background"], max(8, int(UI_CONFIG.header_size * scale))
