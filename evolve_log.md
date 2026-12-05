@@ -1170,3 +1170,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-05T09:57:05` ➖ Sin cambios en safety.py (enfoque: manejo de errores y validación de entradas). Motivo: Se introdujo una estrategia de manejo de errores centralizada y robusta al reemplazar los bloqueos genéricos en `_validate_high_level_constraints` por la propagación de `PathValidationResult` con códigos de error específicos, evitando que excepciones de E/S silencien fallos críticos de seguridad.
 - `2026-12-05T09:57:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T09:57:05` Corrida terminada. Total usado hoy: 236.
+- `2026-12-05T10:04:37` Arrancando corrida. Quedan hoy ~64 peticiones objetivo.
+- `2026-12-05T10:05:06` ➖ Sin cambios en scanner.py (enfoque: manejo de errores y validación de entradas). Motivo: Mejoré la robustez de las heurísticas de seguridad añadiendo validaciones de integridad de entrada (tipo, existencia y atributos) mediante `is_valid_stat` antes de procesar archivos, evitando excepciones innecesarias en `check_empty_file` y `check_recent_executable_in_downloads`.
+- `2026-12-05T10:05:38` ✅ Mejora aceptada en settings.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_coerce_and_verify` ante valores corruptos o malformados integrando un manejo de excepciones más granular y asegurando que las claves del diccionario `coerced` coincidan estrictamente con el esquema esperado, evitando inyecciones de claves inesperadas que podrían romper la lógica de la aplicación.
+- `2026-12-05T10:06:10` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-05T10:06:38` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: ProblemCriterion._evaluate_metric, ProblemCriterion._op_func, ProblemCriterion.is_triggered_by
+- `2026-12-05T10:06:38` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T10:06:38` Corrida terminada. Total usado hoy: 240.

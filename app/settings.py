@@ -443,18 +443,21 @@ def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat
     return None
 
 def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
-    """Normaliza y verifica las reglas de negocio tras la carga del JSON."""
+    """Normaliza y verifica las reglas de negocio tras la carga del JSON, descartando campos inválidos."""
     coerced = DEFAULTS.copy()
     if not isinstance(settings, dict): return coerced
     
     for key_enum in ConfigKey:
-        val = settings.get(key_enum.value)
-        if val is not None:
-            entry = _VALIDATOR_MAP.get(key_enum)
-            if entry:
-                validated = entry.func(key_enum, val)
-                if validated is not None: 
-                    coerced[key_enum.value] = validated
+        try:
+            val = settings.get(key_enum.value)
+            if val is not None:
+                entry = _VALIDATOR_MAP.get(key_enum)
+                if entry:
+                    validated = entry.func(key_enum, val)
+                    if validated is not None: 
+                        coerced[key_enum.value] = validated
+        except (AttributeError, TypeError, ValueError):
+            continue
     
     if coerced["asistente_activado"] and not (coerced.get("asistente_clave_api") or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False
