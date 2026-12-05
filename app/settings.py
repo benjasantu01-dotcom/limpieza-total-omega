@@ -487,10 +487,10 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     
     try:
         if not primary_path.exists(): return DEFAULTS.copy()
+        # Obtener stats primero para descartar cambios rápidamente sin abrir el archivo
         st = primary_path.stat()
         
         cached = _MANAGER.data_cache.get(key_id)
-        # Verificación rápida: si el archivo no cambió de metadatos, retornamos el cacheado
         if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
             return dict(cached[0]) # type: ignore
             

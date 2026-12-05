@@ -472,3 +472,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T02:18:09` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Optimicé el rendimiento de `is_protected_path` integrando el chequeo de `_get_system_root_paths()` (el cual ya está cacheado) dentro de la lógica principal para evitar llamadas repetitivas innecesarias a `Path.resolve()` y `Path.parts` en cada iteración del bucle, manteniendo la seguridad intacta mediante el uso de constantes cacheadas.
 - `2026-12-05T02:18:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T02:18:09` Corrida terminada. Total usado hoy: 56.
+- `2026-12-05T02:26:08` Arrancando corrida. Quedan hoy ~244 peticiones objetivo.
+- `2026-12-05T02:26:38` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._handle_directory, Scanner._should_process_file
+- `2026-12-05T02:27:36` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimicé el método `load` introduciendo una verificación preliminar de los metadatos del archivo mediante `os.stat` antes de cualquier operación de lectura o parseo, evitando así el procesamiento redundante y mejorando el rendimiento en accesos frecuentes.
+- `2026-12-05T02:27:58` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: rendimiento): el archivo se encogió al 29% del original (posible pérdida de código)
+- `2026-12-05T02:28:27` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Mejora la robustez del asistente ante datos de entrada corruptos o inesperados al fortalecer el método `ingest` con una validación exhaustiva de tipos y límites, asegurando que cualquier valor malformado se descarte silenciosamente sin comprometer la integridad del estado del `SystemContext`.
+- `2026-12-05T02:28:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T02:28:27` Corrida terminada. Total usado hoy: 60.

@@ -540,7 +540,7 @@ class SystemContext:
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
             
-            # Rechazar explícitamente booleanos (subclases de int en Python), listas y diccionarios
+            # Rechazar explícitamente booleanos, listas y diccionarios como valores de métrica
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
             
             # Conversión segura y validación preliminar
@@ -642,19 +642,16 @@ class SystemContext:
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
         
-        validated_batch = {}
+        # Validar exhaustivamente el lote antes de tocar el objeto
         for k, v in updates.items():
-            if _is_safe_key(k):
-                # Validar tipo numérico explícito y rechazar booleanos/cadenas sospechosas
-                if k != "grade" and not isinstance(v, (int, float)): continue
-                if k == "grade" and not isinstance(v, str): continue
-                if isinstance(v, str) and is_protected_path(v): continue
-                validated_batch[k] = v
+            if not _is_safe_key(k): continue
+            if k == "grade" and not isinstance(v, str): raise TypeError("Grade inválido.")
+            if k != "grade" and not isinstance(v, (int, float)): raise TypeError("Métrica no numérica.")
 
-        previous_state = {k: getattr(self, k) for k in validated_batch}
+        previous_state = {k: getattr(self, k) for k in updates if hasattr(self, k)}
         
         try:
-            for k, v in validated_batch.items():
+            for k, v in updates.items():
                 setattr(self, k, v)
             self.analyzed = True
             # Limpiar caché de propiedades derivadas tras aplicar cambios
