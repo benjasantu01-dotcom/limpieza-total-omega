@@ -396,7 +396,6 @@ def _compute_file_hash(path: Path) -> str:
                 hasher.update(chunk)
         return hasher.hexdigest()
     except (OSError, IOError, PermissionError):
-        # Retornar vacío solo si hubo un error real de I/O, no se usa hash inválido
         return ""
 
 def _is_file_in_use_by_system(path: Path) -> bool:
@@ -476,27 +475,30 @@ def _safe_unlink(path: Path, expected_hash: Optional[str] = None, expected_inode
         return not path.exists()
 
 def _check_path_syntax_integrity(path: Path) -> None:
-    """Audita la sintaxis de una ruta (largo, caracteres, inyección de comandos)."""
+    """
+    Audita la sintaxis de una ruta para prevenir inyecciones o errores de sistema.
+    """
     if path is None: raise UnsafePathError("Ruta nula.")
     
-    path = _is_path_canonical(path)
-    path_str: str = os.fspath(path)
+    p = _is_path_canonical(path)
+    ps = os.fspath(p)
     
-    validators = [
-        (len(path_str) > 260, "Longitud excedida."),
-        (any(ord(c) < 32 for c in path_str) or "\0" in path_str, "Caracteres de control prohibidos."),
-        ("~" in path_str[1:], "Inyección de tilde."),
-        (len(path.parts) > 32, "Profundidad excesiva."),
-        (":" in path.name, "ADS (Alternative Data Streams) bloqueado."),
-        (path.name.upper() in WINDOWS_RESERVED_NAMES, "Nombre de sistema reservado."),
-        (path.name != unicodedata.normalize("NFC", path.name), "Normalización Unicode inválida."),
-        (path.name.endswith(" ") or path.name.endswith("."), "Terminación peligrosa.")
+    # Validaciones críticas de seguridad de rutas
+    rules = [
+        (len(ps) > 260, "Longitud de ruta excedida."),
+        (any(ord(c) < 32 for c in ps) or "\0" in ps, "Caracteres de control prohibidos."),
+        ("~" in ps[1:], "Inyección de tilde en ruta."),
+        (len(p.parts) > 32, "Profundidad de directorio excesiva."),
+        (":" in p.name, "ADS (Alternative Data Streams) bloqueado."),
+        (p.name.upper() in WINDOWS_RESERVED_NAMES, "Nombre de archivo reservado por el sistema."),
+        (p.name != unicodedata.normalize("NFC", p.name), "Normalización Unicode inválida."),
+        (p.name.endswith((" ", ".")), "Extensión o terminación peligrosa.")
     ]
     
-    for condition, error_msg in validators:
+    for condition, error_msg in rules:
         if condition: raise UnsafePathError(error_msg)
         
-    _check_path_for_junctions(path)
+    _check_path_for_junctions(p)
 
 def _sanitize_filename(filename: str) -> str:
     """Limpia caracteres de nombres para asegurar compatibilidad en sandbox."""
@@ -547,7 +549,6 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
         if not os.access(path, os.W_OK | os.R_OK): raise PermissionError("Inaccesible.")
         if _is_filesystem_read_only(path): raise PermissionError("Read-only.")
         
-        # Validar si estamos cruzando montajes o si es un punto de montaje en POSIX
         if os.name != 'nt' and path.exists():
             if path.stat().st_dev != path.parent.stat().st_dev:
                 raise UnsafePathError("No se permiten directorios en diferentes volúmenes.")
@@ -664,7 +665,6 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
         _MANIFEST_CACHE[base_dir] = (valid_items, st.st_mtime, int(st.st_size))
         return valid_items
     except (OSError, IOError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):
-        # En caso de corrupción, se prefiere retornar vacío para evitar crash
         return []
 
 @retry_io
@@ -809,7 +809,6 @@ def _write_temp_to_final(source_path: Path, dest_path: Path) -> Tuple[str, Inode
         if not temp_path.is_file() or temp_path.stat().st_nlink != 1:
             raise UnsafePathError("Integridad del archivo de staging comprometida.")
             
-        # Refuerzo: Doble chequeo final de inexistencia antes de commit
         if dest_path.exists(): raise FileExistsError("Colisión destino detectada durante el commit.")
         if not is_safe_to_modify(dest_path.parent): raise UnsafePathError("Destino inseguro.")
         
@@ -897,7 +896,6 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
     try:
         stat_orig = _check_file_metadata_consistency(source, original_size, destination.parent.parent)
         IsolationManager.validate_atomicity(source, stat_orig, destination)
-        # Prevención: Verificación final de colisión antes del commit
         if destination.exists(): raise FileExistsError("Destino presente.")
         destination.parent.mkdir(parents=True, exist_ok=True)
         h, i, d, mtime = _write_temp_to_final(source, destination)
@@ -912,7 +910,6 @@ def _register_quarantine_item(destination: Path, source_path: Path, file_hash: s
     """Registra un nuevo ítem en el manifiesto JSON."""
     if destination is None or not destination.exists(): raise RuntimeError("Archivo inexistente.")
     
-    # Intento de registro; si falla, se elimina el archivo en el sandbox
     try:
         items_list: List[QuarantineItem] = load_manifest(base)
         dest_stat = destination.lstat()
@@ -996,7 +993,6 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
         try:
             item: QuarantineItem = _register_quarantine_item(destination, p_source, file_hash, file_inode, dev_id, mtime, reason, initial_stat.st_size, base)
         except Exception as e:
-            # Reintento mínimo o limpieza tras fallo de registro
             if destination.exists():
                 try: os.remove(destination)
                 except OSError: pass
@@ -1016,7 +1012,6 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
 def list_items(base: PathLike = DEFAULT_QUARANTINE_DIR) -> List[QuarantineItem]:
     """Retorna una lista de ítems en cuarentena, ordenados cronológicamente."""
     items = load_manifest(base)
-    # Validar que los archivos existan realmente en disco
     base_path = quarantine_dir(base)
     existing_items = [i for i in items if (base_path / i.stored_name).is_file()]
     if len(existing_items) != len(items):
@@ -1087,7 +1082,6 @@ def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
         return True
     try:
         st = file_path.lstat()
-        # Prevenir purga si el archivo actual ya no es el original aislado
         if st.st_ino != item.file_inode or st.st_dev != item.device_id or st.st_nlink > 1:
             return False
         _validate_file_for_unlink(file_path, item.sha256, item.file_inode, item.device_id)
@@ -1108,10 +1102,8 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         
         with os.scandir(root_path) as iterator:
             for entry in iterator:
-                # Solo procesar archivos, ignorar carpetas accidentales en el sandbox
                 if not entry.is_file(): continue
                 item = valid_items_map.get(entry.name)
-                # Intento de purga; si falla, se descarta para este ciclo pero continúa la purga
                 try:
                     if item and _is_item_purgable(Path(entry.path), item):
                         purgado_ids.add(item.item_id)

@@ -437,3 +437,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T01:27:11` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-05T01:27:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T01:27:11` Corrida terminada. Total usado hoy: 36.
+- `2026-12-05T01:35:10` Arrancando corrida. Quedan hoy ~264 peticiones objetivo.
+- `2026-12-05T01:35:42` ✅ Mejora aceptada en memory.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación mediante la estandarización de docstrings (siguiendo PEP 257) y la adición de explicaciones técnicas sobre el uso de la API de Windows en funciones críticas, aclarando el propósito y las limitaciones de cada operación.
+- `2026-12-05T01:36:07` ✅ Mejora aceptada en organizer.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `organizer.py` mediante la implementación de `docstrings` estandarizados, la adición de anotaciones de tipo (`type hints`) en variables previamente ambiguas y la refactorización de `_process_directory` para separar la lógica de filtrado de la lógica de recolección, cumpliendo con el enfoque de documentación técnica.
+- `2026-12-05T01:36:54` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_check_path_syntax_integrity`, convirtiendo la lista de validadores en una estructura de datos clara y añadiendo docstrings descriptivos que explican el "porqué" técnico de cada restricción de seguridad (ADS, normalización, etc.).
+- `2026-12-05T01:37:01` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-05T01:37:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T01:37:01` Corrida terminada. Total usado hoy: 40.
