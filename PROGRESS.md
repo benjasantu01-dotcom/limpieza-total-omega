@@ -6,38 +6,38 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Mejoras aceptadas: **189** (37.5% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 199
+- Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 70 | 8 | 31 | 4 | 63 |
-| 2026-12-05 | 120 | 5 | 56 | 11 | 136 |
+| 2026-12-04 | 67 | 8 | 30 | 4 | 63 |
+| 2026-12-05 | 122 | 5 | 57 | 11 | 137 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
 - seguridad defensiva: **40**
-- legibilidad y documentación: **36**
-- manejo de errores y validación de entradas: **35**
+- manejo de errores y validación de entradas: **37**
+- legibilidad y documentación: **33**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
-- `memory.py`: **18**
 - `settings.py`: **18**
 - `quarantine.py`: **18**
-- `organizer.py`: **17**
-- `healthscore.py`: **15**
-- `assistant.py`: **15**
+- `memory.py`: **17**
+- `assistant.py`: **16**
+- `organizer.py`: **16**
 - `safety.py`: **14**
-- `branding.py`: **13**
+- `branding.py`: **14**
+- `healthscore.py`: **14**
 - `startup.py`: **12**
 - `duplicates.py`: **12**
 - `scanner.py`: **11**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T14:01:31` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` al verificar la existencia y el estado de la ruta de destino antes de intentar operaciones de escritura, utilizando `ensure_safe_to_modify` para prevenir excepciones críticas y asegurar que cualquier intento de acceso fuera de los límites permitidos falle de forma controlada.
+- `2026-12-05T14:00:59` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación explícita para evitar que `source_data` sea una instancia de `SystemContext` (evitando recursión circular accidental), asegurando que `_apply_field` valide tipos de forma estricta contra la especificación antes de realizar cualquier `setattr`.
 - `2026-12-05T12:39:20` **startup.py** (seguridad defensiva): Mejoré la seguridad defensiva en `startup.py` al implementar un bloqueo preventivo de rutas que exceden los límites de longitud (MAX_PATH_LIMIT) y rutas relativas en la lógica de resolución, mitigando riesgos de inyección y errores en el manejo de I/O, siguiendo el enfoque estricto de no ejecución de código sospechoso.
 - `2026-12-05T12:29:57` **safety.py** (seguridad defensiva): Se ha mejorado `_validate_high_level_constraints` para detectar y bloquear específicamente la manipulación de archivos que residen en unidades de red (`DRIVE_REMOTE`), previniendo errores de E/S o comportamientos inesperados durante el escaneo autónomo de disco.
 - `2026-12-05T12:28:51` **quarantine.py** (seguridad defensiva): Se ha mejorado la seguridad del módulo `quarantine.py` reforzando la validación del directorio de cuarentena en `quarantine_dir` mediante una comprobación explícita de puntos de reparse (junctions) antes de la creación, evitando que la carpeta de cuarentena pueda ser redirigida fuera de la ruta segura definida por el usuario.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T11:48:32` **quarantine.py** (robustez ante casos límite): Se mejora la robustez de `quarantine.py` ante errores de acceso a disco durante operaciones críticas en `_sync_directory` y `_safe_unlink`, asegurando que cualquier fallo en `os.fsync` o `flush` sea capturado sin detener el proceso de limpieza, además de incluir una validación estricta de nombres de archivo en `_generate_safe_stored_name` para evitar rutas malformadas.
 - `2026-12-05T11:47:42` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` integrando una verificación de espacio libre más precisa mediante la validación del sistema de archivos, garantizando que la operación no deje al sistema en estado de inconsistencia o fallo por falta de recursos críticos.
 - `2026-12-05T11:47:13` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` al agregar una verificación explícita mediante `GetExitCodeProcess` para confirmar que el proceso está activo antes de intentar liberar su memoria, evitando errores al intentar operar sobre procesos que finalizaron durante la ejecución del bucle.
-- `2026-12-05T11:37:50` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez del sistema ante posibles entradas malformadas o métricas nulas en `SystemMetrics` agregando una validación explícita en `__post_init__` y asegurando que las reglas de recomendación manejen la ausencia de datos mediante `safe_get` en lugar de acceso directo, evitando `AttributeError` en entornos con datos parciales.
-- `2026-12-05T11:37:01` **diskreport.py** (robustez ante casos límite): Se mejora la robustez de `walk_files` y `largest_folders` ante archivos bloqueados o inaccesibles añadiendo manejo explícito de errores durante el acceso a `stat()` y `scandir()`, evitando que una excepción puntual interrumpa el escaneo completo de grandes volúmenes de datos.

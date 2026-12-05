@@ -456,3 +456,15 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T13:53:10` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-12-05T13:53:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T13:53:10` Corrida terminada. Total usado hoy: 328.
+- `2026-12-05T13:59:10` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-05T13:59:12` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-05T13:59:12` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-05T13:59:32` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-05T13:59:32` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-05T14:00:02` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-05T14:00:02` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-05T14:00:59` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación explícita para evitar que `source_data` sea una instancia de `SystemContext` (evitando recursión circular accidental), asegurando que `_apply_field` valide tipos de forma estricta contra la especificación antes de realizar cualquier `setattr`.
+- `2026-12-05T14:01:31` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `save_logo_svg` al verificar la existencia y el estado de la ruta de destino antes de intentar operaciones de escritura, utilizando `ensure_safe_to_modify` para prevenir excepciones críticas y asegurar que cualquier intento de acceso fuera de los límites permitidos falle de forma controlada.
+- `2026-12-05T14:01:40` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-05T14:01:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T14:01:40` Corrida terminada. Total usado hoy: 332.

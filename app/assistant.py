@@ -546,6 +546,7 @@ class SystemContext:
                 try: val = float(val)
                 except (ValueError, TypeError): return None
             if not isinstance(val, (int, float)): return None
+            if not spec.is_valid_type(val): return None
             validated = _is_valid_numeric_update(val, spec)
             if validated is None: return None
             f_val = float(validated)
@@ -603,6 +604,7 @@ class SystemContext:
     def _validate_and_sanitize_data(self, source: Any) -> Dict[str, Any]:
         """Normaliza y valida datos de entrada hacia un diccionario de métricas."""
         if not isinstance(source, (Mapping, object)): return {}
+        if isinstance(source, SystemContext): return {} # Prohibido ingerirse a sí mismo
         if isinstance(source, Mapping) and not self._validate_keys_safe(source): return {}
         
         updates = {}
@@ -618,7 +620,7 @@ class SystemContext:
     def _validate_ingestion_source(self, source: Any) -> bool:
         """Valida si el origen de la ingesta tiene la estructura adecuada y segura."""
         if source is None or not isinstance(source, (Mapping, dict, object)): return False
-        if isinstance(source, (set, bytearray, bytes, type, Callable, Path)): return False
+        if isinstance(source, (set, bytearray, bytes, type, Callable, Path, SystemContext)): return False
         try:
             if self._has_circular_refs(source): return False
             if isinstance(source, Mapping):
