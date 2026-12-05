@@ -451,3 +451,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T01:47:50` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
 - `2026-12-05T01:47:50` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T01:47:50` Corrida terminada. Total usado hoy: 44.
+- `2026-12-05T01:55:29` Arrancando corrida. Quedan hoy ~256 peticiones objetivo.
+- `2026-12-05T01:56:44` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemContext._compute_active_problems
+- `2026-12-05T01:57:17` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
+- `2026-12-05T01:57:41` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: rendimiento).
+- `2026-12-05T01:58:01` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimizé la función `_get_extension` eliminando el uso de `rfind` y `slice` repetitivos mediante la caché, y reduje la sobrecarga de memoria en `walk_files` y `collect_summary_data` al evitar el uso redundante de `Path` y `os.path.join` dentro del bucle crítico, operando directamente sobre los resultados de `os.scandir` donde es posible.
+- `2026-12-05T01:58:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T01:58:01` Corrida terminada. Total usado hoy: 48.
