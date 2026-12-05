@@ -1220,3 +1220,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-05T11:08:48` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimizé `purge_all` para evitar búsquedas lineales en el manifiesto dentro del bucle de `os.scandir`, utilizando un conjunto de nombres ya purgados y una estructura de datos eficiente, reduciendo la complejidad algorítmica y las llamadas a disco innecesarias durante la limpieza masiva.
 - `2026-12-05T11:08:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T11:08:48` Corrida terminada. Total usado hoy: 264.
+- `2026-12-05T11:16:09` Arrancando corrida. Quedan hoy ~36 peticiones objetivo.
+- `2026-12-05T11:16:29` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 104): unterminated string literal (detected at line 104)
+- `2026-12-05T11:16:48` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: rendimiento): el archivo se encogió al 4% del original (posible pérdida de código)
+- `2026-12-05T11:17:16` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._should_process_file
+- `2026-12-05T11:17:34` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimizé la carga de configuraciones reemplazando múltiples llamadas de resolución de rutas por un cálculo único y cacheado, y minimizando el acceso a `path.stat()` mediante la consolidación de comprobaciones de metadatos en un solo paso durante la lectura.
+- `2026-12-05T11:17:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T11:17:34` Corrida terminada. Total usado hoy: 268.

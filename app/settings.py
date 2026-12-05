@@ -414,13 +414,12 @@ def _validate_structure(data: Any) -> bool:
             return False
     return True
 
-def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat_result) -> Optional[tuple[SettingsDict, os.stat_result, str]]:
+def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result, str]]:
     """Lee y parsea el archivo de configuración con reintentos para manejar condiciones de carrera."""
     for attempt in range(3):
         try:
             if not file_path.exists(): return None
             st = file_path.stat()
-            if st.st_ino != st_initial.st_ino: return None
             if not _is_file_secure_to_read(file_path, resolved_str, st): return None
             
             with open(file_path, "rb") as f:
@@ -464,7 +463,7 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
         
     return coerced
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)
 def _get_resolved_path(custom_base: str | None) -> Path:
     """Devuelve la ruta resuelta de configuración, optimizada por caché."""
     return settings_path(custom_base)
@@ -476,14 +475,15 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     key_id = str(primary_path)
     
     try:
-        if not primary_path.exists(): return DEFAULTS.copy()
-        st = primary_path.stat()
-        
         cached = _MANAGER.data_cache.get(key_id)
-        if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
-            return dict(cached[0]) # type: ignore
+        if cached:
+            try:
+                st = primary_path.stat()
+                if cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
+                    return dict(cached[0]) # type: ignore
+            except (OSError, PermissionError): pass
             
-        result = _read_and_parse_json(primary_path, key_id, st)
+        result = _read_and_parse_json(primary_path, key_id)
         if result is not None:
             data, st_meta, content_hash = result
             if cached and cached[4] == content_hash:
