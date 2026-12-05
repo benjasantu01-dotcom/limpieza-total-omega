@@ -7,45 +7,46 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **176** (34.9% de aceptación)
-- Rechazadas por tests: 15
-- Rechazadas por guardia de seguridad: 72
-- Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 225
+- Rechazadas por tests: 14
+- Rechazadas por guardia de seguridad: 73
+- Sin cambios (nada sustancial que mejorar): 15
+- Sin respuesta de la IA (error o límite): 226
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 23 | 3 | 9 | 3 | 68 |
+| 2026-12-03 | 22 | 2 | 8 | 2 | 68 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 17 | 0 | 8 | 2 | 21 |
+| 2026-12-05 | 18 | 0 | 10 | 2 | 22 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **45**
 - legibilidad y documentación: **41**
 - manejo de errores y validación de entradas: **40**
-- robustez ante casos límite: **27**
-- rendimiento: **23**
+- robustez ante casos límite: **26**
+- rendimiento: **24**
 
 ## Mejoras aceptadas por archivo
 
-- `memory.py`: **17**
+- `memory.py`: **18**
 - `diskreport.py`: **17**
 - `startup.py`: **15**
 - `settings.py`: **15**
 - `healthscore.py`: **15**
-- `scanner.py`: **14**
 - `assistant.py`: **14**
 - `safety.py`: **13**
 - `branding.py`: **13**
 - `quarantine.py`: **13**
+- `scanner.py`: **13**
 - `duplicates.py`: **12**
 - `organizer.py`: **12**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T02:08:01` **memory.py** (rendimiento): Se optimizó el rendimiento de `_iter_process_memory` pre-calculando el tamaño de las estructuras de contadores y evitando llamadas redundantes a `getattr` dentro del bucle principal, reduciendo la sobrecarga de resolución de atributos en las iteraciones sobre procesos.
 - `2026-12-05T01:58:01` **diskreport.py** (rendimiento): Optimizé la función `_get_extension` eliminando el uso de `rfind` y `slice` repetitivos mediante la caché, y reduje la sobrecarga de memoria en `walk_files` y `collect_summary_data` al evitar el uso redundante de `Path` y `os.path.join` dentro del bucle crítico, operando directamente sobre los resultados de `os.scandir` donde es posible.
 - `2026-12-05T01:46:55` **scanner.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `scanner.py` añadiendo docstrings descriptivos a las funciones de heurística y constantes críticas para clarificar el propósito de cada verificación y la naturaleza de las banderas de sistema, facilitando el mantenimiento y la comprensión de las reglas de seguridad.
 - `2026-12-05T01:46:25` **safety.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y se estandarizaron las estructuras de las clases de error y validación para mejorar la mantenibilidad y claridad del flujo de seguridad, facilitando la comprensión del "porqué" detrás de cada chequeo de integridad.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T01:06:29` **scanner.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita `if not stats: return None` en las funciones heurísticas que dependen de metadatos, evitando posibles `AttributeError` o `TypeError` al intentar acceder a propiedades de un objeto `None` si `_safe_stat` falla.
 - `2026-12-05T00:57:07` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `load_manifest` mediante la captura explícita de `json.JSONDecodeError` y `UnicodeDecodeError`, asegurando que archivos de manifiesto corruptos no interrumpan la operación de la app, permitiendo una recuperación elegante mediante el reintento de carga.
 - `2026-12-05T00:56:08` **memory.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `trim_working_set` reemplazando la captura genérica `Exception` por excepciones específicas y añadiendo validaciones preventivas de estado antes de intentar operaciones críticas de API, evitando que un estado de error interno del sistema se trate como una excepción imprevista.
-- `2026-12-05T00:45:32` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `group_by_size` agregando validaciones de tipo y estructura más estrictas para prevenir excepciones inesperadas (como `FileNotFoundError` o errores en `stat()`) que podrían interrumpir el proceso de escaneo.

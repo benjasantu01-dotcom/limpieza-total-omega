@@ -458,3 +458,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T01:58:01` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimizé la función `_get_extension` eliminando el uso de `rfind` y `slice` repetitivos mediante la caché, y reduje la sobrecarga de memoria en `walk_files` y `collect_summary_data` al evitar el uso redundante de `Path` y `os.path.join` dentro del bucle crítico, operando directamente sobre los resultados de `os.scandir` donde es posible.
 - `2026-12-05T01:58:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T01:58:01` Corrida terminada. Total usado hoy: 48.
+- `2026-12-05T02:05:38` Arrancando corrida. Quedan hoy ~252 peticiones objetivo.
+- `2026-12-05T02:06:06` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
+- `2026-12-05T02:06:31` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: HealthResult.is_healthy, SystemMetrics.__delattr__, SystemMetrics._set_validated_field, SystemMetrics.get_clamped_metric, SystemMetrics.is_finite, SystemMetrics.safe_get, SystemMetrics.validate, grade_for_score, score_duplicates, score_junk, score_startup
+- `2026-12-05T02:07:44` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T02:08:01` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Se optimizó el rendimiento de `_iter_process_memory` pre-calculando el tamaño de las estructuras de contadores y evitando llamadas redundantes a `getattr` dentro del bucle principal, reduciendo la sobrecarga de resolución de atributos en las iteraciones sobre procesos.
+- `2026-12-05T02:08:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T02:08:01` Corrida terminada. Total usado hoy: 52.

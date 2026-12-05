@@ -368,15 +368,13 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
         return None
     return handle
 
-def _collect_process_memory_usage(pid: int, proc_handle: wintypes.HANDLE, counters: PROCESS_MEMORY_COUNTERS) -> Optional[ProcessMemory]:
+def _collect_process_memory_usage(pid: int, proc_handle: wintypes.HANDLE, counters: PROCESS_MEMORY_COUNTERS, api_psapi: Any) -> Optional[ProcessMemory]:
     """Helper interno para leer los contadores de memoria de un handle de proceso activo."""
-    if WindowsAPI.psapi is None or not hasattr(WindowsAPI.psapi, "GetProcessMemoryInfo"):
-        return None
-    if WindowsAPI.psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
+    if api_psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
         ws_size = counters.WorkingSetSize
         if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
             name_buffer = ctypes.create_unicode_buffer(256)
-            if hasattr(WindowsAPI.psapi, "GetModuleBaseNameW") and WindowsAPI.psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
+            if hasattr(api_psapi, "GetModuleBaseNameW") and api_psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 256) > 0:
                 proc_name = str(name_buffer.value)
                 if not _is_invalid_process_name(proc_name):
                     return ProcessMemory(proc_name, pid, BytesValue(ws_size))
@@ -385,13 +383,15 @@ def _collect_process_memory_usage(pid: int, proc_handle: wintypes.HANDLE, counte
 
 def _iter_process_memory() -> Iterator[ProcessMemory]:
     """Recorre la lista de procesos activos enumerando sus contadores de RAM."""
-    if WindowsAPI.psapi is None or WindowsAPI.kernel32 is None: return
+    api_psapi = WindowsAPI.psapi
+    api_kernel = WindowsAPI.kernel32
+    if api_psapi is None or api_kernel is None: return
     
     max_pids = 1024
     pids_array = (wintypes.DWORD * max_pids)()
     needed = wintypes.DWORD(0)
     
-    if not WindowsAPI.psapi.EnumProcesses(ctypes.byref(pids_array), ctypes.sizeof(pids_array), ctypes.byref(needed)):
+    if not api_psapi.EnumProcesses(ctypes.byref(pids_array), ctypes.sizeof(pids_array), ctypes.byref(needed)):
         return
     
     count = needed.value // ctypes.sizeof(wintypes.DWORD)
@@ -406,12 +406,12 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
         if not proc_handle: continue
         
         try:
-            result = _collect_process_memory_usage(pid, proc_handle, counters)
+            result = _collect_process_memory_usage(pid, proc_handle, counters, api_psapi)
             if result: yield result
         except (OSError, AttributeError, ctypes.ArgumentError):
             continue
         finally:
-            WindowsAPI.kernel32.CloseHandle(proc_handle)
+            api_kernel.CloseHandle(proc_handle)
 
 def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
     """Obtiene una lista ordenada de procesos basada en su uso de memoria."""
