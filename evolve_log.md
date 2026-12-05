@@ -416,3 +416,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T00:57:07` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `load_manifest` mediante la captura explícita de `json.JSONDecodeError` y `UnicodeDecodeError`, asegurando que archivos de manifiesto corruptos no interrumpan la operación de la app, permitiendo una recuperación elegante mediante el reintento de carga.
 - `2026-12-05T00:57:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T00:57:07` Corrida terminada. Total usado hoy: 24.
+- `2026-12-05T01:04:32` Arrancando corrida. Quedan hoy ~276 peticiones objetivo.
+- `2026-12-05T01:04:55` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 111): unterminated string literal (detected at line 111)
+- `2026-12-05T01:05:58` Gemini no devolvió un bloque de archivo válido para safety.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-05T01:06:29` ✅ Mejora aceptada en scanner.py (enfoque: manejo de errores y validación de entradas). Se introdujo una validación explícita `if not stats: return None` en las funciones heurísticas que dependen de metadatos, evitando posibles `AttributeError` o `TypeError` al intentar acceder a propiedades de un objeto `None` si `_safe_stat` falla.
+- `2026-12-05T01:06:50` ➖ Sin cambios en settings.py (enfoque: manejo de errores y validación de entradas). Motivo: Mejoré la robustez de `settings.py` implementando validaciones más estrictas en `_read_and_parse_json` para capturar explícitamente errores de codificación o formato JSON, además de asegurar que cualquier valor cargado sea validado contra `_DEFAULT_TYPES` para prevenir inyecciones de tipos inesperados en el diccionario de configuración.
+- `2026-12-05T01:06:50` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T01:06:50` Corrida terminada. Total usado hoy: 28.

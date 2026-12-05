@@ -6,46 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **175** (34.7% de aceptación)
+- Mejoras aceptadas: **173** (34.3% de aceptación)
 - Rechazadas por tests: 15
-- Rechazadas por guardia de seguridad: 70
-- Sin cambios (nada sustancial que mejorar): 19
+- Rechazadas por guardia de seguridad: 71
+- Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 225
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 34 | 3 | 13 | 7 | 73 |
+| 2026-12-03 | 31 | 3 | 13 | 7 | 72 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 5 | 0 | 2 | 1 | 16 |
+| 2026-12-05 | 6 | 0 | 3 | 2 | 17 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **45**
-- manejo de errores y validación de entradas: **38**
+- manejo de errores y validación de entradas: **39**
 - legibilidad y documentación: **32**
 - robustez ante casos límite: **31**
-- rendimiento: **29**
+- rendimiento: **26**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **17**
 - `memory.py`: **17**
 - `healthscore.py`: **16**
 - `settings.py`: **16**
+- `diskreport.py`: **16**
 - `startup.py`: **14**
-- `duplicates.py`: **13**
 - `safety.py`: **13**
 - `quarantine.py`: **13**
+- `scanner.py`: **13**
 - `assistant.py`: **13**
 - `organizer.py`: **12**
-- `scanner.py`: **12**
+- `duplicates.py`: **12**
 - `branding.py`: **12**
-- `browser.py`: **7**
+- `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T01:06:29` **scanner.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita `if not stats: return None` en las funciones heurísticas que dependen de metadatos, evitando posibles `AttributeError` o `TypeError` al intentar acceder a propiedades de un objeto `None` si `_safe_stat` falla.
 - `2026-12-05T00:57:07` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `load_manifest` mediante la captura explícita de `json.JSONDecodeError` y `UnicodeDecodeError`, asegurando que archivos de manifiesto corruptos no interrumpan la operación de la app, permitiendo una recuperación elegante mediante el reintento de carga.
 - `2026-12-05T00:56:08` **memory.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `trim_working_set` reemplazando la captura genérica `Exception` por excepciones específicas y añadiendo validaciones preventivas de estado antes de intentar operaciones críticas de API, evitando que un estado de error interno del sistema se trate como una excepción imprevista.
 - `2026-12-05T00:45:32` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `group_by_size` agregando validaciones de tipo y estructura más estrictas para prevenir excepciones inesperadas (como `FileNotFoundError` o errores en `stat()`) que podrían interrumpir el proceso de escaneo.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-04T13:46:49` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva al incorporar una validación estricta de puntos de reparse (junctions/symlinks) en el proceso de resolución de rutas, asegurando que `_is_target_valid` detecte anomalías antes de permitir cualquier operación de lectura sobre las rutas de caché.
 - `2026-12-04T13:38:20` **assistant.py** (seguridad defensiva): Se endurece la validación de entrada en `_extract_text_from_gemini_json` implementando un chequeo explícito de caracteres de control y una restricción más estricta sobre el contenido retornado por el motor externo, asegurando que cualquier respuesta maliciosa sea descartada antes de llegar a la interfaz.
 - `2026-12-04T13:37:15` **settings.py** (robustez ante casos límite): Se reforzó la robustez de `settings.py` ante errores de entrada y casos límite mediante un validador de tipos más estricto y la adición de un chequeo preventivo de existencias de claves en `_coerce_and_verify` para evitar `KeyError` ante esquemas de configuración degradados.
-- `2026-12-04T13:36:41` **scanner.py** (robustez ante casos límite): Se ha mejorado la resiliencia del motor de escaneo ante rutas extremadamente largas o inválidas y se añadió una capa extra de validación en `_get_canonical_path` para prevenir fallos silenciosos al procesar caracteres especiales o rutas malformadas que pueden ocurrir durante el recorrido de disco.
