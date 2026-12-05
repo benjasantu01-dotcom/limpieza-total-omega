@@ -147,9 +147,6 @@ def _is_valid_candidate(path: Path) -> bool:
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """
     Calcula el hash SHA256 completo mediante streaming.
-    El uso de streaming (lectura por bloques) es crítico para mantener bajo el consumo de memoria
-    cuando se procesan archivos de varios GB. Se utiliza caché para evitar re-cálculos si 
-    el archivo fue validado previamente durante el mismo ciclo de escaneo.
     """
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -168,9 +165,6 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """
     Calcula un hash SHA256 sobre los primeros N bytes.
-    Esta función actúa como filtro rápido (Paso 2): si los encabezados de dos archivos
-    difieren, es matemáticamente imposible que sean duplicados, evitando el costo de E/S
-    y CPU de leer el archivo completo.
     """
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -207,27 +201,28 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     visited_files: InodeMap = set()
     
     def _scan(current_path: Path, depth: int):
-        if depth >= MAX_RECURSION_DEPTH: return
+        if depth >= MAX_RECURSION_DEPTH or not isinstance(current_path, Path): return
         try:
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
+                        if not entry: continue
                         path_obj = Path(entry.path).resolve()
                         if entry.is_dir(follow_symlinks=False):
                             _scan(path_obj, depth + 1)
                         elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
-                            if stat.st_size >= min_size:
-                                if _is_valid_candidate(path_obj):
-                                    inode = _get_file_inode(stat, path_obj)
-                                    if inode not in visited_files:
-                                        visited_files.add(inode)
-                                        size_map[stat.st_size].append(path_obj)
+                            if stat.st_size >= min_size and _is_valid_candidate(path_obj):
+                                inode = _get_file_inode(stat, path_obj)
+                                if inode not in visited_files:
+                                    visited_files.add(inode)
+                                    size_map[stat.st_size].append(path_obj)
                     except (OSError, PermissionError): continue
         except (OSError, PermissionError): return
 
-    for d in directories or []:
-        if d: _scan(Path(d).resolve(), 0)
+    if directories:
+        for d in directories:
+            if d: _scan(Path(d).resolve(), 0)
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
@@ -239,12 +234,7 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """
-    Refina grupos de archivos grandes mediante estrategia de cascada.
-    Primero aplica hashing parcial para reducir el conjunto de candidatos y luego
-    aplica el hash SHA256 completo solo a aquellos archivos que superaron el
-    filtro parcial, optimizando drásticamente el rendimiento en volúmenes masivos.
-    """
+    """Refina grupos de archivos grandes mediante estrategia de cascada."""
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
@@ -261,10 +251,7 @@ def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[Dupl
     return [DuplicateGroup(d, size, sorted(p)) for d, p in results.items()]
 
 def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> List[DuplicateGroup]:
-    """
-    Flujo principal de detección. Orchesta el Paso 1 (colecta por tamaño), 
-    y para cada grupo de colisión, decide la estrategia de hashing óptima (Paso 2 y 3).
-    """
+    """Flujo principal de detección."""
     if directories is None: return []
     _partial_cache.clear()
     _full_hash_cache.clear()
@@ -281,9 +268,9 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     if not isinstance(group, DuplicateGroup) or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
-        if not isinstance(p, Path): continue
+        if not isinstance(p, Path) or not p.is_file(): continue
         with suppress(OSError, PermissionError):
-            if p.is_file() and _safe_path_check(p):
+            if _safe_path_check(p):
                 candidates.append((float(p.stat().st_mtime), p))
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 

@@ -199,7 +199,7 @@ def format_bytes(num: Optional[Union[int, float]]) -> str:
     Convierte una cantidad numérica en un formato legible humano.
     Aplica escala logarítmica para determinar la unidad (B, KB, MB, etc.).
     """
-    if num is None or not isinstance(num, (int, float)) or not math.isfinite(num) or num < 0:
+    if not isinstance(num, (int, float)) or not math.isfinite(num) or num < 0:
         return "0 B"
     
     value = float(num)

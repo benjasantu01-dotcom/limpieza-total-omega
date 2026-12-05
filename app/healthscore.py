@@ -116,7 +116,7 @@ def _guard_execution_flow(func: Callable[..., Any]) -> Callable[..., Any]:
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
             return func(*args, **kwargs)
-        except Exception:
+        except (ValueError, TypeError, AttributeError, ZeroDivisionError):
             return None
     return wrapper
 
@@ -355,7 +355,7 @@ class SystemMetrics:
         return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *limits)
 
     def validate(self) -> None:
-        """Verifica que todos los campos críticos contengan valores numéricos finitos."""
+        """Verifica que todos los campos críticos contengan valores numéricos finitivos."""
         valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
         object.__setattr__(self, "_is_valid", valid)
 
@@ -379,7 +379,7 @@ def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(sc
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     """Orquesta el cálculo de salud validando los resultados de cada etapa del pipeline."""
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
-        return HealthResult(0, "F", {}, ["Error: Métricas en estado inestable."])
+        raise ValueError("SystemMetrics inválidas: datos inestables.")
     
     metric_breakdown: Dict[str, int] = {}
     total_points = 0.0
