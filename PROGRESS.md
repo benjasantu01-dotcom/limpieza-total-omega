@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 94 | 8 | 39 | 7 | 96 |
-| 2026-12-05 | 99 | 4 | 47 | 9 | 101 |
+| 2026-12-04 | 91 | 8 | 38 | 7 | 96 |
+| 2026-12-05 | 102 | 4 | 48 | 9 | 101 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **44**
+- seguridad defensiva: **43**
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **41**
-- robustez ante casos límite: **39**
-- rendimiento: **28**
+- robustez ante casos límite: **37**
+- rendimiento: **31**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
-- `memory.py`: **18**
+- `memory.py`: **19**
 - `settings.py`: **18**
-- `assistant.py`: **16**
-- `organizer.py`: **16**
-- `quarantine.py`: **16**
+- `organizer.py`: **17**
+- `quarantine.py`: **17**
 - `healthscore.py`: **15**
+- `assistant.py`: **15**
 - `branding.py`: **14**
 - `safety.py`: **14**
 - `duplicates.py`: **13**
-- `scanner.py`: **12**
-- `startup.py`: **12**
+- `scanner.py`: **11**
+- `startup.py`: **11**
 - `browser.py`: **9**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T11:08:48` **quarantine.py** (rendimiento): Optimizé `purge_all` para evitar búsquedas lineales en el manifiesto dentro del bucle de `os.scandir`, utilizando un conjunto de nombres ya purgados y una estructura de datos eficiente, reduciendo la complejidad algorítmica y las llamadas a disco innecesarias durante la limpieza masiva.
+- `2026-12-05T11:08:12` **organizer.py** (rendimiento): Optimicé el bucle de escaneo de archivos en `_process_directory` convirtiendo la lista de extensiones `JUNK_EXTENSIONS` en una tupla precalculada una única vez, evitando la creación de nuevas tuplas en cada iteración del bucle, y eliminé la llamada redundante a `Path()` al crear el objeto `JunkFile` dado que `entry.path` ya provee la ruta necesaria.
+- `2026-12-05T11:07:43` **memory.py** (rendimiento): Se optimizó el rendimiento de `_iter_process_memory` reemplazando la creación y cierre repetitivo de handles y la sobrecarga de consultas a la API de sistema mediante la eliminación de llamadas redundantes (`GetExitCodeProcess` ya está implícito en la lógica de `OpenProcess` con los permisos adecuados) y mejorando el manejo de recursos al verificar procesos activos.
 - `2026-12-05T10:57:46` **healthscore.py** (rendimiento): Se optimizó el acceso a datos en el bucle principal de cálculo mediante la pre-validación de integridad de los componentes del pipeline (`PIPELINE_DEFINITIONS`) una sola vez al inicio, evitando realizar chequeos repetitivos (`validate_integrity`) dentro de cada iteración del cálculo de salud.
 - `2026-12-05T10:57:32` **duplicates.py** (rendimiento): Se optimizó el proceso de recolección de candidatos evitando llamadas redundantes a `Path.resolve()` y `Path.is_file()` al reutilizar la información de `os.DirEntry` proporcionada por `os.scandir`, lo que reduce drásticamente las operaciones de I/O por archivo.
 - `2026-12-05T10:47:23` **assistant.py** (rendimiento): Se optimizó el acceso a criterios de salud mediante el uso de `frozenset` y la pre-compilación de la estructura `_CRITERIOS_MAP_IMMUTABLE`, evitando realizar búsquedas lineales o filtrados dinámicos en cada evaluación, mejorando así el rendimiento en la lógica central del asistente.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T09:54:59` **organizer.py** (manejo de errores y validación de entradas): Se reforzó el manejo de errores en `stage_for_review` y `_can_move_file` mediante la validación explícita de `None` y el uso de bloques `try-except` más granulares, evitando que excepciones en la resolución de rutas detengan el procesamiento de la lista de archivos.
 - `2026-12-05T09:46:40` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `bytes_to_mb` y `format_bytes` ante entradas inválidas o desbordamientos, evitando excepciones no capturadas al validar explícitamente tipos y valores `inf`/`nan` de forma coherente en todo el módulo.
 - `2026-12-05T09:45:15` **healthscore.py** (manejo de errores y validación de entradas): Se reforzó la robustez del manejo de errores en `SystemMetrics` y `compute_score`, reemplazando retornos silenciosos de `None` o estados fallidos por excepciones controladas y validaciones explícitas de entrada, asegurando que el pipeline no procese métricas corruptas de forma opaca.
-- `2026-12-05T09:44:46` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez de `suggest_keeper` y `_collect_candidates` mediante validaciones de tipo explícitas y manejo seguro de excepciones, asegurando que el código no falle ante datos malformados o errores de acceso al sistema de archivos, siguiendo el enfoque de manejo de errores y validación.
-- `2026-12-05T09:36:07` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` capturando excepciones específicas (`OSError`, `PermissionError`) de forma más granular y asegurando que las validaciones de entrada no fallen silenciosamente en casos de rutas con caracteres especiales o permisos restringidos, siguiendo el enfoque de manejo de errores y validación.
-- `2026-12-05T09:34:57` **assistant.py** (manejo de errores y validación de entradas): Se mejoró la robustez de la ingesta de métricas al añadir un control de validación estricto en `_apply_updates`, garantizando que solo números positivos y tipos correctos modifiquen el estado, y se introdujo un manejo defensivo contra `None` en `_sanitize_query` para prevenir errores de ejecución en la cadena de procesamiento.

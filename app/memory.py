@@ -361,13 +361,7 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
     handle_ptr = WindowsAPI.kernel32.OpenProcess(access_mask, False, pid)
     if not handle_ptr or handle_ptr == INVALID_HANDLE_VALUE:
         return None
-    
-    handle = wintypes.HANDLE(handle_ptr)
-    exit_code = wintypes.DWORD(0)
-    if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0 or exit_code.value != STILL_ACTIVE_EXIT_CODE:
-        WindowsAPI.kernel32.CloseHandle(handle)
-        return None
-    return handle
+    return wintypes.HANDLE(handle_ptr)
 
 def _collect_process_memory_usage(pid: int, proc_handle: wintypes.HANDLE, counters: PROCESS_MEMORY_COUNTERS, api_psapi: Any) -> Optional[ProcessMemory]:
     """Helper interno para leer los contadores de memoria de un handle de proceso activo."""
@@ -412,8 +406,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
         try:
             result = _collect_process_memory_usage(pid, proc_handle, counters, api_psapi)
             if result: yield result
-        except (OSError, AttributeError, ctypes.ArgumentError):
-            continue
         finally:
             api_kernel.CloseHandle(proc_handle)
 

@@ -1109,7 +1109,7 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
                 if entry.name == MANIFEST_NAME: continue
                 item = valid_items_map.get(entry.name)
                 # Solo procesamos si el archivo está en el manifiesto y es purgable
-                if item:
+                if item and item.item_id not in purgado_ids:
                     try:
                         if _is_item_purgable(Path(entry.path), item):
                             purgado_ids.add(item.item_id)

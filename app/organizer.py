@@ -67,6 +67,7 @@ SYSTEM_CRITICAL_NAMES: Final[frozenset[str]] = frozenset({"pagefile.sys", "hiber
 JUNK_EXTENSIONS: Final[frozenset[str]] = frozenset({
     ".tmp", ".temp", ".log", ".bak", ".old", ".dmp", ".chk", ".cache",
 })
+JUNK_EXTENSIONS_TUPLE: Final[tuple[str, ...]] = tuple(JUNK_EXTENSIONS)
 
 @dataclass(frozen=True)
 class ScanSettings:
@@ -301,7 +302,7 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                     if entry.is_dir(follow_symlinks=False):
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
                     else:
-                        if entry.path.endswith(tuple(JUNK_EXTENSIONS)):
+                        if entry.path.endswith(JUNK_EXTENSIONS_TUPLE):
                             stats = entry.stat(follow_symlinks=False)
                             if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES:
                                 junk_candidates.append(JunkFile(
