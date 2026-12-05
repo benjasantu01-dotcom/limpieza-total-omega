@@ -468,3 +468,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T14:01:40` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-05T14:01:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T14:01:40` Corrida terminada. Total usado hoy: 332.
+- `2026-12-05T14:09:22` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-05T14:09:52` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de las funciones públicas de `diskreport.py` al estandarizar el manejo de errores mediante bloques `try-except` más granulares, evitando que excepciones inesperadas durante la introspección de metadatos o el procesamiento de strings terminen propagándose hacia la interfaz.
+- `2026-12-05T14:10:14` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-05T14:10:44` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejora el manejo de errores en `summarize` y `compute_score` validando explícitamente el estado interno del objeto `HealthResult` y garantizando que las métricas procesadas no se vean afectadas por entradas `None` o inconsistentes antes de su cálculo.
+- `2026-12-05T14:11:41` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T14:11:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T14:11:41` Corrida terminada. Total usado hoy: 336.

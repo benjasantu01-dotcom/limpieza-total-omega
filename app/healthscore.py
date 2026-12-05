@@ -378,7 +378,7 @@ def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(sc
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     """Orquesta el cálculo de salud validando los resultados de cada etapa del pipeline."""
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
-        raise ValueError("SystemMetrics inválidas: datos inestables.")
+        return HealthResult(0, "F", {}, ["Error: SystemMetrics inválidas o incompletas."])
     
     metric_breakdown: Dict[str, int] = {}
     total_points = 0.0
@@ -429,5 +429,5 @@ def summarize(result: Union[HealthResult, None]) -> List[str]:
     if not result.recommendations: 
         lines.append("  - El sistema está en buen estado.")
     else: 
-        lines.extend([f"  - {s}" for s in result.recommendations])
+        lines.extend([f"  - {s}" for s in result.recommendations if s])
     return lines

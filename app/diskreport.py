@@ -94,9 +94,12 @@ def _is_reparse_point(entry: os.DirEntry) -> bool:
 
 def _get_extension(name: str) -> str:
     """Extrae y normaliza la extensión de un archivo, devolviendo marcador para los que no tienen."""
-    idx = name.rfind('.')
-    if idx > 0 and idx < len(name) - 1:
-        return name[idx:].lower()
+    try:
+        idx = name.rfind('.')
+        if idx > 0 and idx < len(name) - 1:
+            return name[idx:].lower()
+    except (ValueError, AttributeError):
+        pass
     return "(sin extensión)"
 
 
@@ -174,7 +177,10 @@ def _validate_limit(limit: Any) -> int:
 
 def _is_unc_path(p: Path) -> bool:
     """Verifica si la ruta es una ruta UNC de red."""
-    return str(p).startswith(os.sep * 2)
+    try:
+        return str(p).startswith(os.sep * 2)
+    except Exception:
+        return True
 
 
 def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
@@ -198,17 +204,23 @@ def _is_invalid_path_name(name: str | None) -> bool:
     """Filtra nombres que usan caracteres prohibidos o son reservados por Windows."""
     if not isinstance(name, str) or not name or len(name) > 255:
         return True
-    base_name = name.split('.')[0].upper()
-    if base_name in RESERVED_NAMES:
+    try:
+        base_name = name.split('.')[0].upper()
+        if base_name in RESERVED_NAMES:
+            return True
+        if any(ord(c) < 32 or c in '<>:"|?*' for c in name):
+            return True
+        return any(c in name for c in SUSPICIOUS_CHARS)
+    except Exception:
         return True
-    if any(ord(c) < 32 or c in '<>:"|?*' for c in name):
-        return True
-    return any(c in name for c in SUSPICIOUS_CHARS)
             
 def _get_local_windows_drives() -> List[str]:
     """Retorna lista de letras de unidad disponibles en el equipo (Windows)."""
     import string
-    return [f"{letter}:\\" for letter in string.ascii_uppercase if os.path.exists(f"{letter}:\\")]
+    try:
+        return [f"{letter}:\\" for letter in string.ascii_uppercase if os.path.exists(f"{letter}:\\")]
+    except Exception:
+        return []
 
 
 @dataclass(frozen=True)
@@ -291,8 +303,11 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
 
 def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]:
     """Obtiene métricas de uso de todas las unidades o las especificadas."""
-    targets = mounts if mounts is not None else (_get_local_windows_drives() if os.name == "nt" else ["/"])
-    return [d for m in targets if (d := drive_usage(m)) is not None]
+    try:
+        targets = mounts if mounts is not None else (_get_local_windows_drives() if os.name == "nt" else ["/"])
+        return [d for m in targets if (d := drive_usage(m)) is not None]
+    except Exception:
+        return []
 
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
@@ -321,7 +336,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         
                     entry_path = Path(entry.path)
                     
-                    # Verificación defensiva contra escape de raíz
                     try:
                         if not entry_path.resolve().is_relative_to(root_path.resolve()):
                             continue
@@ -350,24 +364,33 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 def _to_file_entry_list(records: Iterable[FileRecord]) -> List[FileEntry]:
     """Ordena registros de archivos por tamaño descendentemente."""
-    return [FileEntry(p, s) for s, p in sorted(records, key=lambda x: x[0], reverse=True)]
+    try:
+        return [FileEntry(p, s) for s, p in sorted(records, key=lambda x: x[0], reverse=True)]
+    except (TypeError, ValueError):
+        return []
 
 
 def largest_files(directory: Union[str, os.PathLike, None], limit: int = 20, skip_protected: bool = True) -> List[FileEntry]:
     """Retorna la lista de archivos más pesados."""
     root = _validate_root(directory)
     if root is None: return []
-    data = _collect_summary_data(root, skip_protected, limit=_validate_limit(limit))
-    return _to_file_entry_list(data.top_files)
+    try:
+        data = _collect_summary_data(root, skip_protected, limit=_validate_limit(limit))
+        return _to_file_entry_list(data.top_files)
+    except Exception:
+        return []
 
 
 def usage_by_extension(directory: Union[str, os.PathLike, None], limit: int = 15, skip_protected: bool = True) -> List[ExtensionUsage]:
     """Retorna lista de uso distribuida por extensión de archivo."""
     root = _validate_root(directory)
     if root is None: return []
-    data = _collect_summary_data(root, skip_protected, limit=0)
-    usage_list = [ExtensionUsage(ext, s.total_bytes, s.count) for ext, s in data.ext_stats.items()]
-    return heapq.nlargest(_validate_limit(limit), usage_list, key=lambda u: u.size_bytes)
+    try:
+        data = _collect_summary_data(root, skip_protected, limit=0)
+        usage_list = [ExtensionUsage(ext, s.total_bytes, s.count) for ext, s in data.ext_stats.items()]
+        return heapq.nlargest(_validate_limit(limit), usage_list, key=lambda u: u.size_bytes)
+    except Exception:
+        return []
 
 
 def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, skip_protected: bool = True) -> List[FolderUsage]:
@@ -377,31 +400,36 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     
     stats: Dict[Path, FolderMetrics] = defaultdict(FolderMetrics)
     
-    for path, size in walk_files(root, skip_protected):
-        try:
-            # Validar que la ruta sea relativa al root antes de procesarla
-            if not path.resolve().is_relative_to(root.resolve()):
+    try:
+        for path, size in walk_files(root, skip_protected):
+            try:
+                if not path.resolve().is_relative_to(root.resolve()):
+                    continue
+                relative = path.relative_to(root)
+                if not relative.parts:
+                    continue
+                first_level = root / relative.parts[0]
+                if skip_protected and (not is_safe_to_modify(first_level) or is_protected_path(first_level)):
+                    continue
+                stats[first_level].add(size)
+            except (ValueError, IndexError, OSError):
                 continue
-            relative = path.relative_to(root)
-            if not relative.parts:
-                continue
-            first_level = root / relative.parts[0]
-            if skip_protected and (not is_safe_to_modify(first_level) or is_protected_path(first_level)):
-                continue
-            stats[first_level].add(size)
-        except (ValueError, IndexError, OSError):
-            continue
-            
-    results = [FolderUsage(p, m.size, m.file_count) for p, m in stats.items() if m.size > 0]
-    return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
+                
+        results = [FolderUsage(p, m.size, m.file_count) for p, m in stats.items() if m.size > 0]
+        return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
+    except Exception:
+        return []
 
 
 def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Tuple[int, int]:
     """Retorna una tupla (bytes totales, número de archivos)."""
     root = _validate_root(directory)
     if root is None: return (0, 0)
-    data = _collect_summary_data(root, skip_protected, limit=0)
-    return (data.total_bytes, data.total_files)
+    try:
+        data = _collect_summary_data(root, skip_protected, limit=0)
+        return (data.total_bytes, data.total_files)
+    except Exception:
+        return (0, 0)
 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
@@ -430,17 +458,16 @@ def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = T
     
     try:
         data = _collect_summary_data(root, skip_protected, limit=20)
-    except (OSError, RuntimeError):
-        return ["Error: Fallo durante la recolección de datos."]
+        if data.total_files == 0: return ["Aviso: No se encontraron archivos procesables."]
         
-    if data.total_files == 0: return ["Aviso: No se encontraron archivos procesables."]
-    
-    lines = [f"Carpeta: {root}", f"Total: {format_size(data.total_bytes)} ({data.total_files} archivos)", "", "Por tipo:"]
-    for ext, stats in heapq.nlargest(8, data.ext_stats.items(), key=lambda x: x[1].total_bytes):
-        lines.append(f"  {ext:<18} {format_size(stats.total_bytes):>10}  ({stats.count} archivos)")
-    
-    if data.top_files:
-        lines.extend(["", "Mayores archivos:"])
-        for entry in _to_file_entry_list(data.top_files):
-            lines.append(f"  {format_size(entry.size_bytes):>10}  {str(entry.path)}")
-    return lines
+        lines = [f"Carpeta: {root}", f"Total: {format_size(data.total_bytes)} ({data.total_files} archivos)", "", "Por tipo:"]
+        for ext, stats in heapq.nlargest(8, data.ext_stats.items(), key=lambda x: x[1].total_bytes):
+            lines.append(f"  {ext:<18} {format_size(stats.total_bytes):>10}  ({stats.count} archivos)")
+        
+        if data.top_files:
+            lines.extend(["", "Mayores archivos:"])
+            for entry in _to_file_entry_list(data.top_files):
+                lines.append(f"  {format_size(entry.size_bytes):>10}  {str(entry.path)}")
+        return lines
+    except (OSError, RuntimeError, Exception):
+        return ["Error: Fallo durante la recolección de datos."]
