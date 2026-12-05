@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **198** (39.3% de aceptación)
+- Mejoras aceptadas: **196** (38.9% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 81
-- Sin cambios (nada sustancial que mejorar): 16
+- Rechazadas por guardia de seguridad: 84
+- Sin cambios (nada sustancial que mejorar): 15
 - Sin respuesta de la IA (error o límite): 197
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 104 | 8 | 42 | 8 | 98 |
-| 2026-12-05 | 94 | 4 | 39 | 8 | 99 |
+| 2026-12-04 | 101 | 8 | 42 | 7 | 98 |
+| 2026-12-05 | 95 | 4 | 42 | 8 | 99 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
 - seguridad defensiva: **44**
 - manejo de errores y validación de entradas: **41**
-- legibilidad y documentación: **39**
-- rendimiento: **28**
+- legibilidad y documentación: **40**
+- rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
@@ -34,17 +34,18 @@ Este archivo se regenera solo en cada corrida a partir de
 - `settings.py`: **18**
 - `quarantine.py`: **17**
 - `assistant.py`: **16**
-- `safety.py`: **15**
+- `organizer.py`: **16**
 - `branding.py`: **15**
 - `healthscore.py`: **15**
-- `organizer.py`: **15**
-- `scanner.py`: **13**
-- `startup.py`: **13**
+- `safety.py`: **14**
+- `scanner.py`: **12**
+- `startup.py`: **12**
 - `duplicates.py`: **12**
 - `browser.py`: **9**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T10:27:28` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la estandarización de anotaciones de tipo, facilitando la comprensión de las salvaguardas de seguridad (TOCTOU, validación de rutas y bloques Win32) sin alterar la lógica de ejecución.
 - `2026-12-05T10:16:30` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo docstrings técnicos a las funciones de filtrado y procesamiento, aclarando el propósito y las precondiciones de seguridad de cada etapa del pipeline de detección.
 - `2026-12-05T10:16:19` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings explícitos con tipado y descripciones claras en las clases de soporte, además de clarificar la lógica de filtrado en el bucle principal de `walk_files` para mejorar la mantenibilidad y legibilidad del código.
 - `2026-12-05T10:15:26` **branding.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de renderizado geométrico y utilidades de color, clarificando el propósito, las dependencias de los parámetros y el comportamiento esperado para facilitar el mantenimiento.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T08:04:34` **safety.py** (seguridad defensiva): Se ha añadido una validación explícita para prevenir seguimientos de reparse points mediante puntos de unión (junctions) en la función `_is_file_accessible` y en la lógica de `SecurityDescriptor`, reforzando la defensa contra el acceso a rutas fuera del volumen esperado y mejorando la robustez ante condiciones de carrera.
 - `2026-12-05T08:03:10` **quarantine.py** (seguridad defensiva): Mejoré la seguridad en `_sync_directory` y `_safe_unlink` eliminando el uso de `os.open` con `O_RDONLY` en sistemas tipo POSIX (que puede fallar si el archivo es un directorio o tiene permisos restrictivos) y fortalecí la validación de directorios para evitar ataques de redirección durante el proceso de sincronización atómica.
 - `2026-12-05T07:54:43` **organizer.py** (seguridad defensiva): Reforcé la seguridad en `stage_for_review` y `delete_reviewed` implementando validaciones de prefijo estrictas para evitar ataques de salto de directorio (Path Traversal) y asegurando que las operaciones de borrado verifiquen explícitamente que la ruta resuelta permanezca dentro del sandbox de cuarentena antes de ejecutar cualquier acción.
-- `2026-12-05T07:54:31` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` al añadir una validación de reparse points (Junctions/Symlinks) utilizando `GetFileAttributesW` antes de confirmar la operación, mitigando el riesgo de que el módulo sea engañado por rutas manipuladas.

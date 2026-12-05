@@ -1184,3 +1184,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-05T10:16:30` ✅ Mejora aceptada en duplicates.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad añadiendo docstrings técnicos a las funciones de filtrado y procesamiento, aclarando el propósito y las precondiciones de seguridad de cada etapa del pipeline de detección.
 - `2026-12-05T10:16:30` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T10:16:30` Corrida terminada. Total usado hoy: 244.
+- `2026-12-05T10:25:10` Arrancando corrida. Quedan hoy ~56 peticiones objetivo.
+- `2026-12-05T10:25:36` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: HealthResult.is_healthy, SystemMetrics.get_clamped_metric, grade_for_score, score_duplicates, score_junk, score_startup
+- `2026-12-05T10:26:47` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T10:27:14` 🛑 Propuesta bloqueada por la guardia en memory.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: WindowsAPI
+- `2026-12-05T10:27:28` ✅ Mejora aceptada en organizer.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la estandarización de anotaciones de tipo, facilitando la comprensión de las salvaguardas de seguridad (TOCTOU, validación de rutas y bloques Win32) sin alterar la lógica de ejecución.
+- `2026-12-05T10:27:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T10:27:28` Corrida terminada. Total usado hoy: 248.

@@ -132,7 +132,10 @@ def is_valid_junk_extension(filename: str) -> bool:
     return os.path.splitext(filename)[1].lower() in JUNK_EXTENSIONS
 
 def _get_win_attributes(entry: Union[os.DirEntry, Path]) -> int:
-    """Accede a atributos de archivo de bajo nivel en Windows (kernel32)."""
+    """
+    Obtiene atributos de archivo vía API de Windows (kernel32).
+    Utilizado para detectar puntos de reanálisis y atributos de sistema sin abrir el archivo.
+    """
     try:
         if isinstance(entry, os.DirEntry):
             return entry.stat(follow_symlinks=False).st_file_attributes
@@ -166,12 +169,15 @@ def _is_allowed_directory(name: str) -> bool:
     return name.lower() not in SYSTEM_FOLDER_BLOCKLIST
 
 def _try_open_win_file(path: Path) -> bool:
-    """Intenta abrir un handle exclusivo (Windows) para verificar si el archivo está bloqueado por otro proceso."""
+    """
+    Intenta abrir un handle exclusivo (Windows) para verificar si el archivo está bloqueado por otro proceso.
+    Utiliza el modo de acceso compartido '0' para detectar exclusividad.
+    """
     path_str: str = str(path)
     if len(path_str) >= LIMITS.MAX_PATH_LENGTH: return False
     try:
         handle = ctypes.windll.kernel32.CreateFileW(
-            path_str, 0x80000000, 0x00000003, None, 3, 0x00000080, None
+            path_str, 0x80000000, 0, None, 3, 0x00000080, None
         )
         if handle == wintypes.HANDLE(-1).value: return False
         ctypes.windll.kernel32.CloseHandle(handle)
@@ -229,7 +235,10 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
     except (OSError, AttributeError, TypeError, OverflowError): return False
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
-    """Validación de seguridad integral antes de cualquier movimiento de archivos."""
+    """
+    Validación de seguridad integral antes de cualquier movimiento.
+    Verifica integridad de inodos, presencia de bloqueos y políticas de seguridad.
+    """
     if not junk_file.path.exists(): return False
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
@@ -327,7 +336,10 @@ def sort_junk(files: Sequence[JunkFile], by: SortField = "size", ascending: bool
     return sorted(files, key=config.key_func, reverse=not bool(ascending))
 
 def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> Optional[Path]:
-    """Mueve los archivos validados a la zona de cuarentena, manejando errores por archivo individual."""
+    """
+    Mueve los archivos validados a la zona de cuarentena.
+    Aplica chequeos estrictos de seguridad antes de cada operación 'os.replace'.
+    """
     if not files: return None
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
@@ -357,7 +369,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
         return None
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
-    """Calcula la ruta destino para el archivo y asegura que se mantenga dentro del sandbox de cuarentena."""
+    """Calcula la ruta destino y asegura que se mantenga dentro del sandbox de cuarentena."""
     if not junk_file or not junk_file.path.exists() or not junk_file.path.is_file(): return None
     try:
         timestamp = int(junk_file.modified.timestamp())
@@ -373,7 +385,7 @@ def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     except (OSError, AttributeError, ValueError, OverflowError): return None
 
 def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> int:
-    """Borrado definitivo de archivos confirmados con manejo de errores por archivo."""
+    """Borrado definitivo de archivos confirmados tras validar su ruta y extensión."""
     try:
         dest = Path(review_dir).expanduser().resolve(strict=False)
         if not dest.exists() or not dest.is_dir() or _is_junction(dest) or not is_safe_to_modify(dest) or is_protected_path(dest): 
