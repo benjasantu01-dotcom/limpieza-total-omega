@@ -155,10 +155,11 @@ def _sync_directory(directory: Path) -> None:
         if handle != -1:
             try:
                 ctypes.windll.kernel32.FlushFileBuffers(handle)
+            except OSError:
+                pass
             finally:
                 ctypes.windll.kernel32.CloseHandle(handle)
     else:
-        # En POSIX, se usa os.fsync sobre un descriptor de directorio si es posible
         fd = -1
         try:
             fd = os.open(str(directory), os.O_DIRECTORY if hasattr(os, 'O_DIRECTORY') else os.O_RDONLY)
@@ -267,7 +268,6 @@ def _is_file_exclusive(path: Path) -> bool:
         if st.st_nlink > 1:
             is_exclusive = False
         elif os.name == 'nt':
-            # Intento de apertura con acceso exclusivo (sin compartir lectura/escritura)
             handle = ctypes.windll.kernel32.CreateFileW(str(path), 0x40000000, 0, None, 3, 0x00000080, None)
             if handle != -1:
                 ctypes.windll.kernel32.CloseHandle(handle)
@@ -286,9 +286,6 @@ def _is_file_exclusive(path: Path) -> bool:
 class QuarantineItem:
     """
     Representa un registro de archivo en el sandbox de cuarentena.
-    
-    Almacena metadatos críticos para validar la integridad del archivo antes de cualquier
-    operación de restauración o borrado físico.
     """
     item_id: str
     original_path: str
@@ -520,6 +517,9 @@ def _generate_safe_stored_name(original_path: Path, item_id: str) -> str:
     extension: str = f".{parts[-1]}" if len(parts) > 1 else ""
     candidate: str = f"{item_id}__{name_base[:64]}{extension}".replace(":", "_")[:128]
     if candidate.split('.')[0].upper() in WINDOWS_RESERVED_NAMES: candidate = f"safe_{candidate}"
+    
+    # Validar que no quede vacío tras la sanitización
+    if not candidate or candidate.startswith('.'): candidate = f"q_{uuid.uuid4().hex[:8]}"
     return candidate
 
 def _ensure_path_ownership(path: Path) -> None:
@@ -568,7 +568,8 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
         with os.scandir(path) as iterator:
             for entry in iterator:
                 if entry.name.startswith(".tmp_") and (now - entry.stat().st_mtime > TEMP_FILE_TTL):
-                    os.unlink(entry.path)
+                    try: os.unlink(entry.path)
+                    except OSError: pass
     except (OSError, PermissionError): 
         pass
         
@@ -647,7 +648,6 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
 
     try:
         st = m_path.lstat()
-        # Uso de mtime y st_size como centinelas de caché
         if not force_reload and base_dir in _MANIFEST_CACHE:
             cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
             if cached_mtime == st.st_mtime and cached_size == st.st_size:
@@ -752,7 +752,6 @@ def _create_temp_file(source: Path, destination: Path) -> Path:
     try:
         if temp_path.is_symlink():
             raise UnsafePathError("Ataque de enlace simbólico detectado.")
-        # Verificación adicional tras creación
         if os.path.islink(temp_path) or (os.name == 'nt' and (_get_win_attributes(temp_path) & WIN_FILE_ATTRIBUTES["REPARSE_POINT"])):
              raise UnsafePathError("Creación temporal comprometida.")
         os.close(fd)
@@ -1100,7 +1099,6 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         items = load_manifest(base)
         if not items: return 0
         
-        # Mapeo optimizado para búsqueda rápida
         valid_items_map = {item.stored_name: item for item in items}
         purgado_ids: Set[str] = set()
         
@@ -1108,7 +1106,6 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
             for entry in iterator:
                 if entry.name == MANIFEST_NAME: continue
                 item = valid_items_map.get(entry.name)
-                # Solo procesamos si el archivo está en el manifiesto y es purgable
                 if item and item.item_id not in purgado_ids:
                     try:
                         if _is_item_purgable(Path(entry.path), item):

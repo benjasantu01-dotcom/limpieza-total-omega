@@ -245,7 +245,7 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
     except (OSError, RuntimeError): return False
 
-    if not (src.is_file() and dst.is_dir() and src.stat().st_dev == dst.stat().st_dev):
+    if not (src.is_file() and dst.is_dir()):
         return False
 
     if (_is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH or 

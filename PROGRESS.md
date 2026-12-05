@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Mejoras aceptadas: **191** (37.9% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 88
+- Rechazadas por guardia de seguridad: 89
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 197
+- Sin respuesta de la IA (error o límite): 195
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 83 | 8 | 35 | 7 | 95 |
-| 2026-12-05 | 107 | 5 | 53 | 9 | 102 |
+| 2026-12-04 | 81 | 8 | 35 | 7 | 93 |
+| 2026-12-05 | 110 | 5 | 54 | 9 | 102 |
 
 ## Mejoras aceptadas por enfoque
 
+- robustez ante casos límite: **43**
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **41**
-- robustez ante casos límite: **40**
-- seguridad defensiva: **35**
 - rendimiento: **33**
+- seguridad defensiva: **33**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
-- `settings.py`: **19**
-- `memory.py`: **18**
-- `organizer.py`: **16**
-- `quarantine.py`: **16**
+- `memory.py`: **19**
+- `settings.py`: **18**
+- `organizer.py`: **17**
+- `quarantine.py`: **17**
 - `healthscore.py`: **15**
 - `assistant.py`: **15**
 - `branding.py`: **14**
 - `safety.py`: **13**
 - `duplicates.py`: **13**
-- `startup.py`: **12**
+- `startup.py`: **11**
 - `scanner.py`: **10**
 - `browser.py`: **9**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T11:48:32` **quarantine.py** (robustez ante casos límite): Se mejora la robustez de `quarantine.py` ante errores de acceso a disco durante operaciones críticas en `_sync_directory` y `_safe_unlink`, asegurando que cualquier fallo en `os.fsync` o `flush` sea capturado sin detener el proceso de limpieza, además de incluir una validación estricta de nombres de archivo en `_generate_safe_stored_name` para evitar rutas malformadas.
+- `2026-12-05T11:47:42` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` integrando una verificación de espacio libre más precisa mediante la validación del sistema de archivos, garantizando que la operación no deje al sistema en estado de inconsistencia o fallo por falta de recursos críticos.
+- `2026-12-05T11:47:13` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` al agregar una verificación explícita mediante `GetExitCodeProcess` para confirmar que el proceso está activo antes de intentar liberar su memoria, evitando errores al intentar operar sobre procesos que finalizaron durante la ejecución del bucle.
 - `2026-12-05T11:37:50` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez del sistema ante posibles entradas malformadas o métricas nulas en `SystemMetrics` agregando una validación explícita en `__post_init__` y asegurando que las reglas de recomendación manejen la ausencia de datos mediante `safe_get` en lugar de acceso directo, evitando `AttributeError` en entornos con datos parciales.
 - `2026-12-05T11:37:01` **diskreport.py** (robustez ante casos límite): Se mejora la robustez de `walk_files` y `largest_folders` ante archivos bloqueados o inaccesibles añadiendo manejo explícito de errores durante el acceso a `stat()` y `scandir()`, evitando que una excepción puntual interrumpa el escaneo completo de grandes volúmenes de datos.
 - `2026-12-05T11:28:16` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de sistema y condiciones de carrera al asegurar que la ruta sea validada mediante `is_safe_to_modify` antes de cualquier operación de I/O, previniendo excepciones no controladas en entornos con restricciones de acceso.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T10:57:32` **duplicates.py** (rendimiento): Se optimizó el proceso de recolección de candidatos evitando llamadas redundantes a `Path.resolve()` y `Path.is_file()` al reutilizar la información de `os.DirEntry` proporcionada por `os.scandir`, lo que reduce drásticamente las operaciones de I/O por archivo.
 - `2026-12-05T10:47:23` **assistant.py** (rendimiento): Se optimizó el acceso a criterios de salud mediante el uso de `frozenset` y la pre-compilación de la estructura `_CRITERIOS_MAP_IMMUTABLE`, evitando realizar búsquedas lineales o filtrados dinámicos en cada evaluación, mejorando así el rendimiento en la lógica central del asistente.
 - `2026-12-05T10:37:42` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la organización de los `__all__` y constantes, facilitando el mantenimiento y la auditoría de seguridad exigida por el proyecto.
-- `2026-12-05T10:27:28` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la estandarización de anotaciones de tipo, facilitando la comprensión de las salvaguardas de seguridad (TOCTOU, validación de rutas y bloques Win32) sin alterar la lógica de ejecución.
-- `2026-12-05T10:16:30` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo docstrings técnicos a las funciones de filtrado y procesamiento, aclarando el propósito y las precondiciones de seguridad de cada etapa del pipeline de detección.
-- `2026-12-05T10:16:19` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings explícitos con tipado y descripciones claras en las clases de soporte, además de clarificar la lógica de filtrado en el bucle principal de `walk_files` para mejorar la mantenibilidad y legibilidad del código.

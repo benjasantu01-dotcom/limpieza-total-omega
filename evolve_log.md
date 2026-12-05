@@ -1258,3 +1258,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T11:38:45` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-05T11:38:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T11:38:45` Corrida terminada. Total usado hoy: 276.
+- `2026-12-05T11:46:40` Arrancando corrida. Quedan hoy ~24 peticiones objetivo.
+- `2026-12-05T11:47:13` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `trim_working_set` al agregar una verificación explícita mediante `GetExitCodeProcess` para confirmar que el proceso está activo antes de intentar liberar su memoria, evitando errores al intentar operar sobre procesos que finalizaron durante la ejecución del bucle.
+- `2026-12-05T11:47:42` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `_is_safe_for_disk_op` integrando una verificación de espacio libre más precisa mediante la validación del sistema de archivos, garantizando que la operación no deje al sistema en estado de inconsistencia o fallo por falta de recursos críticos.
+- `2026-12-05T11:48:32` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se mejora la robustez de `quarantine.py` ante errores de acceso a disco durante operaciones críticas en `_sync_directory` y `_safe_unlink`, asegurando que cualquier fallo en `os.fsync` o `flush` sea capturado sin detener el proceso de limpieza, además de incluir una validación estricta de nombres de archivo en `_generate_safe_stored_name` para evitar rutas malformadas.
+- `2026-12-05T11:48:35` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-05T11:48:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T11:48:35` Corrida terminada. Total usado hoy: 280.

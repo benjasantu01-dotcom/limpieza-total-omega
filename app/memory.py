@@ -479,6 +479,13 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         return False, "Acceso denegado, proceso no encontrado o no autorizado."
     
     try:
+        # Validación de actividad: verificar que el proceso sigue vivo
+        exit_code = wintypes.DWORD(0)
+        if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0:
+            return False, "No se pudo verificar el estado del proceso."
+        if exit_code.value != STILL_ACTIVE_EXIT_CODE:
+            return False, "El proceso ya no está activo."
+            
         if not hasattr(WindowsAPI.psapi, "GetModuleFileNameExW"):
             return False, "Función de integridad no disponible."
             
