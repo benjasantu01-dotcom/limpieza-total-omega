@@ -296,7 +296,9 @@ PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("arranque", 8, _adapt_startup, (RecommendationRule("arranque", WARN_THRESHOLD_LOW, _msg_startup, _t_low),), "Arranque   "),
 )
 
-_TOTAL_POSSIBLE_POINTS: Final[float] = float(sum(max(0, p.weight) for p in PIPELINE_DEFINITIONS))
+# Pre-validación de integridad del pipeline para evitar recalcularla en cada ejecución
+_VALIDATED_PIPELINE: Final[Tuple[PipelineEntry, ...]] = tuple(p for p in PIPELINE_DEFINITIONS if p.validate_integrity())
+_TOTAL_POSSIBLE_POINTS: Final[float] = float(sum(max(0, p.weight) for p in _VALIDATED_PIPELINE))
 
 @dataclass(slots=True)
 class SystemMetrics:
@@ -385,9 +387,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     total_points = 0.0
     recommendations: List[str] = []
     
-    for entry in PIPELINE_DEFINITIONS:
-        if not entry.validate_integrity(): continue
-        
+    for entry in _VALIDATED_PIPELINE:
         ratio = entry.scorer(metrics)
         if not _is_finite_numeric(ratio): continue
         

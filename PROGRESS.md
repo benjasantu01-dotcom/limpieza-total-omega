@@ -16,35 +16,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 96 | 8 | 40 | 7 | 97 |
-| 2026-12-05 | 97 | 4 | 46 | 9 | 100 |
+| 2026-12-04 | 94 | 8 | 39 | 7 | 96 |
+| 2026-12-05 | 99 | 4 | 47 | 9 | 101 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **44**
-- robustez ante casos límite: **41**
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **41**
-- rendimiento: **26**
+- robustez ante casos límite: **39**
+- rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
 - `memory.py`: **18**
 - `settings.py`: **18**
-- `quarantine.py`: **17**
 - `assistant.py`: **16**
 - `organizer.py`: **16**
-- `safety.py`: **15**
+- `quarantine.py`: **16**
+- `healthscore.py`: **15**
 - `branding.py`: **14**
-- `healthscore.py`: **14**
+- `safety.py`: **14**
+- `duplicates.py`: **13**
 - `scanner.py`: **12**
 - `startup.py`: **12**
-- `duplicates.py`: **12**
 - `browser.py`: **9**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T10:57:46` **healthscore.py** (rendimiento): Se optimizó el acceso a datos en el bucle principal de cálculo mediante la pre-validación de integridad de los componentes del pipeline (`PIPELINE_DEFINITIONS`) una sola vez al inicio, evitando realizar chequeos repetitivos (`validate_integrity`) dentro de cada iteración del cálculo de salud.
+- `2026-12-05T10:57:32` **duplicates.py** (rendimiento): Se optimizó el proceso de recolección de candidatos evitando llamadas redundantes a `Path.resolve()` y `Path.is_file()` al reutilizar la información de `os.DirEntry` proporcionada por `os.scandir`, lo que reduce drásticamente las operaciones de I/O por archivo.
 - `2026-12-05T10:47:23` **assistant.py** (rendimiento): Se optimizó el acceso a criterios de salud mediante el uso de `frozenset` y la pre-compilación de la estructura `_CRITERIOS_MAP_IMMUTABLE`, evitando realizar búsquedas lineales o filtrados dinámicos en cada evaluación, mejorando así el rendimiento en la lógica central del asistente.
 - `2026-12-05T10:37:42` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la organización de los `__all__` y constantes, facilitando el mantenimiento y la auditoría de seguridad exigida por el proyecto.
 - `2026-12-05T10:27:28` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la estandarización de anotaciones de tipo, facilitando la comprensión de las salvaguardas de seguridad (TOCTOU, validación de rutas y bloques Win32) sin alterar la lógica de ejecución.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T09:44:46` **duplicates.py** (manejo de errores y validación de entradas): Mejoré la robustez de `suggest_keeper` y `_collect_candidates` mediante validaciones de tipo explícitas y manejo seguro de excepciones, asegurando que el código no falle ante datos malformados o errores de acceso al sistema de archivos, siguiendo el enfoque de manejo de errores y validación.
 - `2026-12-05T09:36:07` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` capturando excepciones específicas (`OSError`, `PermissionError`) de forma más granular y asegurando que las validaciones de entrada no fallen silenciosamente en casos de rutas con caracteres especiales o permisos restringidos, siguiendo el enfoque de manejo de errores y validación.
 - `2026-12-05T09:34:57` **assistant.py** (manejo de errores y validación de entradas): Se mejoró la robustez de la ingesta de métricas al añadir un control de validación estricto en `_apply_updates`, garantizando que solo números positivos y tipos correctos modifiquen el estado, y se introdujo un manejo defensivo contra `None` en `_sanitize_query` para prevenir errores de ejecución en la cadena de procesamiento.
-- `2026-12-05T08:13:12` **settings.py** (seguridad defensiva): Se endureció la seguridad en `_is_write_operation_allowed` agregando una validación estricta de permisos mediante `os.access` (W_OK) y una verificación explícita de `st.st_uid` contra el usuario actual cuando el sistema lo permite, asegurando que solo el dueño legítimo pueda modificar la configuración.
-- `2026-12-05T08:04:34` **safety.py** (seguridad defensiva): Se ha añadido una validación explícita para prevenir seguimientos de reparse points mediante puntos de unión (junctions) en la función `_is_file_accessible` y en la lógica de `SecurityDescriptor`, reforzando la defensa contra el acceso a rutas fuera del volumen esperado y mejorando la robustez ante condiciones de carrera.

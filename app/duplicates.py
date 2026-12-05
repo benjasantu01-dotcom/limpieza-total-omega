@@ -208,17 +208,17 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
-                        if not entry: continue
-                        path_obj = Path(entry.path).resolve()
                         if entry.is_dir(follow_symlinks=False):
-                            _scan(path_obj, depth + 1)
+                            _scan(Path(entry.path), depth + 1)
                         elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
-                            if stat.st_size >= min_size and _is_valid_candidate(path_obj):
-                                inode = _get_file_inode(stat, path_obj)
-                                if inode not in visited_files:
-                                    visited_files.add(inode)
-                                    size_map[stat.st_size].append(path_obj)
+                            if stat.st_size >= min_size:
+                                path_obj = Path(entry.path).resolve()
+                                if _is_valid_candidate(path_obj):
+                                    inode = _get_file_inode(stat, path_obj)
+                                    if inode not in visited_files:
+                                        visited_files.add(inode)
+                                        size_map[stat.st_size].append(path_obj)
                     except (OSError, PermissionError): continue
         except (OSError, PermissionError): return
 
