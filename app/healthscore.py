@@ -183,18 +183,14 @@ class Grade(Enum):
         return cls._get_letter(float(score))
 
 class RecommendationRule(NamedTuple):
-    """
-    Regla lógica para emitir alertas.
-    """
+    """Regla lógica para emitir alertas."""
     area: MetricKey
     threshold: float
     msg_factory: Callable[[SystemMetrics], str]
     is_triggered: Callable[[SystemMetrics, NormalizedRatio], bool]
 
 class PipelineEntry(NamedTuple):
-    """
-    Define un nodo en el proceso de evaluación de salud.
-    """
+    """Define un nodo en el proceso de evaluación de salud."""
     area: MetricKey
     weight: int
     scorer: Scorer

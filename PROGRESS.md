@@ -5,38 +5,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Resumen general
 
-- Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
-- Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 85
+- Iteraciones totales: **502**
+- Mejoras aceptadas: **192** (38.2% de aceptación)
+- Rechazadas por tests: 11
+- Rechazadas por guardia de seguridad: 83
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 200
+- Sin respuesta de la IA (error o límite): 201
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 58 | 7 | 25 | 4 | 62 |
-| 2026-12-05 | 134 | 5 | 60 | 11 | 138 |
+| 2026-12-04 | 57 | 6 | 23 | 4 | 62 |
+| 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
 - manejo de errores y validación de entradas: **46**
 - seguridad defensiva: **40**
-- legibilidad y documentación: **32**
-- rendimiento: **28**
+- legibilidad y documentación: **33**
+- rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
 - `quarantine.py`: **19**
-- `settings.py`: **18**
 - `assistant.py`: **17**
 - `memory.py`: **17**
+- `settings.py`: **17**
 - `organizer.py`: **17**
+- `healthscore.py`: **15**
 - `branding.py`: **14**
-- `healthscore.py`: **14**
 - `safety.py`: **14**
 - `startup.py`: **12**
 - `duplicates.py`: **11**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T14:51:05` **healthscore.py** (legibilidad y documentación): Mejoré la legibilidad del pipeline de evaluación y la robustez del reporte añadiendo type hints más precisos y convirtiendo las constantes de configuración de tipo `dict` en `MappingProxyType` para asegurar su inmutabilidad durante la ejecución.
 - `2026-12-05T14:42:00` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante docstrings detallados en las funciones de recolección de datos y clases de soporte, aclarando el propósito y comportamiento esperado para facilitar el mantenimiento futuro.
 - `2026-12-05T14:41:19` **branding.py** (legibilidad y documentación): Documenté el propósito de los tipos complejos y las constantes geométricas, y extraje los cálculos de renderizado del logo para mejorar la legibilidad y mantenibilidad, facilitando la comprensión de las jerarquías visuales sin alterar la funcionalidad.
 - `2026-12-05T14:40:48` **assistant.py** (legibilidad y documentación): Mejora la legibilidad y mantenimiento mediante la adición de docstrings técnicos en las funciones de validación de seguridad (`_ensure_safe_text` y relacionadas), clarificando el propósito de cada patrón de regex en el pipeline de seguridad, cumpliendo con el enfoque de legibilidad.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T14:09:52` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones públicas de `diskreport.py` al estandarizar el manejo de errores mediante bloques `try-except` más granulares, evitando que excepciones inesperadas durante la introspección de metadatos o el procesamiento de strings terminen propagándose hacia la interfaz.
 - `2026-12-05T14:01:31` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` al verificar la existencia y el estado de la ruta de destino antes de intentar operaciones de escritura, utilizando `ensure_safe_to_modify` para prevenir excepciones críticas y asegurar que cualquier intento de acceso fuera de los límites permitidos falle de forma controlada.
 - `2026-12-05T14:00:59` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación explícita para evitar que `source_data` sea una instancia de `SystemContext` (evitando recursión circular accidental), asegurando que `_apply_field` valide tipos de forma estricta contra la especificación antes de realizar cualquier `setattr`.
-- `2026-12-05T12:39:20` **startup.py** (seguridad defensiva): Mejoré la seguridad defensiva en `startup.py` al implementar un bloqueo preventivo de rutas que exceden los límites de longitud (MAX_PATH_LIMIT) y rutas relativas en la lógica de resolución, mitigando riesgos de inyección y errores en el manejo de I/O, siguiendo el enfoque estricto de no ejecución de código sospechoso.

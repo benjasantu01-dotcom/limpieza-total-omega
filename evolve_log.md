@@ -497,3 +497,9 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T14:42:00` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Mejoré la documentación técnica del módulo mediante docstrings detallados en las funciones de recolección de datos y clases de soporte, aclarando el propósito y comportamiento esperado para facilitar el mantenimiento futuro.
 - `2026-12-05T14:42:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T14:42:00` Corrida terminada. Total usado hoy: 348.
+- `2026-12-05T14:50:11` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-05T14:50:35` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: legibilidad y documentación).
+- `2026-12-05T14:51:05` ✅ Mejora aceptada en healthscore.py (enfoque: legibilidad y documentación). Mejoré la legibilidad del pipeline de evaluación y la robustez del reporte añadiendo type hints más precisos y convirtiendo las constantes de configuración de tipo `dict` en `MappingProxyType` para asegurar su inmutabilidad durante la ejecución.
+- `2026-12-05T14:51:05` Tope duro de presupuesto alcanzado en medio de la corrida. Freno.
+- `2026-12-05T14:51:05` Rotación — metrics: 2 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T14:51:05` Corrida terminada. Total usado hoy: 350.
