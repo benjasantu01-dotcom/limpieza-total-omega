@@ -1272,3 +1272,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T11:59:20` ➖ Sin cambios en startup.py (enfoque: robustez ante casos límite). Motivo: Se ha mejorado la robustez ante rutas corruptas o inexistentes en la resolución de ejecutables mediante la adición de una gestión de excepciones específica en `_resolve_path_from_command`, evitando que un comando con formato inesperado propague errores al resto del bucle.
 - `2026-12-05T11:59:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T11:59:20` Corrida terminada. Total usado hoy: 284.
+- `2026-12-05T12:07:08` Arrancando corrida. Quedan hoy ~16 peticiones objetivo.
+- `2026-12-05T12:07:58` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se endureció la validación de `_ensure_safe_text` y sus dependencias para garantizar que cualquier entrada, incluyendo el texto que se inyecta en el prompt de Gemini, sea estrictamente procesada sin posibilidad de incluir caracteres de control o secuencias de escape ocultas.
+- `2026-12-05T12:08:29` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-05T12:08:55` ➖ Sin cambios en browser.py (enfoque: seguridad defensiva). Motivo: Se reforzó la seguridad defensiva en `_is_target_valid` para prevenir vulnerabilidades de "path traversal" o acceso a archivos restringidos mediante la normalización explícita y validación de componentes de la ruta antes de interactuar con el sistema de archivos.
+- `2026-12-05T12:09:09` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `walk_files` y `largest_folders` validando que las subrutas procesadas no escapen del directorio raíz mediante una verificación explícita de `is_relative_to`, evitando posibles ataques de recorrido de directorios o acceso fuera de los límites permitidos ante manipulaciones de enlaces simbólicos o junctions.
+- `2026-12-05T12:09:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T12:09:09` Corrida terminada. Total usado hoy: 288.

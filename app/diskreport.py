@@ -321,6 +321,13 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         
                     entry_path = Path(entry.path)
                     
+                    # Verificación defensiva contra escape de raíz
+                    try:
+                        if not entry_path.resolve().is_relative_to(root_path.resolve()):
+                            continue
+                    except (OSError, ValueError):
+                        continue
+
                     if skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path)):
                         continue
                         
@@ -372,6 +379,9 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     
     for path, size in walk_files(root, skip_protected):
         try:
+            # Validar que la ruta sea relativa al root antes de procesarla
+            if not path.resolve().is_relative_to(root.resolve()):
+                continue
             relative = path.relative_to(root)
             if not relative.parts:
                 continue

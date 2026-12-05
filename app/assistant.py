@@ -699,7 +699,10 @@ def _ensure_safe_text(text: Any) -> bool:
     if not _is_safe_text_length(text): return False
     if _has_invalid_meta_characters(text) or _contains_forbidden_patterns(text): return False
     if not _is_safe_path_input(text): return False
-    if any(ord(c) < 32 and c not in '\n\r\t' for c in text): return False
+    # Evitar caracteres de control de bajo nivel (ASCII < 32) excepto retornos de línea
+    for char in text:
+        if ord(char) < 32 and char not in ('\n', '\r', '\t'):
+            return False
     return True
 
 def build_context(metrics: Any = None, health: Any = None, **extra: Any) -> SystemContext:
