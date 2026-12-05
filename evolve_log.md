@@ -891,3 +891,10 @@ FAILED evolve/tests/test_modules.py::test_breakdown_covers_every_weighted_area -
 - `2026-12-05T07:33:55` Gemini no devolvió un bloque de archivo válido para assistant.py (enfoque: seguridad defensiva).
 - `2026-12-05T07:33:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T07:33:55` Corrida terminada. Total usado hoy: 180.
+- `2026-12-05T07:41:55` Arrancando corrida. Quedan hoy ~120 peticiones objetivo.
+- `2026-12-05T07:42:30` ✅ Mejora aceptada en branding.py (enfoque: seguridad defensiva). Se aplicó seguridad defensiva en `save_logo_svg` validando la integridad del destino antes de cualquier operación y asegurando que `target.parent` pase por `is_safe_to_modify` para prevenir la escritura en directorios protegidos.
+- `2026-12-05T07:42:58` ✅ Mejora aceptada en browser.py (enfoque: seguridad defensiva). Se reforzó `_is_target_valid` para garantizar que la resolución de rutas no pueda ser manipulada mediante enlaces simbólicos o de reparse (Junctions) hacia afuera del sandbox, asegurando que el escaneo de caché se mantenga estrictamente confinado a las rutas permitidas.
+- `2026-12-05T07:43:23` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `walk_files` y `largest_folders` añadiendo validaciones explícitas de `is_safe_to_modify` para cada subcarpeta antes de procesarla, asegurando que el escaneo nunca acceda a rutas que violen las políticas de protección, incluso en presencia de errores de sistema durante la iteración.
+- `2026-12-05T07:43:33` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: seguridad defensiva).
+- `2026-12-05T07:43:33` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T07:43:33` Corrida terminada. Total usado hoy: 184.

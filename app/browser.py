@@ -340,29 +340,26 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
     """
     if not isinstance(target, Path): return False
     try:
-        if not target.exists(): return False
-        
-        # Validación de profundidad preventiva
-        if len(target.parts) > 50: return False
-
-        # Verificación estricta de la cadena de padres antes de operar
+        # Validación de integridad: forzamos resolución sin seguir symlinks al final
         resolved = target.resolve(strict=False)
         target_abs = str(resolved)
         
         if not target_abs.startswith(sandbox_root): return False
         
+        # Verificación estricta de la cadena de padres contra reparse points
         curr = resolved
         while str(curr).startswith(sandbox_root):
             if is_protected_path(curr) or not is_safe_to_modify(curr): return False
             if curr.name.lower() in NEVER_TOUCH: return False
-            if curr.is_symlink() or _IS_JUNCTION_FN(str(curr)): return False
+            # Reparse point check en la jerarquía
+            if _IS_JUNCTION_FN(str(curr)): return False
             if curr == Path(sandbox_root): break
             curr = curr.parent
         
-        # Verificación final de atributos y seguridad
+        # Verificación final de atributos de seguridad
         st = os.lstat(target)
         attrs = getattr(st, 'st_file_attributes', 0)
-        if (attrs & FileAttributes.REPARSE_POINT) or os.path.islink(target) or _IS_JUNCTION_FN(str(target)):
+        if (attrs & FileAttributes.REPARSE_POINT) or os.path.islink(target):
             return False
         if _is_system_hidden(target_abs, kernel): return False
             

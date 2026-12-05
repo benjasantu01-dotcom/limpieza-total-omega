@@ -361,6 +361,8 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
             if not relative.parts:
                 continue
             first_level = root / relative.parts[0]
+            if skip_protected and (not is_safe_to_modify(first_level) or is_protected_path(first_level)):
+                continue
             stats[first_level].add(size)
         except (ValueError, IndexError):
             continue
