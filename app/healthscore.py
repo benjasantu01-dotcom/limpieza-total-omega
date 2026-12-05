@@ -77,8 +77,9 @@ _ALL_METRICS: Final[frozenset[str]] = frozenset(_VALIDATION_KEYS + ("quarantined
 def _is_safe_path(path_str: str) -> bool:
     """Valida que una ruta no intente escapar del contexto esperado o acceda a carpetas prohibidas."""
     try:
+        if not path_str or len(path_str) > 255: return False
         p = Path(path_str).resolve()
-        return not any(part in _BLOCKED_TERMS for part in p.parts)
+        return not any(term in str(p).lower() for term in _BLOCKED_TERMS)
     except (RuntimeError, OSError, ValueError):
         return False
 

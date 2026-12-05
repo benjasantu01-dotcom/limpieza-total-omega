@@ -1279,3 +1279,11 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T12:09:09` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `walk_files` y `largest_folders` validando que las subrutas procesadas no escapen del directorio raíz mediante una verificación explícita de `is_relative_to`, evitando posibles ataques de recorrido de directorios o acceso fuera de los límites permitidos ante manipulaciones de enlaces simbólicos o junctions.
 - `2026-12-05T12:09:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T12:09:09` Corrida terminada. Total usado hoy: 288.
+- `2026-12-05T12:17:15` Arrancando corrida. Quedan hoy ~12 peticiones objetivo.
+- `2026-12-05T12:17:44` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: seguridad defensiva).
+- `2026-12-05T12:18:14` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva de `healthscore.py` añadiendo `_is_safe_path` como chequeo previo en las funciones de fábrica de mensajes, evitando que rutas o datos maliciosos provenientes de `SystemMetrics` se filtren hacia la interfaz de usuario, y consolidando la inmutabilidad de la configuración mediante una validación extra.
+- `2026-12-05T12:19:15` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-05T12:20:30` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T12:20:43` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: seguridad defensiva).
+- `2026-12-05T12:20:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T12:20:43` Corrida terminada. Total usado hoy: 292.
