@@ -97,21 +97,12 @@ class DirectoryScanner:
         self.ctx = context
 
     def _is_restricted_name(self, name: str) -> bool:
-        """
-        Valida si el nombre del archivo contiene caracteres ilegales o está en 
-        la lista de exclusión (NEVER_TOUCH).
-        """
+        """Comprueba si el nombre del archivo está prohibido o en la lista negra."""
         if not name: return True
         return any(ord(c) < 32 for c in name) or name.lower() in self.ctx.never_touch_lower
 
     def _is_entry_valid(self, entry: os.DirEntry) -> bool:
-        """
-        Aplica filtros de seguridad sobre la entrada actual:
-        - Verifica caracteres prohibidos en nombres.
-        - Excluye enlaces simbólicos y junctions.
-        - Descarta archivos marcados como ocultos o de sistema vía Win32.
-        - Asegura que la ruta resuelta permanezca dentro del sandbox base.
-        """
+        """Valida que una entrada del FS sea segura y esté dentro del sandbox."""
         if self._is_restricted_name(entry.name):
             return False
         if entry.is_symlink() or self.ctx.is_junction(entry.path):
@@ -128,15 +119,13 @@ class DirectoryScanner:
         return True
 
     def _should_stop_traversal(self, entry: os.DirEntry, depth: int) -> bool:
-        """Determina si se debe detener la recursión por profundidad o seguridad."""
+        """Evalúa si la recursión debe abortar en la entrada actual."""
         if not self._is_entry_valid(entry):
             return True
-        if depth > self.ctx.max_depth:
-            return True
-        return False
+        return depth > self.ctx.max_depth
 
     def _is_path_allowed(self, path_str: str) -> bool:
-        """Valida que una ruta esté dentro del sandbox y sea segura según `safety.py`."""
+        """Verifica permisos de acceso y seguridad para una ruta específica."""
         if not isinstance(path_str, str) or not path_str or _is_unc_path(path_str): 
             return False
         
@@ -149,11 +138,7 @@ class DirectoryScanner:
             return False
 
     def _handle_directory(self, entry: os.DirEntry, depth: int) -> int:
-        """
-        Recursión controlada para directorios:
-        - Verifica permisos de lectura.
-        - Verifica integridad de seguridad antes de entrar.
-        """
+        """Procesa recursivamente un directorio si es seguro."""
         try:
             if not os.access(entry.path, os.R_OK):
                 return 0
@@ -168,10 +153,7 @@ class DirectoryScanner:
         return 0
 
     def _handle_file(self, entry: os.DirEntry) -> int:
-        """
-        Obtiene el tamaño de archivo deduplicando inodos para evitar conteo doble
-        en caso de archivos vinculados o estructuras de caché redundantes.
-        """
+        """Obtiene el tamaño de un archivo evitando conteos duplicados vía inodo."""
         try:
             if not os.access(entry.path, os.R_OK):
                 return 0
@@ -185,7 +167,7 @@ class DirectoryScanner:
         return 0
 
     def _process_entry(self, entry: os.DirEntry, depth: int, total_bytes: int) -> int:
-        """Coordina el filtrado y cálculo de tamaño para una entrada de directorio."""
+        """Coordina el despacho del procesamiento según el tipo de entrada."""
         try:
             if not self._is_entry_valid(entry):
                 return total_bytes
@@ -202,11 +184,7 @@ class DirectoryScanner:
         return total_bytes
 
     def get_size(self, root_path: str, depth: int = 0) -> ScanResult:
-        """
-        Escanea recursivamente el árbol de archivos.
-        Mantiene el registro de visited_dirs para prevenir ciclos infinitos
-        en el sistema de archivos (ej. enlaces recursivos malformados).
-        """
+        """Escanea un directorio y devuelve el tamaño acumulado de sus archivos."""
         if depth > self.ctx.max_depth or not os.access(root_path, os.R_OK) or _is_unc_path(root_path):
             return ScanResult(0, True)
 

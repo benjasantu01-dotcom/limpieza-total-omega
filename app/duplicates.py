@@ -146,8 +146,10 @@ def _is_valid_candidate(path: Path) -> bool:
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """
-    Calcula el hash SHA256 completo del archivo mediante streaming. 
-    Usa caché para evitar re-cálculos si el archivo fue procesado en el mismo ciclo.
+    Calcula el hash SHA256 completo mediante streaming.
+    El uso de streaming (lectura por bloques) es crítico para mantener bajo el consumo de memoria
+    cuando se procesan archivos de varios GB. Se utiliza caché para evitar re-cálculos si 
+    el archivo fue validado previamente durante el mismo ciclo de escaneo.
     """
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -165,7 +167,10 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """
-    Calcula un hash SHA256 de los primeros N bytes para filtrado rápido.
+    Calcula un hash SHA256 sobre los primeros N bytes.
+    Esta función actúa como filtro rápido (Paso 2): si los encabezados de dos archivos
+    difieren, es matemáticamente imposible que sean duplicados, evitando el costo de E/S
+    y CPU de leer el archivo completo.
     """
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
@@ -234,7 +239,12 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """Refina grupos grandes mediante estrategia de cascada."""
+    """
+    Refina grupos de archivos grandes mediante estrategia de cascada.
+    Primero aplica hashing parcial para reducir el conjunto de candidatos y luego
+    aplica el hash SHA256 completo solo a aquellos archivos que superaron el
+    filtro parcial, optimizando drásticamente el rendimiento en volúmenes masivos.
+    """
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
@@ -251,7 +261,10 @@ def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[Dupl
     return [DuplicateGroup(d, size, sorted(p)) for d, p in results.items()]
 
 def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> List[DuplicateGroup]:
-    """Flujo principal de detección de duplicados."""
+    """
+    Flujo principal de detección. Orchesta el Paso 1 (colecta por tamaño), 
+    y para cada grupo de colisión, decide la estrategia de hashing óptima (Paso 2 y 3).
+    """
     if directories is None: return []
     _partial_cache.clear()
     _full_hash_cache.clear()

@@ -6,32 +6,32 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
+- Mejoras aceptadas: **192** (38.1% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 13
-- Sin respuesta de la IA (error o límite): 212
+- Sin respuesta de la IA (error o límite): 209
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 0 | 0 | 1 | 0 | 17 |
+| 2026-12-03 | 0 | 0 | 0 | 0 | 14 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 53 | 1 | 21 | 2 | 59 |
+| 2026-12-05 | 56 | 1 | 22 | 2 | 59 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **46**
 - manejo de errores y validación de entradas: **44**
-- legibilidad y documentación: **37**
+- legibilidad y documentación: **40**
 - robustez ante casos límite: **35**
 - rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
+- `diskreport.py`: **18**
 - `memory.py`: **18**
-- `diskreport.py`: **17**
 - `settings.py`: **17**
 - `assistant.py`: **16**
 - `scanner.py`: **15**
@@ -40,12 +40,15 @@ Este archivo se regenera solo en cada corrida a partir de
 - `branding.py`: **15**
 - `quarantine.py`: **15**
 - `safety.py`: **14**
+- `duplicates.py`: **13**
 - `organizer.py`: **13**
-- `duplicates.py`: **12**
-- `browser.py`: **7**
+- `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T05:51:22` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de docstrings técnicos detallados en las funciones de hashing y en el flujo principal de procesado, explicando el PORQUÉ de las estrategias de filtrado y cascada utilizadas.
+- `2026-12-05T05:50:56` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica y legibilidad del módulo `diskreport.py` añadiendo docstrings descriptivos a funciones críticas y corrigiendo inconsistencias en type hints, facilitando el mantenimiento y la auditoría del código.
+- `2026-12-05T05:50:29` **browser.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `browser.py` documentando los métodos de la clase `DirectoryScanner` con docstrings estilo Google y añadiendo type hints faltantes, facilitando la comprensión de la lógica recursiva y la validación de seguridad.
 - `2026-12-05T05:42:11` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo `branding.py` mediante la inclusión de docstrings detallados en las funciones de renderizado, explicando el propósito de los cálculos geométricos y el flujo de los parámetros, facilitando la comprensión del mantenimiento visual sin alterar la lógica.
 - `2026-12-05T05:41:13` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_registry_csv` añadiendo una validación explícita de `reader.fieldnames` y un manejo de errores más específico para evitar cierres inesperados al procesar datos del registro potencialmente malformados o truncados.
 - `2026-12-05T05:40:39` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `settings.py` implementando una validación temprana de tipos y valores en `_validate_structure`, asegurando que el JSON de configuración no solo tenga las claves esperadas, sino que sus valores preserven el tipo estricto definido en `DEFAULTS`, evitando así comportamientos inesperados en la UI o errores durante la ejecución.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T05:10:40` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `largest_folders` añadiendo una validación explícita para evitar errores `IndexError` al procesar rutas cuya estructura sea idéntica a la raíz (donde `relative` es vacío), y añadí un manejo de excepciones local en el bucle principal del análisis de directorios.
 - `2026-12-05T05:10:12` **browser.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `directory_size` y `detect_profiles` añadiendo validaciones de tipo explícitas y chequeos de estado (`exists`, `is_dir`) para prevenir excepciones en tiempo de ejecución al interactuar con rutas proporcionadas externamente, manteniendo el enfoque de manejo seguro de errores.
 - `2026-12-05T05:09:44` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y el manejo de colores RGB, reemplazando chequeos condicionales frágiles por un manejo de errores más explícito y consistente, alineado con las reglas de seguridad y validación de tipos.
-- `2026-12-05T05:02:46` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación de tipo más estricta antes de la conversión a `float`, evitando que valores inesperados (como `None` o strings vacíos) causen errores en `_apply_field` o se propaguen como métricas inválidas, protegiendo así la integridad del estado interno.
-- `2026-12-05T03:40:09` **settings.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_SettingsManager._is_write_operation_allowed` y `_SettingsManager.perform_atomic_write` para prevenir ataques de sustitución mediante enlaces simbólicos o puntos de reparse durante la escritura del archivo de configuración, asegurando que la ruta final sea siempre un archivo regular.
-- `2026-12-05T03:38:57` **safety.py** (seguridad defensiva): Se introdujo una verificación de "punto de reparseo de nivel raíz" en `_validate_drive_restrictions` para prevenir específicamente el escape de contexto cuando una unidad es un volumen montado que redirige a un punto crítico fuera del volumen original, reforzando la seguridad defensiva contra enlaces simbólicos complejos.

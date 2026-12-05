@@ -790,3 +790,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-05T05:42:11` ✅ Mejora aceptada en branding.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación técnica del módulo `branding.py` mediante la inclusión de docstrings detallados en las funciones de renderizado, explicando el propósito de los cálculos geométricos y el flujo de los parámetros, facilitando la comprensión del mantenimiento visual sin alterar la lógica.
 - `2026-12-05T05:42:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T05:42:11` Corrida terminada. Total usado hoy: 136.
+- `2026-12-05T05:49:57` Arrancando corrida. Quedan hoy ~164 peticiones objetivo.
+- `2026-12-05T05:50:29` ✅ Mejora aceptada en browser.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `browser.py` documentando los métodos de la clase `DirectoryScanner` con docstrings estilo Google y añadiendo type hints faltantes, facilitando la comprensión de la lógica recursiva y la validación de seguridad.
+- `2026-12-05T05:50:56` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Mejoré la documentación técnica y legibilidad del módulo `diskreport.py` añadiendo docstrings descriptivos a funciones críticas y corrigiendo inconsistencias en type hints, facilitando el mantenimiento y la auditoría del código.
+- `2026-12-05T05:51:22` ✅ Mejora aceptada en duplicates.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación mediante la adición de docstrings técnicos detallados en las funciones de hashing y en el flujo principal de procesado, explicando el PORQUÉ de las estrategias de filtrado y cascada utilizadas.
+- `2026-12-05T05:51:34` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: Grade._get_letter
+- `2026-12-05T05:51:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T05:51:34` Corrida terminada. Total usado hoy: 140.
