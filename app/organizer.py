@@ -269,36 +269,46 @@ def _should_process_entry(entry: os.DirEntry) -> bool:
     except (OSError, PermissionError):
         return False
 
-def _is_junk_file(entry: os.DirEntry, stats: os.stat_result) -> bool:
-    """Verifica si un archivo cumple con los criterios de tamaño y extensión para ser considerado junk."""
+def _is_file_candidate(entry: os.DirEntry, stats: os.stat_result) -> bool:
+    """Evalúa si el archivo actual clasifica como basura bajo las restricciones de tamaño y extensión."""
     return (stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and 
             Path(entry.path).suffix.lower() in JUNK_EXTENSIONS)
 
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
     """Escanea directorios recursivamente, gestionando la detección de ciclos mediante inodos."""
-    if depth > LIMITS.MAX_SCAN_DEPTH: return
+    if depth > LIMITS.MAX_SCAN_DEPTH: 
+        return
+        
     try:
         st = os.stat(current_path)
-        if (st.st_ino, st.st_dev) in visited: return
+        if (st.st_ino, st.st_dev) in visited: 
+            return
         visited.add((st.st_ino, st.st_dev))
-    except (OSError, PermissionError): return
+    except (OSError, PermissionError): 
+        return
 
     try:
         with os.scandir(current_path) as iterator:
             for entry in iterator:
-                if not _should_process_entry(entry): continue
+                if not _should_process_entry(entry): 
+                    continue
                 try:
                     if entry.is_dir(follow_symlinks=False):
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
                     else:
                         stats = entry.stat(follow_symlinks=False)
-                        if _is_junk_file(entry, stats):
+                        if _is_file_candidate(entry, stats):
                             junk_candidates.append(JunkFile(
-                                Path(entry.path), stats.st_size, datetime.fromtimestamp(stats.st_mtime), 
-                                stats.st_ino, stats.st_dev
+                                Path(entry.path), 
+                                stats.st_size, 
+                                datetime.fromtimestamp(stats.st_mtime), 
+                                stats.st_ino, 
+                                stats.st_dev
                             ))
-                except (PermissionError, OSError): continue
-    except (PermissionError, OSError): return
+                except (PermissionError, OSError): 
+                    continue
+    except (PermissionError, OSError): 
+        return
 
 def scan_for_junk(directories: Optional[Iterable[PathLike]] = None) -> List[JunkFile]:
     """Punto de entrada para el escaneo. Itera sobre las rutas configuradas buscando archivos candidatos."""

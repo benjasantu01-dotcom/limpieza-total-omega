@@ -797,3 +797,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-05T05:51:34` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: Grade._get_letter
 - `2026-12-05T05:51:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T05:51:34` Corrida terminada. Total usado hoy: 140.
+- `2026-12-05T06:00:10` Arrancando corrida. Quedan hoy ~160 peticiones objetivo.
+- `2026-12-05T06:01:20` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T06:01:59` ➖ Sin cambios en memory.py (enfoque: legibilidad y documentación). Motivo: Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings estructurados y la clarificación de tipos, además de extraer la lógica compleja de formateo y validación en helper functions para mejorar la legibilidad y el mantenimiento sin alterar la funcionalidad.
+- `2026-12-05T06:02:29` ✅ Mejora aceptada en organizer.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de la lógica de escaneo mediante la extracción de la validación de estados (`_is_junk_file`) y la simplificación del bucle en `_process_directory`, asegurando que cada paso crítico esté claramente delimitado y documentado.
+- `2026-12-05T06:03:05` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación mediante la estandarización y expansión de los `docstrings` en las funciones de validación de bajo nivel y utilidades, clarificando las precondiciones de seguridad y el comportamiento ante errores críticos para mejorar la mantenibilidad.
+- `2026-12-05T06:03:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T06:03:05` Corrida terminada. Total usado hoy: 144.
