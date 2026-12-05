@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 65 | 8 | 28 | 4 | 63 |
-| 2026-12-05 | 124 | 5 | 58 | 11 | 138 |
+| 2026-12-04 | 62 | 8 | 27 | 4 | 63 |
+| 2026-12-05 | 127 | 5 | 59 | 11 | 138 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
+- manejo de errores y validación de entradas: **42**
 - seguridad defensiva: **40**
-- manejo de errores y validación de entradas: **39**
-- rendimiento: **33**
-- legibilidad y documentación: **31**
+- rendimiento: **32**
+- legibilidad y documentación: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
-- `settings.py`: **18**
-- `quarantine.py`: **18**
-- `memory.py`: **17**
+- `quarantine.py`: **19**
+- `memory.py`: **18**
+- `settings.py`: **17**
+- `organizer.py`: **17**
 - `assistant.py`: **16**
-- `organizer.py`: **16**
 - `healthscore.py`: **15**
-- `branding.py`: **14**
+- `branding.py`: **13**
 - `safety.py`: **13**
-- `startup.py`: **12**
 - `duplicates.py`: **12**
+- `startup.py`: **11**
 - `scanner.py`: **10**
 - `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T14:21:33` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `quarantine_dir` centralizando la validación de sus requisitos (espacio, permisos y estado de bloqueos) mediante excepciones explícitas y chequeos de estado atómicos, reduciendo el riesgo de dejar el directorio en un estado inconsistente tras fallos parciales de I/O.
+- `2026-12-05T14:20:40` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez en el manejo de rutas en `stage_for_review` y `delete_reviewed` al validar explícitamente el tipo de entrada y prevenir excepciones de `TypeError` o `AttributeError` ante entradas malformadas mediante verificaciones de tipo más estrictas y manejo defensivo de `Path.resolve()`.
+- `2026-12-05T14:20:10` **memory.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `trim_working_set` reemplazando la verificación de `ExitCode` por `GetExitCodeProcess` (que fallaba si el proceso cerraba repentinamente) por un control de flujo más robusto mediante `ctypes` y validación de tipos, además de asegurar que `psapi` sea verificado antes de cada invocación para evitar errores de puntero nulo.
 - `2026-12-05T14:10:44` **healthscore.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `summarize` y `compute_score` validando explícitamente el estado interno del objeto `HealthResult` y garantizando que las métricas procesadas no se vean afectadas por entradas `None` o inconsistentes antes de su cálculo.
 - `2026-12-05T14:09:52` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de las funciones públicas de `diskreport.py` al estandarizar el manejo de errores mediante bloques `try-except` más granulares, evitando que excepciones inesperadas durante la introspección de metadatos o el procesamiento de strings terminen propagándose hacia la interfaz.
 - `2026-12-05T14:01:31` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` al verificar la existencia y el estado de la ruta de destino antes de intentar operaciones de escritura, utilizando `ensure_safe_to_modify` para prevenir excepciones críticas y asegurar que cualquier intento de acceso fuera de los límites permitidos falle de forma controlada.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T12:09:09` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `walk_files` y `largest_folders` validando que las subrutas procesadas no escapen del directorio raíz mediante una verificación explícita de `is_relative_to`, evitando posibles ataques de recorrido de directorios o acceso fuera de los límites permitidos ante manipulaciones de enlaces simbólicos o junctions.
 - `2026-12-05T12:07:58` **assistant.py** (seguridad defensiva): Se endureció la validación de `_ensure_safe_text` y sus dependencias para garantizar que cualquier entrada, incluyendo el texto que se inyecta en el prompt de Gemini, sea estrictamente procesada sin posibilidad de incluir caracteres de control o secuencias de escape ocultas.
 - `2026-12-05T11:59:02` **settings.py** (robustez ante casos límite): Se ha mejorado la resiliencia de la configuración ante estados de archivo inválidos o bloqueados mediante la implementación de una validación de lectura más estricta (`_read_and_parse_json` ahora verifica explícitamente el tamaño del archivo contra `st.st_size` y maneja errores de E/S con reintentos), y se ha reforzado la integridad en `settings_path` al asegurar que solo retorne rutas que cumplan con `is_safe_to_modify` después de la resolución, evitando condiciones de carrera en directorios que podrían haber sido movidos o alterados.
-- `2026-12-05T11:58:32` **scanner.py** (robustez ante casos límite): Se ha robustecido el escaneo frente a archivos inaccesibles o bloqueados (especialmente aquellos en uso por el sistema o archivos temporales de E/S bloqueados) añadiendo un manejo de excepciones más específico en la lógica de `process_entry` y `_run_file_heuristics`, asegurando que el recorrido no se interrumpa ante errores puntuales de lectura de metadatos.
-- `2026-12-05T11:58:04` **safety.py** (robustez ante casos límite): Se introdujo una verificación de integridad más robusta para evitar errores de acceso durante la normalización de rutas, garantizando que si `path.stat()` falla por permisos o bloqueos, se capture explícitamente y se valide la existencia física del archivo antes de operar, evitando falsos positivos de "seguridad" ante errores de I/O transitorios.
-- `2026-12-05T11:48:32` **quarantine.py** (robustez ante casos límite): Se mejora la robustez de `quarantine.py` ante errores de acceso a disco durante operaciones críticas en `_sync_directory` y `_safe_unlink`, asegurando que cualquier fallo en `os.fsync` o `flush` sea capturado sin detener el proceso de limpieza, además de incluir una validación estricta de nombres de archivo en `_generate_safe_stored_name` para evitar rutas malformadas.

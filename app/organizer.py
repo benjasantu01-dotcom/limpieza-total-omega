@@ -351,18 +351,18 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             return None
             
         for junk_file in files:
-            if not isinstance(junk_file, JunkFile) or not junk_file.path: continue
+            if not isinstance(junk_file, JunkFile) or not hasattr(junk_file, 'path'): continue
             try:
                 if junk_file.path.parent.resolve(strict=False) == dest_base: continue
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
                 
                 target = _can_move_file(junk_file, dest_base)
-                if target and str(target.resolve()).startswith(str(dest_base)): 
+                if target and str(target.resolve(strict=False)).startswith(str(dest_base)): 
                     ensure_safe_to_modify(junk_file.path)
                     if _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
                         os.replace(str(junk_file.path), str(target))
-            except (OSError, PermissionError) as e:
-                logger.error(f"Error procesando {junk_file.path}: {e}")
+            except (OSError, PermissionError, AttributeError) as e:
+                logger.error(f"Error procesando {getattr(junk_file, 'path', 'desconocido')}: {e}")
                 continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError) as e:
@@ -395,6 +395,7 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
         count: int = 0
         for item in dest.iterdir():
             try:
+                if not isinstance(item, Path): continue
                 resolved_item = item.resolve(strict=False)
                 if not item.is_file() or _is_junction(item) or not str(resolved_item).startswith(str(dest)): 
                     continue
@@ -403,7 +404,7 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
                 ensure_safe_to_modify(resolved_item)
                 item.unlink()
                 count += 1
-            except (OSError, PermissionError, FileNotFoundError) as e:
+            except (OSError, PermissionError, FileNotFoundError, AttributeError) as e:
                 logger.warning(f"Error al eliminar {item}: {e}")
                 continue
         return count

@@ -561,8 +561,8 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
         try:
             path.mkdir(parents=True, exist_ok=True)
             _check_for_reparse_points(path)
-        except OSError:
-            if not path.exists(): raise
+        except OSError as e:
+            if not path.exists(): raise RuntimeError(f"Falla de acceso al crear sandbox: {e}")
             
     try:
         now = time.time()

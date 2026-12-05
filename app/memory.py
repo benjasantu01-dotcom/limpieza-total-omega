@@ -463,9 +463,6 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
     
-    if not hasattr(WindowsAPI.psapi, "EmptyWorkingSet"):
-        return False, "API de sistema no disponible."
-    
     try:
         target_pid = int(pid)
     except (ValueError, TypeError):
@@ -479,10 +476,11 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         return False, "Acceso denegado, proceso no encontrado o no autorizado."
     
     try:
-        # Validación de actividad: verificar que el proceso sigue vivo
+        # Validación de actividad: verificar que el proceso sigue vivo sin lanzar excepción
         exit_code = wintypes.DWORD(0)
         if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0:
-            return False, "No se pudo verificar el estado del proceso."
+            return False, "No se pudo consultar el estado del proceso."
+            
         if exit_code.value != STILL_ACTIVE_EXIT_CODE:
             return False, "El proceso ya no está activo."
             
@@ -499,21 +497,21 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
             if not _is_path_safe(path_val):
                 return False, "Operación denegada por política de seguridad de rutas."
             
-            # Verificación adicional de reparse points para evitar redirecciones ocultas
+            # Verificación adicional de reparse points
             attrs = WindowsAPI.kernel32.GetFileAttributesW(path_val)
             if attrs != -1 and (attrs & FILE_ATTRIBUTE_REPARSE_POINT):
                 return False, "La operación no es segura para esta ubicación (Reparse Point)."
             
             if _is_invalid_process_name(path_val.split(os.sep)[-1]):
-                return False, "Proceso con nombre sospechoso o mal formado."
+                return False, "Proceso con nombre sospechoso."
         else:
-            return False, "No se pudo verificar la integridad del ejecutable del proceso."
+            return False, "No se pudo verificar la integridad del ejecutable."
 
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"
-        return False, "El sistema operativo rechazó la solicitud (error de permisos o estado)."
-    except (ctypes.WinError, OSError, ValueError) as e:
-        return False, f"Error de sistema al intentar limpiar el proceso: {str(e)}"
+        return False, "El sistema operativo rechazó la solicitud (error de permisos)."
+    except (ctypes.WinError, OSError, ValueError, AttributeError) as e:
+        return False, "Error de sistema al intentar limpiar el proceso."
     finally:
         if handle:
             WindowsAPI.kernel32.CloseHandle(handle)

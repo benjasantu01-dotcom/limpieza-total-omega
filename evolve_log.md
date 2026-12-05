@@ -475,3 +475,11 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T14:11:41` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-05T14:11:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T14:11:41` Corrida terminada. Total usado hoy: 336.
+- `2026-12-05T14:19:35` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-05T14:20:10` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejora el manejo de errores en `trim_working_set` reemplazando la verificación de `ExitCode` por `GetExitCodeProcess` (que fallaba si el proceso cerraba repentinamente) por un control de flujo más robusto mediante `ctypes` y validación de tipos, además de asegurar que `psapi` sea verificado antes de cada invocación para evitar errores de puntero nulo.
+- `2026-12-05T14:20:40` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez en el manejo de rutas en `stage_for_review` y `delete_reviewed` al validar explícitamente el tipo de entrada y prevenir excepciones de `TypeError` o `AttributeError` ante entradas malformadas mediante verificaciones de tipo más estrictas y manejo defensivo de `Path.resolve()`.
+- `2026-12-05T14:20:41` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-05T14:21:33` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `quarantine_dir` centralizando la validación de sus requisitos (espacio, permisos y estado de bloqueos) mediante excepciones explícitas y chequeos de estado atómicos, reduciendo el riesgo de dejar el directorio en un estado inconsistente tras fallos parciales de I/O.
+- `2026-12-05T14:21:38` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 103): unterminated string literal (detected at line 103)
+- `2026-12-05T14:21:38` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T14:21:38` Corrida terminada. Total usado hoy: 340.
