@@ -1198,3 +1198,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-05T10:37:55` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: Scanner._has_invalid_name, Scanner._should_process_file
 - `2026-12-05T10:37:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T10:37:55` Corrida terminada. Total usado hoy: 252.
+- `2026-12-05T10:45:36` Arrancando corrida. Quedan hoy ~48 peticiones objetivo.
+- `2026-12-05T10:46:10` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _SettingsManager.clear, _ValidationResult, _Validators._check_path_safety, _Validators._parse_as_type
+- `2026-12-05T10:46:39` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
+- `2026-12-05T10:47:23` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Se optimizó el acceso a criterios de salud mediante el uso de `frozenset` y la pre-compilación de la estructura `_CRITERIOS_MAP_IMMUTABLE`, evitando realizar búsquedas lineales o filtrados dinámicos en cada evaluación, mejorando así el rendimiento en la lógica central del asistente.
+- `2026-12-05T10:47:39` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
+- `2026-12-05T10:47:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T10:47:39` Corrida terminada. Total usado hoy: 256.

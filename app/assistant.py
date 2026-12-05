@@ -448,7 +448,6 @@ def _is_metric_within_bounds(val: float, spec: MetricSpec) -> bool:
 def _evaluate_active_problems(metrics_items: Tuple[Tuple[str, float], ...]) -> ProblemList:
     """
     Evalúa el estado de salud basado en métricas utilizando el mapa de criterios.
-    Usa tuple comprehension para evitar efectos laterales durante la evaluación.
     """
     return tuple(
         msg for key, val in metrics_items
@@ -541,27 +540,16 @@ class SystemContext:
         """Extrae y normaliza un campo específico usando la especificación definida."""
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
-            
-            # Rechazar explícitamente tipos complejos y vacíos tempranamente
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
-            
-            # Conversión segura y validación preliminar
             if isinstance(val, str):
                 if is_protected_path(val): return None
                 try: val = float(val)
                 except (ValueError, TypeError): return None
-            
-            # Asegurar que tras conversión sea un número válido antes de validar rangos
             if not isinstance(val, (int, float)): return None
-            
-            # Validar rango y tipo
             validated = _is_valid_numeric_update(val, spec)
             if validated is None: return None
-            
-            # Normalizar asegurando que el valor sea numérico real y no negativo
             f_val = float(validated)
             if f_val < 0.0: return None
-            
             return int(f_val) if spec.type_hint is int else f_val
         except (AttributeError, TypeError):
             return None
@@ -591,7 +579,6 @@ class SystemContext:
             if v is None: continue
             if not isinstance(v, (str, int, float, bool, Mapping, list, tuple)): return False
             if isinstance(v, str) and is_protected_path(v): return False
-            
             if isinstance(v, Mapping):
                 if not self._validate_keys_safe(v, depth + 1): return False
             elif isinstance(v, (list, tuple)):
@@ -646,21 +633,16 @@ class SystemContext:
         """Actualiza el estado interno con un lote de métricas validadas, con rollback."""
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
-        
-        # Validar exhaustivamente el lote antes de tocar el objeto
         for k, v in updates.items():
             if not _is_safe_key(k): continue
             if k == "grade":
                 if not isinstance(v, str): raise TypeError("Grade inválido.")
             else:
                 if not isinstance(v, (int, float)) or v < 0: raise TypeError("Métrica inválida.")
-
-        # Realizar cambios solo tras validación completa del lote para garantizar atomicidad
         try:
             for k, v in updates.items():
                 setattr(self, k, v)
             self.analyzed = True
-            # Limpiar caché de propiedades derivadas tras aplicar cambios
             self.__dict__.pop("metrics_snapshot", None)
             self.__dict__.pop("_cached_active_problems", None)
             self.__dict__.pop("_hash_tuple", None)
@@ -695,7 +677,6 @@ class Answer:
 def _is_safe_path_input(text: str) -> bool:
     """Valida que un texto no represente un intento de acceso a rutas prohibidas."""
     if not isinstance(text, str): return False
-    # Bloqueo adicional ante inyección de estructura o metacaracteres ocultos
     if _REGEX_STRUCTURE_INJECTION.search(text) or _REGEX_PATH_TRAVERSAL.search(text) or _REGEX_SYSTEM_PATHS.search(text):
         return False
     return not is_protected_path(text)
@@ -717,9 +698,7 @@ def _ensure_safe_text(text: Any) -> bool:
     """Pipeline principal de validación de seguridad para todo texto que ingresa o sale de los motores."""
     if not _is_safe_text_length(text): return False
     if _has_invalid_meta_characters(text) or _contains_forbidden_patterns(text): return False
-    # Verificación de integridad: bloqueo de rutas y caracteres invisibles o de control peligrosos
     if not _is_safe_path_input(text): return False
-    # Bloqueo estricto de caracteres no imprimibles fuera de nueva línea, retorno y tabulación
     if any(ord(c) < 32 and c not in '\n\r\t' for c in text): return False
     return True
 
@@ -736,7 +715,6 @@ def context_as_text(context: SystemContext) -> str:
     """Serializa el estado del sistema en un formato de texto seguro para el motor remoto."""
     if context.is_empty: return ""
     snap = context.metrics_snapshot
-    
     lines = []
     for m in _CONTEXT_SCHEMA:
         val = snap.get(m.key, -1.0)
@@ -744,7 +722,6 @@ def context_as_text(context: SystemContext) -> str:
             line = f"{m.key}: {val:.{m.precision}f}{m.suffix}"
             if _ensure_safe_text(line):
                 lines.append(line)
-    
     return "\n".join(lines)
 
 def explain_area(area: Any) -> str:
@@ -838,9 +815,7 @@ _TOKENS_MAP: Final[Dict[str, Callable[[SystemContext, str], Answer]]] = {
 def _sanitize_query(question: str) -> str:
     """Limpia la entrada del usuario eliminando caracteres de control y validando la longitud."""
     if not isinstance(question, str): return ""
-    # Se asegura de quitar caracteres de control explícitamente y limitar longitud
     clean: str = " ".join(_REGEX_CONTROL_CHARS.sub(' ', question).split())[:100]
-    # Aplicar chequeo de seguridad final
     if not _ensure_safe_text(clean): return ""
     return clean
 
@@ -872,15 +847,12 @@ def _parse_config(raw_cfg: Any) -> AssistantConfig:
         api_key = os.environ.get("LTO_API_KEY", raw_cfg.get("asistente_api_key", ""))
         model_raw = raw_cfg.get("asistente_modelo", "gemini-3.1-flash-lite")
         allow_raw = raw_cfg.get("asistente_enviar_metricas", True)
-        
-        # Validaciones de seguridad sobre campos de configuración
         if not isinstance(api_key, str) or is_protected_path(api_key) or not _API_KEY_REGEX.match(str(api_key)):
             api_key = ""
         if not isinstance(model_raw, str) or is_protected_path(model_raw) or not _MODEL_NAME_REGEX.match(str(model_raw)):
             model_raw = "gemini-3.1-flash-lite"
         if not isinstance(allow_raw, bool):
             allow_raw = True
-            
         return AssistantConfig(
             api_key=str(api_key),
             model=str(model_raw),
@@ -900,13 +872,10 @@ def _build_payload(question: str, context_text: str) -> Optional[bytes]:
     if not context_text or not _ensure_safe_text(context_text): return None
     q = _sanitize_query(question)
     if not q or not _ensure_safe_text(q): return None
-    
     content_payload = _construct_payload_dict(q, context_text)
-    
     if not _is_safe_payload_structure(content_payload): 
         logging.error("Estructura de payload de asistencia insegura.")
         return None
-        
     try:
         encoded = json.dumps(content_payload).encode("utf-8")
         return encoded if len(encoded) <= _MAX_RESPONSE_BYTES else None
@@ -920,29 +889,21 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
     try:
         if "candidates" not in data or not isinstance(data["candidates"], list) or not data["candidates"]:
             return None
-        
         first = data["candidates"][0]
         if not isinstance(first, dict) or "content" not in first:
             return None
-        
         content = first["content"]
         if not isinstance(content, dict) or "parts" not in content or not isinstance(content["parts"], list):
             return None
-            
         parts = content["parts"]
         if not parts or not isinstance(parts[0], dict) or "text" not in parts[0]:
             return None
-        
         text = parts[0]["text"]
         if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH:
             return None
-        
-        # Bloqueo estricto de cualquier respuesta que contenga caracteres de control peligrosos o patrones prohibidos
         if _contains_forbidden_patterns(text) or _has_invalid_meta_characters(text):
             return None
-            
         clean_text = _REGEX_CONTROL_CHARS.sub(" ", text).strip()
-        # Validación final contra caracteres de inyección lógicos
         if any(c in _FORBIDDEN_CHARS for c in clean_text):
             return None
         return clean_text if _ensure_safe_text(clean_text) else None
@@ -955,20 +916,15 @@ def _call_gemini(question: str, context_text: str, api_key: str, model: str) -> 
         return None
     payload = _build_payload(question, context_text)
     if not payload: return None
-    
     url = f"https://{_API_HOST_ROOT}/v1beta/models/{model}:generateContent?key={urllib.parse.quote(api_key)}"
-    
-    # Blindaje contra manipulación de protocolo en la URL
     if not url.startswith("https://"):
         return None
-    
     req = urllib.request.Request(
         url, 
         data=payload, 
         headers={"Content-Type": "application/json", "Accept": "application/json"}, 
         method="POST"
     )
-    
     try:
         with urllib.request.urlopen(req, timeout=_TIMEOUT_SECONDS) as res:
             if res.status != 200: return None
@@ -981,10 +937,8 @@ def ask(question: str, context: Optional[SystemContext] = None, base: Optional[U
     """Punto de entrada único para las consultas del asistente: orquestador de motores."""
     q_sanitized: str = _sanitize_query(question)
     if not q_sanitized: return Answer("Entrada no válida.")
-    
     if base and (not isinstance(base, (str, Path)) or is_protected_path(base)): 
         return Answer("Ruta de configuración insegura.")
-        
     ctx: SystemContext = context if isinstance(context, SystemContext) else SystemContext()
     respaldo: Answer = local_answer(q_sanitized, ctx)
     if not available(base): return respaldo

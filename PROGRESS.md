@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **194** (38.5% de aceptación)
+- Mejoras aceptadas: **193** (38.3% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 85
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 16
 - Sin respuesta de la IA (error o límite): 197
 
@@ -16,28 +16,28 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 98 | 8 | 41 | 7 | 98 |
-| 2026-12-05 | 96 | 4 | 44 | 9 | 99 |
+| 2026-12-04 | 96 | 8 | 40 | 7 | 97 |
+| 2026-12-05 | 97 | 4 | 46 | 9 | 100 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **44**
-- robustez ante casos límite: **43**
+- robustez ante casos límite: **41**
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **41**
-- rendimiento: **25**
+- rendimiento: **26**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
-- `memory.py`: **19**
+- `memory.py`: **18**
 - `settings.py`: **18**
 - `quarantine.py`: **17**
+- `assistant.py`: **16**
 - `organizer.py`: **16**
-- `healthscore.py`: **15**
 - `safety.py`: **15**
-- `assistant.py`: **15**
 - `branding.py`: **14**
+- `healthscore.py`: **14**
 - `scanner.py`: **12**
 - `startup.py`: **12**
 - `duplicates.py`: **12**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T10:47:23` **assistant.py** (rendimiento): Se optimizó el acceso a criterios de salud mediante el uso de `frozenset` y la pre-compilación de la estructura `_CRITERIOS_MAP_IMMUTABLE`, evitando realizar búsquedas lineales o filtrados dinámicos en cada evaluación, mejorando así el rendimiento en la lógica central del asistente.
 - `2026-12-05T10:37:42` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la organización de los `__all__` y constantes, facilitando el mantenimiento y la auditoría de seguridad exigida por el proyecto.
 - `2026-12-05T10:27:28` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la estandarización de anotaciones de tipo, facilitando la comprensión de las salvaguardas de seguridad (TOCTOU, validación de rutas y bloques Win32) sin alterar la lógica de ejecución.
 - `2026-12-05T10:16:30` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo docstrings técnicos a las funciones de filtrado y procesamiento, aclarando el propósito y las precondiciones de seguridad de cada etapa del pipeline de detección.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T09:34:57` **assistant.py** (manejo de errores y validación de entradas): Se mejoró la robustez de la ingesta de métricas al añadir un control de validación estricto en `_apply_updates`, garantizando que solo números positivos y tipos correctos modifiquen el estado, y se introdujo un manejo defensivo contra `None` en `_sanitize_query` para prevenir errores de ejecución en la cadena de procesamiento.
 - `2026-12-05T08:13:12` **settings.py** (seguridad defensiva): Se endureció la seguridad en `_is_write_operation_allowed` agregando una validación estricta de permisos mediante `os.access` (W_OK) y una verificación explícita de `st.st_uid` contra el usuario actual cuando el sistema lo permite, asegurando que solo el dueño legítimo pueda modificar la configuración.
 - `2026-12-05T08:04:34` **safety.py** (seguridad defensiva): Se ha añadido una validación explícita para prevenir seguimientos de reparse points mediante puntos de unión (junctions) en la función `_is_file_accessible` y en la lógica de `SecurityDescriptor`, reforzando la defensa contra el acceso a rutas fuera del volumen esperado y mejorando la robustez ante condiciones de carrera.
-- `2026-12-05T08:03:10` **quarantine.py** (seguridad defensiva): Mejoré la seguridad en `_sync_directory` y `_safe_unlink` eliminando el uso de `os.open` con `O_RDONLY` en sistemas tipo POSIX (que puede fallar si el archivo es un directorio o tiene permisos restrictivos) y fortalecí la validación de directorios para evitar ataques de redirección durante el proceso de sincronización atómica.
