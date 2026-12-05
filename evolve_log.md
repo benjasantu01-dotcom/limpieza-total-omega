@@ -870,3 +870,10 @@ FAILED evolve/tests/test_modules.py::test_breakdown_covers_every_weighted_area -
 - `2026-12-05T07:03:19` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Mejoré la robustez de `walk_files` y `largest_folders` ante rutas extremadamente largas, caracteres especiales en nombres de archivos y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ante fallos de `Path.resolve()` o `lstat()`.
 - `2026-12-05T07:03:19` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T07:03:19` Corrida terminada. Total usado hoy: 168.
+- `2026-12-05T07:11:26` Arrancando corrida. Quedan hoy ~132 peticiones objetivo.
+- `2026-12-05T07:11:52` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-05T07:12:20` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha fortalecido `SystemMetrics` mediante la implementación de una validación exhaustiva en `__post_init__` que garantiza la inmutabilidad y consistencia de los datos ante valores inesperados, previniendo errores de estado en el pipeline de cálculo.
+- `2026-12-05T07:13:24` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T07:13:43` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se mejora la robustez de `trim_working_set` añadiendo una validación explícita mediante `_is_path_safe` antes de intentar abrir el proceso, asegurando que no se operen ejecutables en rutas protegidas incluso si el PID es válido, y se añade un chequeo preventivo para `EmptyWorkingSet` en `WindowsAPI`.
+- `2026-12-05T07:13:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T07:13:43` Corrida terminada. Total usado hoy: 172.

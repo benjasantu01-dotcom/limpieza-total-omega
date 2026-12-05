@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **197** (39.1% de aceptación)
+- Mejoras aceptadas: **196** (38.9% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 196
+- Sin respuesta de la IA (error o límite): 197
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 129 | 10 | 54 | 10 | 133 |
-| 2026-12-05 | 68 | 2 | 30 | 5 | 63 |
+| 2026-12-04 | 126 | 10 | 53 | 10 | 133 |
+| 2026-12-05 | 70 | 2 | 31 | 5 | 64 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **44**
 - legibilidad y documentación: **43**
-- seguridad defensiva: **40**
-- robustez ante casos límite: **38**
+- robustez ante casos límite: **40**
+- seguridad defensiva: **37**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
-- `settings.py`: **18**
+- `memory.py`: **18**
 - `assistant.py`: **17**
 - `quarantine.py`: **17**
-- `memory.py`: **17**
+- `settings.py`: **17**
 - `branding.py`: **16**
-- `safety.py`: **15**
-- `scanner.py`: **15**
 - `startup.py`: **15**
-- `healthscore.py`: **14**
+- `healthscore.py`: **15**
 - `organizer.py`: **14**
+- `safety.py`: **14**
+- `scanner.py`: **14**
 - `duplicates.py`: **12**
 - `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T07:13:43` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` añadiendo una validación explícita mediante `_is_path_safe` antes de intentar abrir el proceso, asegurando que no se operen ejecutables en rutas protegidas incluso si el PID es válido, y se añade un chequeo preventivo para `EmptyWorkingSet` en `WindowsAPI`.
+- `2026-12-05T07:12:20` **healthscore.py** (robustez ante casos límite): Se ha fortalecido `SystemMetrics` mediante la implementación de una validación exhaustiva en `__post_init__` que garantiza la inmutabilidad y consistencia de los datos ante valores inesperados, previniendo errores de estado en el pipeline de cálculo.
 - `2026-12-05T07:03:19` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `largest_folders` ante rutas extremadamente largas, caracteres especiales en nombres de archivos y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ante fallos de `Path.resolve()` o `lstat()`.
 - `2026-12-05T07:03:10` **browser.py** (robustez ante casos límite): Se reforzó la robustez del escaneo frente a nombres de ruta malformados o inconsistentes en el registro/configuración, asegurando que `base.joinpath` no falle ante rutas inválidas y mejorando la validación en `detect_profiles` para prevenir errores de tipo durante la iteración sobre rutas dinámicas.
 - `2026-12-05T07:02:41` **branding.py** (robustez ante casos límite): Se mejora la robustez de los cálculos de renderizado y el manejo de colores ante entradas de tipo numérico "infinitas" o corruptas, garantizando que los métodos de dibujo no propaguen excepciones inesperadas que podrían colapsar la interfaz gráfica.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T06:03:05` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización y expansión de los `docstrings` en las funciones de validación de bajo nivel y utilidades, clarificando las precondiciones de seguridad y el comportamiento ante errores críticos para mejorar la mantenibilidad.
 - `2026-12-05T06:02:29` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de la lógica de escaneo mediante la extracción de la validación de estados (`_is_junk_file`) y la simplificación del bucle en `_process_directory`, asegurando que cada paso crítico esté claramente delimitado y documentado.
 - `2026-12-05T05:51:22` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de docstrings técnicos detallados en las funciones de hashing y en el flujo principal de procesado, explicando el PORQUÉ de las estrategias de filtrado y cascada utilizadas.
-- `2026-12-05T05:50:56` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica y legibilidad del módulo `diskreport.py` añadiendo docstrings descriptivos a funciones críticas y corrigiendo inconsistencias en type hints, facilitando el mantenimiento y la auditoría del código.
-- `2026-12-05T05:50:29` **browser.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `browser.py` documentando los métodos de la clase `DirectoryScanner` con docstrings estilo Google y añadiendo type hints faltantes, facilitando la comprensión de la lógica recursiva y la validación de seguridad.

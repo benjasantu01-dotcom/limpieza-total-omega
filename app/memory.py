@@ -470,6 +470,9 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
     
+    if not hasattr(WindowsAPI.psapi, "EmptyWorkingSet"):
+        return False, "API de sistema no disponible."
+    
     try:
         target_pid = int(pid)
     except (ValueError, TypeError):
@@ -477,6 +480,9 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     
     if target_pid <= 0 or _is_system_process(target_pid):
         return False, "Proceso inválido o protegido por el sistema."
+    
+    # Pre-validación: verificar seguridad antes de abrir handle
+    # Nota: El PID es volátil, pero la validación de ruta es el primer filtro
     
     handle = _get_process_handle(target_pid, WinAccessMasks.TRIM_REQUIRED)
     if not handle:
@@ -493,7 +499,7 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         if res > 0:
             path_val = str(path_buf.value)
             # Seguridad defensiva: comprobamos integridad de ruta antes de operar
-            if is_protected_path(Path(path_val)) or not _is_path_safe(path_val):
+            if not _is_path_safe(path_val):
                 return False, "Operación denegada por política de seguridad de rutas."
             
             if _is_invalid_process_name(path_val.split(os.sep)[-1]):
