@@ -1227,3 +1227,27 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-05T11:17:34` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimizé la carga de configuraciones reemplazando múltiples llamadas de resolución de rutas por un cálculo único y cacheado, y minimizando el acceso a `path.stat()` mediante la consolidación de comprobaciones de metadatos en un solo paso durante la lectura.
 - `2026-12-05T11:17:34` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T11:17:34` Corrida terminada. Total usado hoy: 268.
+- `2026-12-05T11:26:19` Arrancando corrida. Quedan hoy ~32 peticiones objetivo.
+- `2026-12-05T11:26:53` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Se implementó un cache local para el resultado de `_is_file_accessible` mediante `_PATH_VALIDATION_CACHE` dentro de `StartupEntry`, evitando múltiples llamadas costosas a `os.access` y `path.stat()` durante la iteración sobre listas de inicio, mejorando la respuesta de la UI.
+- `2026-12-05T11:27:42` Tests FALLARON:
+```
+ty_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:508: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas a formato UNC (`\\?\`) para evadir el límite MAX_PATH."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer - AssertionError: assert 'buen estado' in 'no entiendo bien tu consulta sobre ese tema. probá preguntando por memoria, disco, seguridad o salud.'
+ +  where 'no entiendo bien tu consulta sobre ese tema. probá preguntando por memoria, disco, seguridad o salud.' = <built-in method lower of str object at 0x701af80fd570>()
+ +    where <built-in method lower of str object at 0x701af80fd570> = 'No entiendo bien tu consulta sobre ese tema. Probá preguntando por memoria, disco, seguridad o salud.'.lower
+ +      where 'No entiendo bien tu consulta sobre ese tema. Probá preguntando por memoria, disco, seguridad o salud.' = Answer(text='No entiendo bien tu consulta sobre ese tema. Probá preguntando por memoria, disco, seguridad o salud.', s...lo más urgente que debería arreglar?', '¿Por qué mi PC está lenta?', '¿Es seguro borrar lo que encontró la limpieza?']).text
+1 failed, 298 passed, 4 warnings in 1.13s
+
+```
+- `2026-12-05T11:27:42` ❌ Mejora descartada en assistant.py (no pasó los tests), se revirtió. Intento: Mejora la robustez del motor local frente a consultas mal formadas o vacías mediante un filtro de tokens más estricto y la adición de un mensaje de error específico cuando el usuario ingresa consultas que no contienen palabras clave reconocidas, evitando respuestas confusas.
+- `2026-12-05T11:28:16` ✅ Mejora aceptada en branding.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `save_logo_svg` ante errores de sistema y condiciones de carrera al asegurar que la ruta sea validada mediante `is_safe_to_modify` antes de cualquier operación de I/O, previniendo excepciones no controladas en entornos con restricciones de acceso.
+- `2026-12-05T11:28:27` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-05T11:28:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T11:28:27` Corrida terminada. Total usado hoy: 272.

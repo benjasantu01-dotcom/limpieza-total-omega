@@ -196,19 +196,27 @@ class StartupEntry:
         Confirma que la ruta es un archivo accesible real y no un enlace simbólico,
         minimizando riesgos de redirección de ejecución mediante symlinks.
         """
+        p_str = str(path)
+        if p_str in _PATH_VALIDATION_CACHE: return _PATH_VALIDATION_CACHE[p_str]
+        
         try:
             if not path.is_absolute() or str(path).startswith(r"\\"):
+                _PATH_VALIDATION_CACHE[p_str] = False
                 return False
             # Verificación física previa para evitar errores de sistema con rutas muertas
             if not os.path.exists(path) or path.is_dir():
+                _PATH_VALIDATION_CACHE[p_str] = False
                 return False
             st = path.stat()
-            return (
+            res = (
                 not path.is_symlink() and
                 os.access(path, os.R_OK) and
                 st.st_size >= 0
             )
+            _PATH_VALIDATION_CACHE[p_str] = res
+            return res
         except (OSError, PermissionError, ValueError, RuntimeError):
+            _PATH_VALIDATION_CACHE[p_str] = False
             return False
 
     def _is_valid_executable(self, path: Path) -> bool:

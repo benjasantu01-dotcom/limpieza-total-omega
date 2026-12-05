@@ -360,10 +360,8 @@ def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_S
     if destination is None: return None
     try:
         target = Path(destination).resolve()
-        # Verificamos seguridad del destino y del padre antes de proceder
-        if not is_safe_to_modify(target) or is_protected_path(target):
-            return None
-        if not is_safe_to_modify(target.parent):
+        # Validación robusta antes de cualquier acceso a disco
+        if not is_safe_to_modify(target) or is_protected_path(target) or not is_safe_to_modify(target.parent):
             return None
             
         if not target.parent.exists():

@@ -6,8 +6,8 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
-- Rechazadas por tests: 12
+- Mejoras aceptadas: **191** (37.9% de aceptación)
+- Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 16
 - Sin respuesta de la IA (error o límite): 196
@@ -16,35 +16,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 89 | 8 | 37 | 7 | 95 |
-| 2026-12-05 | 103 | 4 | 51 | 9 | 101 |
+| 2026-12-04 | 86 | 8 | 36 | 7 | 95 |
+| 2026-12-05 | 105 | 5 | 52 | 9 | 101 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **41**
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **41**
-- robustez ante casos límite: **37**
-- rendimiento: **32**
+- seguridad defensiva: **38**
+- robustez ante casos límite: **38**
+- rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
-- `memory.py`: **19**
 - `settings.py`: **19**
 - `diskreport.py`: **19**
-- `organizer.py`: **17**
+- `memory.py`: **18**
 - `quarantine.py`: **17**
-- `healthscore.py`: **15**
+- `organizer.py`: **16**
 - `assistant.py`: **15**
 - `safety.py`: **14**
-- `branding.py`: **13**
+- `healthscore.py`: **14**
+- `branding.py`: **14**
 - `duplicates.py`: **13**
+- `startup.py`: **12**
 - `scanner.py`: **11**
-- `startup.py`: **11**
 - `browser.py`: **9**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T11:28:16` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de sistema y condiciones de carrera al asegurar que la ruta sea validada mediante `is_safe_to_modify` antes de cualquier operación de I/O, previniendo excepciones no controladas en entornos con restricciones de acceso.
+- `2026-12-05T11:26:53` **startup.py** (rendimiento): Se implementó un cache local para el resultado de `_is_file_accessible` mediante `_PATH_VALIDATION_CACHE` dentro de `StartupEntry`, evitando múltiples llamadas costosas a `os.access` y `path.stat()` durante la iteración sobre listas de inicio, mejorando la respuesta de la UI.
 - `2026-12-05T11:17:34` **settings.py** (rendimiento): Optimizé la carga de configuraciones reemplazando múltiples llamadas de resolución de rutas por un cálculo único y cacheado, y minimizando el acceso a `path.stat()` mediante la consolidación de comprobaciones de metadatos en un solo paso durante la lectura.
 - `2026-12-05T11:08:48` **quarantine.py** (rendimiento): Optimizé `purge_all` para evitar búsquedas lineales en el manifiesto dentro del bucle de `os.scandir`, utilizando un conjunto de nombres ya purgados y una estructura de datos eficiente, reduciendo la complejidad algorítmica y las llamadas a disco innecesarias durante la limpieza masiva.
 - `2026-12-05T11:08:12` **organizer.py** (rendimiento): Optimicé el bucle de escaneo de archivos en `_process_directory` convirtiendo la lista de extensiones `JUNK_EXTENSIONS` en una tupla precalculada una única vez, evitando la creación de nuevas tuplas en cada iteración del bucle, y eliminé la llamada redundante a `Path()` al crear el objeto `JunkFile` dado que `entry.path` ya provee la ruta necesaria.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T10:16:19` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings explícitos con tipado y descripciones claras en las clases de soporte, además de clarificar la lógica de filtrado en el bucle principal de `walk_files` para mejorar la mantenibilidad y legibilidad del código.
 - `2026-12-05T10:15:26` **branding.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de renderizado geométrico y utilidades de color, clarificando el propósito, las dependencias de los parámetros y el comportamiento esperado para facilitar el mantenimiento.
 - `2026-12-05T10:05:38` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_coerce_and_verify` ante valores corruptos o malformados integrando un manejo de excepciones más granular y asegurando que las claves del diccionario `coerced` coincidan estrictamente con el esquema esperado, evitando inyecciones de claves inesperadas que podrían romper la lógica de la aplicación.
-- `2026-12-05T09:54:59` **organizer.py** (manejo de errores y validación de entradas): Se reforzó el manejo de errores en `stage_for_review` y `_can_move_file` mediante la validación explícita de `None` y el uso de bloques `try-except` más granulares, evitando que excepciones en la resolución de rutas detengan el procesamiento de la lista de archivos.
-- `2026-12-05T09:46:40` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `bytes_to_mb` y `format_bytes` ante entradas inválidas o desbordamientos, evitando excepciones no capturadas al validar explícitamente tipos y valores `inf`/`nan` de forma coherente en todo el módulo.
