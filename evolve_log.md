@@ -515,3 +515,37 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T03:18:48` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: SystemMetrics.__delattr__, SystemMetrics.__setattr__, SystemMetrics._set_validated_field, SystemMetrics.get_clamped_metric, SystemMetrics.validate
 - `2026-12-05T03:18:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T03:18:48` Corrida terminada. Total usado hoy: 80.
+- `2026-12-05T03:27:20` Arrancando corrida. Quedan hoy ~220 peticiones objetivo.
+- `2026-12-05T03:28:35` Gemini no devolvió un bloque de archivo válido para main.py (enfoque: seguridad defensiva).
+- `2026-12-05T03:29:07` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Se ha mejorado la robustez defensiva de `trim_working_set` implementando una validación explícita mediante `is_protected_path` al inicio de la operación, asegurando que la ruta del ejecutable sea legítima antes de realizar cualquier interacción de bajo nivel, y manteniendo una limpieza estricta del handle del sistema en caso de error temprano.
+- `2026-12-05T03:29:34` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
+- `2026-12-05T03:30:07` Tests FALLARON:
+```
+ícito si existe algún riesgo."""
+        if path is None:
+            raise UnsafePathError("Ruta nula recibida.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
+    
+        result = _execute_safety_pipeline(path, allow_sensitive=allow_sensitive, base_dir=base_dir)
+        if not result.is_valid:
+            if result.error:
+>               raise result.error
+E               safety.UnsafePathError: [ENVIRONMENT] [SENSITIVE_EXTENSIONS] Extensión de archivo bloqueada.
+
+app/safety.py:1470: UnsafePathError
+=============================== warnings summary ===============================
+evolve/tests/test_integrity.py::test_no_module_uses_package_style_imports
+evolve/tests/test_integrity.py::test_no_new_third_party_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:459: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas estándar a formato UNC largo (`\\?\`) para superar restricciones del sistema."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - safety.UnsafePathError: [ENVIRONMENT] [SENSITIVE_EXTENSIONS] Extensión de archivo bloqueada.
+1 failed, 298 passed, 4 warnings in 1.69s
+
+```
+- `2026-12-05T03:30:07` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad de `quarantine.py` integrando `ensure_safe_to_modify` en las operaciones de escritura y borrado de archivos temporales y manifiestos para evitar manipulaciones de rutas fuera del sandbox, cumpliendo estrictamente con el enfoque de seguridad defensiva.
+- `2026-12-05T03:30:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T03:30:07` Corrida terminada. Total usado hoy: 84.

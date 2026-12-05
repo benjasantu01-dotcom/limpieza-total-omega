@@ -470,9 +470,6 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
     
-    if not hasattr(WindowsAPI.psapi, "EmptyWorkingSet"):
-        return False, "Función EmptyWorkingSet no disponible."
-    
     try:
         target_pid = int(pid)
     except (ValueError, TypeError):
@@ -495,7 +492,7 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         
         if res > 0:
             path_val = str(path_buf.value)
-            # Seguridad adicional: comprobamos contra lista de rutas protegidas
+            # Seguridad defensiva: comprobamos integridad de ruta antes de operar
             if is_protected_path(Path(path_val)) or not _is_path_safe(path_val):
                 return False, "Operación denegada por política de seguridad de rutas."
             

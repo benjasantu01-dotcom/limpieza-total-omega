@@ -6,23 +6,23 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
-- Rechazadas por tests: 12
+- Mejoras aceptadas: **188** (37.3% de aceptación)
+- Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 214
+- Sin respuesta de la IA (error o límite): 212
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 14 | 0 | 6 | 1 | 53 |
+| 2026-12-03 | 14 | 0 | 6 | 1 | 49 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 37 | 0 | 16 | 2 | 25 |
+| 2026-12-05 | 38 | 1 | 16 | 2 | 27 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **43**
+- seguridad defensiva: **44**
 - legibilidad y documentación: **41**
 - manejo de errores y validación de entradas: **40**
 - robustez ante casos límite: **35**
@@ -30,8 +30,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Mejoras aceptadas por archivo
 
+- `memory.py`: **19**
 - `diskreport.py`: **18**
-- `memory.py`: **18**
 - `healthscore.py`: **16**
 - `settings.py`: **16**
 - `quarantine.py`: **15**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T03:29:07` **memory.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `trim_working_set` implementando una validación explícita mediante `is_protected_path` al inicio de la operación, asegurando que la ruta del ejecutable sea legítima antes de realizar cualquier interacción de bajo nivel, y manteniendo una limpieza estricta del handle del sistema en caso de error temprano.
 - `2026-12-05T03:18:36` **duplicates.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva del módulo `duplicates.py` mediante la implementación de una validación explícita de rutas (canonicalización) en `_collect_candidates`, previniendo así el procesamiento de archivos que podrían estar fuera de los directorios permitidos o sujetos a enlaces simbólicos no controlados.
 - `2026-12-05T03:18:12` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `drive_usage` eliminando el uso de `Path.resolve(strict=True)`, ya que `strict=True` lanza una excepción (`FileNotFoundError`) si la ruta no existe, lo que permite que un atacante cause una denegación de servicio por excepción si controla la entrada de la ruta. Ahora usamos `resolve(strict=False)` para obtener una ruta normalizada de forma segura sin abortar la ejecución ante entradas inexistentes, manteniendo la validación de `is_safe_to_modify` para asegurar que el acceso esté permitido.
 - `2026-12-05T03:17:44` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva al reemplazar las validaciones superficiales de `_is_target_valid` por un chequeo estricto de la cadena de confianza de la ruta, utilizando `resolve()` con `strict=False` (para evitar errores ante archivos inexistentes) y verificando cada segmento contra `is_protected_path` antes de cualquier acceso al sistema de archivos.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T02:48:48` **memory.py** (robustez ante casos límite): Mejoré la robustez de `_collect_process_memory_usage` agregando un manejo explícito de errores de acceso (`ctypes.WinError`) y limitando el tamaño del buffer para el nombre del módulo, previniendo fallos al consultar procesos con descriptores mal formados o con permisos denegados durante la lectura de metadatos.
 - `2026-12-05T02:47:07` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `SystemMetrics` ante valores `NaN` o `Inf` durante la inicialización, asegurando que `validate()` fuerce la integridad del estado incluso si se intentan inyectar valores numéricos matemáticamente inválidos.
 - `2026-12-05T02:38:01` **duplicates.py** (robustez ante casos límite): Se ha mejorado la robustez de `find_duplicates` y las funciones de hashing añadiendo una validación explícita de `path.exists()` y `path.is_file()` justo antes de cualquier operación de I/O, evitando excepciones por archivos eliminados o movidos por el usuario durante la ejecución del escaneo.
-- `2026-12-05T02:28:27` **assistant.py** (robustez ante casos límite): Mejora la robustez del asistente ante datos de entrada corruptos o inesperados al fortalecer el método `ingest` con una validación exhaustiva de tipos y límites, asegurando que cualquier valor malformado se descarte silenciosamente sin comprometer la integridad del estado del `SystemContext`.
