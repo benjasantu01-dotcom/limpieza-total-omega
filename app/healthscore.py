@@ -315,7 +315,8 @@ class SystemMetrics:
     def __post_init__(self) -> None: 
         for f in _ALL_METRICS:
             val = getattr(self, f)
-            clean_val = float(val) if val is not None else 0.0
+            # Asegura forzosamente que no haya valores no finitos (NaN/Inf)
+            clean_val = _validate_numeric(val, 0.0, -1e12, 1e12)
             object.__setattr__(self, f, clean_val)
         self.validate()
         object.__setattr__(self, "_frozen", True)

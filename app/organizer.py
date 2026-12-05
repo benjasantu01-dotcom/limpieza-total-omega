@@ -231,6 +231,7 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     """Validación de seguridad integral antes de cualquier movimiento de archivos."""
+    if not junk_file.path.exists(): return False
     src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
 
     if not (src.is_file() and dst.is_dir() and src.stat().st_dev == dst.stat().st_dev):
@@ -350,6 +351,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     """Calcula la ruta destino para el archivo y asegura que se mantenga dentro del sandbox de cuarentena."""
+    if not junk_file.path.exists() or not junk_file.path.is_file(): return None
     try:
         timestamp = int(junk_file.modified.timestamp())
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"

@@ -8,44 +8,47 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **177** (35.1% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 74
-- Sin cambios (nada sustancial que mejorar): 15
+- Rechazadas por guardia de seguridad: 75
+- Sin cambios (nada sustancial que mejorar): 14
 - Sin respuesta de la IA (error o límite): 226
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 17 | 0 | 6 | 2 | 65 |
+| 2026-12-03 | 14 | 0 | 6 | 1 | 65 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 24 | 0 | 13 | 2 | 25 |
+| 2026-12-05 | 27 | 0 | 14 | 2 | 25 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **41**
 - legibilidad y documentación: **41**
 - manejo de errores y validación de entradas: **40**
+- seguridad defensiva: **38**
+- robustez ante casos límite: **30**
 - rendimiento: **28**
-- robustez ante casos límite: **27**
 
 ## Mejoras aceptadas por archivo
 
+- `memory.py`: **18**
 - `diskreport.py`: **17**
-- `memory.py`: **17**
-- `settings.py`: **16**
-- `healthscore.py`: **15**
-- `safety.py`: **14**
-- `startup.py`: **14**
+- `healthscore.py`: **16**
+- `settings.py`: **15**
 - `quarantine.py`: **14**
 - `assistant.py`: **14**
 - `branding.py`: **13**
+- `safety.py`: **13**
+- `organizer.py`: **13**
 - `scanner.py`: **13**
+- `startup.py`: **13**
 - `duplicates.py`: **12**
-- `organizer.py`: **12**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T02:49:02` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` y `_can_move_file` al incluir una validación explícita de existencia mediante `exists()` y `is_file()` previa a cualquier operación de resolución de rutas o acceso a atributos, mitigando posibles excepciones por archivos eliminados o movidos externamente por procesos concurrentes justo antes de la validación.
+- `2026-12-05T02:48:48` **memory.py** (robustez ante casos límite): Mejoré la robustez de `_collect_process_memory_usage` agregando un manejo explícito de errores de acceso (`ctypes.WinError`) y limitando el tamaño del buffer para el nombre del módulo, previniendo fallos al consultar procesos con descriptores mal formados o con permisos denegados durante la lectura de metadatos.
+- `2026-12-05T02:47:07` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `SystemMetrics` ante valores `NaN` o `Inf` durante la inicialización, asegurando que `validate()` fuerce la integridad del estado incluso si se intentan inyectar valores numéricos matemáticamente inválidos.
 - `2026-12-05T02:38:01` **duplicates.py** (robustez ante casos límite): Se ha mejorado la robustez de `find_duplicates` y las funciones de hashing añadiendo una validación explícita de `path.exists()` y `path.is_file()` justo antes de cualquier operación de I/O, evitando excepciones por archivos eliminados o movidos por el usuario durante la ejecución del escaneo.
 - `2026-12-05T02:28:27` **assistant.py** (robustez ante casos límite): Mejora la robustez del asistente ante datos de entrada corruptos o inesperados al fortalecer el método `ingest` con una validación exhaustiva de tipos y límites, asegurando que cualquier valor malformado se descarte silenciosamente sin comprometer la integridad del estado del `SystemContext`.
 - `2026-12-05T02:27:36` **settings.py** (rendimiento): Optimicé el método `load` introduciendo una verificación preliminar de los metadatos del archivo mediante `os.stat` antes de cualquier operación de lectura o parseo, evitando así el procesamiento redundante y mejorando el rendimiento en accesos frecuentes.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T01:46:25` **safety.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y se estandarizaron las estructuras de las clases de error y validación para mejorar la mantenibilidad y claridad del flujo de seguridad, facilitando la comprensión del "porqué" detrás de cada chequeo de integridad.
 - `2026-12-05T01:36:54` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_check_path_syntax_integrity`, convirtiendo la lista de validadores en una estructura de datos clara y añadiendo docstrings descriptivos que explican el "porqué" técnico de cada restricción de seguridad (ADS, normalización, etc.).
 - `2026-12-05T01:36:07` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `organizer.py` mediante la implementación de `docstrings` estandarizados, la adición de anotaciones de tipo (`type hints`) en variables previamente ambiguas y la refactorización de `_process_directory` para separar la lógica de filtrado de la lógica de recolección, cumpliendo con el enfoque de documentación técnica.
-- `2026-12-05T01:35:42` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings (siguiendo PEP 257) y la adición de explicaciones técnicas sobre el uso de la API de Windows en funciones críticas, aclarando el propósito y las limitaciones de cada operación.
-- `2026-12-05T01:26:19` **healthscore.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del módulo `healthscore.py` mediante la documentación explícita del propósito de los decoradores de seguridad y la unificación de la lógica de normalización de errores en el pipeline de evaluación, evitando la duplicación de bloques `try-except` innecesarios.
-- `2026-12-05T01:25:24` **diskreport.py** (legibilidad y documentación): Se han añadido docstrings descriptivos a las funciones `_collect_summary_data`, `_is_reparse_point` y `walk_files`, aclarando la lógica de manejo de errores, la estrategia de recolección de métricas y la prevención de recursión infinita en sistemas de archivos.
