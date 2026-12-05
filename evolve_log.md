@@ -504,3 +504,4 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T14:51:05` Rotación — metrics: 2 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T14:51:05` Corrida terminada. Total usado hoy: 350.
 - `2026-12-05T15:00:22` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-05T15:10:34` Presupuesto diario agotado (350 usados). Corte hasta mañana.
