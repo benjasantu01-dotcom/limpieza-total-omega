@@ -61,14 +61,20 @@ _CACHE_SIZE_LIMIT: Final[int] = 1024
 _CACHE: Dict[str, tuple[Any, float]] = {}
 
 def _get_from_cache(key: str) -> Any:
-    """Recupera un valor del caché interno si no ha expirado su TTL (2s)."""
+    """
+    Recupera un valor del caché interno si la entrada existe y el TTL (2s) es válido.
+    Minimiza el overhead de I/O en validaciones repetitivas sobre la misma ruta.
+    """
     val = _CACHE.get(key)
     if val and (time.monotonic() - val[1] < 2.0):
         return val[0]
     return None
 
 def _set_cache(key: str, value: Any) -> None:
-    """Almacena valor aplicando política LRU básica basada en antigüedad."""
+    """
+    Almacena un valor aplicando una política de expiración y limpieza LRU simple.
+    Evita que el mapa de seguridad crezca ilimitadamente durante escaneos masivos.
+    """
     if len(_CACHE) >= _CACHE_SIZE_LIMIT:
         try:
             oldest = min(_CACHE, key=lambda k: _CACHE[k][1])
@@ -91,7 +97,7 @@ _BIDI_CONTROL_PATTERN: Final[re.Pattern] = re.compile(
 
 @lru_cache(maxsize=1)
 def _get_app_managed_prefixes() -> tuple[str, ...]:
-    """Retorna rutas base normalizadas de la aplicación y sistema para evitar cómputo repetido."""
+    """Retorna las rutas base del perfil de usuario donde reside la app para exclusión de seguridad."""
     prefixes = set()
     for env_var in ("LOCALAPPDATA", "APPDATA"):
         val = os.environ.get(env_var)
@@ -124,7 +130,10 @@ class HighLevelRule(NamedTuple):
     code: SafetyValidationErrorCode
 
 def _validate_kernel_handles(handle: int) -> None:
-    """Cierra un handle de sistema operativo de forma segura si es válido."""
+    """
+    Cierra de forma segura un handle del kernel de Windows.
+    Wrapper para manejar excepciones de tipo y validaciones de valor inválido.
+    """
     if handle is not None and handle != INVALID_HANDLE_VALUE:
         try:
             ctypes.windll.kernel32.CloseHandle(handle)
@@ -132,14 +141,17 @@ def _validate_kernel_handles(handle: int) -> None:
             pass
 
 class SafetyValidationCategory(Enum):
-    """Categorización de la falla para facilitar la depuración y respuesta del usuario."""
+    """Clasificación lógica de los errores para categorizar el impacto en el sistema."""
     STRUCTURE = auto()   
     INTEGRITY = auto()   
     PERMISSION = auto()  
     ENVIRONMENT = auto() 
 
 class SafetyValidationErrorCode(IntEnum):
-    """Códigos de error específicos para identificar la naturaleza de la violación de seguridad."""
+    """
+    Lista exhaustiva de códigos de error para identificar la falla específica.
+    Permite una gestión de excepciones más granular fuera de este módulo.
+    """
     GENERIC = 0
     NULL_CHAR = 1
     INVALID_CHARS = 2
@@ -183,7 +195,10 @@ class SafetyValidationErrorCode(IntEnum):
     USER_PROFILE_PROTECTION = 43
 
 class SafetyGuard:
-    """Clase que encapsula el estado de seguridad de una ruta objetivo mediante caché de descriptores."""
+    """
+    Clase contenedora de una ruta para verificar su estado de seguridad actual.
+    Utiliza caché interno para no re-ejecutar verificaciones costosas de descriptores.
+    """
     def __init__(self, target_path: Path):
         if not target_path:
             raise UnsafePathError("Ruta nula en SafetyGuard.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
@@ -193,7 +208,7 @@ class SafetyGuard:
         self._descriptor_cache: Optional[SecurityDescriptor] = None
 
     def is_locked(self) -> bool:
-        """Verifica bloqueos de sistema activos sobre la ruta para evitar errores de E/S."""
+        """Determina si un archivo está bloqueado por el S.O. o un proceso externo."""
         if not self.is_nt or not self.path_str: 
             return False
         try:
@@ -202,7 +217,7 @@ class SafetyGuard:
             return True
 
     def get_descriptor(self) -> SecurityDescriptor:
-        """Obtiene una vista estructurada de los permisos y atributos de seguridad del archivo."""
+        """Obtiene una estructura de datos inmutable que representa los permisos y metadatos críticos."""
         if self._descriptor_cache is None:
             self._descriptor_cache = SecurityDescriptor.from_path(self.path_str)
         return self._descriptor_cache
@@ -211,7 +226,10 @@ class REPARSE_DATA_BUFFER(ctypes.Structure):
     _fields_ = [("ReparseTag", ctypes.c_ulong), ("ReparseDataLength", ctypes.c_ushort), ("Reserved", ctypes.c_ushort)]
 
 def _is_reparse_point(path_str: str) -> bool:
-    """Verifica etiquetas de reparseo NTFS mediante DeviceIoControl."""
+    """
+    Detecta puntos de reparseo (junctions, enlaces simbólicos NTFS).
+    Utiliza DeviceIoControl para consultar directamente al driver del filesystem.
+    """
     if os.name != 'nt' or not path_str: return False
     attrs = ctypes.windll.kernel32.GetFileAttributesW(_to_long_path(path_str))
     if attrs == INVALID_FILE_ATTRIBUTES or not (attrs & 0x400): return False
@@ -253,7 +271,10 @@ def _is_file_accessible_with_retry(path_str: str, require_write: bool = False, r
 
 @lru_cache(maxsize=1024)
 def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
-    """Verifica si el subsistema de E/S permite interactuar con la ruta proporcionada."""
+    """
+    Verifica si el subsistema de E/S permite interactuar con la ruta.
+    Utiliza un intento de apertura con bloqueo de escritura exclusivo para asegurar exclusividad.
+    """
     if os.name != 'nt' or not path_str or _has_invalid_chars(path_str) or _is_device_path(path_str): 
         return True
     
@@ -291,7 +312,6 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
                 buf = ctypes.create_unicode_buffer(1024)
                 if kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0) > 0:
                     final_path = Path(buf.value)
-                    # Validación estricta de reparseo y pertenencia a volumen
                     if _is_system_directory_junction(path_str):
                         return False
                     if final_path.anchor != Path(path_str).anchor and not _is_unc_path(path_str):
@@ -345,7 +365,7 @@ class SafetyState(NamedTuple):
 
 @lru_cache(maxsize=128)
 def _get_volume_serial(root_path: str) -> int:
-    """Extrae el número de serie único del volumen de hardware."""
+    """Extrae el número de serie único de un volumen para evitar ambigüedades en rutas."""
     if os.name != 'nt' or not root_path: return 0
     
     serial = ctypes.c_ulong(0)
@@ -362,7 +382,7 @@ def _get_volume_serial(root_path: str) -> int:
 
 @lru_cache(maxsize=512)
 def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
-    """Genera una huella digital inmutable para un archivo (Volumen + Inodo/Índice)."""
+    """Genera un identificador único (Volumen + Índice) inmutable para un archivo."""
     if not isinstance(path_str, str) or not path_str:
         return (0, 0, 0, 0)
     
@@ -387,7 +407,7 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
     return res
 
 def _validate_consistent_file_identity(path: Path, expected_id: tuple[int, int, int, int]) -> None:
-    """Verifica que el archivo actual coincida con la identidad original para prevenir ataques TOCTOU."""
+    """Compara la identidad actual contra una conocida para detectar ataques TOCTOU."""
     if os.name != 'nt' or expected_id == (0, 0, 0, 0) or _has_invalid_chars(str(path)): return
     kernel32 = ctypes.windll.kernel32
     handle = kernel32.CreateFileW(_to_long_path(str(path)), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None)
@@ -406,7 +426,7 @@ class SafetyAction(Enum):
     MODIFY = auto()
 
 class Win32Attr(IntEnum):
-    """Flags de atributos de archivo definidos por el API de Windows."""
+    """Flags de atributos definidos por la API nativa de Windows."""
     READONLY: int = 0x01
     HIDDEN: int = 0x02
     SYSTEM: int = 0x04
@@ -419,7 +439,7 @@ class Win32Attr(IntEnum):
     ENCRYPTED: int = 0x4000
 
 class SecurityDescriptor(NamedTuple):
-    """Representa el estado de seguridad de un archivo."""
+    """Objeto inmutable que resume las propiedades de seguridad de un archivo."""
     attrs: int
     is_protected_system: bool
     is_in_use: bool
@@ -427,12 +447,12 @@ class SecurityDescriptor(NamedTuple):
     is_reparse: bool
     
     def has_flag(self, flag: Win32Attr) -> bool:
-        """Verifica si un atributo específico está presente en el archivo."""
+        """Verifica si un atributo específico está activado."""
         return bool(self.attrs & flag)
 
     @classmethod
     def from_path(cls, path_str: str) -> SecurityDescriptor:
-        """Analiza la ruta para construir un descriptor de seguridad basado en atributos NTFS."""
+        """Constructor de factoría que audita un archivo para construir su perfil de seguridad."""
         if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str):
             return cls(0, True, True, True, True)
         try:
@@ -485,7 +505,7 @@ DRIVE_RAMDISK: Final[int] = 6
 
 @lru_cache(maxsize=512)
 def _to_long_path(path_str: str) -> str:
-    """Convierte rutas estándar a formato UNC largo (`\\?\`) para superar restricciones del sistema."""
+    """Convierte rutas a formato UNC (`\\?\`) para evadir el límite MAX_PATH."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str):
         return ""
     if os.name == 'nt':
@@ -501,12 +521,12 @@ def _to_long_path(path_str: str) -> str:
     return path_str
 
 def _is_path_too_long(path_str: str) -> bool:
-    """Comprueba si una ruta excede el límite estándar de Windows MAX_PATH."""
+    """Comprueba si una ruta excede el límite estándar de Windows."""
     return isinstance(path_str, str) and len(path_str) > MAX_PATH_LENGTH
 
 @lru_cache(maxsize=1024)
 def _get_file_attrs(path_str: str) -> int:
-    """Obtiene los atributos de archivo mediante la API nativa de Windows."""
+    """Wrapper para obtener atributos nativos de archivo."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str):
         return 0
     
@@ -525,14 +545,14 @@ def _get_file_attrs(path_str: str) -> int:
         return 0
 
 class UnsafePathError(Exception):
-    """Excepción base para violaciones detectadas por la capa de seguridad."""
+    """Excepción lanzada cuando una operación viola las reglas de seguridad."""
     def __init__(self, message: str, code: SafetyValidationErrorCode = SafetyValidationErrorCode.GENERIC, category: SafetyValidationCategory = SafetyValidationCategory.STRUCTURE):
         super().__init__(f"[{category.name}] [{code.name}] {message}")
         self.code = code
         self.category = category
 
 class ProtectionReason(Enum):
-    """Enumera las razones técnicas por las que un archivo puede ser considerado un riesgo."""
+    """Razones técnicas por las cuales una ruta es considerada insegura."""
     INACCESSIBLE = auto()
     REPARSE_POINT = auto()
     READ_ONLY = auto()
@@ -635,7 +655,7 @@ SENSITIVE_EXTENSIONS: Final[set[str]] = {
 
 @lru_cache(maxsize=1)
 def _get_system_root_paths() -> tuple[str, ...]:
-    """Retorna las rutas fundamentales del sistema operativo para evitar operaciones inseguras."""
+    """Retorna las rutas fundamentales del sistema operativo."""
     env_keys = ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")
     paths = set()
     for v in env_keys:
@@ -667,7 +687,7 @@ class _CheckResult(NamedTuple):
 
 @lru_cache(maxsize=1)
 def is_running_as_admin() -> bool:
-    """Verifica la elevación de privilegios del proceso actual (requerido para modificar áreas protegidas)."""
+    """Verifica si el proceso actual tiene privilegios de administrador."""
     if os.name != 'nt':
         try: return os.geteuid() == 0
         except (AttributeError, OSError): return False
@@ -678,7 +698,7 @@ def is_running_as_admin() -> bool:
 
 @lru_cache(maxsize=32)
 def _is_virtual_drive(path_str: str) -> bool:
-    """Detecta mapeos de unidades virtuales que podrían ocultar rutas críticas."""
+    """Identifica si una ruta reside en un volumen virtual/mapeado."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     try:
         drive = Path(path_str).anchor
@@ -693,13 +713,13 @@ def _is_virtual_drive(path_str: str) -> bool:
     return False
 
 def _is_volume_shadow_copy(path_str: str) -> bool:
-    """Detecta operaciones en instantáneas de volumen (VSS), que son de solo lectura por diseño."""
+    """Verifica si la ruta pertenece a una instantánea de volumen (solo lectura)."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): 
         return False
     return GLOBALROOT_SHADOW_PREFIX in path_str.upper()
 
 def _is_file_owned_by_system(path_str: str) -> bool:
-    """Audita si el propietario de un archivo pertenece a una cuenta de servicio del sistema."""
+    """Verifica si un archivo pertenece a una cuenta de servicio protegida del S.O."""
     if os.name != 'nt' or not isinstance(path_str, str) or _has_invalid_chars(path_str): return False
     long_path = _to_long_path(path_str)
     
@@ -722,7 +742,7 @@ def _is_file_owned_by_system(path_str: str) -> bool:
     return False
 
 def _has_invalid_chars(path_str: Optional[str]) -> bool:
-    """Previene inyección y ofuscación mediante detección de caracteres de control BIDI."""
+    """Previene inyección de caracteres BIDI y control."""
     if not isinstance(path_str, str) or not path_str: return True
     return bool(_BIDI_CONTROL_PATTERN.search(path_str))
 
@@ -731,16 +751,16 @@ def _is_spoofing_detected(text: str) -> bool:
     return bool(_BIDI_CONTROL_PATTERN.search(text))
 
 def _is_path_empty_or_whitespace(path_str: str) -> bool:
-    """Valida que una ruta contenga contenido significativo."""
+    """Valida la integridad del contenido de una ruta."""
     return not isinstance(path_str, str) or not path_str or path_str.strip() == ""
 
 def _is_unc_path(path_str: str) -> bool:
-    """Identifica rutas de red en formato UNC."""
+    """Identifica rutas de red UNC."""
     if not isinstance(path_str, str): return False
     return path_str.startswith(("\\\\", "//"))
 
 def _is_unc_path_accessible(path_str: str) -> bool:
-    """Verifica conectividad con recursos de red antes de intentar operaciones."""
+    """Verifica la conectividad de red antes de validar rutas UNC."""
     if not _is_unc_path(path_str) or os.name != 'nt' or _has_invalid_chars(path_str): return False
     kernel32 = ctypes.windll.kernel32
     old_error_mode = kernel32.SetErrorMode(0x0001 | 0x8000)
@@ -752,12 +772,12 @@ def _is_unc_path_accessible(path_str: str) -> bool:
 
 @lru_cache(maxsize=32)
 def _is_reserved_device_name(name: str) -> bool:
-    """Valida que el nombre de archivo no colisione con dispositivos hardware del sistema."""
+    """Valida que el archivo no sea un alias de dispositivo reservado."""
     if not name: return False
     return bool(_RESERVED_NAMES_PATTERN.fullmatch(name))
 
 def _is_device_file(path: Path) -> bool:
-    """Verifica si la ruta apunta a un nodo de dispositivo físico."""
+    """Verifica si la ruta es un nodo de dispositivo físico."""
     if not isinstance(path, Path): return False
     path_str = str(path).upper()
     if path_str.startswith(("\\\\.\\", "//./")): return True
@@ -767,11 +787,11 @@ def _is_device_file(path: Path) -> bool:
 
 @lru_cache(maxsize=128)
 def _has_alternate_data_stream(path_name: str) -> bool:
-    """Detecta la presencia de streams NTFS (ADS), a menudo usados para esconder malware."""
+    """Detecta streams NTFS, vector común de ocultamiento de malware."""
     return isinstance(path_name, str) and ":" in path_name and len(path_name.split(":")) > 2
 
 def _is_system_directory_junction(path_str: str) -> bool:
-    """Identifica puntos de unión de directorios o enlaces simbólicos."""
+    """Identifica puntos de unión de directorios NTFS."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     
     kernel32 = ctypes.windll.kernel32
@@ -784,7 +804,7 @@ def _is_system_directory_junction(path_str: str) -> bool:
     return False
 
 def _is_file_in_use_by_system(path_str: str) -> bool:
-    """Comprueba bloqueos de exclusividad por parte de otros procesos."""
+    """Verifica si el archivo está bloqueado por otro proceso."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     if os.path.basename(path_str).lower() in _KERNEL_PROTECTED_FILES:
         return True
@@ -806,7 +826,7 @@ def _is_file_in_use_by_system(path_str: str) -> bool:
 
 @lru_cache(maxsize=32)
 def _is_volume_readonly(path_str: Optional[str]) -> bool:
-    """Determina si un volumen ha sido montado en modo lectura, evitando escrituras erróneas."""
+    """Verifica si un volumen está montado solo lectura."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     if _is_unc_path(path_str): return False
     try:
@@ -834,7 +854,7 @@ def _is_volume_read_only_at_root(path_str: Optional[str]) -> bool:
 
 @lru_cache(maxsize=32)
 def _is_volume_busy_or_invalid(path_str: Optional[str]) -> bool:
-    """Valida la respuesta del volumen ante consultas de información básica."""
+    """Valida que el volumen responda correctamente a consultas de información."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     if _is_unc_path(path_str): return not _is_unc_path_accessible(path_str)
     
@@ -853,13 +873,13 @@ def _is_volume_busy_or_invalid(path_str: Optional[str]) -> bool:
 
 @lru_cache(maxsize=32)
 def _get_drive_type(root: str) -> int:
-    """Identifica el tipo de soporte físico (extraíble, fijo, red, etc)."""
+    """Obtiene el tipo de unidad física."""
     try: return ctypes.windll.kernel32.GetDriveTypeW(root)
     except (OSError, AttributeError, ctypes.ArgumentError): return DRIVE_UNKNOWN
 
 @lru_cache(maxsize=32)
 def _is_volume_removable_media(path_str: Optional[str]) -> bool:
-    """Verifica si el archivo reside en una unidad extraíble (riesgo de desconexión)."""
+    """Detecta si la ruta pertenece a unidades extraíbles."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     if _is_unc_path(path_str): return False
     try:
@@ -869,7 +889,7 @@ def _is_volume_removable_media(path_str: Optional[str]) -> bool:
 
 @lru_cache(maxsize=32)
 def _is_volume_compressed_or_encrypted(path_str: Optional[str]) -> bool:
-    """Detecta volúmenes con características NTFS especiales como compresión o EFS."""
+    """Detecta volúmenes con características NTFS especiales (EFS, Compresión)."""
     if os.name != 'nt' or not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     if _is_unc_path(path_str): return False
     try:
@@ -886,7 +906,7 @@ def _is_volume_compressed_or_encrypted(path_str: Optional[str]) -> bool:
     return False
 
 def _is_kernel_managed(path_str: str) -> bool:
-    """Determina si la ruta pertenece a directorios de gestión crítica del sistema."""
+    """Verifica si la ruta corresponde a zonas protegidas por el sistema."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     
     path_lower = path_str.lower()
@@ -902,15 +922,15 @@ def _is_kernel_managed(path_str: str) -> bool:
 
 @lru_cache(maxsize=256)
 def _is_sensitive_extension(ext: str) -> bool:
-    """Verifica si la extensión del archivo es crítica para el sistema."""
+    """Verifica si una extensión de archivo es crítica."""
     return isinstance(ext, str) and ext.lower() in SENSITIVE_EXTENSIONS
 
 def _rule(reason: ProtectionReason, predicate: ViolationPredicate) -> _IntegrityCheck:
-    """Crea una regla de validación para el pipeline de integridad."""
+    """Crea un objeto de validación para el pipeline de integridad."""
     return _IntegrityCheck(reason, predicate)
 
 def _validate_symlink_loop_and_traversal(path: Path) -> None:
-    """Previene el agotamiento de recursos mediante la detección de bucles simbólicos."""
+    """Evita ataques de agotamiento por recursividad de enlaces simbólicos."""
     try:
         visited = set()
         current = path
@@ -941,7 +961,6 @@ def _get_volume_violation(path_str: str, anchor: str, is_unc: bool) -> tuple[boo
         if v.condition:
             return True, v.error_msg, v.code
     
-    # Prevención de escape de volumen vía puntos de montaje raíz
     if not is_unc and os.path.ismount(anchor):
         if _is_system_directory_junction(anchor):
             return True, "Punto de montaje raíz crítico detectado.", SafetyValidationErrorCode.MOUNT_POINT_DETECTED
@@ -949,7 +968,7 @@ def _get_volume_violation(path_str: str, anchor: str, is_unc: bool) -> tuple[boo
     return False, "", SafetyValidationErrorCode.GENERIC
 
 def _validate_drive_restrictions(target_path: Path) -> None:
-    """Asegura que el volumen contenedor es apto para escrituras seguras."""
+    """Asegura que el volumen es apto para escrituras seguras."""
     path_s = str(target_path)
     anchor = target_path.anchor
     if not anchor: return
@@ -963,7 +982,7 @@ def _validate_drive_restrictions(target_path: Path) -> None:
         raise UnsafePathError(msg, code, SafetyValidationCategory.ENVIRONMENT)
 
 def _evaluate_security_rules(state: SafetyState) -> None:
-    """Ejecuta los validadores registrados para auditar la integridad del archivo."""
+    """Ejecuta todos los validadores de integridad registrados en el mapa."""
     fid = str(state.file_id)
     cache_key = f"sec_{fid}"
     if _get_from_cache(cache_key) == "fail":
@@ -983,7 +1002,7 @@ def _evaluate_security_rules(state: SafetyState) -> None:
     _set_cache(cache_key, "pass")
 
 def _get_path_stat_robust(path: Path) -> os.stat_result:
-    """Obtiene el estado de un archivo manejando fallos comunes del API."""
+    """Obtiene los metadatos de un archivo manejando fallos comunes de la API."""
     if not path or _has_invalid_chars(str(path)):
         raise UnsafePathError(f"Ruta inválida: {path}", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.INTEGRITY)
     
@@ -998,7 +1017,7 @@ def _get_path_stat_robust(path: Path) -> os.stat_result:
         raise UnsafePathError(f"Fallo al obtener estado: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
 
 def _check_file_integrity(state: SafetyState) -> None:
-    """Pipeline de validación integral previa a cualquier operación de escritura."""
+    """Pipeline de validación de integridad previa a operaciones de escritura."""
     if _get_from_cache(f"sec_{state.file_id}") == "fail":
         raise UnsafePathError("Acceso bloqueado: ruta insegura.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY)
         
@@ -1025,7 +1044,7 @@ def _check_file_integrity(state: SafetyState) -> None:
 
 @lru_cache(maxsize=512)
 def _is_readonly(path_str: str) -> bool:
-    """Determina si un archivo tiene activo el atributo de solo lectura."""
+    """Verifica si el atributo Read-Only está activo en un archivo."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return True
     try:
         return bool(_get_file_attrs(path_str) & Win32Attr.READONLY)
@@ -1033,7 +1052,7 @@ def _is_readonly(path_str: str) -> bool:
         return True
 
 def _validate_access_permissions(path: Path) -> None:
-    """Valida los permisos de lectura y escritura del sistema de archivos."""
+    """Valida permisos de lectura y escritura del sistema de archivos."""
     if not isinstance(path, Path): raise UnsafePathError("Tipo de ruta inválido", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
     try:
         if not os.access(path, os.R_OK):
@@ -1044,7 +1063,7 @@ def _validate_access_permissions(path: Path) -> None:
         raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
 
 def _validate_volume_integrity(path: Path) -> None:
-    """Asegura que el volumen contenedor es seguro para las operaciones solicitadas."""
+    """Asegura que el volumen es seguro para las operaciones requeridas."""
     if os.name != 'nt': return
     try:
         _validate_drive_restrictions(path)
@@ -1060,7 +1079,7 @@ def _validate_volume_integrity(path: Path) -> None:
 
 @lru_cache(maxsize=512)
 def _normalize_resolved(path_str: str) -> Path:
-    """Resuelve la ubicación absoluta y física del archivo, mitigando redirecciones."""
+    """Resuelve la ubicación absoluta y física de un archivo."""
     if not path_str or _is_device_path(path_str) or _has_invalid_chars(path_str): return Path(path_str)
     try:
         p = Path(path_str)
@@ -1077,7 +1096,7 @@ def _normalize_resolved(path_str: str) -> Path:
 
 @lru_cache(maxsize=512)
 def normalize(path: PathLike) -> Path:
-    """Limpia y normaliza la ruta antes de realizar cualquier validación."""
+    """Limpia y normaliza la ruta antes de realizar validaciones."""
     if path is None: raise UnsafePathError("Ruta nula recibida.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
     path_str = str(path).strip()
     
@@ -1122,12 +1141,11 @@ def is_drive_root(path: PathLike) -> bool:
 
 @lru_cache(maxsize=512)
 def is_protected_path(path: PathLike) -> bool:
-    """Audita si una ruta reside en directorios protegidos por el sistema."""
+    """Audita si una ruta reside en directorios del sistema."""
     if path is None: return True
     path_str = str(path)
     if _is_unc_path(path_str): return False
     
-    # Chequeo rápido de partes de la ruta sin resolver
     path_parts = Path(path_str).parts
     if any(p.lower() in PROTECTED_DIR_NAMES for p in path_parts):
         return True
@@ -1141,7 +1159,6 @@ def is_protected_path(path: PathLike) -> bool:
         norm_p = Path(resolved_path)
         norm_str = resolved_path.lower()
         
-        # Chequeo integrado de rutas críticas cacheadas
         is_protected = any(part.lower() in PROTECTED_DIR_NAMES for part in norm_p.parts)
         if not is_protected:
             is_protected = any(norm_str.startswith(root) for root in _get_system_root_paths())
@@ -1156,7 +1173,7 @@ def is_protected_path(path: PathLike) -> bool:
         return True
 
 def _get_final_path_normalized(p: Path) -> Path:
-    """Obtiene la ruta física resolviendo puntos de unión y enlaces."""
+    """Obtiene la ruta física resolviendo reparse points."""
     if os.name != 'nt' or _has_invalid_chars(str(p)):
         return p.resolve(strict=False)
     
@@ -1185,7 +1202,7 @@ def _get_final_path_normalized(p: Path) -> Path:
 
 @lru_cache(maxsize=512)
 def is_within_directory(child: PathLike, parent: PathLike, allow_equal: bool = False) -> bool:
-    """Verifica si `child` es un descendiente jerárquico de `parent`."""
+    """Verifica si `child` es un descendiente de `parent`."""
     if child is None or parent is None: return False
     try:
         c_path = normalize(child)
@@ -1205,7 +1222,7 @@ def is_within_directory(child: PathLike, parent: PathLike, allow_equal: bool = F
 
 @lru_cache(maxsize=512)
 def is_sensitive_file(path: PathLike) -> bool:
-    """Verifica si la extensión del archivo es clasificada como sensible."""
+    """Verifica si el archivo es considerado sensible."""
     if path is None: return True
     try: 
         p = Path(path)
@@ -1214,11 +1231,11 @@ def is_sensitive_file(path: PathLike) -> bool:
     except (TypeError, ValueError, OSError, AttributeError): return True 
 
 def _is_device_path(path_str: str) -> bool:
-    """Determina si la ruta hace referencia a un espacio de nombres de dispositivo."""
+    """Verifica si es un path de dispositivo."""
     return any(path_str.startswith(p) for p in ("\\\\.\\", "\\\\?\\", "//./"))
 
 def _validate_structural_safety(target_path: Path, path_string: str) -> None:
-    """Audita la integridad estructural de la ruta para prevenir ataques de inyección."""
+    """Audita la integridad estructural de la ruta."""
     cache_key = f"struct_{path_string}"
     if _get_from_cache(cache_key):
         return
@@ -1254,7 +1271,7 @@ def _validate_structural_safety(target_path: Path, path_string: str) -> None:
     _set_cache(cache_key, True)
 
 def _validate_path_depth_and_root_access(target_path: Path) -> None:
-    """Audita límites de profundidad de carpetas para prevenir recursividad maliciosa."""
+    """Verifica la profundidad de directorios para mitigar ataques de recursión."""
     try:
         t_parts = target_path.parts
         if not t_parts or (len(t_parts) == 1 and t_parts[0] == os.sep):
@@ -1267,7 +1284,7 @@ def _validate_path_depth_and_root_access(target_path: Path) -> None:
         raise UnsafePathError("Estructura de ruta inválida.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
 
 def _validate_security_descriptor_attributes(sd: SecurityDescriptor) -> None:
-    """Verifica atributos de seguridad avanzados, como el uso de sistemas dispersos u offline."""
+    """Verifica atributos de seguridad avanzados."""
     if not isinstance(sd, SecurityDescriptor):
         raise UnsafePathError("Descriptor de seguridad corrupto.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
     
@@ -1281,7 +1298,7 @@ def _validate_security_descriptor_attributes(sd: SecurityDescriptor) -> None:
         raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationErrorCode.INTEGRITY)
 
 def _check_container_permissions(target_path: Path) -> None:
-    """Verifica que el contenedor sea seguro antes de intentar modificar un archivo dentro."""
+    """Verifica permisos de escritura en la carpeta contenedora."""
     if _is_unc_path(str(target_path)):
         raise UnsafePathError("Protección: Operación en red no permitida.", SafetyValidationErrorCode.UNC_PATH, SafetyValidationCategory.PERMISSION)
     try:
@@ -1290,14 +1307,14 @@ def _check_container_permissions(target_path: Path) -> None:
             if _is_system_directory_junction(str(parent)):
                 raise UnsafePathError("Protección: Operar en punto de reparseo prohibido.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
             if parent == Path(parent.anchor) or os.path.ismount(parent):
-                raise UnsafePathError("Protección: Operar en raíz o punto de montaje prohibido.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationErrorCode.PERMISSION)
+                raise UnsafePathError("Protección: Operar en raíz o punto de montaje prohibido.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationErrorCode.ROOT_ACCESS)
             if not os.access(parent, os.W_OK):
                 raise UnsafePathError("Directorio contenedor sin permisos de escritura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
     except (OSError, PermissionError, AttributeError):
         pass
 
 def _validate_preconditions(ctx: PathContext) -> None:
-    """Ejecuta el protocolo de validación de precondiciones antes de manipular archivos."""
+    """Ejecuta el protocolo de validación antes de la manipulación."""
     if not ctx or not ctx.path or _has_invalid_chars(ctx.path_str):
         raise UnsafePathError("Contexto de ruta inválido.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
     if not is_absolute_path_allowed(ctx.path):
@@ -1374,7 +1391,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
         raise UnsafePathError("Error accediendo a precondiciones de seguridad.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
 
 def _validate_boundary_conditions(target_path: Path, root_directory: Optional[PathLike]) -> None:
-    """Verifica límites de alcance para asegurar que la app solo opere en zonas autorizadas."""
+    """Verifica límites de alcance del filesystem."""
     if root_directory:
         try:
             rd_path = Path(root_directory)
@@ -1397,7 +1414,7 @@ def _validate_boundary_conditions(target_path: Path, root_directory: Optional[Pa
         raise UnsafePathError("Acceso a raíz denegado.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationErrorCode.ROOT_ACCESS)
 
 def _validate_ntfs_reparse_redirection(path: Path, base_dir: Optional[Path]) -> None:
-    """Audita redirecciones NTFS para evitar fugas de privilegios o recorridos no autorizados."""
+    """Audita redirecciones NTFS."""
     for p in [path] + list(path.parents):
         if _is_system_directory_junction(str(p)):
             try:
@@ -1409,7 +1426,7 @@ def _validate_ntfs_reparse_redirection(path: Path, base_dir: Optional[Path]) -> 
                 continue
 
 def _validate_path_components(path: Path) -> None:
-    """Audita componentes de la ruta para prevenir recursividad maliciosa."""
+    """Audita componentes de ruta para prevenir recursividad maliciosa."""
     try:
         resolved_path = _get_final_path_normalized(path)
         anchor = Path(resolved_path.anchor)
@@ -1428,7 +1445,7 @@ def _validate_path_components(path: Path) -> None:
         pass
 
 def _verify_path_integrity_at_node(node: Path, visited: set[Path]) -> None:
-    """Audita la integridad de un segmento de la ruta durante la resolución recursiva."""
+    """Audita la integridad de un nodo en el camino hacia la ruta final."""
     if _is_spoofing_detected(node.name):
         raise UnsafePathError(f"Spoofing de nombres: {node.name}", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.STRUCTURE)
     
@@ -1446,7 +1463,7 @@ def _verify_path_integrity_at_node(node: Path, visited: set[Path]) -> None:
         pass
 
 def _validate_no_reparse_traversal(path: Path) -> None:
-    """Audita que la resolución de una ruta no escape del volumen original."""
+    """Audita que la resolución de la ruta permanezca dentro del volumen."""
     root_anchor = Path(path.anchor)
     current = root_anchor
     for part in path.parts[1:]:
@@ -1461,7 +1478,7 @@ def _validate_no_reparse_traversal(path: Path) -> None:
                 continue
 
 def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, base: Optional[Path]) -> None:
-    """Orquesta las validaciones de seguridad final antes de confirmar la operabilidad."""
+    """Orquesta las validaciones de seguridad finales."""
     if not ctx.path.exists() and not _is_system_directory_junction(str(ctx.path)):
          raise UnsafePathError("Archivo eliminado por otro proceso.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
 
@@ -1489,7 +1506,10 @@ def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, 
         raise UnsafePathError(f"Validación de seguridad fallida: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
 
 def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> Path:
-    """Valida la integridad de la ruta y levanta un error explícito si existe algún riesgo."""
+    """
+    Valida la integridad de la ruta y levanta un error si hay riesgo.
+    Úsese antes de cualquier operación destructiva.
+    """
     if path is None:
         raise UnsafePathError("Ruta nula recibida.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
     
@@ -1501,7 +1521,7 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
     return Path(path)
 
 def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
-    """Evalúa reglas de alto nivel para abortado temprano antes de operaciones costosas."""
+    """Evalúa reglas de alto nivel para abortado temprano."""
     is_hidden_system = False
     if os.name == 'nt':
         attrs = _get_file_attrs(str(p))
@@ -1546,7 +1566,7 @@ def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional
     return None
 
 def _check_initial_syntax(path_str: str) -> Optional[PathValidationResult]:
-    """Valida la sintaxis elemental antes de interactuar con el sistema de archivos."""
+    """Valida la sintaxis elemental antes de cualquier operación de I/O."""
     if path_str.startswith(("//", "\\\\")) and not _is_unc_path(path_str):
         return PathValidationResult(False, UnsafePathError("Ruta mal formada.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationErrorCode.STRUCTURE))
     if _has_invalid_chars(path_str):
@@ -1556,7 +1576,7 @@ def _check_initial_syntax(path_str: str) -> Optional[PathValidationResult]:
     return None
 
 def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> PathValidationResult:
-    """Implementa el flujo secuencial completo de validación de seguridad."""
+    """Implementa el flujo secuencial de validación de seguridad."""
     if path is None:
         return PathValidationResult(False, UnsafePathError("Ruta nula.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE))
     
@@ -1594,7 +1614,6 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
     except UnsafePathError as e:
         return PathValidationResult(False, e)
     except (OSError, PermissionError, AttributeError) as e:
-        # Check specific OS error for write protection
         if getattr(e, 'winerror', 0) == ERROR_WRITE_PROTECT:
              return PathValidationResult(False, UnsafePathError("Volumen protegido contra escritura.", SafetyValidationErrorCode.VOLUME_READ_ONLY, SafetyValidationCategory.ENVIRONMENT))
         return PathValidationResult(False, UnsafePathError(f"Fallo de acceso a disco: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY))
@@ -1602,12 +1621,12 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         return PathValidationResult(False, UnsafePathError(f"Error inesperado en pipeline: {e}", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY))
 
 def is_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> bool:
-    """Predicado que valida seguridad sin levantar excepciones, ideal para bucles."""
+    """Predicado seguro: retorna bool para usar en bucles."""
     if path is None: return False
     return _execute_safety_pipeline(path, allow_sensitive=allow_sensitive, base_dir=base_dir).is_valid
 
 def filter_safe_paths(paths: Iterable[PathLike], *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> list[Path]:
-    """Filtra una colección de rutas, reteniendo solo las que cumplen con los criterios de seguridad."""
+    """Filtra lista de rutas retornando solo las seguras."""
     results: list[Path] = []
     if paths is None: return results
     for p in paths:
@@ -1616,7 +1635,7 @@ def filter_safe_paths(paths: Iterable[PathLike], *, allow_sensitive: bool = Fals
     return results
 
 def describe_protection(path: PathLike) -> str:
-    """Genera una descripción legible por humanos sobre el estado de seguridad de un archivo."""
+    """Retorna una descripción legible del riesgo asociado a una ruta."""
     if path is None: return "Ruta nula."
     try:
         p = normalize(path)

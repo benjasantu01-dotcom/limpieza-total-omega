@@ -1191,3 +1191,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-05T10:27:28` ✅ Mejora aceptada en organizer.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la estandarización de anotaciones de tipo, facilitando la comprensión de las salvaguardas de seguridad (TOCTOU, validación de rutas y bloques Win32) sin alterar la lógica de ejecución.
 - `2026-12-05T10:27:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T10:27:28` Corrida terminada. Total usado hoy: 248.
+- `2026-12-05T10:35:25` Arrancando corrida. Quedan hoy ~52 peticiones objetivo.
+- `2026-12-05T10:36:15` ➖ Sin cambios en quarantine.py (enfoque: legibilidad y documentación). Motivo: Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_write_temp_to_final` para delegar la lógica de creación de archivos temporales y copiado, además de añadir type hints y docstrings explicativos en las funciones críticas que gestionan la I/O atómica.
+- `2026-12-05T10:36:36` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 109): unterminated string literal (detected at line 109)
+- `2026-12-05T10:37:42` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la organización de los `__all__` y constantes, facilitando el mantenimiento y la auditoría de seguridad exigida por el proyecto.
+- `2026-12-05T10:37:55` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: Scanner._has_invalid_name, Scanner._should_process_file
+- `2026-12-05T10:37:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T10:37:55` Corrida terminada. Total usado hoy: 252.
