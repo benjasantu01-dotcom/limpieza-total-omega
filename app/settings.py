@@ -424,7 +424,11 @@ def _validate_structure(data: Any) -> bool:
     # Verificación estricta: asegurar tipos para evitar inyecciones en la UI
     for k, v in data.items():
         if k in _DEFAULT_TYPES:
+            # None es aceptable en algunos campos, pero si hay valor, debe ser del tipo correcto
             if v is not None and not isinstance(v, _DEFAULT_TYPES[k]): return False
+        else:
+            # Claves no reconocidas son descartadas
+            return False
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str, st_initial: os.stat_result) -> Optional[tuple[SettingsDict, os.stat_result, str]]:

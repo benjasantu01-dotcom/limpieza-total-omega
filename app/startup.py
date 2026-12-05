@@ -589,7 +589,8 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
         f: io.StringIO = io.StringIO(csv_text.strip())
         reader: csv.DictReader = csv.DictReader(f)
         
-        if not reader.fieldnames or not {"Name", "Value"}.issubset(set(reader.fieldnames)): 
+        # Validar la estructura del CSV antes de operar
+        if reader.fieldnames is None or not {"Name", "Value"}.issubset(set(reader.fieldnames)): 
             return []
         
         for row in reader:
