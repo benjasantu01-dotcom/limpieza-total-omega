@@ -444,3 +444,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T01:37:01` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
 - `2026-12-05T01:37:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T01:37:01` Corrida terminada. Total usado hoy: 40.
+- `2026-12-05T01:45:17` Arrancando corrida. Quedan hoy ~260 peticiones objetivo.
+- `2026-12-05T01:46:25` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Se introdujeron docstrings descriptivos y se estandarizaron las estructuras de las clases de error y validación para mejorar la mantenibilidad y claridad del flujo de seguridad, facilitando la comprensión del "porqué" detrás de cada chequeo de integridad.
+- `2026-12-05T01:46:55` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Mejoré la documentación técnica del módulo `scanner.py` añadiendo docstrings descriptivos a las funciones de heurística y constantes críticas para clarificar el propósito de cada verificación y la naturaleza de las banderas de sistema, facilitando el mantenimiento y la comprensión de las reglas de seguridad.
+- `2026-12-05T01:47:33` Gemini no devolvió un bloque de archivo válido para settings.py (enfoque: legibilidad y documentación).
+- `2026-12-05T01:47:50` 🛑 Propuesta bloqueada por la guardia en startup.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: StartupEntry._check_structural_integrity
+- `2026-12-05T01:47:50` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T01:47:50` Corrida terminada. Total usado hoy: 44.

@@ -8,44 +8,46 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **177** (35.1% de aceptación)
 - Rechazadas por tests: 15
-- Rechazadas por guardia de seguridad: 71
-- Sin cambios (nada sustancial que mejorar): 17
+- Rechazadas por guardia de seguridad: 72
+- Sin cambios (nada sustancial que mejorar): 16
 - Sin respuesta de la IA (error o límite): 224
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 27 | 3 | 10 | 4 | 70 |
+| 2026-12-03 | 25 | 3 | 10 | 3 | 69 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 14 | 0 | 6 | 2 | 18 |
+| 2026-12-05 | 16 | 0 | 7 | 2 | 19 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **45**
+- legibilidad y documentación: **41**
 - manejo de errores y validación de entradas: **40**
-- legibilidad y documentación: **39**
-- robustez ante casos límite: **31**
+- robustez ante casos límite: **29**
 - rendimiento: **22**
 
 ## Mejoras aceptadas por archivo
 
 - `memory.py`: **18**
-- `diskreport.py`: **17**
-- `healthscore.py`: **16**
+- `diskreport.py`: **16**
 - `startup.py`: **15**
 - `settings.py`: **15**
+- `healthscore.py`: **15**
 - `quarantine.py`: **14**
+- `scanner.py`: **14**
 - `assistant.py`: **14**
-- `scanner.py`: **13**
+- `safety.py`: **13**
 - `branding.py`: **13**
 - `duplicates.py`: **12**
 - `organizer.py`: **12**
-- `safety.py`: **12**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T01:46:55` **scanner.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `scanner.py` añadiendo docstrings descriptivos a las funciones de heurística y constantes críticas para clarificar el propósito de cada verificación y la naturaleza de las banderas de sistema, facilitando el mantenimiento y la comprensión de las reglas de seguridad.
+- `2026-12-05T01:46:25` **safety.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y se estandarizaron las estructuras de las clases de error y validación para mejorar la mantenibilidad y claridad del flujo de seguridad, facilitando la comprensión del "porqué" detrás de cada chequeo de integridad.
 - `2026-12-05T01:36:54` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_check_path_syntax_integrity`, convirtiendo la lista de validadores en una estructura de datos clara y añadiendo docstrings descriptivos que explican el "porqué" técnico de cada restricción de seguridad (ADS, normalización, etc.).
 - `2026-12-05T01:36:07` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `organizer.py` mediante la implementación de `docstrings` estandarizados, la adición de anotaciones de tipo (`type hints`) en variables previamente ambiguas y la refactorización de `_process_directory` para separar la lógica de filtrado de la lógica de recolección, cumpliendo con el enfoque de documentación técnica.
 - `2026-12-05T01:35:42` **memory.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings (siguiendo PEP 257) y la adición de explicaciones técnicas sobre el uso de la API de Windows en funciones críticas, aclarando el propósito y las limitaciones de cada operación.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T00:56:08` **memory.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `trim_working_set` reemplazando la captura genérica `Exception` por excepciones específicas y añadiendo validaciones preventivas de estado antes de intentar operaciones críticas de API, evitando que un estado de error interno del sistema se trate como una excepción imprevista.
 - `2026-12-05T00:45:32` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `suggest_keeper` y `group_by_size` agregando validaciones de tipo y estructura más estrictas para prevenir excepciones inesperadas (como `FileNotFoundError` o errores en `stat()`) que podrían interrumpir el proceso de escaneo.
 - `2026-12-05T00:37:10` **branding.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `save_logo_svg` y las funciones de renderizado gráfico mediante la implementación de validaciones de entrada más estrictas y el uso de bloques `try-except` específicos para evitar que errores en el flujo de datos (como valores `None` o tipos inesperados) comprometan la estabilidad de la interfaz.
-- `2026-12-05T00:36:52` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de `SystemContext._apply_updates` mediante la validación explícita de tipos numéricos y la limpieza de caché, asegurando que los fallos en la actualización de estados no dejen el objeto en un estado inconsistente o con caché desactualizado.
-- `2026-12-04T14:17:36` **startup.py** (seguridad defensiva): Se ha mejorado la robustez de `_is_path_well_formed` y `_is_registry_entry_safe` para bloquear explícitamente caracteres de control y secuencias de escape que podrían ser utilizados para ofuscar rutas o inyectar comandos en shells de Windows, reforzando la seguridad defensiva sin alterar la funcionalidad.

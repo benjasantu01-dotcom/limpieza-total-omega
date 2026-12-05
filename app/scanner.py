@@ -206,21 +206,21 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
 # --- Suite de Heurísticas ---
 
 def check_empty_file(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta archivos de 0 bytes que pueden ser marcadores o errores de descarga."""
+    """Heurística: Detecta archivos con tamaño 0 bytes; a menudo asociados con errores de descarga o archivos de prueba."""
     if not stats: return None
     if stats.st_size == 0:
         return Suspicion(path, "Archivo vacío detectado", "warning")
     return None
 
 def check_double_extension(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta nombres de archivo que esconden extensiones ejecutables mediante doble punto."""
+    """Heurística: Detecta técnicas de ofuscación de nombres como 'foto.jpg.exe' para engañar al usuario final."""
     if not path or not path.name: return None
     if DOUBLE_EXTENSION_RE.search(path.name):
         return Suspicion(path, "Doble extensión detectada", "warning")
     return None
 
 def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Detecta procesos comunes del sistema fuera de las rutas protegidas (System32)."""
+    """Heurística: Identifica archivos con nombres de procesos críticos del sistema ubicados fuera de las rutas de confianza."""
     if not path or not path.name: return None
     if path.name.lower() in SYSTEM_LOOKALIKES:
         if SYSTEM32_LOWER not in str(path).lower():
@@ -228,7 +228,7 @@ def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_
     return None
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
-    """Heurística: Identifica ejecutables recientes en carpetas temporales o de descargas del usuario."""
+    """Heurística: Señala ejecutables creados recientemente en carpetas volátiles, típicos vectores de infección inicial."""
     if not stats: return None
     try:
         parent = path.parent
