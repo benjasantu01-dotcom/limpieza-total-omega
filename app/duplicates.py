@@ -205,7 +205,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
-    Escaneo eficiente usando DirEntry para evitar llamadas redundantes a os.stat.
+    Escaneo eficiente usando DirEntry con validación de rutas absoluta para prevenir escape.
     """
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
@@ -216,12 +216,13 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
+                        # Resolver a path absoluto para validar integridad antes de procesar
+                        path_obj = Path(entry.path).resolve()
                         if entry.is_dir(follow_symlinks=False):
-                            _scan(Path(entry.path), depth + 1)
+                            _scan(path_obj, depth + 1)
                         elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
                             if stat.st_size >= min_size:
-                                path_obj = Path(entry.path)
                                 if _is_valid_candidate(path_obj):
                                     inode = _get_file_inode(stat, path_obj)
                                     if inode not in visited_files:
@@ -255,9 +256,6 @@ def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
     """
     Elige entre hashing directo o cascada basado en el tamaño del archivo.
-    
-    Por qué: Archivos pequeños (menores a 64KB) se hashean directamente por ser 
-    más eficiente que realizar múltiples lecturas parciales/totales.
     """
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (

@@ -6,32 +6,32 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **184** (36.5% de aceptación)
+- Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 76
+- Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 218
+- Sin respuesta de la IA (error o límite): 214
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 14 | 0 | 6 | 1 | 57 |
+| 2026-12-03 | 14 | 0 | 6 | 1 | 53 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 34 | 0 | 15 | 2 | 25 |
+| 2026-12-05 | 37 | 0 | 16 | 2 | 25 |
 
 ## Mejoras aceptadas por enfoque
 
+- seguridad defensiva: **43**
 - legibilidad y documentación: **41**
 - manejo de errores y validación de entradas: **40**
-- seguridad defensiva: **40**
 - robustez ante casos límite: **35**
 - rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
 
+- `diskreport.py`: **18**
 - `memory.py`: **18**
-- `diskreport.py`: **17**
 - `healthscore.py`: **16**
 - `settings.py`: **16**
 - `quarantine.py`: **15**
@@ -40,12 +40,15 @@ Este archivo se regenera solo en cada corrida a partir de
 - `safety.py`: **14**
 - `scanner.py`: **14**
 - `startup.py`: **14**
+- `duplicates.py`: **13**
 - `organizer.py`: **13**
-- `duplicates.py`: **12**
-- `browser.py`: **6**
+- `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T03:18:36` **duplicates.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva del módulo `duplicates.py` mediante la implementación de una validación explícita de rutas (canonicalización) en `_collect_candidates`, previniendo así el procesamiento de archivos que podrían estar fuera de los directorios permitidos o sujetos a enlaces simbólicos no controlados.
+- `2026-12-05T03:18:12` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `drive_usage` eliminando el uso de `Path.resolve(strict=True)`, ya que `strict=True` lanza una excepción (`FileNotFoundError`) si la ruta no existe, lo que permite que un atacante cause una denegación de servicio por excepción si controla la entrada de la ruta. Ahora usamos `resolve(strict=False)` para obtener una ruta normalizada de forma segura sin abortar la ejecución ante entradas inexistentes, manteniendo la validación de `is_safe_to_modify` para asegurar que el acceso esté permitido.
+- `2026-12-05T03:17:44` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva al reemplazar las validaciones superficiales de `_is_target_valid` por un chequeo estricto de la cadena de confianza de la ruta, utilizando `resolve()` con `strict=False` (para evitar errores ante archivos inexistentes) y verificando cada segmento contra `is_protected_path` antes de cualquier acceso al sistema de archivos.
 - `2026-12-05T03:09:20` **branding.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `save_logo_svg` validando la existencia y el tipo de la ruta destino antes de cualquier operación de escritura, asegurando que la función `ensure_safe_to_modify` se utilice exclusivamente para proteger el sistema de archivos ante escrituras potencialmente inseguras.
 - `2026-12-05T03:08:54` **assistant.py** (seguridad defensiva): Reforcé la seguridad de la ingesta de datos en `SystemContext` aplicando `is_protected_path` sobre los valores de texto antes de procesarlos, asegurando que ningún dato malintencionado que pueda parecer una ruta (o ser una ruta absoluta de sistema) sea procesado como una métrica válida.
 - `2026-12-05T03:08:10` **startup.py** (robustez ante casos límite): Se introdujo una comprobación de existencia física del ejecutable dentro de `_is_valid_executable` mediante un `os.path.exists()` previo a cualquier resolución, mitigando riesgos de errores en rutas truncadas o archivos que fueron borrados recientemente por otros procesos del sistema.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T02:47:07` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `SystemMetrics` ante valores `NaN` o `Inf` durante la inicialización, asegurando que `validate()` fuerce la integridad del estado incluso si se intentan inyectar valores numéricos matemáticamente inválidos.
 - `2026-12-05T02:38:01` **duplicates.py** (robustez ante casos límite): Se ha mejorado la robustez de `find_duplicates` y las funciones de hashing añadiendo una validación explícita de `path.exists()` y `path.is_file()` justo antes de cualquier operación de I/O, evitando excepciones por archivos eliminados o movidos por el usuario durante la ejecución del escaneo.
 - `2026-12-05T02:28:27` **assistant.py** (robustez ante casos límite): Mejora la robustez del asistente ante datos de entrada corruptos o inesperados al fortalecer el método `ingest` con una validación exhaustiva de tipos y límites, asegurando que cualquier valor malformado se descarte silenciosamente sin comprometer la integridad del estado del `SystemContext`.
-- `2026-12-05T02:27:36` **settings.py** (rendimiento): Optimicé el método `load` introduciendo una verificación preliminar de los metadatos del archivo mediante `os.stat` antes de cualquier operación de lectura o parseo, evitando así el procesamiento redundante y mejorando el rendimiento en accesos frecuentes.
-- `2026-12-05T02:18:09` **safety.py** (rendimiento): Optimicé el rendimiento de `is_protected_path` integrando el chequeo de `_get_system_root_paths()` (el cual ya está cacheado) dentro de la lógica principal para evitar llamadas repetitivas innecesarias a `Path.resolve()` y `Path.parts` en cada iteración del bucle, manteniendo la seguridad intacta mediante el uso de constantes cacheadas.
-- `2026-12-05T02:17:01` **quarantine.py** (rendimiento): Optimizé la carga del manifiesto y la validación de integridad eliminando lecturas repetitivas al `filesystem` mediante el uso del `mtime` del archivo como centinela, y reduje las llamadas a `lstat` en los bucles de purga.

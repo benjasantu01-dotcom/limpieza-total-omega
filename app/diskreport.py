@@ -173,7 +173,8 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
     if not directory:
         return None
     try:
-        target = Path(directory).resolve()
+        # resolve(strict=False) evita lanzar FileNotFoundError si la ruta no existe
+        target = Path(directory).resolve(strict=False)
         if not target.exists() or not target.is_dir():
             return None
         if _is_unc_path(target):
@@ -266,7 +267,8 @@ def format_size(num: Union[int, float, None]) -> str:
 def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     try:
         if not mount: return None
-        p = Path(mount).resolve(strict=True)
+        # resolve(strict=False) para evitar abortos ante rutas inexistentes
+        p = Path(mount).resolve(strict=False)
         if _is_unc_path(p) or not is_safe_to_modify(p) or is_protected_path(p):
             return None
         usage = shutil.disk_usage(p)

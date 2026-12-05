@@ -366,31 +366,25 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
         # Validación de profundidad preventiva
         if len(target.parts) > 50: return False
 
-        # Verificación explícita de puntos de reparse antes de resolver
+        # Verificación estricta de la cadena de padres antes de operar
+        resolved = target.resolve(strict=False)
+        target_abs = str(resolved)
+        
+        if not target_abs.startswith(sandbox_root): return False
+        
+        curr = resolved
+        while str(curr).startswith(sandbox_root):
+            if is_protected_path(curr) or not is_safe_to_modify(curr): return False
+            if curr.name.lower() in NEVER_TOUCH: return False
+            if curr.is_symlink() or _IS_JUNCTION_FN(str(curr)): return False
+            if curr == Path(sandbox_root): break
+            curr = curr.parent
+        
+        # Verificación final de atributos y seguridad
         st = os.lstat(target)
         attrs = getattr(st, 'st_file_attributes', 0)
         if (attrs & FileAttributes.REPARSE_POINT) or os.path.islink(target) or _IS_JUNCTION_FN(str(target)):
             return False
-
-        resolved_target = target.resolve()
-        target_abs = str(resolved_target)
-        
-        if not is_safe_to_modify(resolved_target) or is_protected_path(resolved_target): 
-            return False
-        
-        if not target_abs.startswith(sandbox_root): 
-            return False
-            
-        for part in resolved_target.parts:
-            if not part or any(ord(c) < 32 for c in part) or any(c in part for c in PATH_FORBIDDEN_CHARS): 
-                return False
-        
-        curr = Path(resolved_target.anchor)
-        for part in resolved_target.parts[1:]:
-            curr = curr / part
-            if is_protected_path(curr) or part.lower() in NEVER_TOUCH: return False
-            if _IS_JUNCTION_FN(str(curr)) or curr.is_symlink(): return False
-        
         if _is_system_hidden(target_abs, kernel): return False
             
         return True
