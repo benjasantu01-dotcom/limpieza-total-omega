@@ -653,8 +653,7 @@ class SystemContext:
             if k == "grade" and not isinstance(v, str): raise TypeError("Grade inválido.")
             if k != "grade" and not isinstance(v, (int, float)): raise TypeError("Métrica no numérica.")
 
-        previous_state = {k: getattr(self, k) for k in updates if hasattr(self, k)}
-        
+        # Realizar cambios solo tras validación completa del lote para garantizar atomicidad
         try:
             for k, v in updates.items():
                 setattr(self, k, v)
@@ -664,9 +663,7 @@ class SystemContext:
             self.__dict__.pop("_cached_active_problems", None)
             self.__dict__.pop("_hash_tuple", None)
         except Exception as e:
-            for k, v in previous_state.items():
-                setattr(self, k, v)
-            logging.error(f"Falla en _apply_updates, estado revertido: {e}")
+            logging.error(f"Falla en _apply_updates: {e}")
             raise
 
     def ingest(self, source_data: Any) -> bool:

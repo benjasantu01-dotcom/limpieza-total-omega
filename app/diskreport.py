@@ -70,10 +70,10 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
     """Obtiene metadatos (lstat) validando seguridad de acceso mediante los guards de safety.py."""
     if path is None:
         return None
-    p = Path(path)
-    if not is_safe_to_modify(p) or is_protected_path(p):
-        return None
     try:
+        p = Path(path)
+        if not is_safe_to_modify(p) or is_protected_path(p):
+            return None
         return p.lstat()
     except (OSError, PermissionError, FileNotFoundError, TypeError):
         return None
@@ -170,7 +170,7 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
     if not directory:
         return None
     try:
-        target = Path(directory).resolve(strict=False)
+        target = Path(directory).absolute()
         if not target.exists() or not target.is_dir():
             return None
         if _is_unc_path(target):
@@ -267,7 +267,7 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
     """Calcula el uso de disco de una unidad específica de forma segura."""
     try:
         if not mount: return None
-        p = Path(mount).resolve(strict=False)
+        p = Path(mount).absolute()
         if _is_unc_path(p) or not is_safe_to_modify(p) or is_protected_path(p):
             return None
         usage = shutil.disk_usage(p)
@@ -291,7 +291,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     if root_path is None: return
     
     visited_inodes: set[Inode] = set()
-    stack: List[str] = [str(root_path)]
+    stack: List[Path] = [root_path]
     
     try:
         st = root_path.lstat()
@@ -307,14 +307,15 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         continue
                     try:
                         if entry.is_dir(follow_symlinks=False):
-                            if skip_protected and (not is_safe_to_modify(Path(entry.path)) or is_protected_path(Path(entry.path))):
+                            entry_path = Path(entry.path)
+                            if skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path)):
                                 continue
                             if not _is_reparse_point(entry):
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
                                     visited_inodes.add(inode)
-                                    stack.append(entry.path)
+                                    stack.append(entry_path)
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             yield Path(entry.path), st.st_size
@@ -350,22 +351,21 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     """Obtiene las carpetas de primer nivel más pesadas bajo la ruta dada."""
     root = _validate_root(directory)
     if root is None: return []
-    root_str = str(root)
     
-    stats: Dict[str, FolderMetrics] = defaultdict(FolderMetrics)
+    stats: Dict[Path, FolderMetrics] = defaultdict(FolderMetrics)
     
     for path, size in walk_files(root, skip_protected):
         try:
-            relative = str(path)[len(root_str)+1:]
-            parts = relative.split(os.sep)
-            if not parts or not parts[0]:
+            # Calcular la subcarpeta de primer nivel relativa a la raíz
+            relative = path.relative_to(root)
+            if not relative.parts:
                 continue
-            first_level = os.path.join(root_str, parts[0])
+            first_level = root / relative.parts[0]
             stats[first_level].add(size)
-        except (IndexError, ValueError, TypeError):
+        except (ValueError, IndexError):
             continue
             
-    results = [FolderUsage(Path(p), m.size, m.file_count) for p, m in stats.items() if m.size > 0]
+    results = [FolderUsage(p, m.size, m.file_count) for p, m in stats.items() if m.size > 0]
     return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
 
 

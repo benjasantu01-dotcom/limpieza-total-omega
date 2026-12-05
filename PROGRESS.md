@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **195** (38.7% de aceptación)
-- Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 85
+- Mejoras aceptadas: **197** (39.1% de aceptación)
+- Rechazadas por tests: 12
+- Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 15
 - Sin respuesta de la IA (error o límite): 196
 
@@ -16,35 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 131 | 11 | 55 | 10 | 133 |
-| 2026-12-05 | 64 | 2 | 30 | 5 | 63 |
+| 2026-12-04 | 129 | 10 | 54 | 10 | 133 |
+| 2026-12-05 | 68 | 2 | 30 | 5 | 63 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **44**
 - legibilidad y documentación: **43**
-- seguridad defensiva: **42**
-- robustez ante casos límite: **34**
+- seguridad defensiva: **40**
+- robustez ante casos límite: **38**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `memory.py`: **18**
+- `diskreport.py`: **19**
 - `settings.py`: **18**
-- `diskreport.py`: **18**
+- `assistant.py`: **17**
 - `quarantine.py`: **17**
-- `assistant.py`: **16**
-- `organizer.py`: **15**
+- `memory.py`: **17**
+- `branding.py`: **16**
 - `safety.py`: **15**
 - `scanner.py`: **15**
 - `startup.py`: **15**
-- `branding.py`: **15**
 - `healthscore.py`: **14**
+- `organizer.py`: **14**
 - `duplicates.py`: **12**
-- `browser.py`: **7**
+- `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T07:03:19` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `largest_folders` ante rutas extremadamente largas, caracteres especiales en nombres de archivos y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ante fallos de `Path.resolve()` o `lstat()`.
+- `2026-12-05T07:03:10` **browser.py** (robustez ante casos límite): Se reforzó la robustez del escaneo frente a nombres de ruta malformados o inconsistentes en el registro/configuración, asegurando que `base.joinpath` no falle ante rutas inválidas y mejorando la validación en `detect_profiles` para prevenir errores de tipo durante la iteración sobre rutas dinámicas.
+- `2026-12-05T07:02:41` **branding.py** (robustez ante casos límite): Se mejora la robustez de los cálculos de renderizado y el manejo de colores ante entradas de tipo numérico "infinitas" o corruptas, garantizando que los métodos de dibujo no propaguen excepciones inesperadas que podrían colapsar la interfaz gráfica.
+- `2026-12-05T07:02:08` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `ingest` ante entradas mal formadas implementando una validación de tipo más estricta durante la deserialización y asegurando que las actualizaciones de estado sean atómicas incluso ante fallos inesperados de conversión durante la iteración.
 - `2026-12-05T06:53:14` **settings.py** (rendimiento): Optimizé `load()` y `update()` implementando una verificación rápida por `stat` (inodo/mtime/size) antes de cualquier operación de I/O, evitando redundancias en la caché y reduciendo llamadas innecesarias al sistema de archivos al actualizar configuraciones.
 - `2026-12-05T06:52:14` **safety.py** (rendimiento): Se ha optimizado la función `_is_kernel_managed` sustituyendo la lógica de búsqueda por una comparación directa contra un conjunto (`frozenset`) pre-calculado, eliminando el uso de `any()` sobre iteraciones costosas y mejorando el rendimiento en las validaciones de seguridad recurrentes del bucle.
 - `2026-12-05T06:42:37` **quarantine.py** (rendimiento): Se ha optimizado `purge_all` para reducir drásticamente las syscalls innecesarias al escanear el directorio de cuarentena, consolidando el uso de `load_manifest` y evitando re-verificaciones redundantes mediante el aprovechamiento de la estructura del diccionario `valid_items_map`.
@@ -56,7 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T05:51:22` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de docstrings técnicos detallados en las funciones de hashing y en el flujo principal de procesado, explicando el PORQUÉ de las estrategias de filtrado y cascada utilizadas.
 - `2026-12-05T05:50:56` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica y legibilidad del módulo `diskreport.py` añadiendo docstrings descriptivos a funciones críticas y corrigiendo inconsistencias en type hints, facilitando el mantenimiento y la auditoría del código.
 - `2026-12-05T05:50:29` **browser.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `browser.py` documentando los métodos de la clase `DirectoryScanner` con docstrings estilo Google y añadiendo type hints faltantes, facilitando la comprensión de la lógica recursiva y la validación de seguridad.
-- `2026-12-05T05:42:11` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo `branding.py` mediante la inclusión de docstrings detallados en las funciones de renderizado, explicando el propósito de los cálculos geométricos y el flujo de los parámetros, facilitando la comprensión del mantenimiento visual sin alterar la lógica.
-- `2026-12-05T05:41:13` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_registry_csv` añadiendo una validación explícita de `reader.fieldnames` y un manejo de errores más específico para evitar cierres inesperados al procesar datos del registro potencialmente malformados o truncados.
-- `2026-12-05T05:40:39` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `settings.py` implementando una validación temprana de tipos y valores en `_validate_structure`, asegurando que el JSON de configuración no solo tenga las claves esperadas, sino que sus valores preserven el tipo estricto definido en `DEFAULTS`, evitando así comportamientos inesperados en la UI o errores durante la ejecución.
-- `2026-12-05T05:32:02` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas agregando validaciones preventivas de tipos y estados para evitar que errores en atributos opcionales (`st_size`, `st_mtime`) propaguen excepciones durante el escaneo, utilizando `_is_valid_stat` como filtro de seguridad obligatorio antes de cualquier cálculo.

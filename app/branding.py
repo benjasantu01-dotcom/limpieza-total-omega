@@ -312,7 +312,7 @@ def gradient_colors(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) ->
                 s_rgb[2] + (e_rgb[2] - s_rgb[2]) * progress
             ))
         return tuple(get_color(i) for i in range(n))
-    except (TypeError, ValueError, IndexError):
+    except (TypeError, ValueError, IndexError, ZeroDivisionError):
         return (stops[0],) * steps
 
 @lru_cache(maxsize=128)
@@ -346,7 +346,7 @@ def _get_scaled_poly(scale: float) -> CoordinateSequence:
 def _get_translated_poly(scale: float, x: float, y: float) -> CoordinateSequence:
     """Aplica traslación (x, y) al polígono escalado para posicionamiento absoluto en canvas."""
     base = _get_scaled_poly(scale)
-    if not base: return ()
+    if not base or not math.isfinite(x) or not math.isfinite(y): return ()
     return tuple(v + (x if i % 2 == 0 else y) for i, v in enumerate(base))
 
 @lru_cache(maxsize=16)

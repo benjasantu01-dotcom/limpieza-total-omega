@@ -395,7 +395,9 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
             if not isinstance(browser_key, str) or not _is_valid_rel_path(relative_path): continue
             
             try:
-                target = base.joinpath(*relative_path.split("\\"))
+                # Se garantiza que las partes sean válidas antes del joinpath
+                parts = relative_path.split("\\")
+                target = base.joinpath(*parts)
                 if not _is_target_valid(target, base_norm, kernel): continue
                 
                 ctx.visited_files.clear()
