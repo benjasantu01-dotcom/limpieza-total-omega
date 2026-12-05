@@ -511,7 +511,8 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
             except (OSError, PermissionError): 
                 return SETTINGS_DIR / SETTINGS_FILE
                 
-        if is_protected_path(str(target)) or not is_safe_to_modify(str(target)): return SETTINGS_DIR / SETTINGS_FILE
+        # Validar tras resolución para confirmar que el destino sigue siendo seguro
+        if not is_safe_to_modify(str(target)) or is_protected_path(str(target)): return SETTINGS_DIR / SETTINGS_FILE
         if not os.access(target, os.R_OK | os.W_OK) or _Validators._is_reparse_point(str(target)): 
             return SETTINGS_DIR / SETTINGS_FILE
         return target / SETTINGS_FILE
@@ -586,3 +587,4 @@ def describe(custom_base: PathLike | None = None) -> list[str]:
         "  Asistente IA", f"    Activado: {'sí' if current.get('asistente_activado') else 'no'}",
         f"    Clave: {origin}", f"    Modelo: {current.get('asistente_modelo')}", ""
     ]
+

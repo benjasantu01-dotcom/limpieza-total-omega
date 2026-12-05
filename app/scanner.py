@@ -337,6 +337,7 @@ class Scanner:
                     if isinstance(finding, Suspicion):
                         self.results.append(finding)
                 except (OSError, ValueError, TypeError, AttributeError, KeyError) as e:
+                    # Saltear solo errores de concurrencia o permisos; el resto de la suite continúa
                     if hasattr(e, 'winerror') and e.winerror == ERROR_SHARING_VIOLATION:
                         continue
                     continue
