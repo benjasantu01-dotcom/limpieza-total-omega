@@ -321,7 +321,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         
                     entry_path = Path(entry.path)
                     
-                    # Verificación de seguridad antes de procesar
                     if skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path)):
                         continue
                         
@@ -373,7 +372,6 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     
     for path, size in walk_files(root, skip_protected):
         try:
-            # Calcular subcarpeta de nivel superior para agregación
             relative = path.relative_to(root)
             if not relative.parts:
                 continue
@@ -406,7 +404,6 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     for path, size in walk_files(directory, skip_protected):
         stats.register_file(size, _get_extension(path.name))
         
-        # Mantener top mediante heap si se solicita límite
         if limit > 0:
             if len(top_heap) < limit:
                 heapq.heappush(top_heap, (size, path))

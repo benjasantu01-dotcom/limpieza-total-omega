@@ -317,16 +317,12 @@ class SystemMetrics:
     def __post_init__(self) -> None: 
         # Validación inicial rigurosa y congelamiento
         for f in _ALL_METRICS:
-            raw_val = getattr(self, f, 0.0)
-            limits = _METRIC_LIMITS.get(f, (0.0, 1e9))
-            validated = _validate_numeric(raw_val, 0.0, *limits)
-            object.__setattr__(self, f, validated)
+            val = getattr(self, f, 0.0)
+            self._set_validated_field(f, val)
         self.validate()
         object.__setattr__(self, "_frozen", True)
 
     def _set_validated_field(self, name: str, value: Any) -> None:
-        if getattr(self, "_frozen", False):
-            return
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
         clean_val = _validate_numeric(value, 0.0, *limits)
         object.__setattr__(self, name, clean_val)

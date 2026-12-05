@@ -1251,3 +1251,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T11:28:27` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-05T11:28:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T11:28:27` Corrida terminada. Total usado hoy: 272.
+- `2026-12-05T11:36:31` Arrancando corrida. Quedan hoy ~28 peticiones objetivo.
+- `2026-12-05T11:37:01` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se mejora la robustez de `walk_files` y `largest_folders` ante archivos bloqueados o inaccesibles añadiendo manejo explícito de errores durante el acceso a `stat()` y `scandir()`, evitando que una excepción puntual interrumpa el escaneo completo de grandes volúmenes de datos.
+- `2026-12-05T11:37:23` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-05T11:37:50` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se reforzó la robustez del sistema ante posibles entradas malformadas o métricas nulas en `SystemMetrics` agregando una validación explícita en `__post_init__` y asegurando que las reglas de recomendación manejen la ausencia de datos mediante `safe_get` en lugar de acceso directo, evitando `AttributeError` en entornos con datos parciales.
+- `2026-12-05T11:38:45` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T11:38:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T11:38:45` Corrida terminada. Total usado hoy: 276.

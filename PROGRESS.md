@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 196
+- Sin respuesta de la IA (error o límite): 197
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 86 | 8 | 36 | 7 | 95 |
-| 2026-12-05 | 105 | 5 | 52 | 9 | 101 |
+| 2026-12-04 | 83 | 8 | 35 | 7 | 95 |
+| 2026-12-05 | 107 | 5 | 53 | 9 | 102 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **41**
 - legibilidad y documentación: **41**
-- seguridad defensiva: **38**
-- robustez ante casos límite: **38**
+- robustez ante casos límite: **40**
+- seguridad defensiva: **35**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
+- `diskreport.py`: **20**
 - `settings.py`: **19**
-- `diskreport.py`: **19**
 - `memory.py`: **18**
-- `quarantine.py`: **17**
 - `organizer.py`: **16**
+- `quarantine.py`: **16**
+- `healthscore.py`: **15**
 - `assistant.py`: **15**
-- `safety.py`: **14**
-- `healthscore.py`: **14**
 - `branding.py`: **14**
+- `safety.py`: **13**
 - `duplicates.py`: **13**
 - `startup.py`: **12**
-- `scanner.py`: **11**
+- `scanner.py`: **10**
 - `browser.py`: **9**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T11:37:50` **healthscore.py** (robustez ante casos límite): Se reforzó la robustez del sistema ante posibles entradas malformadas o métricas nulas en `SystemMetrics` agregando una validación explícita en `__post_init__` y asegurando que las reglas de recomendación manejen la ausencia de datos mediante `safe_get` en lugar de acceso directo, evitando `AttributeError` en entornos con datos parciales.
+- `2026-12-05T11:37:01` **diskreport.py** (robustez ante casos límite): Se mejora la robustez de `walk_files` y `largest_folders` ante archivos bloqueados o inaccesibles añadiendo manejo explícito de errores durante el acceso a `stat()` y `scandir()`, evitando que una excepción puntual interrumpa el escaneo completo de grandes volúmenes de datos.
 - `2026-12-05T11:28:16` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de sistema y condiciones de carrera al asegurar que la ruta sea validada mediante `is_safe_to_modify` antes de cualquier operación de I/O, previniendo excepciones no controladas en entornos con restricciones de acceso.
 - `2026-12-05T11:26:53` **startup.py** (rendimiento): Se implementó un cache local para el resultado de `_is_file_accessible` mediante `_PATH_VALIDATION_CACHE` dentro de `StartupEntry`, evitando múltiples llamadas costosas a `os.access` y `path.stat()` durante la iteración sobre listas de inicio, mejorando la respuesta de la UI.
 - `2026-12-05T11:17:34` **settings.py** (rendimiento): Optimizé la carga de configuraciones reemplazando múltiples llamadas de resolución de rutas por un cálculo único y cacheado, y minimizando el acceso a `path.stat()` mediante la consolidación de comprobaciones de metadatos en un solo paso durante la lectura.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T10:27:28` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones críticas y la estandarización de anotaciones de tipo, facilitando la comprensión de las salvaguardas de seguridad (TOCTOU, validación de rutas y bloques Win32) sin alterar la lógica de ejecución.
 - `2026-12-05T10:16:30` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo docstrings técnicos a las funciones de filtrado y procesamiento, aclarando el propósito y las precondiciones de seguridad de cada etapa del pipeline de detección.
 - `2026-12-05T10:16:19` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings explícitos con tipado y descripciones claras en las clases de soporte, además de clarificar la lógica de filtrado en el bucle principal de `walk_files` para mejorar la mantenibilidad y legibilidad del código.
-- `2026-12-05T10:15:26` **branding.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de renderizado geométrico y utilidades de color, clarificando el propósito, las dependencias de los parámetros y el comportamiento esperado para facilitar el mantenimiento.
-- `2026-12-05T10:05:38` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_coerce_and_verify` ante valores corruptos o malformados integrando un manejo de excepciones más granular y asegurando que las claves del diccionario `coerced` coincidan estrictamente con el esquema esperado, evitando inyecciones de claves inesperadas que podrían romper la lógica de la aplicación.
