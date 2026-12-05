@@ -1323,7 +1323,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
@@ -1342,7 +1342,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
                 _validate_kernel_handles(handle)
 
     if os.name == 'nt' and _is_system_directory_junction(ctx.path_str):
-        raise UnsafePathError("Protección: No se permite operar sobre puntos de unión.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationErrorCode.INTEGRITY)
+        raise UnsafePathError("Protección: No se permite operar sobre puntos de unión.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
 
     try:
         if hasattr(sys, 'executable') and sys.executable:
@@ -1562,7 +1562,7 @@ def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional
 
         drive_type = _get_drive_type(str(p.anchor))
         if drive_type in (DRIVE_REMOVABLE, DRIVE_REMOTE):
-            return PathValidationResult(False, UnsafePathError("Unidad no local denegada.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT) )
+            return PathValidationResult(False, UnsafePathError("Unidad extraíble o remota denegada.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT) )
         if _is_volume_shadow_copy(str(p)):
             return PathValidationResult(False, UnsafePathError("Modificación en VSS denegada.", SafetyValidationErrorCode.VOLUME_SHADOW_COPY, SafetyValidationCategory.ENVIRONMENT))
             

@@ -1287,3 +1287,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T12:20:43` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: seguridad defensiva).
 - `2026-12-05T12:20:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T12:20:43` Corrida terminada. Total usado hoy: 292.
+- `2026-12-05T12:27:32` Arrancando corrida. Quedan hoy ~8 peticiones objetivo.
+- `2026-12-05T12:28:02` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). He mejorado `_is_safe_for_disk_op` para prevenir que `os.replace` o cualquier operación de escritura sea engañada por un archivo que cambie de tipo (por ejemplo, de archivo a enlace simbólico) entre la validación y la ejecución, usando `is_symlink()` explícito.
+- `2026-12-05T12:28:51` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad del módulo `quarantine.py` reforzando la validación del directorio de cuarentena en `quarantine_dir` mediante una comprobación explícita de puntos de reparse (junctions) antes de la creación, evitando que la carpeta de cuarentena pueda ser redirigida fuera de la ruta segura definida por el usuario.
+- `2026-12-05T12:29:09` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-05T12:29:57` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se ha mejorado `_validate_high_level_constraints` para detectar y bloquear específicamente la manipulación de archivos que residen en unidades de red (`DRIVE_REMOTE`), previniendo errores de E/S o comportamientos inesperados durante el escaneo autónomo de disco.
+- `2026-12-05T12:29:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T12:29:57` Corrida terminada. Total usado hoy: 296.

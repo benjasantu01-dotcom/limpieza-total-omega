@@ -240,7 +240,7 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     Validación de seguridad integral antes de cualquier movimiento.
     Verifica integridad de inodos, presencia de bloqueos y políticas de seguridad.
     """
-    if not junk_file.path.exists(): return False
+    if not junk_file.path.exists() or junk_file.path.is_symlink(): return False
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
     except (OSError, RuntimeError): return False

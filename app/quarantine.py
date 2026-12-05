@@ -560,6 +560,7 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     else:
         try:
             path.mkdir(parents=True, exist_ok=True)
+            _check_for_reparse_points(path)
         except OSError:
             if not path.exists(): raise
             
