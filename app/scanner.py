@@ -127,7 +127,6 @@ def _get_canonical_path(path_str: str) -> str:
     try:
         if UNC_PATH_RE.match(path_str):
             return ""
-        # Usar realpath para resolver segmentos y asegurar unicidad de ruta
         normalized_path = os.path.realpath(os.path.abspath(path_str))
         if len(normalized_path) > SCAN_LIMITS.path_length_limit: 
             return ""
@@ -207,7 +206,7 @@ def _is_valid_path_structure(path_str: Optional[str]) -> bool:
 
 def check_empty_file(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
     """Heurística: Detecta archivos con tamaño 0 bytes; a menudo asociados con errores de descarga o archivos de prueba."""
-    if not stats: return None
+    if not _is_valid_stat(stats): return None
     if stats.st_size == 0:
         return Suspicion(path, "Archivo vacío detectado", "warning")
     return None
@@ -229,7 +228,7 @@ def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
     """Heurística: Señala ejecutables creados recientemente en carpetas volátiles, típicos vectores de infección inicial."""
-    if not stats: return None
+    if not _is_valid_stat(stats): return None
     try:
         parent = path.parent
         if parent and hasattr(parent, 'name') and parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:

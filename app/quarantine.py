@@ -994,6 +994,12 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
         file_hash, file_inode, dev_id, mtime = _atomic_isolate_file(p_source, destination, initial_stat.st_size)
         try:
             return _register_quarantine_item(destination, p_source, file_hash, file_inode, dev_id, mtime, reason, initial_stat.st_size, base)
+        except Exception as e:
+            # Si el registro falla, limpiamos el archivo aislado
+            if destination.exists():
+                try: os.remove(destination)
+                except OSError: pass
+            raise e
         finally:
             # Aseguramos la limpieza del original solo si el registro se completó
             if p_source.exists() and not os.path.samefile(p_source, destination):
@@ -1001,9 +1007,6 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
                 except (OSError, PermissionError) as e: 
                     raise RuntimeError(f"Falla al remover original tras registro de aislamiento: {e}")
     except (RuntimeError, PermissionError, OSError) as e:
-        if destination.exists():
-            try: os.remove(destination)
-            except OSError: pass
         raise RuntimeError(f"Falla crítica durante aislamiento: {e}")
 
 def list_items(base: PathLike = DEFAULT_QUARANTINE_DIR) -> List[QuarantineItem]:

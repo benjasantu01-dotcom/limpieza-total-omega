@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Mejoras aceptadas: **186** (36.9% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 74
+- Rechazadas por guardia de seguridad: 76
 - Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 218
+- Sin respuesta de la IA (error o límite): 215
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 1 | 0 | 1 | 1 | 23 |
+| 2026-12-03 | 0 | 0 | 1 | 1 | 20 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 48 | 1 | 18 | 2 | 59 |
+| 2026-12-05 | 50 | 1 | 20 | 2 | 59 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **46**
-- manejo de errores y validación de entradas: **40**
+- manejo de errores y validación de entradas: **42**
 - legibilidad y documentación: **36**
 - robustez ante casos límite: **35**
-- rendimiento: **28**
+- rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **18**
 - `memory.py`: **18**
+- `diskreport.py`: **17**
 - `settings.py`: **16**
 - `assistant.py`: **16**
+- `scanner.py`: **15**
 - `healthscore.py`: **15**
-- `scanner.py`: **14**
+- `quarantine.py`: **15**
 - `safety.py`: **14**
 - `startup.py`: **14**
 - `branding.py`: **14**
-- `quarantine.py`: **14**
 - `organizer.py`: **13**
 - `duplicates.py`: **12**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T05:32:02` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas agregando validaciones preventivas de tipos y estados para evitar que errores en atributos opcionales (`st_size`, `st_mtime`) propaguen excepciones durante el escaneo, utilizando `_is_valid_stat` como filtro de seguridad obligatorio antes de cualquier cálculo.
+- `2026-12-05T05:30:26` **quarantine.py** (manejo de errores y validación de entradas): Se introdujo un bloque `try-except` específico en `quarantine_file` para asegurar que, ante cualquier fallo durante el proceso de aislamiento o registro, se limpie el archivo temporal remanente, evitando dejar "basura" en el directorio de cuarentena y mejorando la robustez de la operación atómica.
 - `2026-12-05T05:21:49` **organizer.py** (manejo de errores y validación de entradas): Se ha mejorado `stage_for_review` para validar explícitamente el estado de los archivos antes y durante el movimiento, capturando errores específicos de `OSError` y evitando el uso de bloques `try-except` demasiado amplios que ocultaban fallos en la lógica de seguridad.
 - `2026-12-05T05:21:36` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `bytes_to_mb` y `format_bytes` añadiendo validaciones preventivas ante entradas inválidas, y reforcé `_safe_int_conversion` para manejar explícitamente el desbordamiento de enteros, asegurando que la app no falle al procesar datos del kernel potencialmente corruptos.
 - `2026-12-05T05:20:02` **healthscore.py** (manejo de errores y validación de entradas): Se reforzó la robustez del cálculo de salud ante entradas nulas o mal formadas mediante el uso de `getattr(..., default=...)` en lugar de acceso directo, evitando `AttributeError` en caso de que un objeto `SystemMetrics` sea manipulado externamente de forma inconsistente.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T03:29:07` **memory.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `trim_working_set` implementando una validación explícita mediante `is_protected_path` al inicio de la operación, asegurando que la ruta del ejecutable sea legítima antes de realizar cualquier interacción de bajo nivel, y manteniendo una limpieza estricta del handle del sistema en caso de error temprano.
 - `2026-12-05T03:18:36` **duplicates.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva del módulo `duplicates.py` mediante la implementación de una validación explícita de rutas (canonicalización) en `_collect_candidates`, previniendo así el procesamiento de archivos que podrían estar fuera de los directorios permitidos o sujetos a enlaces simbólicos no controlados.
 - `2026-12-05T03:18:12` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` y `drive_usage` eliminando el uso de `Path.resolve(strict=True)`, ya que `strict=True` lanza una excepción (`FileNotFoundError`) si la ruta no existe, lo que permite que un atacante cause una denegación de servicio por excepción si controla la entrada de la ruta. Ahora usamos `resolve(strict=False)` para obtener una ruta normalizada de forma segura sin abortar la ejecución ante entradas inexistentes, manteniendo la validación de `is_safe_to_modify` para asegurar que el acceso esté permitido.
-- `2026-12-05T03:17:44` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva al reemplazar las validaciones superficiales de `_is_target_valid` por un chequeo estricto de la cadena de confianza de la ruta, utilizando `resolve()` con `strict=False` (para evitar errores ante archivos inexistentes) y verificando cada segmento contra `is_protected_path` antes de cualquier acceso al sistema de archivos.
-- `2026-12-05T03:09:20` **branding.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `save_logo_svg` validando la existencia y el tipo de la ruta destino antes de cualquier operación de escritura, asegurando que la función `ensure_safe_to_modify` se utilice exclusivamente para proteger el sistema de archivos ante escrituras potencialmente inseguras.

@@ -776,3 +776,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-05T05:21:49` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado `stage_for_review` para validar explícitamente el estado de los archivos antes y durante el movimiento, capturando errores específicos de `OSError` y evitando el uso de bloques `try-except` demasiado amplios que ocultaban fallos en la lógica de seguridad.
 - `2026-12-05T05:21:49` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T05:21:49` Corrida terminada. Total usado hoy: 128.
+- `2026-12-05T05:29:38` Arrancando corrida. Quedan hoy ~172 peticiones objetivo.
+- `2026-12-05T05:30:26` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Se introdujo un bloque `try-except` específico en `quarantine_file` para asegurar que, ante cualquier fallo durante el proceso de aislamiento o registro, se limpie el archivo temporal remanente, evitando dejar "basura" en el directorio de cuarentena y mejorando la robustez de la operación atómica.
+- `2026-12-05T05:30:46` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-05T05:31:47` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: _SafetyConstraint
+- `2026-12-05T05:32:02` ✅ Mejora aceptada en scanner.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de las heurísticas agregando validaciones preventivas de tipos y estados para evitar que errores en atributos opcionales (`st_size`, `st_mtime`) propaguen excepciones durante el escaneo, utilizando `_is_valid_stat` como filtro de seguridad obligatorio antes de cualquier cálculo.
+- `2026-12-05T05:32:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T05:32:02` Corrida terminada. Total usado hoy: 132.
