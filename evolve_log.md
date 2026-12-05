@@ -818,3 +818,34 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-05T06:22:29` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: rendimiento).
 - `2026-12-05T06:22:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T06:22:29` Corrida terminada. Total usado hoy: 152.
+- `2026-12-05T06:30:41` Arrancando corrida. Quedan hoy ~148 peticiones objetivo.
+- `2026-12-05T06:31:10` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé `_get_extension` eliminando la duplicidad de cómputo y el uso de un diccionario de caché que crecía ilimitadamente, reemplazándolo por una lógica de extracción directa que evita el consumo de memoria innecesario durante escaneos masivos.
+- `2026-12-05T06:31:34` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
+- `2026-12-05T06:32:03` Tests FALLARON:
+```
+_score(healthscore.SystemMetrics())
+>       assert set(resultado.breakdown) == set(healthscore.WEIGHTS)
+                                               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'healthscore' has no attribute 'WEIGHTS'
+
+evolve/tests/test_modules.py:857: AttributeError
+=============================== warnings summary ===============================
+evolve/tests/test_integrity.py::test_no_module_uses_package_style_imports
+evolve/tests/test_integrity.py::test_no_new_third_party_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:459: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas estándar a formato UNC largo (`\\?\`) para superar restricciones del sistema."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_weights_add_up_to_one_hundred - AttributeError: module 'healthscore' has no attribute 'WEIGHTS'
+FAILED evolve/tests/test_modules.py::test_security_weighs_more_than_junk - AttributeError: module 'healthscore' has no attribute 'WEIGHTS'
+FAILED evolve/tests/test_modules.py::test_breakdown_covers_every_weighted_area - AttributeError: module 'healthscore' has no attribute 'WEIGHTS'
+3 failed, 296 passed, 4 warnings in 1.45s
+
+```
+- `2026-12-05T06:32:03` ❌ Mejora descartada en healthscore.py (no pasó los tests), se revirtió. Intento: Optimicé el rendimiento del pipeline convirtiendo `PIPELINE_DEFINITIONS` a una estructura indexable y pre-calculando el desglose inicial, evitando la re-iteración innecesaria de constantes durante el cálculo del score.
+- `2026-12-05T06:32:51` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._update_cards, wrapper
+- `2026-12-05T06:32:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T06:32:51` Corrida terminada. Total usado hoy: 156.
