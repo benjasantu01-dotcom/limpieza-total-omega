@@ -542,7 +542,7 @@ class SystemContext:
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
             
-            # Rechazar explícitamente booleanos, listas y diccionarios como valores de métrica
+            # Rechazar explícitamente tipos complejos y vacíos tempranamente
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
             
             # Conversión segura y validación preliminar
@@ -550,6 +550,9 @@ class SystemContext:
                 if is_protected_path(val): return None
                 try: val = float(val)
                 except (ValueError, TypeError): return None
+            
+            # Asegurar que tras conversión sea un número válido antes de validar rangos
+            if not isinstance(val, (int, float)): return None
             
             # Validar rango y tipo
             validated = _is_valid_numeric_update(val, spec)

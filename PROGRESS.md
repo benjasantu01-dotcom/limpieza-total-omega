@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **181** (35.9% de aceptación)
+- Mejoras aceptadas: **180** (35.7% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 75
+- Rechazadas por guardia de seguridad: 74
 - Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 221
+- Sin respuesta de la IA (error o límite): 223
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 5 | 0 | 3 | 1 | 29 |
+| 2026-12-03 | 3 | 0 | 2 | 1 | 28 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 40 | 1 | 17 | 2 | 56 |
+| 2026-12-05 | 41 | 1 | 17 | 2 | 59 |
 
 ## Mejoras aceptadas por enfoque
 
 - seguridad defensiva: **46**
-- legibilidad y documentación: **40**
+- legibilidad y documentación: **38**
 - robustez ante casos límite: **35**
-- manejo de errores y validación de entradas: **32**
+- manejo de errores y validación de entradas: **33**
 - rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
@@ -33,19 +33,20 @@ Este archivo se regenera solo en cada corrida a partir de
 - `memory.py`: **18**
 - `diskreport.py`: **17**
 - `settings.py`: **16**
-- `healthscore.py`: **15**
-- `assistant.py`: **15**
+- `assistant.py`: **16**
 - `scanner.py`: **14**
+- `healthscore.py`: **14**
 - `safety.py`: **14**
 - `startup.py`: **14**
 - `quarantine.py`: **14**
 - `organizer.py`: **13**
 - `branding.py`: **13**
-- `duplicates.py`: **12**
+- `duplicates.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T05:02:46` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación de tipo más estricta antes de la conversión a `float`, evitando que valores inesperados (como `None` o strings vacíos) causen errores en `_apply_field` o se propaguen como métricas inválidas, protegiendo así la integridad del estado interno.
 - `2026-12-05T03:40:09` **settings.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_SettingsManager._is_write_operation_allowed` y `_SettingsManager.perform_atomic_write` para prevenir ataques de sustitución mediante enlaces simbólicos o puntos de reparse durante la escritura del archivo de configuración, asegurando que la ruta final sea siempre un archivo regular.
 - `2026-12-05T03:38:57` **safety.py** (seguridad defensiva): Se introdujo una verificación de "punto de reparseo de nivel raíz" en `_validate_drive_restrictions` para prevenir específicamente el escape de contexto cuando una unidad es un volumen montado que redirige a un punto crítico fuera del volumen original, reforzando la seguridad defensiva contra enlaces simbólicos complejos.
 - `2026-12-05T03:29:07` **memory.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `trim_working_set` implementando una validación explícita mediante `is_protected_path` al inicio de la operación, asegurando que la ruta del ejecutable sea legítima antes de realizar cualquier interacción de bajo nivel, y manteniendo una limpieza estricta del handle del sistema en caso de error temprano.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T03:00:01` **safety.py** (robustez ante casos límite): Se ha añadido un chequeo de precondición en `_execute_safety_pipeline` y `_is_file_accessible` para detectar si el sistema de archivos está reportando fallos de escritura en volúmenes críticos de "solo lectura" (como imágenes de disco montadas o medios ópticos) mediante la verificación del código de error `ERROR_WRITE_PROTECT` (19), mejorando la robustez ante hardware de almacenamiento bloqueado o de solo lectura.
 - `2026-12-05T02:57:33` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine_file` ante fallos en el sistema de archivos durante el proceso de aislamiento añadiendo un bloque `finally` para asegurar que el archivo original no se mantenga innecesariamente si el registro del manifiesto falla, y reforzando las validaciones post-copia para evitar estados inconsistentes (archivos "huérfanos" en cuarentena sin registro en el manifiesto).
 - `2026-12-05T02:49:02` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` y `_can_move_file` al incluir una validación explícita de existencia mediante `exists()` y `is_file()` previa a cualquier operación de resolución de rutas o acceso a atributos, mitigando posibles excepciones por archivos eliminados o movidos externamente por procesos concurrentes justo antes de la validación.
-- `2026-12-05T02:48:48` **memory.py** (robustez ante casos límite): Mejoré la robustez de `_collect_process_memory_usage` agregando un manejo explícito de errores de acceso (`ctypes.WinError`) y limitando el tamaño del buffer para el nombre del módulo, previniendo fallos al consultar procesos con descriptores mal formados o con permisos denegados durante la lectura de metadatos.
