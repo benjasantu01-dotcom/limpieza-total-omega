@@ -341,8 +341,11 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                     ensure_safe_to_modify(junk_file.path)
                     if _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
                         os.replace(str(junk_file.path), str(target))
-            except (OSError, PermissionError, ValueError, FileNotFoundError) as e:
-                logger.error(f"Error procesando {junk_file.path}: {e}")
+            except (OSError, PermissionError) as e:
+                logger.error(f"Error específico de E/S procesando {junk_file.path}: {e}")
+                continue
+            except Exception as e:
+                logger.error(f"Error inesperado procesando {junk_file.path}: {e}")
                 continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError) as e:

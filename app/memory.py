@@ -81,7 +81,7 @@ def _handle_api_errors(default: T) -> Callable[[Callable[..., T]], Callable[...,
         return wrapper
     return decorator
 
-def bytes_to_mb(bytes_val: Union[int, float]) -> MegabytesValue:
+def bytes_to_mb(bytes_val: Union[int, float, None]) -> MegabytesValue:
     """Convierte un valor crudo en bytes a una magnitud legible en MB."""
     if not isinstance(bytes_val, (int, float)) or not math.isfinite(bytes_val) or bytes_val < 0:
         return 0.0
@@ -198,7 +198,7 @@ def format_bytes(num: Optional[Union[int, float]]) -> str:
     Convierte una cantidad numérica en un formato legible humano.
     Aplica escala logarítmica para determinar la unidad (B, KB, MB, etc.).
     """
-    if not isinstance(num, (int, float)) or not math.isfinite(num) or num < 0:
+    if num is None or not isinstance(num, (int, float)) or not math.isfinite(num) or num < 0:
         return "0 B"
     
     value = float(num)
@@ -238,7 +238,7 @@ def _safe_int_conversion(value: Any, multiplier: int = 1) -> BytesValue:
             return BytesValue(0)
             
         scaled = numeric_val * multiplier
-        if not math.isfinite(scaled) or scaled >= MAX_SAFE_INT:
+        if not math.isfinite(scaled) or scaled > MAX_SAFE_INT:
             return BytesValue(0)
             
         return BytesValue(int(scaled))
