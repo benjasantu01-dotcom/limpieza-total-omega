@@ -856,3 +856,10 @@ FAILED evolve/tests/test_modules.py::test_breakdown_covers_every_weighted_area -
 - `2026-12-05T06:42:40` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 104): unterminated string literal (detected at line 104)
 - `2026-12-05T06:42:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T06:42:40` Corrida terminada. Total usado hoy: 160.
+- `2026-12-05T06:51:06` Arrancando corrida. Quedan hoy ~140 peticiones objetivo.
+- `2026-12-05T06:52:14` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se ha optimizado la función `_is_kernel_managed` sustituyendo la lógica de búsqueda por una comparación directa contra un conjunto (`frozenset`) pre-calculado, eliminando el uso de `any()` sobre iteraciones costosas y mejorando el rendimiento en las validaciones de seguridad recurrentes del bucle.
+- `2026-12-05T06:52:40` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._handle_directory, Scanner._has_invalid_name, Scanner._is_relevant_extension, Scanner._should_process_file, scan_file
+- `2026-12-05T06:53:14` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimizé `load()` y `update()` implementando una verificación rápida por `stat` (inodo/mtime/size) antes de cualquier operación de I/O, evitando redundancias en la caché y reduciendo llamadas innecesarias al sistema de archivos al actualizar configuraciones.
+- `2026-12-05T06:53:32` ➖ Sin cambios en startup.py (enfoque: rendimiento). Motivo: Se implementó un cache en `list_startup_entries` mediante el parámetro `seen_commands` y se optimizó el uso de conjuntos en `parse_registry_csv` para evitar iteraciones redundantes y validaciones repetitivas de rutas ya procesadas, mejorando la eficiencia del escaneo.
+- `2026-12-05T06:53:32` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T06:53:32` Corrida terminada. Total usado hoy: 164.

@@ -860,22 +860,16 @@ def _is_kernel_managed(path_str: str) -> bool:
     """Determina si la ruta pertenece a directorios de gestión crítica del sistema."""
     if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str): return False
     
-    cache_key = f"km_{path_str}"
-    cached = _get_from_cache(cache_key)
-    if cached is not None: return cached
-
     path_lower = path_str.lower()
     base_name = os.path.basename(path_lower)
     
-    is_managed = (base_name in _KERNEL_BLOCKED_FILES or 
-                  base_name in _KERNEL_PROTECTED_FILES or 
-                  any(d in path_lower for d in _KERNEL_BLOCKED_DIRS))
+    if base_name in _KERNEL_BLOCKED_FILES or base_name in _KERNEL_PROTECTED_FILES:
+        return True
     
-    if not is_managed:
-        is_managed = path_lower.startswith(_get_app_managed_prefixes())
-            
-    _set_cache(cache_key, is_managed)
-    return is_managed
+    if any(d in path_lower for d in _KERNEL_BLOCKED_DIRS):
+        return True
+        
+    return path_lower.startswith(_get_app_managed_prefixes())
 
 @lru_cache(maxsize=256)
 def _is_sensitive_extension(ext: str) -> bool:

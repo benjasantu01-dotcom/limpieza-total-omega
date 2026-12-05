@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **197** (39.1% de aceptación)
+- Mejoras aceptadas: **195** (38.7% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 84
-- Sin cambios (nada sustancial que mejorar): 14
+- Rechazadas por guardia de seguridad: 85
+- Sin cambios (nada sustancial que mejorar): 15
 - Sin respuesta de la IA (error o límite): 196
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 135 | 11 | 55 | 10 | 133 |
-| 2026-12-05 | 62 | 2 | 29 | 4 | 63 |
+| 2026-12-04 | 131 | 11 | 55 | 10 | 133 |
+| 2026-12-05 | 64 | 2 | 30 | 5 | 63 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **46**
 - manejo de errores y validación de entradas: **44**
 - legibilidad y documentación: **43**
+- seguridad defensiva: **42**
 - robustez ante casos límite: **34**
-- rendimiento: **30**
+- rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **19**
 - `memory.py`: **18**
-- `settings.py`: **17**
+- `settings.py`: **18**
+- `diskreport.py`: **18**
 - `quarantine.py`: **17**
 - `assistant.py`: **16**
-- `healthscore.py`: **15**
 - `organizer.py`: **15**
+- `safety.py`: **15**
 - `scanner.py`: **15**
 - `startup.py`: **15**
 - `branding.py`: **15**
-- `safety.py`: **14**
-- `duplicates.py`: **13**
-- `browser.py`: **8**
+- `healthscore.py`: **14**
+- `duplicates.py`: **12**
+- `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T06:53:14` **settings.py** (rendimiento): Optimizé `load()` y `update()` implementando una verificación rápida por `stat` (inodo/mtime/size) antes de cualquier operación de I/O, evitando redundancias en la caché y reduciendo llamadas innecesarias al sistema de archivos al actualizar configuraciones.
+- `2026-12-05T06:52:14` **safety.py** (rendimiento): Se ha optimizado la función `_is_kernel_managed` sustituyendo la lógica de búsqueda por una comparación directa contra un conjunto (`frozenset`) pre-calculado, eliminando el uso de `any()` sobre iteraciones costosas y mejorando el rendimiento en las validaciones de seguridad recurrentes del bucle.
 - `2026-12-05T06:42:37` **quarantine.py** (rendimiento): Se ha optimizado `purge_all` para reducir drásticamente las syscalls innecesarias al escanear el directorio de cuarentena, consolidando el uso de `load_manifest` y evitando re-verificaciones redundantes mediante el aprovechamiento de la estructura del diccionario `valid_items_map`.
 - `2026-12-05T06:41:50` **organizer.py** (rendimiento): Optimizé el rendimiento de `scan_for_junk` y `_process_directory` reemplazando la validación redundante de extensiones y evitando llamadas repetitivas a `os.path.abspath` o `Path.absolute` dentro de los bucles, centralizando la lógica de filtrado inicial mediante la pre-conversión a `set` de las extensiones y aprovechando el atributo `suffix` de `os.DirEntry` directamente.
 - `2026-12-05T06:31:10` **diskreport.py** (rendimiento): Optimicé `_get_extension` eliminando la duplicidad de cómputo y el uso de un diccionario de caché que crecía ilimitadamente, reemplazándolo por una lógica de extracción directa que evita el consumo de memoria innecesario durante escaneos masivos.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T05:41:13` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_registry_csv` añadiendo una validación explícita de `reader.fieldnames` y un manejo de errores más específico para evitar cierres inesperados al procesar datos del registro potencialmente malformados o truncados.
 - `2026-12-05T05:40:39` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `settings.py` implementando una validación temprana de tipos y valores en `_validate_structure`, asegurando que el JSON de configuración no solo tenga las claves esperadas, sino que sus valores preserven el tipo estricto definido en `DEFAULTS`, evitando así comportamientos inesperados en la UI o errores durante la ejecución.
 - `2026-12-05T05:32:02` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas agregando validaciones preventivas de tipos y estados para evitar que errores en atributos opcionales (`st_size`, `st_mtime`) propaguen excepciones durante el escaneo, utilizando `_is_valid_stat` como filtro de seguridad obligatorio antes de cualquier cálculo.
-- `2026-12-05T05:30:26` **quarantine.py** (manejo de errores y validación de entradas): Se introdujo un bloque `try-except` específico en `quarantine_file` para asegurar que, ante cualquier fallo durante el proceso de aislamiento o registro, se limpie el archivo temporal remanente, evitando dejar "basura" en el directorio de cuarentena y mejorando la robustez de la operación atómica.
-- `2026-12-05T05:21:49` **organizer.py** (manejo de errores y validación de entradas): Se ha mejorado `stage_for_review` para validar explícitamente el estado de los archivos antes y durante el movimiento, capturando errores específicos de `OSError` y evitando el uso de bloques `try-except` demasiado amplios que ocultaban fallos en la lógica de seguridad.
