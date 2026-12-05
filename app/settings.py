@@ -397,9 +397,9 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos, propiedad y metadatos de seguridad del archivo antes de la lectura."""
     try:
-        # Validación de integridad de archivo contra Path Traversal y enlaces maliciosos
-        if not stat.S_ISREG(st.st_mode) or st.st_size == 0 or st.st_nlink != 1: return False
-        if not (MIN_SETTINGS_SIZE <= st.st_size <= MAX_SETTINGS_SIZE): return False
+        # Validación de integridad de archivo contra Path Traversal, dispositivos de bloque y enlaces
+        if not stat.S_ISREG(st.st_mode) or stat.S_ISBLK(st.st_mode): return False
+        if st.st_size < MIN_SETTINGS_SIZE or st.st_size > MAX_SETTINGS_SIZE or st.st_nlink != 1: return False
         
         # Validación de propiedad (UID) para prevenir lectura cruzada (Unix)
         if hasattr(os, 'getuid') and st.st_uid != os.getuid(): return False

@@ -181,6 +181,8 @@ def _get_safe_field(obj: Any, name: str) -> Any:
     """
     if _is_safe_key(name) and hasattr(obj, name):
         val = getattr(obj, name)
+        # Asegurar que el valor no sea una ruta disfrazada de string
+        if isinstance(val, str) and is_protected_path(val): return None
         if isinstance(val, (int, float, str)):
             return val
     return None

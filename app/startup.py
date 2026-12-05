@@ -199,7 +199,8 @@ class StartupEntry:
         try:
             if not path.is_absolute() or str(path).startswith(r"\\"):
                 return False
-            if not path.exists() or path.is_dir():
+            # Verificación física previa para evitar errores de sistema con rutas muertas
+            if not os.path.exists(path) or path.is_dir():
                 return False
             st = path.stat()
             return (
