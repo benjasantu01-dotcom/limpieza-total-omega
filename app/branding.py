@@ -387,7 +387,10 @@ def logo_ascii() -> str: return _ASCII_LOGO
 
 @lru_cache(maxsize=16)
 def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
-    """Calcula dimensiones (grosor, inicio, fin) de las bandas decorativas internas."""
+    """
+    Calcula dimensiones (grosor, inicio, fin) de las bandas decorativas internas
+    del escudo basado en el factor de escala y el número de bandas requeridas.
+    """
     if not math.isfinite(scale) or scale <= 0 or n < 1: return ()
     total_thick = GEOM.stripe_thickness_scale * scale
     step = total_thick / n
@@ -399,7 +402,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     return tuple(res)
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Dibuja el efecto de resplandor radial tras el escudo."""
+    """Dibuja el efecto de resplandor radial tras el escudo en el canvas."""
     try:
         if not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
         radius = GEOM.glow_offset * scale
@@ -411,7 +414,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     except (AttributeError, TypeError): pass
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza las bandas interiores utilizando rectángulos calculados por `get_gradient_segments`."""
+    """Renderiza las bandas interiores utilizando rectángulos coloreados dinámicamente."""
     try:
         if not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
         n = max(6, int(GEOM.stripe_count_factor * scale))
@@ -428,7 +431,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     except (AttributeError, TypeError, ZeroDivisionError): pass
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Dibuja detalles vectoriales (líneas, triángulos y glifo omega) sobre el escudo."""
+    """Dibuja elementos geométricos de detalle (líneas, triángulos) sobre el escudo."""
     try:
         if not all(math.isfinite(v) for v in (x, y, scale)) or scale <= 0: return
         p_back, ts = PALETTE["background"], max(8, int(UI_CONFIG.header_size * scale))
@@ -451,7 +454,7 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
     except (AttributeError, TypeError): pass
 
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:
-    """Compone y renderiza el logo completo en un Canvas de Tkinter mediante capas."""
+    """Compone el logo completo superponiendo capas: resplandor, base, bandas y decoraciones."""
     if canvas is None: return
     try:
         s_val, x_off, y_off = float(size), float(canvas_x), float(canvas_y)
@@ -466,7 +469,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
     except (AttributeError, TypeError, ValueError, ZeroDivisionError): pass
 
 def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas_x: float = 0.0, canvas_y: float = 0.0, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> None:
-    """Renderiza barra horizontal con degradado optimizado por segmentos de color."""
+    """Renderiza una barra horizontal con degradado optimizado por segmentos de color."""
     if canvas is None or not isinstance(width, int) or width < 1: return
     try:
         if not all(math.isfinite(v) for v in (canvas_x, canvas_y, height)): return
@@ -479,7 +482,7 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
     except (AttributeError, TypeError): pass
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:
-    """Dibuja indicador circular de progreso basado en el porcentaje (0-100)."""
+    """Dibuja un indicador circular de progreso basado en el porcentaje dado (0-100)."""
     if canvas is None or percent is None: return
     try:
         val = max(0.0, min(100.0, float(percent)))

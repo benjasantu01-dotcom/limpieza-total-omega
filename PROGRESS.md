@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **197** (39.1% de aceptación)
+- Mejoras aceptadas: **198** (39.3% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 81
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 198
+- Sin respuesta de la IA (error o límite): 197
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 106 | 8 | 43 | 8 | 99 |
-| 2026-12-05 | 91 | 4 | 38 | 8 | 99 |
+| 2026-12-04 | 104 | 8 | 42 | 8 | 98 |
+| 2026-12-05 | 94 | 4 | 39 | 8 | 99 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
 - seguridad defensiva: **44**
 - manejo de errores y validación de entradas: **41**
-- legibilidad y documentación: **36**
-- rendimiento: **30**
+- legibilidad y documentación: **39**
+- rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
 
-- `memory.py`: **20**
-- `diskreport.py`: **20**
-- `quarantine.py`: **18**
+- `diskreport.py`: **21**
+- `memory.py`: **19**
 - `settings.py`: **18**
+- `quarantine.py`: **17**
 - `assistant.py`: **16**
 - `safety.py`: **15**
+- `branding.py`: **15**
 - `healthscore.py`: **15**
 - `organizer.py`: **15**
-- `branding.py`: **14**
 - `scanner.py`: **13**
 - `startup.py`: **13**
-- `duplicates.py`: **11**
+- `duplicates.py`: **12**
 - `browser.py`: **9**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T10:16:30` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo docstrings técnicos a las funciones de filtrado y procesamiento, aclarando el propósito y las precondiciones de seguridad de cada etapa del pipeline de detección.
+- `2026-12-05T10:16:19` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings explícitos con tipado y descripciones claras en las clases de soporte, además de clarificar la lógica de filtrado en el bucle principal de `walk_files` para mejorar la mantenibilidad y legibilidad del código.
+- `2026-12-05T10:15:26` **branding.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de renderizado geométrico y utilidades de color, clarificando el propósito, las dependencias de los parámetros y el comportamiento esperado para facilitar el mantenimiento.
 - `2026-12-05T10:05:38` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_coerce_and_verify` ante valores corruptos o malformados integrando un manejo de excepciones más granular y asegurando que las claves del diccionario `coerced` coincidan estrictamente con el esquema esperado, evitando inyecciones de claves inesperadas que podrían romper la lógica de la aplicación.
 - `2026-12-05T09:54:59` **organizer.py** (manejo de errores y validación de entradas): Se reforzó el manejo de errores en `stage_for_review` y `_can_move_file` mediante la validación explícita de `None` y el uso de bloques `try-except` más granulares, evitando que excepciones en la resolución de rutas detengan el procesamiento de la lista de archivos.
 - `2026-12-05T09:46:40` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `bytes_to_mb` y `format_bytes` ante entradas inválidas o desbordamientos, evitando excepciones no capturadas al validar explícitamente tipos y valores `inf`/`nan` de forma coherente en todo el módulo.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T08:03:10` **quarantine.py** (seguridad defensiva): Mejoré la seguridad en `_sync_directory` y `_safe_unlink` eliminando el uso de `os.open` con `O_RDONLY` en sistemas tipo POSIX (que puede fallar si el archivo es un directorio o tiene permisos restrictivos) y fortalecí la validación de directorios para evitar ataques de redirección durante el proceso de sincronización atómica.
 - `2026-12-05T07:54:43` **organizer.py** (seguridad defensiva): Reforcé la seguridad en `stage_for_review` y `delete_reviewed` implementando validaciones de prefijo estrictas para evitar ataques de salto de directorio (Path Traversal) y asegurando que las operaciones de borrado verifiquen explícitamente que la ruta resuelta permanezca dentro del sandbox de cuarentena antes de ejecutar cualquier acción.
 - `2026-12-05T07:54:31` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` al añadir una validación de reparse points (Junctions/Symlinks) utilizando `GetFileAttributesW` antes de confirmar la operación, mitigando el riesgo de que el módulo sea engañado por rutas manipuladas.
-- `2026-12-05T07:43:23` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `walk_files` y `largest_folders` añadiendo validaciones explícitas de `is_safe_to_modify` para cada subcarpeta antes de procesarla, asegurando que el escaneo nunca acceda a rutas que violen las políticas de protección, incluso en presencia de errores de sistema durante la iteración.
-- `2026-12-05T07:42:58` **browser.py** (seguridad defensiva): Se reforzó `_is_target_valid` para garantizar que la resolución de rutas no pueda ser manipulada mediante enlaces simbólicos o de reparse (Junctions) hacia afuera del sandbox, asegurando que el escaneo de caché se mantenga estrictamente confinado a las rutas permitidas.
-- `2026-12-05T07:42:30` **branding.py** (seguridad defensiva): Se aplicó seguridad defensiva en `save_logo_svg` validando la integridad del destino antes de cualquier operación y asegurando que `target.parent` pase por `is_safe_to_modify` para prevenir la escritura en directorios protegidos.
