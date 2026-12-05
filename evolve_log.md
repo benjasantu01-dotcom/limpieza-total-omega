@@ -555,3 +555,4 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T23:19:23` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-05T23:29:37` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-05T23:39:49` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-05T23:49:59` Presupuesto diario agotado (350 usados). Corte hasta mañana.
