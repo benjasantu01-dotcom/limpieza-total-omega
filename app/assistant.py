@@ -603,7 +603,7 @@ class SystemContext:
             return False
 
     def _extract_grade(self, source: Any) -> str:
-        """Extrae la nota del sistema de forma segura desde la fuente de datos."""
+        """Extracte la nota del sistema de forma segura desde la fuente de datos."""
         val = source.get("grade") if isinstance(source, Mapping) else _get_safe_field(source, "grade")
         if isinstance(val, bool): return ""
         return self._clean_grade(val)
@@ -645,26 +645,23 @@ class SystemContext:
         validated_batch = {}
         for k, v in updates.items():
             if _is_safe_key(k):
-                # Rechazo estricto de booleanos que heredan de int
-                if not isinstance(v, (int, float, str)) or isinstance(v, bool):
-                    continue
-                if isinstance(v, str) and is_protected_path(v):
-                    continue
+                # Validar tipo numérico explícito y rechazar booleanos/cadenas sospechosas
+                if k != "grade" and not isinstance(v, (int, float)): continue
+                if k == "grade" and not isinstance(v, str): continue
+                if isinstance(v, str) and is_protected_path(v): continue
                 validated_batch[k] = v
 
-        # Guardar estado previo para revertir en caso de excepción
         previous_state = {k: getattr(self, k) for k in validated_batch}
         
         try:
             for k, v in validated_batch.items():
                 setattr(self, k, v)
             self.analyzed = True
-            
-            # Limpiar caché de propiedades derivadas
-            for attr in ("metrics_snapshot", "_cached_active_problems", "_hash_tuple"):
-                self.__dict__.pop(attr, None)
+            # Limpiar caché de propiedades derivadas tras aplicar cambios
+            self.__dict__.pop("metrics_snapshot", None)
+            self.__dict__.pop("_cached_active_problems", None)
+            self.__dict__.pop("_hash_tuple", None)
         except Exception as e:
-            # Reversión atómica
             for k, v in previous_state.items():
                 setattr(self, k, v)
             logging.error(f"Falla en _apply_updates, estado revertido: {e}")
