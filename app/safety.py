@@ -917,6 +917,12 @@ def _get_volume_violation(path_str: str, anchor: str, is_unc: bool) -> tuple[boo
     for v in constraints:
         if v.condition:
             return True, v.error_msg, v.code
+    
+    # Prevención de escape de volumen vía puntos de montaje raíz
+    if not is_unc and os.path.ismount(anchor):
+        if _is_system_directory_junction(anchor):
+            return True, "Punto de montaje raíz crítico detectado.", SafetyValidationErrorCode.MOUNT_POINT_DETECTED
+            
     return False, "", SafetyValidationErrorCode.GENERIC
 
 def _validate_drive_restrictions(target_path: Path) -> None:

@@ -549,3 +549,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-05T03:30:07` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad de `quarantine.py` integrando `ensure_safe_to_modify` en las operaciones de escritura y borrado de archivos temporales y manifiestos para evitar manipulaciones de rutas fuera del sandbox, cumpliendo estrictamente con el enfoque de seguridad defensiva.
 - `2026-12-05T03:30:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T03:30:07` Corrida terminada. Total usado hoy: 84.
+- `2026-12-05T03:37:32` Arrancando corrida. Quedan hoy ~216 peticiones objetivo.
+- `2026-12-05T03:37:52` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-05T03:38:57` ✅ Mejora aceptada en safety.py (enfoque: seguridad defensiva). Se introdujo una verificación de "punto de reparseo de nivel raíz" en `_validate_drive_restrictions` para prevenir específicamente el escape de contexto cuando una unidad es un volumen montado que redirige a un punto crítico fuera del volumen original, reforzando la seguridad defensiva contra enlaces simbólicos complejos.
+- `2026-12-05T03:39:24` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: seguridad defensiva).
+- `2026-12-05T03:40:09` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `_SettingsManager._is_write_operation_allowed` y `_SettingsManager.perform_atomic_write` para prevenir ataques de sustitución mediante enlaces simbólicos o puntos de reparse durante la escritura del archivo de configuración, asegurando que la ruta final sea siempre un archivo regular.
+- `2026-12-05T03:40:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T03:40:09` Corrida terminada. Total usado hoy: 88.

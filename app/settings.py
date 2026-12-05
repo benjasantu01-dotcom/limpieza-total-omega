@@ -195,7 +195,7 @@ class _SettingsManager:
         if target.exists():
             st = target.stat()
             # Impide sobreescribir archivos bloqueados, ocultos, ejecutables o enlaces simbólicos
-            if not target.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111): return False
+            if not target.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111) or _Validators._is_reparse_point(str(target)): return False
             if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
                 if st.st_file_attributes & 0x02: return False
         return True
@@ -225,17 +225,19 @@ class _SettingsManager:
                 temporary_file = resolved_parent / f".tmp_{os.getpid()}_{hashlib.md5(str(config_path).encode()).hexdigest()}"
                 
                 if temporary_file.exists(): os.remove(temporary_file)
-                if not is_safe_to_modify(str(temporary_file)): return False
                 
+                # Crear archivo con permisos restringidos 0o600
                 fd = os.open(temporary_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 os.write(fd, serialized_bytes)
                 os.fsync(fd)
                 os.close(fd)
                 fd = -1
                 
-                # Verificación final: el temporal debe ser archivo real, no symlink
-                if _Validators._is_reparse_point(str(temporary_file)): return False
+                # Verificación final: el temporal debe ser archivo regular, no un reparse point/symlink
+                if _Validators._is_reparse_point(str(temporary_file)) or not temporary_file.is_file(): 
+                    return False
                 
+                # Reemplazo atómico
                 os.replace(temporary_file, config_path.resolve())
                 self.clear(str(config_path.resolve()))
                 return True
