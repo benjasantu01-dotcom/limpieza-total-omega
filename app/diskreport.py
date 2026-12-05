@@ -364,7 +364,7 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
             if skip_protected and (not is_safe_to_modify(first_level) or is_protected_path(first_level)):
                 continue
             stats[first_level].add(size)
-        except (ValueError, IndexError):
+        except (ValueError, IndexError, OSError):
             continue
             
     results = [FolderUsage(p, m.size, m.file_count) for p, m in stats.items() if m.size > 0]
@@ -401,7 +401,10 @@ def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = T
     root = _validate_root(directory)
     if root is None: return ["Error: Ruta raíz inaccesible o no válida."]
     
-    data = _collect_summary_data(root, skip_protected, limit=20)
+    try:
+        data = _collect_summary_data(root, skip_protected, limit=20)
+    except (OSError, RuntimeError):
+        return ["Error: Fallo durante la recolección de datos."]
         
     if data.total_files == 0: return ["Aviso: No se encontraron archivos procesables."]
     

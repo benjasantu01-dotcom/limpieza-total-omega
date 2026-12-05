@@ -650,8 +650,10 @@ class SystemContext:
         # Validar exhaustivamente el lote antes de tocar el objeto
         for k, v in updates.items():
             if not _is_safe_key(k): continue
-            if k == "grade" and not isinstance(v, str): raise TypeError("Grade inválido.")
-            if k != "grade" and not isinstance(v, (int, float)): raise TypeError("Métrica no numérica.")
+            if k == "grade":
+                if not isinstance(v, str): raise TypeError("Grade inválido.")
+            else:
+                if not isinstance(v, (int, float)) or v < 0: raise TypeError("Métrica inválida.")
 
         # Realizar cambios solo tras validación completa del lote para garantizar atomicidad
         try:

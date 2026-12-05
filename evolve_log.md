@@ -1131,3 +1131,10 @@ FAILED evolve/tests/test_modules.py::test_quarantined_files_are_mentioned - asse
 - `2026-12-05T09:28:03` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-12-05T09:28:03` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T09:28:03` Corrida terminada. Total usado hoy: 224.
+- `2026-12-05T09:34:09` Arrancando corrida. Quedan hoy ~76 peticiones objetivo.
+- `2026-12-05T09:34:57` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Se mejoró la robustez de la ingesta de métricas al añadir un control de validación estricto en `_apply_updates`, garantizando que solo números positivos y tipos correctos modifiquen el estado, y se introdujo un manejo defensivo contra `None` en `_sanitize_query` para prevenir errores de ejecución en la cadena de procesamiento.
+- `2026-12-05T09:35:28` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-05T09:35:55` ➖ Sin cambios en browser.py (enfoque: manejo de errores y validación de entradas). Motivo: Se reforzó la robustez de `detect_profiles` añadiendo validaciones de tipo y estructura sobre los parámetros de entrada (`bases` y `cache_paths`), garantizando que la ejecución no falle ante datos mal formados o inesperados en tiempo de ejecución.
+- `2026-12-05T09:36:07` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `walk_files` y `summarize` capturando excepciones específicas (`OSError`, `PermissionError`) de forma más granular y asegurando que las validaciones de entrada no fallen silenciosamente en casos de rutas con caracteres especiales o permisos restringidos, siguiendo el enfoque de manejo de errores y validación.
+- `2026-12-05T09:36:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T09:36:07` Corrida terminada. Total usado hoy: 228.
