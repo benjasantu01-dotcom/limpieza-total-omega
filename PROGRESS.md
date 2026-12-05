@@ -8,17 +8,17 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **195** (38.7% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 81
-- Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 201
+- Rechazadas por guardia de seguridad: 82
+- Sin cambios (nada sustancial que mejorar): 15
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 0 | 0 | 0 | 0 | 6 |
+| 2026-12-03 | 0 | 0 | 0 | 0 | 2 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 59 | 1 | 26 | 3 | 59 |
+| 2026-12-05 | 59 | 1 | 27 | 4 | 61 |
 
 ## Mejoras aceptadas por enfoque
 
