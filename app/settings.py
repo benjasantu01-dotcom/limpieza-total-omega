@@ -408,10 +408,8 @@ def _validate_structure(data: Any) -> bool:
     """Verifica que el JSON contenga todas las claves requeridas y tipos esperados."""
     if not isinstance(data, dict): return False
     for k, v in data.items():
-        if k in _DEFAULT_TYPES:
-            if v is not None and not isinstance(v, _DEFAULT_TYPES[k]): return False
-        else:
-            return False
+        if k not in _DEFAULT_KEYS: return False
+        if v is not None and not isinstance(v, _DEFAULT_TYPES[k]): return False
     return True
 
 def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[SettingsDict, os.stat_result, str]]:
@@ -587,4 +585,3 @@ def describe(custom_base: PathLike | None = None) -> list[str]:
         "  Asistente IA", f"    Activado: {'sí' if current.get('asistente_activado') else 'no'}",
         f"    Clave: {origin}", f"    Modelo: {current.get('asistente_modelo')}", ""
     ]
-

@@ -127,7 +127,6 @@ def _get_canonical_path(path_str: str) -> str:
     try:
         if UNC_PATH_RE.match(path_str):
             return ""
-        # Usar abspath antes de realpath previene resolución innecesaria de enlaces en Windows
         normalized_path = os.path.realpath(os.path.abspath(path_str))
         if len(normalized_path) > SCAN_LIMITS.path_length_limit: 
             return ""
@@ -325,6 +324,7 @@ class Scanner:
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
         """Ejecuta toda la suite de heurísticas sobre un archivo dado, manejando bloqueos de sistema."""
+        if not isinstance(path, Path): return
         try:
             if not entry.is_file(follow_symlinks=False): return
             stats = _safe_stat(entry)
@@ -337,7 +337,6 @@ class Scanner:
                     if isinstance(finding, Suspicion):
                         self.results.append(finding)
                 except (OSError, ValueError, TypeError, AttributeError, KeyError) as e:
-                    # Saltear solo errores de concurrencia o permisos; el resto de la suite continúa
                     if hasattr(e, 'winerror') and e.winerror == ERROR_SHARING_VIOLATION:
                         continue
                     continue
@@ -346,6 +345,7 @@ class Scanner:
 
 def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) -> ScanResult:
     """Escanea un único archivo contra toda la suite de heurísticas."""
+    if not isinstance(path, Path): return []
     path_str = str(path)
     if not _get_canonical_path(path_str) or not _is_readable(path_str): return []
     if not _is_safe_by_attributes(path): return []

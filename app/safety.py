@@ -1061,7 +1061,7 @@ def _validate_access_permissions(path: Path) -> None:
         if not os.access(path, os.R_OK):
             raise UnsafePathError("Permisos de lectura denegados.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
         if not os.access(path, os.W_OK):
-            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
+            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
     except (OSError, PermissionError, AttributeError):
         raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
 
@@ -1616,8 +1616,9 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         
     except UnsafePathError as e:
         return PathValidationResult(False, e)
-    except (OSError, PermissionError, AttributeError) as e:
-        if getattr(e, 'winerror', 0) == ERROR_WRITE_PROTECT:
+    except (OSError, PermissionError, AttributeError, TypeError, ValueError) as e:
+        win_err = getattr(e, 'winerror', 0)
+        if win_err == ERROR_WRITE_PROTECT:
              return PathValidationResult(False, UnsafePathError("Volumen protegido contra escritura.", SafetyValidationErrorCode.VOLUME_READ_ONLY, SafetyValidationCategory.ENVIRONMENT))
         return PathValidationResult(False, UnsafePathError(f"Fallo de acceso a disco: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY))
     except Exception as e:

@@ -288,15 +288,14 @@ class StartupEntry:
             if not path_obj or not path_obj.name or path_obj.parent == path_obj:
                 return ""
             
-            if not _is_safe_path_structure(path_obj):
+            # Verificación de estructura mínima antes de procesar más
+            if not path_obj.parts or path_obj.is_symlink() or not _is_safe_path_structure(path_obj):
                 return ""
 
             if path_str in _EXCLUDED_PATH_CACHE or is_protected_path(path_obj):
                 _EXCLUDED_PATH_CACHE.add(path_str)
                 return ""
 
-            if not path_obj.parts or path_obj.is_symlink():
-                return ""
             return str(path_obj)
         except (OSError, ValueError, RuntimeError, TypeError, PermissionError, AttributeError):
             return ""
