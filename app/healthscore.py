@@ -54,7 +54,6 @@ _BLOCKED_TERMS: Final[frozenset[str]] = frozenset([
 _MAX_MSG_LEN: Final[int] = 128
 
 # Límites físicos para validar la integridad de las métricas recibidas (Inmutables)
-# Se estrechan límites superiores para prevenir desbordamientos en cálculos de ratios
 _METRIC_LIMITS: Final[MappingProxyType[str, Tuple[float, float]]] = MappingProxyType({
     "junk_mb": (0.0, 1000000.0),
     "duplicate_mb": (0.0, 1000000.0),
@@ -112,7 +111,7 @@ def _is_potentially_unsafe(text: str) -> bool:
 # --- Decoradores de Seguridad ---
 
 def _guard_execution_flow(func: Callable[..., Any]) -> Callable[..., Any]:
-    """Interceptor para evitar que excepciones en reglas o lógica propaguen fallos."""
+    """Interceptor para capturar excepciones inesperadas durante la ejecución de reglas."""
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
@@ -122,9 +121,7 @@ def _guard_execution_flow(func: Callable[..., Any]) -> Callable[..., Any]:
     return wrapper
 
 def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
-    """Interceptor para funciones de scoring: garantiza que cualquier error interno
-    en la lógica matemática no propague excepciones y retorne un score neutro (0.0).
-    """
+    """Interceptor para asegurar que los resultados matemáticos se mantengan en rangos válidos (0.0-1.0)."""
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> float:
         try:
@@ -135,7 +132,7 @@ def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
     return wrapper
 
 def _guard_metric_access(func: Callable[[Any, str, Any], Any]) -> Callable[[Any, str, Any], Any]:
-    """Interceptor de acceso a datos: valida que la clave solicitada sea parte de la lista permitida."""
+    """Interceptor para filtrar accesos a atributos no definidos en _ALL_METRICS."""
     @wraps(func)
     def wrapper(instance: Any, field_name: str, default: Any = 0.0) -> Any:
         if not isinstance(field_name, str) or field_name not in _ALL_METRICS:
@@ -187,12 +184,6 @@ class Grade(Enum):
 class RecommendationRule(NamedTuple):
     """
     Regla lógica para emitir alertas.
-    
-    Attributes:
-        area: Identificador del área afectada.
-        threshold: Valor límite (0.0-1.0) para disparar la recomendación.
-        msg_factory: Callback que genera el mensaje según el estado actual del sistema.
-        is_triggered: Lógica booleana para decidir si la regla se aplica.
     """
     area: MetricKey
     threshold: float
@@ -202,13 +193,6 @@ class RecommendationRule(NamedTuple):
 class PipelineEntry(NamedTuple):
     """
     Define un nodo en el proceso de evaluación de salud.
-    
-    Attributes:
-        area: Identificador único de la categoría.
-        weight: Peso relativo (puntos) usado para calcular el score final ponderado.
-        scorer: Función que normaliza métricas crudas a un ratio [0.0, 1.0].
-        rules: Colección de reglas de negocio para emitir advertencias específicas.
-        formatted_label: Etiqueta textual para reportes e interfaz.
     """
     area: MetricKey
     weight: int
@@ -239,10 +223,7 @@ WEIGHTS: Final[MappingProxyType[str, int]] = MappingProxyType({
 # --- Scorers: Funciones de Normalización ---
 
 def create_linear_scorer(limit: float, inverse: bool = True) -> Callable[[float], NormalizedRatio]:
-    """
-    Factory: genera funciones de normalización lineal.
-    Si inverse es True, valores superiores al límite reducen el score (penalización).
-    """
+    """Factory: genera funciones de normalización lineal."""
     safe_limit = float(limit) if isinstance(limit, (int, float)) and limit > 1e-6 else 1.0
     
     @lru_cache(maxsize=32)
@@ -269,14 +250,14 @@ def score_security(suspicious_count: Union[int, float], warnings: Union[int, flo
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_memory(available_percent: Union[float, int]) -> NormalizedRatio: 
-    """Calcula ratio de salud de memoria (crítico si < _LIMIT_RAM_PERCENT)."""
+    """Calcula ratio de salud de memoria."""
     denom = _validate_numeric(_LIMIT_RAM_PERCENT, 1.0, 1.0, 100.0)
     return float(available_percent) / denom
 
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_disk(free_percent: Union[float, int]) -> NormalizedRatio: 
-    """Calcula ratio de salud de disco (crítico si < _LIMIT_DISK_PERCENT)."""
+    """Calcula ratio de salud de disco."""
     denom = _validate_numeric(_LIMIT_DISK_PERCENT, 1.0, 1.0, 100.0)
     return float(free_percent) / denom
 
@@ -319,10 +300,7 @@ _TOTAL_POSSIBLE_POINTS: Final[float] = float(sum(max(0, p.weight) for p in PIPEL
 
 @dataclass(slots=True)
 class SystemMetrics:
-    """
-    Contenedor inmutable (vía __slots__ y validación estricta) para métricas de sistema.
-    Asegura que los datos brutos no excedan límites físicos durante el ciclo de vida.
-    """
+    """Contenedor inmutable para métricas de sistema."""
     junk_mb: float = 0.0
     suspicious_count: int = 0
     suspicious_warnings: int = 0
@@ -365,7 +343,7 @@ class SystemMetrics:
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
-        """Obtiene una métrica de forma segura tras validación de nombre."""
+        """Obtiene una métrica tras validación de nombre."""
         return getattr(self, field_name, default)
 
     def get_clamped_metric(self, field_name: str) -> float:
@@ -397,12 +375,8 @@ def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(sc
 
 @_guard_execution_flow
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
-    """
-    Orquesta el flujo principal de cálculo con validaciones de entrada rigurosas.
-    """
-    if not isinstance(metrics, SystemMetrics):
-        return HealthResult(0, "F", {}, ["Error: Tipo de métricas inválido."])
-    if not metrics.is_finite:
+    """Orquesta el cálculo de salud validando los resultados de cada etapa del pipeline."""
+    if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Métricas en estado inestable."])
     
     metric_breakdown: Dict[str, int] = {}
@@ -412,7 +386,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     for entry in PIPELINE_DEFINITIONS:
         if not entry.validate_integrity(): continue
         
-        ratio: NormalizedRatio = entry.scorer(metrics)
+        ratio = entry.scorer(metrics)
         if not _is_finite_numeric(ratio): continue
         
         contrib = float(ratio * entry.weight)
@@ -420,12 +394,9 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
         total_points += contrib
         
         for rule in entry.rules:
-            try:
-                if rule.is_triggered(metrics, ratio):
-                    msg = _sanitize_msg(rule.msg_factory(metrics))
-                    if msg: recommendations.append(msg)
-            except Exception:
-                continue
+            if rule.is_triggered(metrics, ratio):
+                msg = _sanitize_msg(rule.msg_factory(metrics))
+                if msg: recommendations.append(msg)
     
     if metrics.safe_get("quarantined_count", 0) > 0:
         recommendations.append("Existen elementos en cuarentena.")

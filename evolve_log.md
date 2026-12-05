@@ -430,3 +430,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T01:16:46` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-05T01:16:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T01:16:46` Corrida terminada. Total usado hoy: 32.
+- `2026-12-05T01:24:53` Arrancando corrida. Quedan hoy ~268 peticiones objetivo.
+- `2026-12-05T01:25:24` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Se han añadido docstrings descriptivos a las funciones `_collect_summary_data`, `_is_reparse_point` y `walk_files`, aclarando la lógica de manejo de errores, la estrategia de recolección de métricas y la prevención de recursión infinita en sistemas de archivos.
+- `2026-12-05T01:25:48` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: legibilidad y documentación).
+- `2026-12-05T01:26:19` ✅ Mejora aceptada en healthscore.py (enfoque: legibilidad y documentación). Mejora la legibilidad y mantenibilidad del módulo `healthscore.py` mediante la documentación explícita del propósito de los decoradores de seguridad y la unificación de la lógica de normalización de errores en el pipeline de evaluación, evitando la duplicación de bloques `try-except` innecesarios.
+- `2026-12-05T01:27:11` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T01:27:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T01:27:11` Corrida terminada. Total usado hoy: 36.

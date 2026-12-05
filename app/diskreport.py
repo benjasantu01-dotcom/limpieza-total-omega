@@ -82,7 +82,11 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
 
 
 def _is_reparse_point(entry: os.DirEntry) -> bool:
-    """Identifica puntos de montaje o junctions en Windows para evitar bucles de escaneo."""
+    """
+    Identifica puntos de unión (junctions) o puntos de reanálisis en Windows.
+    Retorna True para evitar el seguimiento de recursión en directorios que
+    apuntan a otras ubicaciones, previniendo bucles infinitos y escaneos duplicados.
+    """
     if os.name != 'nt':
         return False
     try:
@@ -304,7 +308,11 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
-    """Iterador que recorre archivos evitando recursión y rutas protegidas."""
+    """
+    Recorre jerárquicamente el sistema de archivos de forma segura.
+    Utiliza una pila explícita para evitar límites de recursión y un set de inodos
+    visitados para detectar ciclos en sistemas de archivos (hard links o junctions).
+    """
     root_path = _validate_root(directory)
     if root_path is None: return
     
@@ -397,7 +405,11 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
-    """Escanea el directorio y devuelve la estructura de métricas consolidada."""
+    """
+    Escanea recursivamente el directorio y consolida métricas globales y top de archivos.
+    Utiliza un heap de tamaño fijo (limit) para mantener de forma eficiente los archivos 
+    más grandes encontrados durante la traversal, optimizando el uso de memoria.
+    """
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
     
