@@ -409,3 +409,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T00:45:46` ➖ Sin cambios en healthscore.py (enfoque: manejo de errores y validación de entradas). Motivo: Se reforzó la robustez del método `validate` y la inmutabilidad de `SystemMetrics` ante valores `None` o estados no finitos, evitando que una instancia parcialmente corrupta logre eludir las protecciones iniciales.
 - `2026-12-05T00:45:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T00:45:46` Corrida terminada. Total usado hoy: 20.
+- `2026-12-05T00:54:22` Arrancando corrida. Quedan hoy ~280 peticiones objetivo.
+- `2026-12-05T00:55:38` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T00:56:08` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejora el manejo de errores en `trim_working_set` reemplazando la captura genérica `Exception` por excepciones específicas y añadiendo validaciones preventivas de estado antes de intentar operaciones críticas de API, evitando que un estado de error interno del sistema se trate como una excepción imprevista.
+- `2026-12-05T00:56:35` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-05T00:57:07` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `load_manifest` mediante la captura explícita de `json.JSONDecodeError` y `UnicodeDecodeError`, asegurando que archivos de manifiesto corruptos no interrumpan la operación de la app, permitiendo una recuperación elegante mediante el reintento de carga.
+- `2026-12-05T00:57:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T00:57:07` Corrida terminada. Total usado hoy: 24.

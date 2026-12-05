@@ -409,7 +409,7 @@ def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
     try:
         data = list(_iter_process_memory())
         return heapq.nlargest(limit, data) if data else []
-    except Exception:
+    except (OSError, RuntimeError, ValueError):
         return []
 
 def top_memory_processes(limit: int = 10) -> List[ProcessMemory]:
@@ -473,11 +473,11 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         return False, "Acceso denegado, proceso no encontrado o no autorizado."
     
     try:
-        buffer_size: Final[int] = 1024
-        path_buf = ctypes.create_unicode_buffer(buffer_size)
         if not hasattr(WindowsAPI.psapi, "GetModuleFileNameExW"):
             return False, "Función de integridad no disponible."
             
+        buffer_size: Final[int] = 1024
+        path_buf = ctypes.create_unicode_buffer(buffer_size)
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
         
         if res > 0:
@@ -493,9 +493,9 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
 
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"
-        return False, "El sistema operativo rechazó la solicitud."
-    except Exception:
-        return False, "Error inesperado al intentar limpiar el proceso."
+        return False, "El sistema operativo rechazó la solicitud (error de permisos o estado)."
+    except (ctypes.WinError, OSError, ValueError) as e:
+        return False, f"Error de sistema al intentar limpiar el proceso: {str(e)}"
     finally:
         if handle:
             WindowsAPI.kernel32.CloseHandle(handle)

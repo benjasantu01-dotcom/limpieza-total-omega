@@ -664,6 +664,7 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
         _MANIFEST_CACHE[base_dir] = (valid_items, st.st_mtime, int(st.st_size))
         return valid_items
     except (OSError, IOError, PermissionError, json.JSONDecodeError, UnicodeDecodeError):
+        # En caso de corrupción, se prefiere retornar vacío para evitar crash
         return []
 
 @retry_io
