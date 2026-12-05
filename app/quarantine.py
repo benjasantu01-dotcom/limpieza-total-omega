@@ -772,6 +772,7 @@ def _verify_copied_data(source_stat: os.stat_result, dest_path: Path, source_has
 @retry_io
 def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_hash: str) -> None:
     """Copia bloque a bloque hacia una ubicación temporal garantizando consistencia I/O."""
+    if not source.exists(): raise OSError("Origen inexistente durante copia.")
     st = source.lstat()
     if not (st.st_mode & 0o100000): raise OSError("No es archivo regular.")
     _check_for_reparse_points(source)

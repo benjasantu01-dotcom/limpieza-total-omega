@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **196** (38.9% de aceptación)
+- Mejoras aceptadas: **198** (39.3% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 84
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 197
+- Sin respuesta de la IA (error o límite): 194
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 126 | 10 | 53 | 10 | 133 |
-| 2026-12-05 | 70 | 2 | 31 | 5 | 64 |
+| 2026-12-04 | 125 | 10 | 53 | 10 | 130 |
+| 2026-12-05 | 73 | 2 | 32 | 5 | 64 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **44**
 - legibilidad y documentación: **43**
-- robustez ante casos límite: **40**
-- seguridad defensiva: **37**
+- robustez ante casos límite: **43**
+- seguridad defensiva: **36**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
+- `quarantine.py`: **18**
 - `memory.py`: **18**
 - `assistant.py`: **17**
-- `quarantine.py`: **17**
 - `settings.py`: **17**
 - `branding.py`: **16**
-- `startup.py`: **15**
 - `healthscore.py`: **15**
-- `organizer.py`: **14**
-- `safety.py`: **14**
+- `organizer.py`: **15**
+- `safety.py`: **15**
 - `scanner.py`: **14**
+- `startup.py`: **14**
 - `duplicates.py`: **12**
 - `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T07:23:57` **safety.py** (robustez ante casos límite): Se ha añadido una verificación de "reparse points" y junctions mediante `GetReparseTag` en el `SafetyGuard` para robustecer la detección de archivos que, aunque no parezcan enlaces simbólicos estándar, pueden causar redirecciones de sistema o bucles, mejorando la seguridad frente a casos límite de la API de archivos en Windows.
+- `2026-12-05T07:22:54` **quarantine.py** (robustez ante casos límite): Se introdujo una validación de existencia en la función `_perform_secure_copy` para manejar la posibilidad de que el archivo origen sea eliminado o movido por otro proceso durante la lectura bloque a bloque, mitigando un posible error transitorio no capturado adecuadamente.
+- `2026-12-05T07:22:04` **organizer.py** (robustez ante casos límite): Se introdujo una validación de integridad en `stage_for_review` y `delete_reviewed` para asegurar que las operaciones de archivo nunca salgan del directorio de cuarentena, protegiendo contra posibles desbordamientos de ruta o condiciones de carrera que permitan el borrado de archivos fuera del sandbox.
 - `2026-12-05T07:13:43` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` añadiendo una validación explícita mediante `_is_path_safe` antes de intentar abrir el proceso, asegurando que no se operen ejecutables en rutas protegidas incluso si el PID es válido, y se añade un chequeo preventivo para `EmptyWorkingSet` en `WindowsAPI`.
 - `2026-12-05T07:12:20` **healthscore.py** (robustez ante casos límite): Se ha fortalecido `SystemMetrics` mediante la implementación de una validación exhaustiva en `__post_init__` que garantiza la inmutabilidad y consistencia de los datos ante valores inesperados, previniendo errores de estado en el pipeline de cálculo.
 - `2026-12-05T07:03:19` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `largest_folders` ante rutas extremadamente largas, caracteres especiales en nombres de archivos y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ante fallos de `Path.resolve()` o `lstat()`.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T06:41:50` **organizer.py** (rendimiento): Optimizé el rendimiento de `scan_for_junk` y `_process_directory` reemplazando la validación redundante de extensiones y evitando llamadas repetitivas a `os.path.abspath` o `Path.absolute` dentro de los bucles, centralizando la lógica de filtrado inicial mediante la pre-conversión a `set` de las extensiones y aprovechando el atributo `suffix` de `os.DirEntry` directamente.
 - `2026-12-05T06:31:10` **diskreport.py** (rendimiento): Optimicé `_get_extension` eliminando la duplicidad de cómputo y el uso de un diccionario de caché que crecía ilimitadamente, reemplazándolo por una lógica de extracción directa que evita el consumo de memoria innecesario durante escaneos masivos.
 - `2026-12-05T06:11:37` **scanner.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos en los métodos de la clase `Scanner` y la estandarización de las firmas de los métodos de escaneo, facilitando la comprensión de los mecanismos de protección contra recursión infinita y puntos de reanálisis.
-- `2026-12-05T06:03:05` **quarantine.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización y expansión de los `docstrings` en las funciones de validación de bajo nivel y utilidades, clarificando las precondiciones de seguridad y el comportamiento ante errores críticos para mejorar la mantenibilidad.
-- `2026-12-05T06:02:29` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de la lógica de escaneo mediante la extracción de la validación de estados (`_is_junk_file`) y la simplificación del bucle en `_process_directory`, asegurando que cada paso crítico esté claramente delimitado y documentado.
-- `2026-12-05T05:51:22` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de docstrings técnicos detallados en las funciones de hashing y en el flujo principal de procesado, explicando el PORQUÉ de las estrategias de filtrado y cascada utilizadas.

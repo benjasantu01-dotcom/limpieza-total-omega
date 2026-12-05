@@ -49,6 +49,8 @@ GetFileExInfoStandard: Final[int] = 0
 GLOBALROOT_SHADOW_PREFIX: Final[str] = "\\GLOBALROOT\\DEVICE\\HARDDISKVOLUMESHADOWCOPY"
 IO_REPARSE_TAG_MOUNT_POINT: Final[int] = 0xA0000003
 IO_REPARSE_TAG_SYMLINK: Final[int] = 0xA000000C
+IO_REPARSE_TAG_HSM: Final[int] = 0xC0000004
+FSCTL_GET_REPARSE_POINT: Final[int] = 0x000900A8
 
 PathLike: TypeAlias = Union[str, os.PathLike]
 ViolationPredicate: TypeAlias = Callable[[Path, os.stat_result, "SecurityDescriptor"], bool]
@@ -204,6 +206,29 @@ class SafetyGuard:
         if self._descriptor_cache is None:
             self._descriptor_cache = SecurityDescriptor.from_path(self.path_str)
         return self._descriptor_cache
+
+class REPARSE_DATA_BUFFER(ctypes.Structure):
+    _fields_ = [("ReparseTag", ctypes.c_ulong), ("ReparseDataLength", ctypes.c_ushort), ("Reserved", ctypes.c_ushort)]
+
+def _is_reparse_point(path_str: str) -> bool:
+    """Verifica etiquetas de reparseo NTFS mediante DeviceIoControl."""
+    if os.name != 'nt' or not path_str: return False
+    attrs = ctypes.windll.kernel32.GetFileAttributesW(_to_long_path(path_str))
+    if attrs == INVALID_FILE_ATTRIBUTES or not (attrs & 0x400): return False
+    
+    handle = ctypes.windll.kernel32.CreateFileW(
+        _to_long_path(path_str), 0, FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+        None, 3, FILE_FLAG_BACKUP_SEMANTICS, None
+    )
+    if handle == INVALID_HANDLE_VALUE: return False
+    try:
+        rdb = REPARSE_DATA_BUFFER()
+        returned = ctypes.c_ulong()
+        return bool(ctypes.windll.kernel32.DeviceIoControl(
+            handle, FSCTL_GET_REPARSE_POINT, None, 0, ctypes.byref(rdb), 8, ctypes.byref(returned), None
+        ))
+    finally:
+        _validate_kernel_handles(handle)
 
 def _is_file_accessible_robust(path_str: str) -> bool:
     """Comprobación básica de existencia y accesibilidad manejando errores de Windows."""
@@ -413,9 +438,10 @@ class SecurityDescriptor(NamedTuple):
             if attrs == INVALID_FILE_ATTRIBUTES:
                 return cls(0, True, True, True, True)
                 
+            is_reparse = bool(attrs & Win32Attr.REPARSE_POINT) or _is_reparse_point(clean_path)
             risk_flags = (Win32Attr.HIDDEN | Win32Attr.SYSTEM | Win32Attr.OFFLINE | 
                           Win32Attr.TEMPORARY | Win32Attr.REPARSE_POINT)
-            is_protected = bool(attrs & risk_flags) or _is_file_owned_by_system(clean_path)
+            is_protected = bool(attrs & risk_flags) or is_reparse or _is_file_owned_by_system(clean_path)
             is_in_use = is_protected or not _is_file_accessible_with_retry(clean_path)
             
             return cls(
@@ -423,7 +449,7 @@ class SecurityDescriptor(NamedTuple):
                 is_protected_system=is_protected,
                 is_in_use=is_in_use,
                 is_readonly=bool(attrs & Win32Attr.READONLY),
-                is_reparse=bool(attrs & Win32Attr.REPARSE_POINT)
+                is_reparse=is_reparse
             )
         except (OSError, PermissionError, AttributeError, Exception):
             return cls(0, True, True, True, True)
