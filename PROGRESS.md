@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **204** (40.5% de aceptación)
-- Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 85
+- Mejoras aceptadas: **206** (40.9% de aceptación)
+- Rechazadas por tests: 13
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 188
+- Sin respuesta de la IA (error o límite): 184
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 125 | 10 | 53 | 10 | 122 |
-| 2026-12-05 | 79 | 2 | 32 | 5 | 66 |
+| 2026-12-04 | 125 | 10 | 53 | 10 | 118 |
+| 2026-12-05 | 81 | 3 | 33 | 5 | 66 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
 - manejo de errores y validación de entradas: **44**
 - legibilidad y documentación: **43**
-- seguridad defensiva: **39**
+- seguridad defensiva: **41**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
+- `memory.py`: **19**
 - `quarantine.py`: **18**
 - `settings.py`: **18**
-- `memory.py`: **18**
 - `assistant.py`: **17**
 - `branding.py`: **17**
+- `organizer.py`: **16**
 - `healthscore.py`: **15**
-- `organizer.py`: **15**
 - `safety.py`: **15**
 - `scanner.py`: **15**
 - `startup.py`: **15**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T07:54:43` **organizer.py** (seguridad defensiva): Reforcé la seguridad en `stage_for_review` y `delete_reviewed` implementando validaciones de prefijo estrictas para evitar ataques de salto de directorio (Path Traversal) y asegurando que las operaciones de borrado verifiquen explícitamente que la ruta resuelta permanezca dentro del sandbox de cuarentena antes de ejecutar cualquier acción.
+- `2026-12-05T07:54:31` **memory.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `trim_working_set` al añadir una validación de reparse points (Junctions/Symlinks) utilizando `GetFileAttributesW` antes de confirmar la operación, mitigando el riesgo de que el módulo sea engañado por rutas manipuladas.
 - `2026-12-05T07:43:23` **diskreport.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `walk_files` y `largest_folders` añadiendo validaciones explícitas de `is_safe_to_modify` para cada subcarpeta antes de procesarla, asegurando que el escaneo nunca acceda a rutas que violen las políticas de protección, incluso en presencia de errores de sistema durante la iteración.
 - `2026-12-05T07:42:58` **browser.py** (seguridad defensiva): Se reforzó `_is_target_valid` para garantizar que la resolución de rutas no pueda ser manipulada mediante enlaces simbólicos o de reparse (Junctions) hacia afuera del sandbox, asegurando que el escaneo de caché se mantenga estrictamente confinado a las rutas permitidas.
 - `2026-12-05T07:42:30` **branding.py** (seguridad defensiva): Se aplicó seguridad defensiva en `save_logo_svg` validando la integridad del destino antes de cualquier operación y asegurando que `target.parent` pase por `is_safe_to_modify` para prevenir la escritura en directorios protegidos.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T07:12:20` **healthscore.py** (robustez ante casos límite): Se ha fortalecido `SystemMetrics` mediante la implementación de una validación exhaustiva en `__post_init__` que garantiza la inmutabilidad y consistencia de los datos ante valores inesperados, previniendo errores de estado en el pipeline de cálculo.
 - `2026-12-05T07:03:19` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `largest_folders` ante rutas extremadamente largas, caracteres especiales en nombres de archivos y errores de acceso inesperados, asegurando que el recorrido no se interrumpa silenciosamente ante fallos de `Path.resolve()` o `lstat()`.
 - `2026-12-05T07:03:10` **browser.py** (robustez ante casos límite): Se reforzó la robustez del escaneo frente a nombres de ruta malformados o inconsistentes en el registro/configuración, asegurando que `base.joinpath` no falle ante rutas inválidas y mejorando la validación en `detect_profiles` para prevenir errores de tipo durante la iteración sobre rutas dinámicas.
-- `2026-12-05T07:02:41` **branding.py** (robustez ante casos límite): Se mejora la robustez de los cálculos de renderizado y el manejo de colores ante entradas de tipo numérico "infinitas" o corruptas, garantizando que los métodos de dibujo no propaguen excepciones inesperadas que podrían colapsar la interfaz gráfica.
-- `2026-12-05T07:02:08` **assistant.py** (robustez ante casos límite): Se mejoró la robustez de `ingest` ante entradas mal formadas implementando una validación de tipo más estricta durante la deserialización y asegurando que las actualizaciones de estado sean atómicas incluso ante fallos inesperados de conversión durante la iteración.

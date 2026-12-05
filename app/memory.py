@@ -65,6 +65,7 @@ MAX_SAFE_INT: Final[int] = 2**63 - 1
 INVALID_HANDLE_VALUE: Final[int] = -1
 STILL_ACTIVE_EXIT_CODE: Final[int] = 259
 SYSTEM_CRITICAL_PIDS: Final[Set[int]] = {0, 4}
+FILE_ATTRIBUTE_REPARSE_POINT: Final[int] = 0x400
 
 def _handle_api_errors(default: T) -> Callable[[Callable[..., T]], Callable[..., T]]:
     """
@@ -481,9 +482,6 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     if target_pid <= 0 or _is_system_process(target_pid):
         return False, "Proceso inválido o protegido por el sistema."
     
-    # Pre-validación: verificar seguridad antes de abrir handle
-    # Nota: El PID es volátil, pero la validación de ruta es el primer filtro
-    
     handle = _get_process_handle(target_pid, WinAccessMasks.TRIM_REQUIRED)
     if not handle:
         return False, "Acceso denegado, proceso no encontrado o no autorizado."
@@ -501,6 +499,11 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
             # Seguridad defensiva: comprobamos integridad de ruta antes de operar
             if not _is_path_safe(path_val):
                 return False, "Operación denegada por política de seguridad de rutas."
+            
+            # Verificación adicional de reparse points para evitar redirecciones ocultas
+            attrs = WindowsAPI.kernel32.GetFileAttributesW(path_val)
+            if attrs != -1 and (attrs & FILE_ATTRIBUTE_REPARSE_POINT):
+                return False, "La operación no es segura para esta ubicación (Reparse Point)."
             
             if _is_invalid_process_name(path_val.split(os.sep)[-1]):
                 return False, "Proceso con nombre sospechoso o mal formado."

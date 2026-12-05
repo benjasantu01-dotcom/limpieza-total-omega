@@ -384,11 +384,12 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
         count: int = 0
         for item in dest.iterdir():
             try:
-                if not item.is_file() or _is_junction(item) or not str(item.resolve()).startswith(str(dest)): 
+                resolved_item = item.resolve(strict=False)
+                if not item.is_file() or _is_junction(item) or not str(resolved_item).startswith(str(dest)): 
                     continue
-                if not is_valid_junk_extension(item.name) or is_protected_path(item) or not is_safe_to_modify(item): 
+                if not is_valid_junk_extension(item.name) or is_protected_path(resolved_item) or not is_safe_to_modify(resolved_item): 
                     continue
-                ensure_safe_to_modify(item)
+                ensure_safe_to_modify(resolved_item)
                 item.unlink()
                 count += 1
             except (OSError, PermissionError, FileNotFoundError) as e:

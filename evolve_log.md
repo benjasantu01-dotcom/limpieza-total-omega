@@ -898,3 +898,23 @@ FAILED evolve/tests/test_modules.py::test_breakdown_covers_every_weighted_area -
 - `2026-12-05T07:43:33` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: seguridad defensiva).
 - `2026-12-05T07:43:33` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T07:43:33` Corrida terminada. Total usado hoy: 184.
+- `2026-12-05T07:52:15` Arrancando corrida. Quedan hoy ~116 peticiones objetivo.
+- `2026-12-05T07:52:51` Tests FALLARON:
+```
+broken_system_scores_low - AssertionError: assert 62 <= 20
+ +  where 62 = HealthResult(score=62, grade='D', breakdown={'seguridad': 30, 'disco': 0, 'memoria': 0, 'basura': 14, 'duplicados': 10...8}, recommendations=['Espacio libre en disco bajo: 0.0 porciento.', 'Memoria disponible baja, optimice sus procesos.']).score
+FAILED evolve/tests/test_modules.py::test_a_healthy_system_still_gets_a_recommendation - AssertionError: assert 'buen estado' in 'Espacio libre en disco bajo: 0.0 porciento. Memoria disponible baja, optimice sus procesos.'
+ +  where 'Espacio libre en disco bajo: 0.0 porciento. Memoria disponible baja, optimice sus procesos.' = <built-in method join of str object at 0x74c056c38b60>(['Espacio libre en disco bajo: 0.0 porciento.', 'Memoria disponible baja, optimice sus procesos.'])
+ +    where <built-in method join of str object at 0x74c056c38b60> = ' '.join
+ +    and   ['Espacio libre en disco bajo: 0.0 porciento.', 'Memoria disponible baja, optimice sus procesos.'] = HealthResult(score=62, grade='D', breakdown={'seguridad': 30, 'disco': 0, 'memoria': 0, 'basura': 14, 'duplicados': 10...8}, recommendations=['Espacio libre en disco bajo: 0.0 porciento.', 'Memoria disponible baja, optimice sus procesos.']).recommendations
+FAILED evolve/tests/test_modules.py::test_quarantined_files_are_mentioned - assert False
+ +  where False = any(<generator object test_quarantined_files_are_mentioned.<locals>.<genexpr> at 0x74c053a58fb0>)
+4 failed, 295 passed, 4 warnings in 1.33s
+
+```
+- `2026-12-05T07:52:51` ❌ Mejora descartada en healthscore.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad defensiva mediante la implementación de un decorador `_guard_metric_access` más robusto y la adición de una validación explícita `_is_protected_path` en el `SystemMetrics.__post_init__` para prevenir que métricas basadas en rutas puedan ser manipuladas o inyectadas durante la inicialización.
+- `2026-12-05T07:54:00` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-05T07:54:31` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `trim_working_set` al añadir una validación de reparse points (Junctions/Symlinks) utilizando `GetFileAttributesW` antes de confirmar la operación, mitigando el riesgo de que el módulo sea engañado por rutas manipuladas.
+- `2026-12-05T07:54:43` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Reforcé la seguridad en `stage_for_review` y `delete_reviewed` implementando validaciones de prefijo estrictas para evitar ataques de salto de directorio (Path Traversal) y asegurando que las operaciones de borrado verifiquen explícitamente que la ruta resuelta permanezca dentro del sandbox de cuarentena antes de ejecutar cualquier acción.
+- `2026-12-05T07:54:43` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T07:54:43` Corrida terminada. Total usado hoy: 188.

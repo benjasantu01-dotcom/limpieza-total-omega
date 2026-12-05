@@ -1,4 +1,0 @@
-{"timestamp": "2026-12-03T14:21:19", "day": "2026-12-03", "iteration": 45507, "file": "scanner.py", "category": "rendimiento", "result": "sin_respuesta", "rationale": "sin respuesta utilizable de Gemini"}
-{"timestamp": "2026-12-03T14:21:58", "day": "2026-12-03", "iteration": 45508, "file": "settings.py", "category": "rendimiento", "result": "sin_respuesta", "rationale": "sin respuesta utilizable de Gemini"}
-{"timestamp": "2026-12-03T14:23:09", "day": "2026-12-03", "iteration": 45509, "file": "startup.py", "category": "rendimiento", "result": "sin_respuesta", "rationale": "sin respuesta utilizable de Gemini"}
-{"timestamp": "2026-12-03T14:23:33", "day": "2026-12-03", "iteration": 45510, "file": "assistant.py", "category": "robustez ante casos límite", "result": "sin_respuesta", "rationale": "sin respuesta utilizable de Gemini"}
