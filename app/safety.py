@@ -35,6 +35,7 @@ ERROR_INSUFFICIENT_BUFFER: Final[int] = 122
 ERROR_INVALID_NAME: Final[int] = 123
 ERROR_DEVICE_NOT_AVAILABLE: Final[int] = 55
 ERROR_NETWORK_UNREACHABLE: Final[int] = 1231
+ERROR_WRITE_PROTECT: Final[int] = 19
 INVALID_FILE_ATTRIBUTES: Final[int] = 0xFFFFFFFF
 INVALID_HANDLE_VALUE: Final[int] = -1
 LONG_PATH_PREFIX: Final[str] = "\\\\?\\"
@@ -211,7 +212,7 @@ def _is_file_accessible_robust(path_str: str) -> bool:
         attrs = ctypes.windll.kernel32.GetFileAttributesW(_to_long_path(path_str))
         if attrs == INVALID_FILE_ATTRIBUTES:
             err = ctypes.windll.kernel32.GetLastError()
-            return err not in (ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION)
+            return err not in (ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_WRITE_PROTECT)
         return True
     except Exception:
         return False
@@ -240,7 +241,7 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
     try:
         attrs = kernel32.GetFileAttributesW(long_path)
         if attrs == INVALID_FILE_ATTRIBUTES:
-            if kernel32.GetLastError() == ERROR_SHARING_VIOLATION:
+            if kernel32.GetLastError() in (ERROR_SHARING_VIOLATION, ERROR_WRITE_PROTECT):
                 return False
                 
         share_mode = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE
@@ -268,7 +269,7 @@ def _is_file_accessible(path_str: str, require_write: bool = False) -> bool:
                     if final_path.anchor != Path(path_str).anchor and not _is_unc_path(path_str):
                         return False
                 return True
-            return kernel32.GetLastError() not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED)
+            return kernel32.GetLastError() not in (ERROR_SHARING_VIOLATION, ERROR_ACCESS_DENIED, ERROR_WRITE_PROTECT)
         finally:
             _validate_kernel_handles(handle)
             kernel32.SetErrorMode(old_error_mode)
@@ -550,7 +551,6 @@ _VALIDATOR_MAP: ValidatorMap = {
     ProtectionReason.SPARSE_FILE: lambda p, st, sd: sd.has_flag(Win32Attr.SPARSE_FILE),
     ProtectionReason.HARD_LINK: lambda p, st, sd: p.is_file() and st.st_nlink > 1,
     ProtectionReason.ADS: lambda p, st, sd: _has_alternate_data_stream(p.name),
-    ProtectionReason.EMPTY_FILE: lambda p, st, sd: p.is_file() and st.st_size == 0,
     ProtectionReason.MOUNT_POINT: lambda p, st, sd: os.path.ismount(p),
     ProtectionReason.INVALID_TYPE: lambda p, st, sd: not (stat.S_ISREG(st.st_mode) or stat.S_ISDIR(st.st_mode)),
     ProtectionReason.SYSTEM_OWNER: lambda p, st, sd: _is_file_owned_by_system(str(p)),
@@ -575,7 +575,6 @@ _REASON_TO_CODE: Final[dict[ProtectionReason, SafetyValidationErrorCode]] = {
     ProtectionReason.ACCESS_WRITE: SafetyValidationErrorCode.WRITE_ACCESS_DENIED,
     ProtectionReason.MOUNT_POINT: SafetyValidationErrorCode.MOUNT_POINT_DETECTED,
     ProtectionReason.SPARSE_FILE: SafetyValidationErrorCode.SPARSE_FILE_DETECTED,
-    ProtectionReason.EMPTY_FILE: SafetyValidationErrorCode.EMPTY_FILE,
     ProtectionReason.READ_ONLY: SafetyValidationErrorCode.WRITE_ACCESS_DENIED,
     ProtectionReason.SYSTEM_OWNER: SafetyValidationErrorCode.SYSTEM_OWNER_PROTECTION,
     ProtectionReason.VIRTUAL_DRIVE: SafetyValidationErrorCode.VIRTUAL_DRIVE_DETECTED,
@@ -772,7 +771,7 @@ def _is_file_in_use_by_system(path_str: str) -> bool:
         None
     )
     if handle == INVALID_HANDLE_VALUE:
-        return kernel32.GetLastError() == ERROR_SHARING_VIOLATION
+        return kernel32.GetLastError() in (ERROR_SHARING_VIOLATION, ERROR_WRITE_PROTECT)
     _validate_kernel_handles(handle)
     return False
 
@@ -815,7 +814,8 @@ def _is_volume_busy_or_invalid(path_str: Optional[str]) -> bool:
     old_error_mode = kernel32.SetErrorMode(0x0001 | 0x8000)
     try:
         if kernel32.GetVolumeInformationW(drive, None, 0, None, None, None, None, 0) == 0:
-            return kernel32.GetLastError() != ERROR_DEVICE_NOT_AVAILABLE
+            err = kernel32.GetLastError()
+            return err not in (ERROR_DEVICE_NOT_AVAILABLE, ERROR_WRITE_PROTECT)
         return False
     except (OSError, PermissionError, AttributeError, TypeError, ctypes.ArgumentError):
         return True
@@ -964,7 +964,7 @@ def _get_path_stat_robust(path: Path) -> os.stat_result:
         err_code = getattr(e, 'winerror', getattr(e, 'errno', 0))
         if err_code in (errno.ENOENT, ERROR_FILE_NOT_FOUND):
             raise UnsafePathError(f"Archivo inexistente: {path.name}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
-        if err_code in (errno.EACCES, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION):
+        if err_code in (errno.EACCES, ERROR_ACCESS_DENIED, ERROR_SHARING_VIOLATION, ERROR_WRITE_PROTECT):
             raise UnsafePathError(f"Acceso denegado/bloqueado: {path.name}", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.INTEGRITY)
         raise UnsafePathError(f"Fallo al obtener estado: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
 
@@ -1274,7 +1274,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
     
     _check_container_permissions(ctx.path)
     
@@ -1565,6 +1565,9 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
     except UnsafePathError as e:
         return PathValidationResult(False, e)
     except (OSError, PermissionError, AttributeError) as e:
+        # Check specific OS error for write protection
+        if getattr(e, 'winerror', 0) == ERROR_WRITE_PROTECT:
+             return PathValidationResult(False, UnsafePathError("Volumen protegido contra escritura.", SafetyValidationErrorCode.VOLUME_READ_ONLY, SafetyValidationCategory.ENVIRONMENT))
         return PathValidationResult(False, UnsafePathError(f"Fallo de acceso a disco: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY))
     except Exception as e:
         return PathValidationResult(False, UnsafePathError(f"Error inesperado en pipeline: {e}", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY))

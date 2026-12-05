@@ -277,7 +277,10 @@ class Scanner:
 
     def _should_process_file(self, entry: os.DirEntry, norm_path: str) -> bool:
         """Determina si un archivo debe ser analizado mediante las heurísticas de seguridad."""
-        return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
+        try:
+            return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
+        except (OSError, PermissionError):
+            return False
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
         """Gestiona el descenso en directorios, evitando ciclos y profundidades no permitidas."""
@@ -285,6 +288,7 @@ class Scanner:
         if not self._is_safe_entry(entry, norm_path):
             return
         try:
+            if not entry.is_dir(follow_symlinks=False): return
             st = entry.stat(follow_symlinks=False)
             node_id: Tuple[int, int] = (st.st_dev, st.st_ino)
             if depth >= SCAN_LIMITS.max_recursion_depth or node_id in visited:
@@ -303,7 +307,7 @@ class Scanner:
         try:
             if self._has_invalid_name(entry.name): return
             normalized_entry_path = _get_canonical_path(entry.path)
-            if not self._is_safe_entry(entry, normalized_entry_path): return
+            if not normalized_entry_path or not self._is_safe_entry(entry, normalized_entry_path): return
             
             if entry.is_dir(follow_symlinks=False):
                 self._handle_directory(entry, stack, depth, visited, normalized_entry_path)
@@ -315,6 +319,7 @@ class Scanner:
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
         """Ejecuta toda la suite de heurísticas sobre un archivo dado, manejando bloqueos de sistema."""
         try:
+            if not entry.is_file(follow_symlinks=False): return
             stats = _safe_stat(entry)
             if not _is_valid_stat(stats): 
                 return
