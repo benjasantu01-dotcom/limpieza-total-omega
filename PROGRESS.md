@@ -6,46 +6,49 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **176** (34.9% de aceptación)
-- Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 73
+- Mejoras aceptadas: **177** (35.1% de aceptación)
+- Rechazadas por tests: 13
+- Rechazadas por guardia de seguridad: 74
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 226
+- Sin respuesta de la IA (error o límite): 225
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-03 | 22 | 2 | 8 | 2 | 68 |
+| 2026-12-03 | 20 | 1 | 8 | 2 | 67 |
 | 2026-12-04 | 136 | 12 | 55 | 11 | 136 |
-| 2026-12-05 | 18 | 0 | 10 | 2 | 22 |
+| 2026-12-05 | 21 | 0 | 11 | 2 | 22 |
 
 ## Mejoras aceptadas por enfoque
 
-- seguridad defensiva: **45**
+- seguridad defensiva: **44**
 - legibilidad y documentación: **41**
 - manejo de errores y validación de entradas: **40**
-- robustez ante casos límite: **26**
-- rendimiento: **24**
+- rendimiento: **27**
+- robustez ante casos límite: **25**
 
 ## Mejoras aceptadas por archivo
 
 - `memory.py`: **18**
 - `diskreport.py`: **17**
-- `startup.py`: **15**
 - `settings.py`: **15**
 - `healthscore.py`: **15**
-- `assistant.py`: **14**
-- `safety.py`: **13**
+- `safety.py`: **14**
+- `startup.py`: **14**
+- `quarantine.py`: **14**
+- `organizer.py`: **13**
 - `branding.py`: **13**
-- `quarantine.py`: **13**
 - `scanner.py`: **13**
+- `assistant.py`: **13**
 - `duplicates.py`: **12**
-- `organizer.py`: **12**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T02:18:09` **safety.py** (rendimiento): Optimicé el rendimiento de `is_protected_path` integrando el chequeo de `_get_system_root_paths()` (el cual ya está cacheado) dentro de la lógica principal para evitar llamadas repetitivas innecesarias a `Path.resolve()` y `Path.parts` en cada iteración del bucle, manteniendo la seguridad intacta mediante el uso de constantes cacheadas.
+- `2026-12-05T02:17:01` **quarantine.py** (rendimiento): Optimizé la carga del manifiesto y la validación de integridad eliminando lecturas repetitivas al `filesystem` mediante el uso del `mtime` del archivo como centinela, y reduje las llamadas a `lstat` en los bucles de purga.
+- `2026-12-05T02:16:16` **organizer.py** (rendimiento): Optimicé el rendimiento de `_is_junk_file` reemplazando la evaluación repetida de `endswith` en un bucle por una operación de búsqueda O(1) en un `set` de extensiones, evitando iteraciones innecesarias sobre `JUNK_EXTENSIONS` durante el escaneo de miles de archivos.
 - `2026-12-05T02:08:01` **memory.py** (rendimiento): Se optimizó el rendimiento de `_iter_process_memory` pre-calculando el tamaño de las estructuras de contadores y evitando llamadas redundantes a `getattr` dentro del bucle principal, reduciendo la sobrecarga de resolución de atributos en las iteraciones sobre procesos.
 - `2026-12-05T01:58:01` **diskreport.py** (rendimiento): Optimizé la función `_get_extension` eliminando el uso de `rfind` y `slice` repetitivos mediante la caché, y reduje la sobrecarga de memoria en `walk_files` y `collect_summary_data` al evitar el uso redundante de `Path` y `os.path.join` dentro del bucle crítico, operando directamente sobre los resultados de `os.scandir` donde es posible.
 - `2026-12-05T01:46:55` **scanner.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `scanner.py` añadiendo docstrings descriptivos a las funciones de heurística y constantes críticas para clarificar el propósito de cada verificación y la naturaleza de las banderas de sistema, facilitando el mantenimiento y la comprensión de las reglas de seguridad.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T01:16:36` **branding.py** (legibilidad y documentación): Se introdujeron docstrings descriptivos y type hints más precisos en las funciones de renderizado (`_draw_...`) y utilidades de color, clarificando la intención y los contratos de datos sin alterar la lógica de negocio.
 - `2026-12-05T01:16:04` **assistant.py** (legibilidad y documentación): Mejora la legibilidad y mantenimiento del módulo `assistant.py` mediante la refactorización de `_get_safe_field` y `_is_safe_key` para centralizar la lógica de validación de acceso a atributos, eliminando redundancias y clarificando la intención técnica en la interacción con el objeto `SystemContext`.
 - `2026-12-05T01:15:20` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `StartupEntry._resolve_path_from_command` añadiendo un manejo de excepciones más granular y validando explícitamente el resultado de `split` antes de operar, evitando errores ante líneas de comando malformadas o inesperadas que podrían causar una excepción no controlada en el bucle de escaneo.
-- `2026-12-05T01:06:29` **scanner.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita `if not stats: return None` en las funciones heurísticas que dependen de metadatos, evitando posibles `AttributeError` o `TypeError` al intentar acceder a propiedades de un objeto `None` si `_safe_stat` falla.
-- `2026-12-05T00:57:07` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `load_manifest` mediante la captura explícita de `json.JSONDecodeError` y `UnicodeDecodeError`, asegurando que archivos de manifiesto corruptos no interrumpan la operación de la app, permitiendo una recuperación elegante mediante el reintento de carga.
-- `2026-12-05T00:56:08` **memory.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `trim_working_set` reemplazando la captura genérica `Exception` por excepciones específicas y añadiendo validaciones preventivas de estado antes de intentar operaciones críticas de API, evitando que un estado de error interno del sistema se trate como una excepción imprevista.

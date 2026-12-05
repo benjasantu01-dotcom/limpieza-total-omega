@@ -271,7 +271,7 @@ def _should_process_entry(entry: os.DirEntry) -> bool:
 def _is_junk_file(entry: os.DirEntry, stats: os.stat_result) -> bool:
     """Verifica si un archivo cumple con los criterios de tamaño y extensión para ser considerado junk."""
     return (stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES and 
-            any(entry.name.lower().endswith(ext) for ext in JUNK_EXTENSIONS))
+            Path(entry.path).suffix.lower() in JUNK_EXTENSIONS)
 
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
     """Escanea directorios recursivamente, gestionando la detección de ciclos mediante inodos."""

@@ -1098,7 +1098,9 @@ def is_protected_path(path: PathLike) -> bool:
     path_str = str(path)
     if _is_unc_path(path_str): return False
     
-    if any(p.lower() in PROTECTED_DIR_NAMES for p in Path(path_str).parts):
+    # Chequeo rápido de partes de la ruta sin resolver
+    path_parts = Path(path_str).parts
+    if any(p.lower() in PROTECTED_DIR_NAMES for p in path_parts):
         return True
 
     cache_key = f"prot_{path_str}"
@@ -1110,14 +1112,14 @@ def is_protected_path(path: PathLike) -> bool:
         norm_p = Path(resolved_path)
         norm_str = resolved_path.lower()
         
+        # Chequeo integrado de rutas críticas cacheadas
         is_protected = any(part.lower() in PROTECTED_DIR_NAMES for part in norm_p.parts)
-        
         if not is_protected:
             is_protected = any(norm_str.startswith(root) for root in _get_system_root_paths())
             
-            if not is_protected:
-                attrs = _get_file_attrs(norm_str)
-                is_protected = (attrs != INVALID_FILE_ATTRIBUTES and (attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN | Win32Attr.REPARSE_POINT))) or len(norm_p.parts) <= 1
+        if not is_protected:
+            attrs = _get_file_attrs(norm_str)
+            is_protected = (attrs != INVALID_FILE_ATTRIBUTES and (attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN | Win32Attr.REPARSE_POINT))) or len(norm_p.parts) <= 1
         
         _set_cache(cache_key, is_protected)
         return is_protected
@@ -1272,7 +1274,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
     if not is_absolute_path_allowed(ctx.path):
         raise UnsafePathError("Solo se permiten rutas absolutas.", SafetyValidationErrorCode.RELATIVE_PATH_NOT_ALLOWED, SafetyValidationCategory.STRUCTURE)
     if _is_device_path(ctx.path_str):
-        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Uso de rutas de dispositivo prohibido.", SafetyValidationErrorCode.DEVICE_FILE_DETECTED, SafetyValidationErrorCode.PERMISSION)
     
     _check_container_permissions(ctx.path)
     

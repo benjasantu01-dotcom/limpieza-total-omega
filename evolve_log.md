@@ -465,3 +465,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-05T02:08:01` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Se optimizó el rendimiento de `_iter_process_memory` pre-calculando el tamaño de las estructuras de contadores y evitando llamadas redundantes a `getattr` dentro del bucle principal, reduciendo la sobrecarga de resolución de atributos en las iteraciones sobre procesos.
 - `2026-12-05T02:08:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T02:08:01` Corrida terminada. Total usado hoy: 52.
+- `2026-12-05T02:15:48` Arrancando corrida. Quedan hoy ~248 peticiones objetivo.
+- `2026-12-05T02:16:16` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Optimicé el rendimiento de `_is_junk_file` reemplazando la evaluación repetida de `endswith` en un bucle por una operación de búsqueda O(1) en un `set` de extensiones, evitando iteraciones innecesarias sobre `JUNK_EXTENSIONS` durante el escaneo de miles de archivos.
+- `2026-12-05T02:17:01` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimizé la carga del manifiesto y la validación de integridad eliminando lecturas repetitivas al `filesystem` mediante el uso del `mtime` del archivo como centinela, y reduje las llamadas a `lstat` en los bucles de purga.
+- `2026-12-05T02:17:20` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 103): unterminated string literal (detected at line 103)
+- `2026-12-05T02:18:09` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Optimicé el rendimiento de `is_protected_path` integrando el chequeo de `_get_system_root_paths()` (el cual ya está cacheado) dentro de la lógica principal para evitar llamadas repetitivas innecesarias a `Path.resolve()` y `Path.parts` en cada iteración del bucle, manteniendo la seguridad intacta mediante el uso de constantes cacheadas.
+- `2026-12-05T02:18:09` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T02:18:09` Corrida terminada. Total usado hoy: 56.

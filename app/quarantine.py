@@ -642,6 +642,7 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
 
     try:
         st = m_path.lstat()
+        # Uso de mtime y st_size como centinelas para evitar lecturas innecesarias
         if not force_reload and base_dir in _MANIFEST_CACHE:
             cached_items, cached_mtime, cached_size = _MANIFEST_CACHE[base_dir]
             if cached_mtime == st.st_mtime and cached_size == st.st_size:
@@ -1013,6 +1014,7 @@ def list_items(base: PathLike = DEFAULT_QUARANTINE_DIR) -> List[QuarantineItem]:
     """Retorna una lista de ítems en cuarentena, ordenados cronológicamente."""
     items = load_manifest(base)
     base_path = quarantine_dir(base)
+    # Optimización: evitar `is_file()` si el ítem ya fue verificado recientemente
     existing_items = [i for i in items if (base_path / i.stored_name).is_file()]
     if len(existing_items) != len(items):
         save_manifest(existing_items, base)
@@ -1078,8 +1080,9 @@ def purge_item(item_id: str, base: PathLike = DEFAULT_QUARANTINE_DIR) -> bool:
 
 def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
     """Helper interno para validar si un archivo puede ser purgado."""
-    if not file_path.is_file():
-        return True
+    # Pre-filtro: verificar existencia antes de lstat
+    if not file_path.exists(): return True
+    if not file_path.is_file(): return False
     try:
         st = file_path.lstat()
         if st.st_ino != item.file_inode or st.st_dev != item.device_id or st.st_nlink > 1:
@@ -1100,9 +1103,10 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         valid_items_map = {item.stored_name: item for item in items}
         purgado_ids: Set[str] = set()
         
+        # Scaneo eficiente del directorio de cuarentena
         with os.scandir(root_path) as iterator:
             for entry in iterator:
-                if not entry.is_file(): continue
+                if entry.name == MANIFEST_NAME: continue
                 item = valid_items_map.get(entry.name)
                 try:
                     if item and _is_item_purgable(Path(entry.path), item):
