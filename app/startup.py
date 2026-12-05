@@ -390,6 +390,8 @@ class StartupEntry:
             else:
                 self._exec_cache = ""
         except (OSError, PermissionError, RuntimeError, Exception):
+            # Ante errores de acceso al sistema (ej. dispositivo bloqueado o ruta corrupta)
+            # garantizamos un estado limpio
             self._exec_cache = ""
         finally:
             self._initialized = True

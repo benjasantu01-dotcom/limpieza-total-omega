@@ -127,6 +127,7 @@ def _get_canonical_path(path_str: str) -> str:
     try:
         if UNC_PATH_RE.match(path_str):
             return ""
+        # Usar abspath antes de realpath previene resolución innecesaria de enlaces en Windows
         normalized_path = os.path.realpath(os.path.abspath(path_str))
         if len(normalized_path) > SCAN_LIMITS.path_length_limit: 
             return ""
@@ -163,8 +164,11 @@ def _is_valid_file_path(path: Union[Path, str, None]) -> bool:
 
 def _is_readable(path_str: str) -> bool:
     """Verifica existencia básica de una ruta, evitando os.access que es inconsistente con ACLs de Windows."""
-    if not path_str or _cached_is_protected(path_str): return False
-    return os.path.exists(path_str)
+    if not path_str or "\0" in path_str or _cached_is_protected(path_str): return False
+    try:
+        return os.path.exists(path_str)
+    except (OSError, ValueError, TypeError):
+        return False
 
 def _get_file_attributes(entry: os.DirEntry) -> int:
     """Obtiene atributos de Win32 sin seguir enlaces, para identificar tipos de archivos de forma eficiente."""

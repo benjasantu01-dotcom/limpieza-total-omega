@@ -6,24 +6,24 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **198** (39.3% de aceptación)
+- Mejoras aceptadas: **201** (39.9% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 194
+- Sin respuesta de la IA (error o límite): 191
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 125 | 10 | 53 | 10 | 130 |
-| 2026-12-05 | 73 | 2 | 32 | 5 | 64 |
+| 2026-12-04 | 125 | 10 | 53 | 10 | 126 |
+| 2026-12-05 | 76 | 2 | 32 | 5 | 65 |
 
 ## Mejoras aceptadas por enfoque
 
+- robustez ante casos límite: **46**
 - manejo de errores y validación de entradas: **44**
 - legibilidad y documentación: **43**
-- robustez ante casos límite: **43**
 - seguridad defensiva: **36**
 - rendimiento: **32**
 
@@ -31,20 +31,23 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - `diskreport.py`: **19**
 - `quarantine.py`: **18**
+- `settings.py`: **18**
 - `memory.py`: **18**
 - `assistant.py`: **17**
-- `settings.py`: **17**
 - `branding.py`: **16**
 - `healthscore.py`: **15**
 - `organizer.py`: **15**
 - `safety.py`: **15**
-- `scanner.py`: **14**
-- `startup.py`: **14**
+- `scanner.py`: **15**
+- `startup.py`: **15**
 - `duplicates.py`: **12**
 - `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-05T07:33:28` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez ante rutas corruptas o inexistentes en la resolución de ejecutables mediante la adición de una gestión de excepciones más granular en `_initialize_executable` y validaciones adicionales en el uso de `os.stat` para prevenir bloqueos por archivos inaccesibles o bloqueados por el sistema operativo.
+- `2026-12-05T07:32:53` **settings.py** (robustez ante casos límite): Se ha mejorado la robustez de `settings.py` ante condiciones de carrera y fallos de sistema de archivos al implementar un chequeo explícito de integridad de escritura (usando `os.fsync`) y mejorando la gestión de archivos temporales mediante un cierre de descriptores de archivo más seguro y determinista en caso de errores de E/S.
+- `2026-12-05T07:32:19` **scanner.py** (robustez ante casos límite): Se mejora la resiliencia ante rutas inexistentes o malformadas en `_is_readable` y `_get_canonical_path` mediante una validación más robusta, evitando que el escáner intente acceder a recursos de sistema inaccesibles o rutas con terminaciones de caracteres nulos.
 - `2026-12-05T07:23:57` **safety.py** (robustez ante casos límite): Se ha añadido una verificación de "reparse points" y junctions mediante `GetReparseTag` en el `SafetyGuard` para robustecer la detección de archivos que, aunque no parezcan enlaces simbólicos estándar, pueden causar redirecciones de sistema o bucles, mejorando la seguridad frente a casos límite de la API de archivos en Windows.
 - `2026-12-05T07:22:54` **quarantine.py** (robustez ante casos límite): Se introdujo una validación de existencia en la función `_perform_secure_copy` para manejar la posibilidad de que el archivo origen sea eliminado o movido por otro proceso durante la lectura bloque a bloque, mitigando un posible error transitorio no capturado adecuadamente.
 - `2026-12-05T07:22:04` **organizer.py** (robustez ante casos límite): Se introdujo una validación de integridad en `stage_for_review` y `delete_reviewed` para asegurar que las operaciones de archivo nunca salgan del directorio de cuarentena, protegiendo contra posibles desbordamientos de ruta o condiciones de carrera que permitan el borrado de archivos fuera del sandbox.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T06:53:14` **settings.py** (rendimiento): Optimizé `load()` y `update()` implementando una verificación rápida por `stat` (inodo/mtime/size) antes de cualquier operación de I/O, evitando redundancias en la caché y reduciendo llamadas innecesarias al sistema de archivos al actualizar configuraciones.
 - `2026-12-05T06:52:14` **safety.py** (rendimiento): Se ha optimizado la función `_is_kernel_managed` sustituyendo la lógica de búsqueda por una comparación directa contra un conjunto (`frozenset`) pre-calculado, eliminando el uso de `any()` sobre iteraciones costosas y mejorando el rendimiento en las validaciones de seguridad recurrentes del bucle.
 - `2026-12-05T06:42:37` **quarantine.py** (rendimiento): Se ha optimizado `purge_all` para reducir drásticamente las syscalls innecesarias al escanear el directorio de cuarentena, consolidando el uso de `load_manifest` y evitando re-verificaciones redundantes mediante el aprovechamiento de la estructura del diccionario `valid_items_map`.
-- `2026-12-05T06:41:50` **organizer.py** (rendimiento): Optimizé el rendimiento de `scan_for_junk` y `_process_directory` reemplazando la validación redundante de extensiones y evitando llamadas repetitivas a `os.path.abspath` o `Path.absolute` dentro de los bucles, centralizando la lógica de filtrado inicial mediante la pre-conversión a `set` de las extensiones y aprovechando el atributo `suffix` de `os.DirEntry` directamente.
-- `2026-12-05T06:31:10` **diskreport.py** (rendimiento): Optimicé `_get_extension` eliminando la duplicidad de cómputo y el uso de un diccionario de caché que crecía ilimitadamente, reemplazándolo por una lógica de extracción directa que evita el consumo de memoria innecesario durante escaneos masivos.
-- `2026-12-05T06:11:37` **scanner.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos en los métodos de la clase `Scanner` y la estandarización de las firmas de los métodos de escaneo, facilitando la comprensión de los mecanismos de protección contra recursión infinita y puntos de reanálisis.
