@@ -804,3 +804,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_delet
 - `2026-12-05T06:03:05` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación mediante la estandarización y expansión de los `docstrings` en las funciones de validación de bajo nivel y utilidades, clarificando las precondiciones de seguridad y el comportamiento ante errores críticos para mejorar la mantenibilidad.
 - `2026-12-05T06:03:05` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-05T06:03:05` Corrida terminada. Total usado hoy: 144.
+- `2026-12-05T06:10:20` Arrancando corrida. Quedan hoy ~156 peticiones objetivo.
+- `2026-12-05T06:10:45` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 112): unterminated string literal (detected at line 112)
+- `2026-12-05T06:11:05` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: legibilidad y documentación): el archivo se encogió al 8% del original (posible pérdida de código)
+- `2026-12-05T06:11:37` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Mejora la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos en los métodos de la clase `Scanner` y la estandarización de las firmas de los métodos de escaneo, facilitando la comprensión de los mecanismos de protección contra recursión infinita y puntos de reanálisis.
+- `2026-12-05T06:11:54` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _ValidationResult, _Validators._check_path_safety, _Validators._is_safe_path, _Validators._parse_as_type, _Validators._run_safety_checks
+- `2026-12-05T06:11:54` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-05T06:11:54` Corrida terminada. Total usado hoy: 148.

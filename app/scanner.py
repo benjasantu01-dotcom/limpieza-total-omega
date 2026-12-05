@@ -259,12 +259,15 @@ class Scanner:
         self._relevant_exts_tuple: Final[Tuple[str, ...]] = SUSPICIOUS_EXTS_TUPLE
 
     def _is_inside_base_root(self, norm_entry: str) -> bool:
+        """Verifica que la ruta normalizada esté dentro del ámbito del directorio raíz original."""
         return bool(norm_entry and norm_entry.startswith(self.root_canonical))
 
     def _has_invalid_name(self, name: str) -> bool:
+        """Valida si un nombre de entrada viola las políticas de nomenclatura seguras."""
         return not name or _is_reserved_name(name) or _has_suspicious_chars(name)
 
     def _is_reparse_point(self, entry: os.DirEntry) -> bool:
+        """Comprueba si la entrada del sistema de archivos es un punto de reanálisis (Junction/Symlink)."""
         return bool(_get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask)
 
     def _is_safe_entry(self, entry: os.DirEntry, norm_path: str) -> bool:
@@ -298,6 +301,7 @@ class Scanner:
             return
 
     def _is_relevant_extension(self, name: str) -> bool:
+        """Filtra nombres de archivo según las extensiones consideradas como vectores de riesgo."""
         return name.lower().endswith(self._relevant_exts_tuple)
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
