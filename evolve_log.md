@@ -468,3 +468,50 @@ FAILED evolve/tests/test_modules.py::test_suggest_keeper_prefers_the_oldest_copy
 - `2026-12-06T10:53:45` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
 - `2026-12-06T10:53:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T10:53:45` Corrida terminada. Total usado hoy: 260.
+- `2026-12-06T11:01:54` Arrancando corrida. Quedan hoy ~40 peticiones objetivo.
+- `2026-12-06T11:02:56` Tests FALLARON:
+```
++: extra in left side)
+  + set()
+  - {
+  -     'ok.tmp',
+  -     'otro.log',
+  - }
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_records_the_original_path_for_restoring - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_where_it_was - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_purge_item_cannot_delete_outside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_purge_all_only_deletes_inside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_two_files_with_the_same_name_do_not_collide - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+49 failed, 250 passed, 5 warnings in 1.59s
+
+```
+- `2026-12-06T11:02:56` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Se implementó `_validate_symlink_depth` dentro de la lógica de `_validate_path_components` para asegurar que, al auditar recursivamente una ruta, no se procesen niveles de profundidad excesivos incluso si no se llega a detectar un ciclo, fortaleciendo la defensa contra la expansión de rutas largas mediante enlaces simbólicos.
+- `2026-12-06T11:03:23` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: seguridad defensiva).
+- `2026-12-06T11:03:57` Tests FALLARON:
+```
+nt.py::test_update_applies_partial_changes - AssertionError: no debe perder lo que no se tocó
+assert 'oscuro' == 'claro'
+  
+  - claro
+  + oscuro
+FAILED evolve/tests/test_assistant.py::test_get_reads_a_single_value - AssertionError: assert 15 == 33
+ +  where 15 = <function get at 0x78aea0633420>('top_procesos', PosixPath('/tmp/pytest-of-runner/pytest-2/test_get_reads_a_single_value0'))
+ +    where <function get at 0x78aea0633420> = settings.get
+FAILED evolve/tests/test_assistant.py::test_config_key_is_used_when_there_is_no_env_var - AssertionError: assert '' == 'del-archivo'
+  
+  - del-archivo
+FAILED evolve/tests/test_assistant.py::test_enabled_requires_both_the_switch_and_a_key - AssertionError: assert False is True
+ +  where False = <function assistant_enabled at 0x78aea0633560>(PosixPath('/tmp/pytest-of-runner/pytest-2/test_enabled_requires_both_the0'))
+ +    where <function assistant_enabled at 0x78aea0633560> = settings.assistant_enabled
+FAILED evolve/tests/test_assistant.py::test_describe_never_prints_the_key - AssertionError: assert 'archivo de configuración' in 'Configuración actual\n\n  Archivo: /tmp/pytest-of-runner/pytest-2/test_describe_never_prints_the0/config.json\n\n  Ap...is en paralelo: sí\n\n  Asistente IA\n    Activado: no\n    Clave: no configurada\n    Modelo: gemini-3.1-flash-lite\n'
+FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_says_no - AssertionError: assert 'no autorizó' in ''
+9 failed, 290 passed, 5 warnings in 1.00s
+
+```
+- `2026-12-06T11:03:57` ❌ Mejora descartada en settings.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez defensiva en `_is_write_operation_allowed` agregando una comprobación explícita para evitar que `settings.json` sea un punto de reparse (symbolic link o junction) incluso si el archivo no existe aún, evitando así posibles ataques de "link following" sobre la carpeta padre.
+- `2026-12-06T11:04:12` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: seguridad defensiva).
+- `2026-12-06T11:04:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T11:04:12` Corrida terminada. Total usado hoy: 264.
