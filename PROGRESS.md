@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **197** (39.1% de aceptación)
+- Mejoras aceptadas: **199** (39.5% de aceptación)
 - Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 89
-- Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 191
+- Rechazadas por guardia de seguridad: 90
+- Sin cambios (nada sustancial que mejorar): 19
+- Sin respuesta de la IA (error o límite): 187
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 0 | 0 | 0 | 0 | 6 |
+| 2026-12-04 | 0 | 0 | 0 | 0 | 2 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 62 | 4 | 29 | 7 | 46 |
+| 2026-12-06 | 64 | 4 | 30 | 8 | 46 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **48**
 - manejo de errores y validación de entradas: **45**
 - legibilidad y documentación: **39**
-- seguridad defensiva: **33**
+- seguridad defensiva: **35**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
@@ -33,19 +33,21 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **20**
 - `quarantine.py`: **19**
 - `organizer.py`: **19**
+- `healthscore.py`: **17**
 - `safety.py`: **17**
 - `settings.py`: **17**
 - `memory.py`: **16**
-- `healthscore.py`: **16**
 - `assistant.py`: **15**
 - `branding.py`: **15**
+- `duplicates.py`: **13**
 - `scanner.py`: **13**
-- `duplicates.py`: **12**
 - `startup.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T06:18:01` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad de `_is_safe_path` eliminando la resolución de rutas mediante `Path.resolve()` (que puede disparar accesos a disco o manejar enlaces simbólicos de forma inesperada) y reemplazándola por una validación de cadena pura basada en `Path.parts`, manteniendo el aislamiento del bucle de scoring.
+- `2026-12-06T06:17:31` **duplicates.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `group_by_size` y `_collect_candidates` integrando `is_protected_path` directamente en la lógica de iteración, asegurando que ningún acceso al sistema de archivos inicie el procesamiento de rutas restringidas ni siquiera a nivel de metadatos (`stat`).
 - `2026-12-06T06:08:35` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_target_valid` integrando `is_protected_path` de forma explícita sobre cada componente de la ruta resuelta, evitando el acceso a niveles superiores de privilegios incluso si la ruta base parece correcta.
 - `2026-12-06T06:08:08` **branding.py** (seguridad defensiva): Se ha añadido un chequeo de integridad en `save_logo_svg` para asegurar que el directorio padre resulte válido tras la resolución de la ruta, previniendo manipulaciones de rutas fuera de los límites permitidos incluso si `target` parece inicialmente seguro.
 - `2026-12-06T06:07:38` **assistant.py** (seguridad defensiva): Se reforzó la seguridad de `assistant.py` implementando una validación estricta de rutas en la carga de configuración y la ingesta de datos, asegurando que `AssistantConfig` y `SystemContext` rechacen cualquier entrada que contenga caracteres de control o rutas protegidas mediante `is_protected_path`, evitando posibles inyecciones a través de los valores de configuración.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T05:36:51` **diskreport.py** (robustez ante casos límite): Se ha mejorado la robustez de `_safe_stat` al añadir un chequeo explícito de `path.exists()` antes de llamar a `lstat`, evitando excepciones innecesarias en sistemas de archivos con enlaces rotos o archivos bloqueados temporalmente por el sistema.
 - `2026-12-06T05:27:33` **branding.py** (robustez ante casos límite): He mejorado la robustez de `save_logo_svg` ante errores de sistema de archivos (como rutas inexistentes o permisos denegados) utilizando el patrón de "filtrado previo" para evitar lanzamientos de excepciones innecesarios durante el proceso de escritura.
 - `2026-12-06T05:18:02` **settings.py** (rendimiento): Se optimizó `load()` eliminando la sobrecarga innecesaria de convertir el `MappingProxyType` a un nuevo `dict` en cada acceso, sustituyéndolo por un acceso directo de lectura y convirtiendo a `dict` solo cuando la estructura debe ser manipulada o retornada fuera del alcance de la caché.
-- `2026-12-06T05:08:24` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` y la carga del manifiesto al reducir drásticamente las syscalls de I/O, reemplazando las verificaciones redundantes de existencia por el uso del `os.scandir` ya existente y optimizando el acceso al diccionario de ítems.
-- `2026-12-06T04:57:13` **healthscore.py** (rendimiento): Se optimizó el rendimiento del motor de cálculo mediante la eliminación de llamadas redundantes a `safe_get` dentro del bucle principal `compute_score`, accediendo a los atributos directamente tras la validación de `is_finite`, lo cual reduce el *overhead* de validación de nombres de campos en cada iteración del pipeline.

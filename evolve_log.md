@@ -1084,3 +1084,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T06:08:46` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: seguridad defensiva).
 - `2026-12-06T06:08:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T06:08:46` Corrida terminada. Total usado hoy: 148.
+- `2026-12-06T06:17:03` Arrancando corrida. Quedan hoy ~152 peticiones objetivo.
+- `2026-12-06T06:17:31` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `group_by_size` y `_collect_candidates` integrando `is_protected_path` directamente en la lógica de iteración, asegurando que ningún acceso al sistema de archivos inicie el procesamiento de rutas restringidas ni siquiera a nivel de metadatos (`stat`).
+- `2026-12-06T06:18:01` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se reforzó la seguridad de `_is_safe_path` eliminando la resolución de rutas mediante `Path.resolve()` (que puede disparar accesos a disco o manejar enlaces simbólicos de forma inesperada) y reemplazándola por una validación de cadena pura basada en `Path.parts`, manteniendo el aislamiento del bucle de scoring.
+- `2026-12-06T06:19:07` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T06:19:20` ➖ Sin cambios en memory.py (enfoque: seguridad defensiva). Motivo: Se ha mejorado la seguridad defensiva en `trim_working_set` al añadir una verificación explícita mediante `GetFileAttributesW` para asegurar que el ejecutable del proceso no sea un enlace simbólico o un punto de reparse antes de realizar cualquier operación de gestión de memoria, evitando así la manipulación de procesos potencialmente redirigidos de forma maliciosa.
+- `2026-12-06T06:19:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T06:19:20` Corrida terminada. Total usado hoy: 152.

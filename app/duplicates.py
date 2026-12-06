@@ -188,7 +188,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
         if raw_path is None: continue
         try:
             path_obj = Path(raw_path).resolve()
-            if path_obj.is_file() and _is_valid_candidate(path_obj):
+            if not is_protected_path(path_obj) and path_obj.is_file() and _is_valid_candidate(path_obj):
                 st = path_obj.stat()
                 if st.st_size > 0:
                     groups_by_size[st.st_size].append(path_obj)
@@ -208,12 +208,13 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                 for entry in it:
                     try:
                         if entry.is_dir(follow_symlinks=False):
-                            _scan(Path(entry.path), depth + 1)
+                            if not is_protected_path(Path(entry.path)):
+                                _scan(Path(entry.path), depth + 1)
                         elif entry.is_file(follow_symlinks=False):
-                            stat = entry.stat()
-                            if stat.st_size >= min_size:
-                                path_obj = Path(entry.path)
-                                if _is_valid_candidate(path_obj):
+                            path_obj = Path(entry.path)
+                            if not is_protected_path(path_obj):
+                                stat = entry.stat()
+                                if stat.st_size >= min_size and _is_valid_candidate(path_obj):
                                     inode = _get_file_inode(stat, path_obj)
                                     if inode not in visited_files:
                                         visited_files.add(inode)
