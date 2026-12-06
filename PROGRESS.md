@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
-- Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 86
+- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Rechazadas por tests: 10
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 200
+- Sin respuesta de la IA (error o límite): 201
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 22 | 4 | 11 | 2 | 23 |
+| 2026-12-04 | 22 | 2 | 9 | 2 | 23 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 33 | 3 | 15 | 3 | 38 |
+| 2026-12-06 | 35 | 3 | 16 | 3 | 39 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
-- manejo de errores y validación de entradas: **42**
+- manejo de errores y validación de entradas: **44**
 - seguridad defensiva: **38**
 - rendimiento: **33**
 - legibilidad y documentación: **31**
 
 ## Mejoras aceptadas por archivo
 
+- `quarantine.py`: **20**
 - `diskreport.py`: **19**
 - `organizer.py`: **19**
-- `quarantine.py`: **19**
 - `settings.py`: **18**
+- `safety.py`: **16**
 - `memory.py`: **16**
 - `assistant.py`: **15**
-- `safety.py`: **15**
 - `healthscore.py`: **14**
 - `branding.py`: **13**
 - `scanner.py`: **12**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T03:56:45` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `ensure_safe_to_modify` y sus funciones de soporte encapsulando la validación del descriptor de seguridad mediante `try-except` explícitos y comprobaciones de integridad más estrictas, evitando así que errores inesperados de I/O en la API de Windows se traduzcan en una validación "silenciosamente" insegura.
+- `2026-12-06T03:55:44` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `load_manifest` mediante el manejo explícito de errores durante la carga de los ítems, garantizando que una entrada corrupta en el JSON no invalide el manifiesto completo y añadiendo validaciones más estrictas sobre la estructura de datos para evitar errores de tipo `None` en tiempo de ejecución.
 - `2026-12-06T03:46:48` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_linux_meminfo` mediante la validación explícita de tipos y la captura de errores en el parseo de líneas, evitando que un archivo `/proc/meminfo` mal formado o con datos inesperados provoque estados inconsistentes o retornos vacíos en el diagnóstico de memoria.
 - `2026-12-06T03:45:21` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `compute_score` y `summarize` reemplazando chequeos de tipos laxos por validaciones de estado más seguras y mensajes de error específicos, evitando comportamientos indefinidos ante estados de entrada inesperados.
 - `2026-12-06T03:36:11` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` reemplazando bloques `try-except` genéricos ("catch-all") por capturas de excepciones específicas, evitando así ocultar errores críticos de lógica mientras se mantiene la tolerancia a fallos por permisos de sistema.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T01:43:38` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez del escáner en `walk_files` incorporando una verificación de "escape de sandbox" más estricta mediante `path.resolve()` antes de comparar con `root_path.resolve()`, asegurando que no se sigan enlaces simbólicos o puntos de reanálisis fuera del directorio raíz objetivo, fortaleciendo la seguridad defensiva contra manipulación de rutas.
 - `2026-12-06T01:34:02` **assistant.py** (seguridad defensiva): Se endureció la validación de entrada en `_extract_text_from_gemini_json` integrando `_ensure_safe_text` y chequeos adicionales de caracteres prohibidos para prevenir cualquier posible inyección de caracteres de control o formatos maliciosos provenientes de respuestas remotas.
 - `2026-12-06T01:33:34` **startup.py** (robustez ante casos límite): Mejoré la robustez ante rutas de registro mal formadas o corruptas en `parse_registry_csv` añadiendo una validación explícita de `row` y control de errores al procesar los valores de los registros, evitando que una fila maliciosa o mal estructurada rompa el flujo de inventario.
-- `2026-12-06T01:33:03` **settings.py** (robustez ante casos límite): Se reforzó la robustez ante estados del sistema incoherentes en `_has_free_space` y `settings_path` mediante la captura de excepciones específicas (como dispositivos bloqueados o sin acceso a métricas), evitando que un error de lectura de disco o permisos denegados derive en una ruta de configuración volátil (fallback a CWD).
-- `2026-12-06T01:32:29` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez ante errores de acceso a archivos al capturar excepciones específicas (como `FileNotFoundError`) durante `os.scandir` y al validar la existencia de la ruta antes de intentar cualquier operación de sistema, previniendo cuelgues ante archivos eliminados concurrentemente durante el escaneo.

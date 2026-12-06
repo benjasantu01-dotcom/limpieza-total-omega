@@ -669,10 +669,13 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
             
         valid_items: List[QuarantineItem] = []
         for entry in content:
-            if isinstance(entry, dict):
-                item = QuarantineItem.from_dict(entry)
-                if item:
-                    valid_items.append(item)
+            try:
+                if isinstance(entry, dict):
+                    item = QuarantineItem.from_dict(entry)
+                    if item:
+                        valid_items.append(item)
+            except Exception:
+                continue
             
         _MANIFEST_CACHE[base_dir] = (valid_items, st.st_mtime, int(st.st_size))
         return valid_items
