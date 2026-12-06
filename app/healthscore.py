@@ -285,6 +285,7 @@ def score_security(suspicious_count: Union[int, float], warnings: Union[int, flo
 def score_memory(available_percent: Union[float, int]) -> NormalizedRatio: 
     """Calcula ratio de salud de memoria comparado contra el límite de eficiencia."""
     denom = _validate_numeric(_LIMIT_RAM_PERCENT, 1.0, 1.0, 100.0)
+    if denom < 0.1: denom = 1.0
     return float(available_percent) / denom
 
 @lru_cache(maxsize=16)
@@ -292,6 +293,7 @@ def score_memory(available_percent: Union[float, int]) -> NormalizedRatio:
 def score_disk(free_percent: Union[float, int]) -> NormalizedRatio: 
     """Calcula ratio de salud de disco."""
     denom = _validate_numeric(_LIMIT_DISK_PERCENT, 1.0, 1.0, 100.0)
+    if denom < 0.1: denom = 1.0
     return float(free_percent) / denom
 
 @lru_cache(maxsize=16)

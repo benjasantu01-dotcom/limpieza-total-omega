@@ -452,6 +452,8 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
             if _is_invalid_process_name(path_val.split(os.sep)[-1]):
                 return False, "Proceso con nombre sospechoso."
         else: return False, "No se pudo verificar la integridad del ejecutable."
+        if not hasattr(WindowsAPI.psapi, "EmptyWorkingSet"):
+            return False, "Operación no soportada por el sistema operativo."
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"
         return False, "El sistema operativo rechazó la solicitud (error de permisos)."

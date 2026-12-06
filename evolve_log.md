@@ -844,3 +844,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T14:27:28` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se reforzó la robustez frente a casos límite en `is_file_locked` al manejar explícitamente archivos vacíos (cuyo `stat` es válido pero su apertura es trivialmente exitosa) y se añadió una validación de `st_size` en `_is_valid_candidate` para evitar el procesamiento innecesario de archivos corruptos o de tamaño nulo que podrían causar excepciones inesperadas durante la lectura de los hashes.
 - `2026-12-06T14:27:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T14:27:28` Corrida terminada. Total usado hoy: 344.
+- `2026-12-06T14:36:01` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-06T14:36:33` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Mejora la robustez ante estados inconsistentes del sistema mediante la adición de una comprobación explícita para evitar divisiones por cero en el `score_memory` y `score_disk` cuando los límites configurados en `settings` podrían ser maliciosamente ajustados o corrompidos a valores cercanos a cero.
+- `2026-12-06T14:37:07` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): el archivo se encogió al 37% del original (posible pérdida de código)
+- `2026-12-06T14:37:35` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se mejora la robustez de `trim_working_set` añadiendo una verificación explícita de `kernel32.EmptyWorkingSet` antes de su invocación y manejando la posible ausencia de esta función en versiones antiguas de Windows, evitando errores de AttributeError inesperados.
+- `2026-12-06T14:37:45` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-12-06T14:37:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T14:37:45` Corrida terminada. Total usado hoy: 348.

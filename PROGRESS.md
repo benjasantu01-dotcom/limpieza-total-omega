@@ -16,35 +16,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 53 | 2 | 26 | 6 | 73 |
-| 2026-12-06 | 129 | 10 | 59 | 15 | 131 |
+| 2026-12-05 | 51 | 2 | 25 | 6 | 72 |
+| 2026-12-06 | 131 | 10 | 60 | 15 | 132 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
 - legibilidad y documentación: **39**
-- robustez ante casos límite: **36**
+- robustez ante casos límite: **38**
 - rendimiento: **32**
-- seguridad defensiva: **30**
+- seguridad defensiva: **28**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
-- `healthscore.py`: **19**
-- `settings.py`: **17**
+- `healthscore.py`: **20**
 - `quarantine.py`: **17**
 - `organizer.py`: **16**
-- `safety.py`: **15**
+- `settings.py`: **16**
 - `assistant.py`: **14**
 - `duplicates.py`: **14**
+- `safety.py`: **14**
+- `memory.py`: **13**
 - `startup.py`: **13**
-- `memory.py`: **12**
 - `branding.py`: **11**
 - `scanner.py`: **10**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T14:37:35` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` añadiendo una verificación explícita de `kernel32.EmptyWorkingSet` antes de su invocación y manejando la posible ausencia de esta función en versiones antiguas de Windows, evitando errores de AttributeError inesperados.
+- `2026-12-06T14:36:33` **healthscore.py** (robustez ante casos límite): Mejora la robustez ante estados inconsistentes del sistema mediante la adición de una comprobación explícita para evitar divisiones por cero en el `score_memory` y `score_disk` cuando los límites configurados en `settings` podrían ser maliciosamente ajustados o corrompidos a valores cercanos a cero.
 - `2026-12-06T14:27:28` **duplicates.py** (robustez ante casos límite): Se reforzó la robustez frente a casos límite en `is_file_locked` al manejar explícitamente archivos vacíos (cuyo `stat` es válido pero su apertura es trivialmente exitosa) y se añadió una validación de `st_size` en `_is_valid_candidate` para evitar el procesamiento innecesario de archivos corruptos o de tamaño nulo que podrían causar excepciones inesperadas durante la lectura de los hashes.
 - `2026-12-06T14:27:18` **diskreport.py** (robustez ante casos límite): Se ha mejorado la resiliencia de `walk_files` y `_safe_stat` frente a errores de acceso (`OSError`, `PermissionError`) y rutas huérfanas mediante una normalización temprana de rutas y un manejo más estricto de excepciones, evitando que el escaneo se detenga abruptamente al encontrar entradas inaccesibles en sistemas con permisos restrictivos.
 - `2026-12-06T14:17:41` **assistant.py** (robustez ante casos límite): Se ha mejorado la robustez de la ingesta de datos en `SystemContext` implementando una validación explícita para evitar valores `NaN` o `Inf` durante la actualización de estado y asegurando que las colecciones recibidas no contengan tipos de datos complejos no permitidos que puedan comprometer la integridad del estado.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T13:25:35` **organizer.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de la lógica de escaneo mediante la extracción de `_process_directory_entry` para reducir el anidamiento y la complejidad ciclomática en el núcleo recursivo.
 - `2026-12-06T13:25:05` **memory.py** (legibilidad y documentación): Mejoré la documentación de `trim_working_set` y el manejo de tipos en los contadores Win32 para clarificar la intención técnica y asegurar que los desarrolladores comprendan los riesgos y restricciones de las llamadas a la API, alineándome con el enfoque de legibilidad.
 - `2026-12-06T13:15:49` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de validación y utilidades, clarificando el propósito, el tipo de retorno y las precondiciones de seguridad de cada una para facilitar el mantenimiento futuro.
-- `2026-12-06T13:15:17` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings siguiendo las convenciones de estilo de Python (Google style), explicitando tipos en los parámetros y detallando el comportamiento de retorno para facilitar la mantenibilidad y el entendimiento del flujo de datos en un módulo crítico.
-- `2026-12-06T13:14:52` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `diskreport.py` añadiendo docstrings descriptivos con secciones de parámetros y retornos en las funciones críticas de análisis (`walk_files`, `_collect_summary_data`, `summarize`), facilitando la auditoría del código conforme a los estándares exigidos para el proyecto.
