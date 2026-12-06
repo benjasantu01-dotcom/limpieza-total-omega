@@ -577,3 +577,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-06T00:23:02` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed, DirectoryScanner._is_restricted_name, DirectoryScanner._process_entry, DirectoryScanner._should_stop_traversal
 - `2026-12-06T00:23:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T00:23:02` Corrida terminada. Total usado hoy: 12.
+- `2026-12-06T00:30:51` Arrancando corrida. Quedan hoy ~288 peticiones objetivo.
+- `2026-12-06T00:31:22` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el rendimiento de `largest_folders` reduciendo el costo de resolución de rutas al calcular la carpeta de primer nivel, evitando llamadas redundantes a `path.resolve()` dentro del bucle de escaneo.
+- `2026-12-06T00:31:46` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Se optimizó el rendimiento del escaneo recursivo mediante el uso de `os.scandir` de forma más eficiente y evitando llamadas redundantes a `Path.resolve()` y `path.exists()` dentro del bucle interno, reduciendo significativamente las llamadas al sistema de archivos durante la fase de recolección de candidatos.
+- `2026-12-06T00:32:12` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: HealthResult.is_healthy, SystemMetrics.__delattr__, SystemMetrics.__setattr__, SystemMetrics._set_validated_field, SystemMetrics.get_clamped_metric, SystemMetrics.is_finite, SystemMetrics.safe_get, SystemMetrics.validate, grade_for_score, score_duplicates, score_junk, score_startup
+- `2026-12-06T00:32:27` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): el archivo se encogió al 27% del original (posible pérdida de código)
+- `2026-12-06T00:32:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T00:32:27` Corrida terminada. Total usado hoy: 16.

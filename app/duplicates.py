@@ -92,10 +92,8 @@ def is_file_locked(path: Path) -> bool:
     except (PermissionError, OSError, IOError):
         return True
 
-def _get_file_inode(stat_result: Optional[os.stat_result], path: Path) -> Tuple[int, int]:
+def _get_file_inode(stat_result: os.stat_result, path: Path) -> Tuple[int, int]:
     """Extrae una tupla (dispositivo, inodo) única para identificar físicamente un archivo en el FS."""
-    if stat_result is None or not isinstance(path, Path):
-        return (0, hash(str(path)))
     try:
         dev: int = getattr(stat_result, 'st_dev', 0)
         ino: int = getattr(stat_result, 'st_ino', hash(str(path)))
@@ -127,12 +125,13 @@ def _safe_path_check(path: Path) -> bool:
     """
     if not isinstance(path, Path): return False
     try:
-        if not path.exists(): return False
+        if not path.is_absolute() or path.is_symlink():
+            return False
         
         is_too_long: bool = len(str(path)) >= MAX_PATH_LENGTH
         has_null: bool = "\0" in str(path)
         
-        if is_too_long or has_null or not path.is_absolute() or path.is_symlink():
+        if is_too_long or has_null:
             return False
 
         parent_safe = is_safe_to_modify(path.parent) if path.parent != path else True
@@ -198,12 +197,12 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """Escaneo recursivo eficiente usando os.scandir y filtrado por inodo para evitar redundancias."""
+    """Escaneo recursivo eficiente usando os.scandir y filtrado por inodo."""
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     
     def _scan(current_path: Path, depth: int):
-        if depth >= MAX_RECURSION_DEPTH or not isinstance(current_path, Path): return
+        if depth >= MAX_RECURSION_DEPTH: return
         try:
             with os.scandir(current_path) as it:
                 for entry in it:
@@ -213,12 +212,12 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                         elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
                             if stat.st_size >= min_size:
-                                path_obj = Path(entry.path).resolve()
+                                path_obj = Path(entry.path)
                                 if _is_valid_candidate(path_obj):
                                     inode = _get_file_inode(stat, path_obj)
                                     if inode not in visited_files:
                                         visited_files.add(inode)
-                                        size_map[stat.st_size].append(path_obj)
+                                        size_map[stat.st_size].append(path_obj.resolve())
                     except (OSError, PermissionError): continue
         except (OSError, PermissionError): return
 

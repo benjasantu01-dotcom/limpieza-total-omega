@@ -8,44 +8,46 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **192** (38.1% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 87
+- Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 198
+- Sin respuesta de la IA (error o límite): 197
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 51 | 6 | 22 | 4 | 59 |
+| 2026-12-04 | 49 | 6 | 21 | 4 | 58 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 6 | 0 | 5 | 1 | 0 |
+| 2026-12-06 | 8 | 0 | 7 | 1 | 0 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- robustez ante casos límite: **41**
 - seguridad defensiva: **40**
+- robustez ante casos límite: **39**
 - legibilidad y documentación: **39**
-- rendimiento: **26**
+- rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **20**
-- `diskreport.py`: **19**
+- `diskreport.py`: **20**
+- `quarantine.py`: **19**
 - `settings.py`: **18**
 - `organizer.py`: **18**
 - `memory.py`: **17**
 - `assistant.py`: **16**
-- `safety.py`: **15**
 - `healthscore.py`: **14**
+- `safety.py`: **14**
 - `branding.py`: **13**
+- `duplicates.py`: **12**
 - `startup.py`: **12**
-- `duplicates.py`: **11**
 - `scanner.py`: **11**
 - `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T00:31:46` **duplicates.py** (rendimiento): Se optimizó el rendimiento del escaneo recursivo mediante el uso de `os.scandir` de forma más eficiente y evitando llamadas redundantes a `Path.resolve()` y `path.exists()` dentro del bucle interno, reduciendo significativamente las llamadas al sistema de archivos durante la fase de recolección de candidatos.
+- `2026-12-06T00:31:22` **diskreport.py** (rendimiento): Optimicé el rendimiento de `largest_folders` reduciendo el costo de resolución de rutas al calcular la carpeta de primer nivel, evitando llamadas redundantes a `path.resolve()` dentro del bucle de escaneo.
 - `2026-12-06T00:21:14` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `StartupEntry` y sus métodos de validación mediante la adición de docstrings precisos que describen las precondiciones y el propósito de cada verificación, facilitando el mantenimiento y la auditoría de seguridad del módulo.
 - `2026-12-06T00:12:38` **settings.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados a los métodos de `_SettingsManager` y reorganizando los validadores para documentar explícitamente sus condiciones de borde y restricciones de seguridad.
 - `2026-12-06T00:11:54` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `safety.py` mediante la refactorización de `_validate_high_level_constraints` para separar la lógica de validación de condiciones de alto nivel en bloques lógicos, facilitando la auditoría del código y reduciendo el anidamiento de ifs.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T14:32:26` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `StartupEntry._extract_quoted_path` validando explícitamente el resultado de `_safe_path_factory` y evitando llamadas redundantes a métodos que operan sobre objetos `Path` potencialmente nulos, garantizando mayor resiliencia ante rutas malformadas.
 - `2026-12-05T14:32:06` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_validate_structure` para asegurar que el diccionario de configuración no solo tenga claves conocidas, sino que mantenga la integridad de los tipos de datos esperados, evitando errores en tiempo de ejecución al acceder a valores mal formados.
 - `2026-12-05T14:31:32` **scanner.py** (manejo de errores y validación de entradas): Se introdujo una validación defensiva en `_run_file_heuristics` para asegurar que `path` sea un objeto `Path` válido antes de operar y se refinó el manejo de excepciones en `scan_file` para evitar procesamientos sobre tipos de datos inválidos, mejorando la robustez frente a entradas corrompidas o inesperadas.
-- `2026-12-05T14:31:01` **safety.py** (manejo de errores y validación de entradas): Se introdujo un manejo robusto de excepciones en el pipeline de seguridad, asegurando que `_execute_safety_pipeline` capture errores de tipo y acceso antes de que propaguen, devolviendo `PathValidationResult` consistentes en lugar de permitir que excepciones inesperadas rompan el flujo de ejecución.
-- `2026-12-05T14:21:33` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `quarantine_dir` centralizando la validación de sus requisitos (espacio, permisos y estado de bloqueos) mediante excepciones explícitas y chequeos de estado atómicos, reduciendo el riesgo de dejar el directorio en un estado inconsistente tras fallos parciales de I/O.
