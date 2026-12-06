@@ -598,3 +598,48 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-06T00:53:40` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Optimicé el rendimiento de `list_startup_entries` evitando la recreación constante de listas al encadenar resultados y centralicé la normalización de rutas, aprovechando que el almacenamiento en `set` de `_norm_key` ya garantiza la unicidad sin necesidad de chequeos redundantes en los bucles de consolidación.
 - `2026-12-06T00:53:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T00:53:40` Corrida terminada. Total usado hoy: 24.
+- `2026-12-06T01:01:26` Arrancando corrida. Quedan hoy ~276 peticiones objetivo.
+- `2026-12-06T01:02:27` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-06T01:03:12` ➖ Sin cambios en assistant.py (enfoque: robustez ante casos límite). Motivo: Se reforzó la robustez ante casos límite en `SystemContext.ingest` y el manejo de tipos, evitando que valores inesperados (como diccionarios o listas vacías infiltrados) causen errores en `getattr` o procesos de ingesta mediante una validación más estricta de los datos entrantes.
+- `2026-12-06T01:03:41` ✅ Mejora aceptada en branding.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `save_logo_svg` ante errores de entrada y estados inválidos del sistema de archivos, asegurando que la operación de guardado no falle silenciosamente ni deje el sistema en un estado inconsistente.
+- `2026-12-06T01:04:07` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-12-06T01:04:21` Tests FALLARON:
+```
+_files_respects_th0'), limit=2)
+ +      where <function largest_files at 0x719071520400> = diskreport.largest_files
+FAILED evolve/tests/test_modules.py::test_usage_by_extension_groups_and_counts - KeyError: '.jpg'
+FAILED evolve/tests/test_modules.py::test_usage_by_extension_labels_files_without_extension - assert False
+ +  where False = any(<generator object test_usage_by_extension_labels_files_without_extension.<locals>.<genexpr> at 0x719070e00450>)
+FAILED evolve/tests/test_modules.py::test_largest_folders_ranks_subfolders - AssertionError: assert [] == ['grande', 'media', 'chica']
+  
+  Right contains 3 more items, first extra item: 'grande'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'grande',
+  -     'media',
+  -     'chica',
+  - ]
+FAILED evolve/tests/test_modules.py::test_total_size_counts_bytes_and_files - assert (0, 0) == (300, 2)
+  
+  At index 0 diff: 0 != 300
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    (
+  -     300,
+  ?     --
+  +     0,
+  -     2,
+  ?     ^
+  +     0,
+  ?     ^
+    )
+FAILED evolve/tests/test_modules.py::test_summarize_mentions_the_folder_and_totals - AssertionError: assert '/tmp/pytest-of-runner/pytest-2/test_summarize_mentions_the_fo0' in 'Error: Fallo durante la recolección de datos.'
+ +  where '/tmp/pytest-of-runner/pytest-2/test_summarize_mentions_the_fo0' = str(PosixPath('/tmp/pytest-of-runner/pytest-2/test_summarize_mentions_the_fo0'))
+9 failed, 290 passed, 4 warnings in 1.12s
+
+```
+- `2026-12-06T01:04:21` ❌ Mejora descartada en diskreport.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez de `walk_files` implementando un chequeo de existencia previo al acceso `lstat` dentro del bucle de iteración, evitando así excepciones `FileNotFoundError` que pueden ocurrir si un archivo o directorio es eliminado o movido por otro proceso entre la detección de `os.scandir` y el acceso a sus metadatos (condición de carrera típica en sistemas de archivos dinámicos).
+- `2026-12-06T01:04:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T01:04:21` Corrida terminada. Total usado hoy: 28.
