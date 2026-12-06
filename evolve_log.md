@@ -1332,3 +1332,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T08:31:36` ✅ Mejora aceptada en startup.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `parse_registry_csv` ante entradas de registro mal formadas o vacías mediante validaciones tempranas más estrictas, asegurando que `row` sea siempre un diccionario válido antes de acceder a sus claves y evitando errores en casos donde el CSV pueda tener líneas incompletas.
 - `2026-12-06T08:31:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T08:31:36` Corrida terminada. Total usado hoy: 204.
+- `2026-12-06T08:39:30` Arrancando corrida. Quedan hoy ~96 peticiones objetivo.
+- `2026-12-06T08:40:01` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: legibilidad y documentación): el archivo se encogió al 45% del original (posible pérdida de código)
+- `2026-12-06T08:40:31` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: legibilidad y documentación).
+- `2026-12-06T08:40:56` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-06T08:41:07` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Documenté el propósito de los métodos internos clave y las estructuras de datos utilizando docstrings descriptivos, y clarifiqué la lógica del analizador de archivos (`walk_files`) mediante comentarios que explican por qué se ignoran ciertos nodos, facilitando el mantenimiento a futuro.
+- `2026-12-06T08:41:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T08:41:07` Corrida terminada. Total usado hoy: 208.

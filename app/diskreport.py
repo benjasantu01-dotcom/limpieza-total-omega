@@ -67,7 +67,10 @@ def _bytes_to_mb(size_bytes: int | float | None) -> float:
 
 
 def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
-    """Obtiene metadatos (lstat) validando seguridad de acceso mediante los guards de safety.py."""
+    """
+    Obtiene metadatos (lstat) validando seguridad de acceso mediante los guards de safety.py.
+    Retorna None si la ruta está protegida o no es accesible.
+    """
     if path is None:
         return None
     try:
@@ -82,7 +85,7 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
 def _is_reparse_point(entry: os.DirEntry) -> bool:
     """
     Verifica si una entrada es un punto de reanálisis (junction/symlink).
-    Impide que el analizador de disco entre en bucles infinitos o rutas externas.
+    Impide que el analizador de disco entre en bucles infinitos o siga rutas fuera del escaneo.
     """
     if os.name != 'nt':
         return False
@@ -327,8 +330,10 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """
-    Recorre el sistema de archivos de forma segura.
-    Utiliza un stack para evitar errores de recursión y un set de inodes para evitar duplicados.
+    Recorre el sistema de archivos de forma segura usando un stack (evita recursión infinita).
+    
+    Utiliza un set de 'visited_inodes' para manejar enlaces simbólicos o junctions que apunten 
+    a directorios ya visitados, previniendo duplicidad y bucles.
     
     Args:
         directory: Directorio raíz desde el cual comenzar el escaneo.
@@ -354,17 +359,20 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
         try:
             with os.scandir(current_dir) as iterator:
                 for entry in iterator:
+                    # Filtra nombres de sistema o sospechosos (ej. caracteres RTL)
                     if _is_invalid_path_name(entry.name):
                         continue
                         
                     entry_path = Path(entry.path)
                     
+                    # Evita "escape" de la raíz si se encuentran enlaces simbólicos
                     try:
                         if not entry_path.resolve().is_relative_to(root_resolved):
                             continue
                     except (OSError, ValueError):
                         continue
 
+                    # Aplica filtros de seguridad definidos en safety.py
                     if skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path)):
                         continue
                         
@@ -440,7 +448,7 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
     """
     Recorre el árbol de directorios y recolecta métricas globales de tamaño y tipo,
-    manteniendo un heap de tamaño 'limit' para los archivos más pesados.
+    usando un heap para mantener los 'limit' archivos más pesados de forma eficiente.
     """
     if not isinstance(directory, Path):
         return SummaryData(0, 0, {}, [])
