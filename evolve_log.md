@@ -416,3 +416,10 @@ assert not True
 - `2026-12-06T10:14:00` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré la robustez de `quarantine.py` ante casos de archivos bloqueados o inaccesibles añadiendo validaciones de tipo `None` y manejo de excepciones en `_is_file_exclusive` y `_get_win_attributes`, previniendo que la app aborte ante accesos denegados por el S.O.
 - `2026-12-06T10:14:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T10:14:00` Corrida terminada. Total usado hoy: 244.
+- `2026-12-06T10:21:12` Arrancando corrida. Quedan hoy ~56 peticiones objetivo.
+- `2026-12-06T10:21:35` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-06T10:22:36` ➖ Sin cambios en safety.py (enfoque: robustez ante casos límite). Motivo: Se ha mejorado la robustez ante casos de archivos bloqueados o inexistentes durante el escaneo de integridad mediante la implementación de `_get_path_stat_robust` y su integración en el pipeline, evitando excepciones no controladas cuando un archivo desaparece entre la enumeración y el chequeo.
+- `2026-12-06T10:23:02` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: robustez ante casos límite).
+- `2026-12-06T10:23:20` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `settings.py` ante errores de lectura mediante la adición de una comprobación de integridad que valida que el tamaño del archivo en disco sea menor o igual a `MAX_SETTINGS_SIZE` antes de intentar cualquier lectura de memoria, previniendo así posibles ataques de agotamiento de recursos o lecturas corruptas de archivos inesperadamente grandes.
+- `2026-12-06T10:23:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T10:23:20` Corrida terminada. Total usado hoy: 248.

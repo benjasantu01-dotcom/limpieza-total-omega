@@ -407,6 +407,7 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
         if os.path.islink(str(file_path)): return False
         if not hasattr(st, 'st_mode'): return False
         if not stat.S_ISREG(st.st_mode) or stat.S_ISBLK(st.st_mode): return False
+        # Verificación estricta de tamaño antes de cargar a memoria
         if st.st_size < MIN_SETTINGS_SIZE or st.st_size > MAX_SETTINGS_SIZE or st.st_nlink != 1: return False
         if hasattr(os, 'getuid') and st.st_uid != os.getuid(): return False
         
@@ -435,6 +436,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
         try:
             if not file_path.exists(): return None
             st = file_path.stat()
+            # Validación previa de seguridad y tamaño (evita leer archivos masivos a memoria)
             if not _is_file_secure_to_read(file_path, resolved_str, st): return None
             
             with open(file_path, "rb") as f:
