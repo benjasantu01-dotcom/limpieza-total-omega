@@ -119,8 +119,9 @@ class ExtStats:
 
     def add(self, size: int) -> None:
         """Suma el tamaño de un archivo y actualiza el contador de archivos."""
-        self.total_bytes += size
-        self.count += 1
+        if isinstance(size, int) and size >= 0:
+            self.total_bytes += size
+            self.count += 1
 
 
 class GlobalStats:
@@ -135,9 +136,10 @@ class GlobalStats:
 
     def register_file(self, size: int, ext: str) -> None:
         """Registra un archivo nuevo en las estadísticas globales."""
-        self.total_bytes += size
-        self.total_files += 1
-        self.ext_stats[ext].add(size)
+        if isinstance(size, int) and size >= 0:
+            self.total_bytes += size
+            self.total_files += 1
+            self.ext_stats[ext].add(size)
 
 
 class FolderMetrics:
@@ -156,8 +158,9 @@ class FolderMetrics:
 
     def add(self, size: int) -> None:
         """Acumula tamaño y contador para una carpeta."""
-        self.size += size
-        self.file_count += 1
+        if isinstance(size, int) and size >= 0:
+            self.size += size
+            self.file_count += 1
 
     @property
     def size_mb(self) -> float:
@@ -357,7 +360,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     entry_path = Path(entry.path)
                     
                     try:
-                        # Seguridad defensiva: verificar que la ruta resuelta pertenezca al árbol raíz
                         if not entry_path.resolve().is_relative_to(root_resolved):
                             continue
                     except (OSError, ValueError):
@@ -414,7 +416,6 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     if root is None: return []
     
     stats: Dict[Path, FolderMetrics] = defaultdict(FolderMetrics)
-    # Reutilizamos la lógica de walk_files a través de un generator customizado
     for path, size in walk_files(root, skip_protected):
         try:
             relative = path.relative_to(root)
@@ -441,10 +442,15 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     Recorre el árbol de directorios y recolecta métricas globales de tamaño y tipo,
     manteniendo un heap de tamaño 'limit' para los archivos más pesados.
     """
+    if not isinstance(directory, Path):
+        return SummaryData(0, 0, {}, [])
+        
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
     
     for path, size in walk_files(directory, skip_protected):
+        if not isinstance(size, int) or size < 0:
+            continue
         stats.register_file(size, _get_extension(path.name))
         
         if limit > 0:

@@ -94,6 +94,7 @@ def _validate_numeric(value: Any, default: float, min_val: float, max_val: float
     try:
         val = float(value) if value is not None else default
         if not math.isfinite(val): return default
+        # Asegurar que los límites estén ordenados
         low, high = (min(min_val, max_val), max(min_val, max_val))
         return float(max(low, min(high, val)))
     except (ValueError, TypeError):
@@ -414,7 +415,12 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     recommendations: List[str] = []
     
     for entry in _VALIDATED_PIPELINE:
-        ratio = entry.scorer(metrics)
+        # Validación extra: saltar si la métrica no es finita antes de procesar
+        try:
+            ratio = entry.scorer(metrics)
+        except Exception:
+            continue
+            
         if not _is_finite_numeric(ratio): continue
         
         contrib = float(ratio * entry.weight)

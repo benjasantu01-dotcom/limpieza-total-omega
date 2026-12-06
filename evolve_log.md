@@ -1311,3 +1311,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T08:01:18` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: manejo de errores y validación de entradas).
 - `2026-12-06T08:01:18` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T08:01:18` Corrida terminada. Total usado hoy: 192.
+- `2026-12-06T08:08:57` Arrancando corrida. Quedan hoy ~108 peticiones objetivo.
+- `2026-12-06T08:09:27` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_collect_summary_data` y las funciones que la invocan, añadiendo validaciones preventivas para evitar errores en el manejo de tipos y asegurar que el estado de los acumuladores no sea inconsistente ante entradas inesperadas.
+- `2026-12-06T08:09:52` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-06T08:10:22` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Se introdujo una validación explícita de `metrics` dentro del bucle de procesamiento y se fortaleció `_validate_numeric` para prevenir estados inconsistentes, asegurando que si una métrica crítica falla en su estructura, el cálculo se omita en lugar de arriesgar una puntuación errónea.
+- `2026-12-06T08:11:14` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T08:11:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T08:11:14` Corrida terminada. Total usado hoy: 196.
