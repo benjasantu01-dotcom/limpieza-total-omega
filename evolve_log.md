@@ -1318,3 +1318,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T08:11:14` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-06T08:11:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T08:11:14` Corrida terminada. Total usado hoy: 196.
+- `2026-12-06T08:19:07` Arrancando corrida. Quedan hoy ~104 peticiones objetivo.
+- `2026-12-06T08:19:36` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-06T08:20:02` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-06T08:20:48` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `quarantine_file` envolviendo la llamada a `_register_quarantine_item` y la eliminación del archivo original en un bloque `try/except` que asegura la reversión atómica (borrado del archivo en destino) si el registro en el manifiesto falla, evitando que queden archivos huérfanos sin registro en la cuarentena.
+- `2026-12-06T08:20:51` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 109): unterminated string literal (detected at line 109)
+- `2026-12-06T08:20:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T08:20:51` Corrida terminada. Total usado hoy: 200.
