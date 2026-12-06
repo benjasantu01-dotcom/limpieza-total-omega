@@ -156,6 +156,13 @@ def _is_unc_path(path: Path) -> bool:
     """Identifica rutas de red UNC. Estas se excluyen de la limpieza automática por riesgos de latencia e integridad."""
     return str(path).startswith(("\\\\", "//"))
 
+def _is_same_volume(path1: Path, path2: Path) -> bool:
+    """Verifica si dos rutas residen en el mismo dispositivo para asegurar que os.replace funcione."""
+    try:
+        return path1.stat().st_dev == path2.stat().st_dev
+    except OSError:
+        return False
+
 def _generate_unique_target(target: Path) -> Path:
     """Genera una ruta única mediante un contador incremental, evitando colisiones en cuarentena."""
     base_target: Path = target
@@ -248,12 +255,11 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     if not (src.is_file() and dst.is_dir()):
         return False
 
-    # Definición explícita de condiciones para mejorar legibilidad
     is_path_too_long = len(str(src)) >= LIMITS.MAX_PATH_LENGTH
     is_protected = is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src)
     is_dangerous = _is_junction(dst) or _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES
 
-    if is_path_too_long or is_protected or is_dangerous:
+    if is_path_too_long or is_protected or is_dangerous or not _is_same_volume(src, dst):
         return False
 
     try:
@@ -355,7 +361,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
         for junk_file in files:
             if not isinstance(junk_file, JunkFile) or not hasattr(junk_file, 'path'): continue
             try:
-                if junk_file.path.parent.resolve(strict=False) == dest_base: continue
+                if not junk_file.path.exists() or junk_file.path.parent.resolve(strict=False) == dest_base: continue
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
                 
                 target = _can_move_file(junk_file, dest_base)
@@ -397,7 +403,7 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
         count: int = 0
         for item in dest.iterdir():
             try:
-                if not isinstance(item, Path): continue
+                if not isinstance(item, Path) or not item.exists(): continue
                 resolved_item = item.resolve(strict=False)
                 if not item.is_file() or _is_junction(item) or not str(resolved_item).startswith(str(dest)): 
                     continue

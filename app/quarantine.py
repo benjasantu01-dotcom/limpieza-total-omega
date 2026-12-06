@@ -269,8 +269,9 @@ def _is_file_exclusive(path: Path) -> bool:
         if st.st_nlink > 1:
             is_exclusive = False
         elif os.name == 'nt':
+            # 0x40000000 = GENERIC_WRITE, 0 = FILE_SHARE_NONE (exclusivo)
             handle = ctypes.windll.kernel32.CreateFileW(str(path), 0x40000000, 0, None, 3, 0x00000080, None)
-            if handle != -1:
+            if handle != -1 and handle != -1: # INVALID_HANDLE_VALUE
                 ctypes.windll.kernel32.CloseHandle(handle)
                 is_exclusive = True
         else:
@@ -280,7 +281,7 @@ def _is_file_exclusive(path: Path) -> bool:
             
         _EXCLUSIVITY_CACHE[key] = (is_exclusive, now)
         return is_exclusive
-    except (OSError, PermissionError):
+    except (OSError, PermissionError, Exception):
         return False
 
 @dataclass

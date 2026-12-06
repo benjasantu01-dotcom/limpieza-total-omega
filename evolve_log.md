@@ -1063,3 +1063,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T05:38:35` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-06T05:38:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T05:38:35` Corrida terminada. Total usado hoy: 136.
+- `2026-12-06T05:46:31` Arrancando corrida. Quedan hoy ~164 peticiones objetivo.
+- `2026-12-06T05:47:03` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
+- `2026-12-06T05:47:32` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `_is_safe_for_disk_op` y `_can_move_file` añadiendo una validación explícita de existencia antes de cualquier operación lógica, y se ha introducido un control de paridad de volumen (`is_same_volume`) para evitar errores de `os.replace` al intentar mover archivos entre distintos discos físicos o particiones (operación que no es atómica y puede fallar o dejar archivos en estados inconsistentes).
+- `2026-12-06T05:48:19` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré la robustez de `quarantine.py` ante errores de concurrencia y acceso denegado en `_is_file_exclusive`, añadiendo un chequeo de existencia previo y manejo explícito de errores durante la manipulación de handles de archivos en Windows para evitar excepciones fatales.
+- `2026-12-06T05:48:22` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-06T05:48:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T05:48:22` Corrida terminada. Total usado hoy: 140.
