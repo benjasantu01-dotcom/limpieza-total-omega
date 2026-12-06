@@ -68,7 +68,7 @@ def _bytes_to_mb(size_bytes: int | float | None) -> float:
 
 def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
     """
-    Obtiene metadatos (lstat) validando seguridad de acceso mediante los guards de safety.py.
+    Obtiene metadatos (lstat) validando seguridad de acceso mediante los guards de safety.
     Retorna None si la ruta está protegida o no es accesible.
     """
     if path is None:
@@ -330,7 +330,14 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """
-    Recorre el sistema de archivos de forma segura usando un stack (evita recursión infinita).
+    Recorre el sistema de archivos de forma iterativa usando un stack (evita recursión infinita).
+    
+    Args:
+        directory: Ruta base para comenzar el escaneo.
+        skip_protected: Si es True, ignora directorios restringidos por la app.
+        
+    Yields:
+        Tuplas (Path, int) conteniendo la ruta del archivo y su tamaño en bytes.
     """
     root_path = _validate_root(directory)
     if root_path is None: return
@@ -435,6 +442,14 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
     """
     Recorre el árbol de directorios y recolecta métricas globales de tamaño y tipo.
+    
+    Args:
+        directory: Path a escanear.
+        skip_protected: Flag para filtrar rutas del sistema.
+        limit: Cantidad de archivos más grandes a mantener en el heap.
+        
+    Returns:
+        Estructura SummaryData con resultados consolidados.
     """
     if not isinstance(directory, Path):
         return SummaryData(0, 0, {}, [])
@@ -457,7 +472,16 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
 
 
 def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> List[str]:
-    """Genera un informe textual legible sobre el uso de disco de la raíz seleccionada."""
+    """
+    Genera un informe textual legible sobre el uso de disco de la raíz seleccionada.
+    
+    Args:
+        directory: Directorio a analizar.
+        skip_protected: Filtra rutas según políticas de seguridad.
+        
+    Returns:
+        Lista de strings formateados para visualización rápida en UI.
+    """
     root = _validate_root(directory)
     if root is None: return ["Error: Ruta raíz inaccesible o no válida."]
     

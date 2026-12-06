@@ -78,7 +78,12 @@ _ALL_METRICS: Final[frozenset[str]] = frozenset(_VALIDATION_KEYS + ("quarantined
 # --- Utilidades de Validación ---
 
 def _is_safe_path(path_str: str) -> bool:
-    """Valida que una ruta no acceda a carpetas prohibidas mediante análisis de componentes."""
+    """
+    Analiza una cadena de ruta para asegurar que no contiene componentes bloqueados.
+    
+    Verifica contra _BLOCKED_TERMS y limita la longitud del string para mitigar 
+    inyecciones de rutas o desbordamientos de buffer.
+    """
     try:
         if not path_str or len(path_str) > 255: return False
         parts = Path(path_str).parts
@@ -87,13 +92,23 @@ def _is_safe_path(path_str: str) -> bool:
         return False
 
 def _is_finite_numeric(val: Any) -> bool:
-    """Valida que un objeto sea un número real finito, excluyendo booleanos y NaN."""
+    """
+    Verifica que el valor sea numérico finito (int o float).
+    
+    Excluye explícitamente booleanos (que heredan de int), NaN e infinitos para 
+    evitar inestabilidad en los cálculos de puntuación.
+    """
     if isinstance(val, bool) or not isinstance(val, (int, float)):
         return False
     return math.isfinite(float(val))
 
 def _validate_numeric(value: Any, default: float, min_val: float, max_val: float) -> float:
-    """Aplica límites físicos: Recorta valores fuera de rango para evitar inestabilidad."""
+    """
+    Filtra y recorta (clamp) cualquier entrada numérica a los límites físicos definidos.
+    
+    Retorna el valor original si está dentro de [min, max], o el límite más cercano. 
+    Retorna default en caso de error de conversión o valores no finitos.
+    """
     try:
         val = float(value) if value is not None else default
         if not math.isfinite(val): return default
@@ -103,12 +118,21 @@ def _validate_numeric(value: Any, default: float, min_val: float, max_val: float
         return default
 
 def _clamp(value: float, min_val: float = 0.0, max_val: float = 1.0) -> float:
-    """Asegura matemáticamente que un resultado esté dentro del rango de normalización."""
+    """
+    Asegura matemáticamente que un resultado esté dentro del rango de normalización [0.0, 1.0].
+    
+    Utiliza _is_finite_numeric como pre-validación de seguridad antes de aplicar la restricción.
+    """
     if not _is_finite_numeric(value): return min_val
     return float(max(min_val, min(max_val, value)))
 
 def _is_potentially_unsafe(text: str) -> bool:
-    """Detecta secuencias de escape y categorías Unicode 'Other' (C) peligrosas."""
+    """
+    Escaneo de seguridad para detectar caracteres de control (C0/C1) o secuencias de escape.
+    
+    Previene la ejecución involuntaria de códigos de control en consolas o interfaces 
+    que no sanitizan adecuadamente las entradas de usuario.
+    """
     if any(c in text for c in ["\x1b", "\x9b", "\x07", "\x08"]): return True
     return any(unicodedata.category(c).startswith('C') for c in text)
 

@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **188** (37.3% de aceptación)
+- Mejoras aceptadas: **189** (37.5% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 81
+- Rechazadas por guardia de seguridad: 80
 - Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 202
 
@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 74 | 3 | 32 | 7 | 76 |
-| 2026-12-06 | 114 | 10 | 49 | 13 | 126 |
+| 2026-12-05 | 72 | 3 | 30 | 7 | 76 |
+| 2026-12-06 | 117 | 10 | 50 | 13 | 126 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **45**
 - manejo de errores y validación de entradas: **45**
 - seguridad defensiva: **36**
-- rendimiento: **31**
-- legibilidad y documentación: **31**
+- legibilidad y documentación: **34**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **19**
-- `diskreport.py`: **19**
-- `healthscore.py`: **19**
+- `diskreport.py`: **20**
+- `healthscore.py`: **20**
 - `settings.py`: **18**
+- `quarantine.py`: **18**
 - `organizer.py`: **17**
-- `safety.py`: **16**
+- `safety.py`: **15**
 - `assistant.py`: **14**
 - `branding.py`: **13**
 - `startup.py`: **13**
 - `memory.py`: **12**
+- `duplicates.py`: **12**
 - `scanner.py`: **11**
-- `duplicates.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T13:15:49` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de validación y utilidades, clarificando el propósito, el tipo de retorno y las precondiciones de seguridad de cada una para facilitar el mantenimiento futuro.
+- `2026-12-06T13:15:17` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings siguiendo las convenciones de estilo de Python (Google style), explicitando tipos en los parámetros y detallando el comportamiento de retorno para facilitar la mantenibilidad y el entendimiento del flujo de datos en un módulo crítico.
+- `2026-12-06T13:14:52` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `diskreport.py` añadiendo docstrings descriptivos con secciones de parámetros y retornos en las funciones críticas de análisis (`walk_files`, `_collect_summary_data`, `summarize`), facilitando la auditoría del código conforme a los estándares exigidos para el proyecto.
 - `2026-12-06T13:05:55` **branding.py** (legibilidad y documentación): He mejorado la legibilidad y mantenibilidad del archivo documentando la estructura `ShieldGeometry` con descripciones claras sobre su sistema de coordenadas normalizado, clarificando el propósito del parámetro `scale` en las funciones de renderizado y añadiendo anotaciones de tipo más precisas en las funciones críticas de manipulación de color.
 - `2026-12-06T13:04:45` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_registry_csv` añadiendo validaciones preventivas sobre la estructura del archivo CSV y asegurando que las filas con valores nulos o tipos incorrectos no propaguen errores durante el procesamiento.
 - `2026-12-06T12:56:16` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` capturando excepciones específicas de serialización y validación de tipos, además de asegurar que `_read_and_parse_json` valide explícitamente el tipo de cada valor cargado antes de procesarlo, evitando que valores inesperados corruptos propaguen errores al resto de la aplicación.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T12:35:05` **duplicates.py** (manejo de errores y validación de entradas): Mejora la robustez en el manejo de archivos mediante la validación explícita de `st_mtime` en `suggest_keeper` y la adición de chequeos de `None` y tipos en las funciones de procesamiento para evitar excepciones inesperadas durante el escaneo de directorios.
 - `2026-12-06T12:34:42` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `_collect_summary_data` validando explícitamente que los resultados de `lstat` y los tamaños de archivo sean siempre positivos y consistentes, evitando errores inesperados en el cálculo de métricas cuando el sistema de archivos devuelve valores atípicos.
 - `2026-12-06T12:26:22` **assistant.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el contenido de los mensajes de error en los criterios de salud (`ProblemCriterion`) y en el formateador de problemas (`_format_problem_message`), asegurando que cualquier texto dinámico generado a partir de las métricas sea filtrado por `_ensure_safe_text` antes de llegar a la interfaz, evitando inyecciones de texto accidental en las respuestas del asistente.
-- `2026-12-06T10:53:43` **quarantine.py** (seguridad defensiva): Se reforzó la seguridad de `quarantine.py` mediante la implementación de `os.fsync` sobre el manejador de archivo de destino antes de realizar el `os.replace` atómico, garantizando que los datos escritos lleguen efectivamente al almacenamiento físico y evitando la persistencia de archivos truncados o corruptos en caso de una caída del sistema durante la transferencia al sandbox.
-- `2026-12-06T10:43:05` **healthscore.py** (seguridad defensiva): Mejoré la seguridad defensiva al reemplazar el acceso directo a `getattr` en los decoradores de `SystemMetrics` por una validación estricta contra la lista permitida `_ALL_METRICS`, evitando así la inyección de atributos no autorizados o inesperados durante la ejecución de las métricas.
-- `2026-12-06T10:42:07` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` al validar la existencia de la ruta antes de intentar obtener su `lstat`, previniendo potenciales excepciones en condiciones de carrera (Race Conditions) donde un archivo podría ser borrado o bloqueado entre el escaneo de `os.scandir` y el acceso a sus metadatos.
