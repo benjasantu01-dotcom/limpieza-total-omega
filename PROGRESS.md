@@ -6,33 +6,33 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **196** (38.9% de aceptación)
+- Mejoras aceptadas: **197** (39.1% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 88
+- Rechazadas por guardia de seguridad: 89
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 188
+- Sin respuesta de la IA (error o límite): 186
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 95 | 4 | 43 | 9 | 97 |
-| 2026-12-06 | 101 | 7 | 45 | 12 | 91 |
+| 2026-12-05 | 95 | 4 | 43 | 9 | 93 |
+| 2026-12-06 | 102 | 7 | 46 | 12 | 93 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - robustez ante casos límite: **45**
 - legibilidad y documentación: **37**
-- seguridad defensiva: **35**
+- seguridad defensiva: **36**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **21**
+- `quarantine.py`: **20**
 - `healthscore.py`: **19**
 - `organizer.py`: **19**
-- `quarantine.py`: **19**
 - `settings.py`: **18**
 - `safety.py`: **15**
 - `assistant.py`: **14**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T10:53:43` **quarantine.py** (seguridad defensiva): Se reforzó la seguridad de `quarantine.py` mediante la implementación de `os.fsync` sobre el manejador de archivo de destino antes de realizar el `os.replace` atómico, garantizando que los datos escritos lleguen efectivamente al almacenamiento físico y evitando la persistencia de archivos truncados o corruptos en caso de una caída del sistema durante la transferencia al sandbox.
 - `2026-12-06T10:43:05` **healthscore.py** (seguridad defensiva): Mejoré la seguridad defensiva al reemplazar el acceso directo a `getattr` en los decoradores de `SystemMetrics` por una validación estricta contra la lista permitida `_ALL_METRICS`, evitando así la inyección de atributos no autorizados o inesperados durante la ejecución de las métricas.
 - `2026-12-06T10:42:07` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` al validar la existencia de la ruta antes de intentar obtener su `lstat`, previniendo potenciales excepciones en condiciones de carrera (Race Conditions) donde un archivo podría ser borrado o bloqueado entre el escaneo de `os.scandir` y el acceso a sus metadatos.
 - `2026-12-06T10:33:41` **browser.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_target_valid` para garantizar que la normalización de rutas (`resolve`) sea estrictamente verificada, evitando ataques de tipo "path traversal" o fugas fuera del sandbox mediante la comparación de rutas normalizadas absoluta.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T09:51:57` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` evitando la recreación innecesaria de objetos `StartupEntry` y reduciendo la redundancia en el procesamiento de rutas, consolidando la lógica de cacheo en `_norm_key` para asegurar que el escaneo conjunto de carpetas y registro no procese duplicados de forma redundante.
 - `2026-12-06T09:51:20` **settings.py** (rendimiento): Optimicé el rendimiento de `settings.py` reemplazando los múltiples llamados a `str(target)` y `str(path)` dentro de los métodos críticos de validación y escritura por el uso de variables locales pre-calculadas, evitando así la sobrecarga de conversión repetitiva de objetos `Path` a `str` en operaciones que se ejecutan frecuentemente.
 - `2026-12-06T09:42:40` **safety.py** (rendimiento): Se implementó un sistema de "Short-Circuit Caching" dentro del pipeline de `ensure_safe_to_modify` utilizando `_FILE_ID_CACHE` para evitar el cálculo redundante de la identidad de archivos (FileID) en iteraciones sobre una misma estructura de directorios, mejorando significativamente el rendimiento en escaneos masivos.
-- `2026-12-06T09:33:39` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo sustituyendo la validación de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en un `set` y convirtiendo `JUNK_EXTENSIONS_TUPLE` en un filtro más eficiente en la función `_try_add_junk_file`.

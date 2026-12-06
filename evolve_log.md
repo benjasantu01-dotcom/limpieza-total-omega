@@ -460,3 +460,11 @@ FAILED evolve/tests/test_modules.py::test_suggest_keeper_prefers_the_oldest_copy
 - `2026-12-06T10:44:01` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-06T10:44:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T10:44:01` Corrida terminada. Total usado hoy: 256.
+- `2026-12-06T10:51:44` Arrancando corrida. Quedan hoy ~44 peticiones objetivo.
+- `2026-12-06T10:51:50` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-06T10:52:23` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: seguridad defensiva).
+- `2026-12-06T10:52:51` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
+- `2026-12-06T10:53:43` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se reforzó la seguridad de `quarantine.py` mediante la implementación de `os.fsync` sobre el manejador de archivo de destino antes de realizar el `os.replace` atómico, garantizando que los datos escritos lleguen efectivamente al almacenamiento físico y evitando la persistencia de archivos truncados o corruptos en caso de una caída del sistema durante la transferencia al sandbox.
+- `2026-12-06T10:53:45` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-06T10:53:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T10:53:45` Corrida terminada. Total usado hoy: 260.
