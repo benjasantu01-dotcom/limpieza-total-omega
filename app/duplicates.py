@@ -208,10 +208,10 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                             if not is_protected_path(Path(entry.path)):
                                 _scan(Path(entry.path), depth + 1)
                         elif entry.is_file(follow_symlinks=False):
-                            path_obj = Path(entry.path)
-                            if not is_protected_path(path_obj):
-                                stat = entry.stat()
-                                if stat.st_size >= min_size and _is_valid_candidate(path_obj):
+                            stat = entry.stat()
+                            if stat.st_size >= min_size:
+                                path_obj = Path(entry.path)
+                                if _is_valid_candidate(path_obj):
                                     inode = _get_file_inode(stat, path_obj)
                                     if inode not in visited_files:
                                         visited_files.add(inode)

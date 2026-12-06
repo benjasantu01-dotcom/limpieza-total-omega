@@ -323,7 +323,6 @@ def directory_size(path: Optional[OSPath]) -> int:
     
     try:
         abs_path = os.path.abspath(path_str)
-        # Validación de integridad antes de iniciar el escaneo
         if not os.path.exists(abs_path) or not os.path.isdir(abs_path) or not os.access(abs_path, os.R_OK): 
             return 0
         
@@ -333,31 +332,22 @@ def directory_size(path: Optional[OSPath]) -> int:
         return 0
 
 def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
-    """
-    Validación de integridad de la ruta destino.
-    Verifica que la carpeta no sea crítica, no sea una unión y que
-    la resolución de la ruta no escape del sandbox definido por el perfil.
-    """
+    """Validación de integridad de la ruta destino."""
     if not isinstance(target, Path): return False
     try:
-        # Validación de integridad: forzamos resolución sin seguir symlinks al final
         resolved = target.resolve(strict=False)
         target_abs = str(resolved)
         
         if not target_abs.startswith(sandbox_root): return False
         
-        # Verificación estricta de la cadena de padres contra reparse points y seguridad
         curr = resolved
         while str(curr).startswith(sandbox_root):
-            # Seguridad adicional: verificar cada nivel contra la lista de protegidos
             if is_protected_path(curr) or not is_safe_to_modify(curr): return False
             if curr.name.lower() in NEVER_TOUCH: return False
-            # Reparse point check en la jerarquía
             if _IS_JUNCTION_FN(str(curr)): return False
             if curr == Path(sandbox_root): break
             curr = curr.parent
         
-        # Verificación final de atributos de seguridad
         st = os.lstat(target)
         attrs = getattr(st, 'st_file_attributes', 0)
         if (attrs & FileAttributes.REPARSE_POINT) or os.path.islink(target):
@@ -379,24 +369,24 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
     found: List[BrowserCache] = []
     kernel = _get_kernel32()
     
+    # Reutilizamos contextos y scanner para optimizar asignación de memoria
+    ctx = ScanContext("", kernel, _IS_JUNCTION_FN, set(), set(), NEVER_TOUCH, MAX_SCAN_DEPTH)
+    scanner = DirectoryScanner(ctx)
+    
     for base in raw_bases:
         if not isinstance(base, Path) or not base.exists() or not base.is_dir(): continue
         try:
-            base_norm = str(base.resolve())
+            ctx.sandbox_base_norm = str(base.resolve())
         except (OSError, RuntimeError):
             continue
             
-        ctx = ScanContext(base_norm, kernel, _IS_JUNCTION_FN, set(), set(), NEVER_TOUCH, MAX_SCAN_DEPTH)
-        scanner = DirectoryScanner(ctx)
-        
         for browser_key, relative_path in browser_map.items():
             if not isinstance(browser_key, str) or not _is_valid_rel_path(relative_path): continue
             
             try:
-                # Se garantiza que las partes sean válidas antes del joinpath
                 parts = relative_path.split("\\")
                 target = base.joinpath(*parts)
-                if not _is_target_valid(target, base_norm, kernel): continue
+                if not _is_target_valid(target, ctx.sandbox_base_norm, kernel): continue
                 
                 ctx.visited_files.clear()
                 ctx.visited_dirs.clear()

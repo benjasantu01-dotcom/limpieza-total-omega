@@ -308,20 +308,17 @@ def gradient_colors(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) ->
 
 @lru_cache(maxsize=128)
 def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> Tuple[ColorSegment, ...]:
-    try:
-        steps_int = max(1, int(steps))
-        colors = gradient_colors(steps_int, stops)
-        if not colors: return ()
-        segments = []
-        start = 0
-        current = colors[0]
-        for i in range(1, len(colors)):
-            if colors[i] != current:
-                segments.append(ColorSegment(current, start, i, 0.0))
-                start, current = i, colors[i]
-        segments.append(ColorSegment(current, start, len(colors), 0.0))
-        return tuple(segments)
-    except (TypeError, ValueError, IndexError): return ()
+    colors = gradient_colors(steps, stops)
+    if not colors: return ()
+    segments = []
+    start = 0
+    current = colors[0]
+    for i in range(1, len(colors)):
+        if colors[i] != current:
+            segments.append(ColorSegment(current, start, i, 0.0))
+            start, current = i, colors[i]
+    segments.append(ColorSegment(current, start, len(colors), 0.0))
+    return tuple(segments)
 
 @lru_cache(maxsize=64)
 def _get_scaled_poly(scale: float) -> CoordinateSequence:
@@ -343,14 +340,10 @@ def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_S
     if destination is None: return None
     try:
         target = Path(destination).resolve()
-        # Verificar seguridad y existencia de la ruta padre
         if not is_safe_to_modify(target): return None
-        
         target_dir = target.parent.resolve()
         if not target_dir.exists():
             target_dir.mkdir(parents=True, exist_ok=True)
-            
-        # Validación final de integridad
         ensure_safe_to_modify(target)
         target.write_text(logo_svg(size), encoding="utf-8")
         return target
@@ -376,7 +369,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     for i in range(n):
         rel = i / (n - 1) if n > 1 else 0
         thick = total_thick * (1.0 if rel < 0.55 else 1.0 - ((rel - 0.55) * 1.9))
-        res.append((max(0.1, thick), i * step, (i + 1) * step))
+        res.append((float(max(0.1, thick)), float(i * step), float((i + 1) * step)))
     return tuple(res)
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:

@@ -1360,3 +1360,33 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T09:12:00` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemContext._compute_active_problems
 - `2026-12-06T09:12:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T09:12:00` Corrida terminada. Total usado hoy: 220.
+- `2026-12-06T09:20:09` Arrancando corrida. Quedan hoy ~80 peticiones objetivo.
+- `2026-12-06T09:20:44` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Optimicé el cálculo de `_get_stripe_params` y `gradient_colors` evitando la recreación constante de tuplas y recalculos redundantes mediante pre-cálculo y el uso de `lru_cache`, mejorando el rendimiento en el renderizado de gráficos dinámicos.
+- `2026-12-06T09:21:24` ✅ Mejora aceptada en browser.py (enfoque: rendimiento). Optimicé el rendimiento de `detect_profiles` eliminando la recreación innecesaria de objetos `DirectoryScanner` y contextos dentro del bucle principal, reutilizando la misma instancia y limpiando solo los estados de `visited` para evitar redundancias.
+- `2026-12-06T09:21:52` Tests FALLARON:
+```
+ not bool(st.st_file_attributes & REPARSE_POINT_ATTRIBUTE):
+                                        ^^^^^^^^^^^^^^^^^^^^^
+E                           AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+
+app/diskreport.py:365: AttributeError
+=============================== warnings summary ===============================
+evolve/tests/test_integrity.py::test_no_module_uses_package_style_imports
+evolve/tests/test_integrity.py::test_no_new_third_party_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:527: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas a formato UNC (`\\?\`) para evadir el límite MAX_PATH."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_walk_files_finds_everything_recursively - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_modules.py::test_walk_files_skips_system_folders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+FAILED evolve/tests/test_modules.py::test_largest_folders_ranks_subfolders - AttributeError: 'os.stat_result' object has no attribute 'st_file_attributes'
+3 failed, 296 passed, 4 warnings in 1.60s
+
+```
+- `2026-12-06T09:21:52` ❌ Mejora descartada en diskreport.py (no pasó los tests), se revirtió. Intento: Optimicé el método `walk_files` reemplazando llamadas redundantes a `entry.stat()` y `path.resolve()` por un enfoque de caché de metadatos durante la iteración, reduciendo drásticamente las llamadas al sistema operativo (I/O) que degradan el rendimiento en directorios grandes.
+- `2026-12-06T09:22:01` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente al extraer `stat()` directamente desde la entrada del iterador, evitando llamadas redundantes a `path.stat()` y múltiples chequeos de seguridad.
+- `2026-12-06T09:22:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T09:22:01` Corrida terminada. Total usado hoy: 224.

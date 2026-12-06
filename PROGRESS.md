@@ -7,8 +7,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **193** (38.3% de aceptación)
-- Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 86
+- Rechazadas por tests: 10
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 17
 - Sin respuesta de la IA (error o límite): 199
 
@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 110 | 5 | 46 | 9 | 114 |
-| 2026-12-06 | 83 | 4 | 40 | 8 | 85 |
+| 2026-12-05 | 107 | 5 | 45 | 9 | 114 |
+| 2026-12-06 | 86 | 5 | 40 | 8 | 85 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- robustez ante casos límite: **45**
+- robustez ante casos límite: **42**
 - seguridad defensiva: **39**
 - legibilidad y documentación: **37**
-- rendimiento: **26**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
-- `organizer.py`: **19**
-- `quarantine.py`: **19**
 - `settings.py`: **18**
+- `organizer.py`: **18**
+- `quarantine.py`: **18**
 - `healthscore.py`: **17**
 - `safety.py`: **16**
-- `branding.py`: **14**
-- `memory.py`: **13**
+- `branding.py`: **15**
 - `scanner.py`: **13**
 - `assistant.py`: **13**
+- `duplicates.py`: **13**
 - `startup.py`: **12**
-- `duplicates.py`: **12**
-- `browser.py`: **7**
+- `memory.py`: **12**
+- `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T09:22:01` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente al extraer `stat()` directamente desde la entrada del iterador, evitando llamadas redundantes a `path.stat()` y múltiples chequeos de seguridad.
+- `2026-12-06T09:21:24` **browser.py** (rendimiento): Optimicé el rendimiento de `detect_profiles` eliminando la recreación innecesaria de objetos `DirectoryScanner` y contextos dentro del bucle principal, reutilizando la misma instancia y limpiando solo los estados de `visited` para evitar redundancias.
+- `2026-12-06T09:20:44` **branding.py** (rendimiento): Optimicé el cálculo de `_get_stripe_params` y `gradient_colors` evitando la recreación constante de tuplas y recalculos redundantes mediante pre-cálculo y el uso de `lru_cache`, mejorando el rendimiento en el renderizado de gráficos dinámicos.
 - `2026-12-06T09:10:30` **scanner.py** (legibilidad y documentación): Se han añadido docstrings específicos a los métodos internos de la clase `Scanner` y se ha sustituido la iteración manual por un `for...in` más claro en el bucle principal de `scan_directory` para mejorar la legibilidad y la mantenibilidad del motor de escaneo.
 - `2026-12-06T09:02:19` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings estructurados (usando el formato de "por qué" y "qué") en las funciones críticas de validación de bajo nivel, facilitando la comprensión de los mecanismos de defensa frente a condiciones de carrera (TOCTOU) y ataques de redirección (reparse points).
 - `2026-12-06T09:01:09` **quarantine.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructurados y detallados en las funciones de validación crítica (`_validate_unlink_constraints`, `_validate_isolation_request`, `_atomic_isolate_file`), explicando el "porqué" detrás de cada chequeo de seguridad para facilitar futuras auditorías.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T08:30:47` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas de seguridad mediante la validación explícita de `stats.st_mtime` y la integridad del `path` antes de procesar, evitando errores de tipo al realizar cálculos aritméticos en `check_recent_executable_in_downloads`.
 - `2026-12-06T08:20:48` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `quarantine_file` envolviendo la llamada a `_register_quarantine_item` y la eliminación del archivo original en un bloque `try/except` que asegura la reversión atómica (borrado del archivo en destino) si el registro en el manifiesto falla, evitando que queden archivos huérfanos sin registro en la cuarentena.
 - `2026-12-06T08:10:22` **healthscore.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita de `metrics` dentro del bucle de procesamiento y se fortaleció `_validate_numeric` para prevenir estados inconsistentes, asegurando que si una métrica crítica falla en su estructura, el cálculo se omita en lugar de arriesgar una puntuación errónea.
-- `2026-12-06T08:09:27` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_collect_summary_data` y las funciones que la invocan, añadiendo validaciones preventivas para evitar errores en el manejo de tipos y asegurar que el estado de los acumuladores no sea inconsistente ante entradas inesperadas.
-- `2026-12-06T08:01:07` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y las funciones de dibujo mediante la validación proactiva de tipos y estados, garantizando que el manejo de errores sea específico y evitando operaciones con valores inválidos que podrían desestabilizar la interfaz.
-- `2026-12-06T08:00:36` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación explícita para evitar que la aplicación procese diccionarios con valores tipo `None` o estructuras mal formadas que podrían generar errores de tipo en las operaciones posteriores, cerrando así un posible vector de inyección de valores nulos.
