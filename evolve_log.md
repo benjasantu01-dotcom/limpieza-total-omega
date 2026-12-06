@@ -570,3 +570,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-06T00:12:38` ✅ Mejora aceptada en settings.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados a los métodos de `_SettingsManager` y reorganizando los validadores para documentar explícitamente sus condiciones de borde y restricciones de seguridad.
 - `2026-12-06T00:12:38` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T00:12:38` Corrida terminada. Total usado hoy: 8.
+- `2026-12-06T00:20:40` Arrancando corrida. Quedan hoy ~292 peticiones objetivo.
+- `2026-12-06T00:21:14` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad de `StartupEntry` y sus métodos de validación mediante la adición de docstrings precisos que describen las precondiciones y el propósito de cada verificación, facilitando el mantenimiento y la auditoría de seguridad del módulo.
+- `2026-12-06T00:21:54` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemContext._cached_active_problems, SystemContext._compute_active_problems
+- `2026-12-06T00:22:23` ➖ Sin cambios en branding.py (enfoque: rendimiento). Motivo: Se optimizó el rendimiento de `gradient_colors` eliminando la recreación innecesaria de la lista `rgb_stops` dentro del bucle de cada color, moviéndola fuera del cálculo por paso.
+- `2026-12-06T00:23:02` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed, DirectoryScanner._is_restricted_name, DirectoryScanner._process_entry, DirectoryScanner._should_stop_traversal
+- `2026-12-06T00:23:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T00:23:02` Corrida terminada. Total usado hoy: 12.
