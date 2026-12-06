@@ -331,23 +331,16 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """
     Recorre el sistema de archivos de forma iterativa usando un stack (evita recursión infinita).
-    
-    Args:
-        directory: Ruta base para comenzar el escaneo.
-        skip_protected: Si es True, ignora directorios restringidos por la app.
-        
-    Yields:
-        Tuplas (Path, int) conteniendo la ruta del archivo y su tamaño en bytes.
     """
     root_path = _validate_root(directory)
     if root_path is None: return
     
-    root_resolved = root_path.resolve()
+    root_str = str(root_path)
     visited_inodes: set[Inode] = set()
-    stack: List[Path] = [root_path]
+    stack: List[str] = [root_str]
     
     try:
-        st = root_path.lstat()
+        st = os.lstat(root_path)
         visited_inodes.add((st.st_dev, st.st_ino))
     except (OSError, PermissionError): return
     
@@ -359,14 +352,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_invalid_path_name(entry.name):
                         continue
                         
-                    entry_path = Path(entry.path)
-                    try:
-                        if not entry_path.resolve().is_relative_to(root_resolved):
-                            continue
-                    except (OSError, ValueError):
-                        continue
-
-                    if skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path)):
+                    if skip_protected and (not is_safe_to_modify(Path(entry.path)) or is_protected_path(Path(entry.path))):
                         continue
                         
                     try:
@@ -376,11 +362,11 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:
                                     visited_inodes.add(inode)
-                                    stack.append(entry_path)
+                                    stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
-                                yield entry_path, st.st_size
+                                yield Path(entry.path), st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):
@@ -442,24 +428,11 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
     """
     Recorre el árbol de directorios y recolecta métricas globales de tamaño y tipo.
-    
-    Args:
-        directory: Path a escanear.
-        skip_protected: Flag para filtrar rutas del sistema.
-        limit: Cantidad de archivos más grandes a mantener en el heap.
-        
-    Returns:
-        Estructura SummaryData con resultados consolidados.
     """
-    if not isinstance(directory, Path):
-        return SummaryData(0, 0, {}, [])
-        
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
     
     for path, size in walk_files(directory, skip_protected):
-        if not isinstance(size, int) or size < 0:
-            continue
         stats.register_file(size, _get_extension(path.name))
         
         if limit > 0:
@@ -474,13 +447,6 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
 def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> List[str]:
     """
     Genera un informe textual legible sobre el uso de disco de la raíz seleccionada.
-    
-    Args:
-        directory: Directorio a analizar.
-        skip_protected: Filtra rutas según políticas de seguridad.
-        
-    Returns:
-        Lista de strings formateados para visualización rápida en UI.
     """
     root = _validate_root(directory)
     if root is None: return ["Error: Ruta raíz inaccesible o no válida."]

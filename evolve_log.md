@@ -805,3 +805,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T13:37:14` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). He añadido type hints, mejorado la claridad de los docstrings en métodos críticos de validación y refactorizado ligeramente el bucle de procesamiento en `entries_from_folders` para mejorar la legibilidad y mantenimiento sin alterar la lógica de filtrado existente.
 - `2026-12-06T13:37:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T13:37:14` Corrida terminada. Total usado hoy: 324.
+- `2026-12-06T13:45:03` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-06T13:45:48` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemContext._hash_tuple, SystemContext._is_valid_metric_key, SystemContext.get_metric
+- `2026-12-06T13:46:19` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
+- `2026-12-06T13:46:43` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-06T13:46:55` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Se optimizó el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la creación innecesaria de objetos `Path` y múltiples llamadas a `resolve()` por el uso directo de strings en el `os.scandir` y la ruta base, reduciendo drásticamente la carga sobre el recolector de basura durante escaneos profundos.
+- `2026-12-06T13:46:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T13:46:55` Corrida terminada. Total usado hoy: 328.
