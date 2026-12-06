@@ -361,8 +361,7 @@ class SystemMetrics:
     def get_clamped_metric(self, field_name: str) -> float:
         """Acceso robusto a métricas con validación de límites físicos."""
         if field_name not in _ALL_METRICS: return 0.0
-        limits = _METRIC_LIMITS.get(field_name, (0.0, 1e9))
-        return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *limits)
+        return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *_METRIC_LIMITS.get(field_name, (0.0, 1e9)))
 
     def validate(self) -> None:
         """Verifica que todos los campos críticos contengan valores numéricos finitivos."""

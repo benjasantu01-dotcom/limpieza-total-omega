@@ -382,9 +382,9 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     visited_inodes.add(inode)
                                     stack.append(entry_path)
                         elif entry.is_file(follow_symlinks=False):
-                            # Verifica si el archivo está bloqueado antes de acceder
-                            st = entry.stat(follow_symlinks=False)
-                            yield entry_path, st.st_size
+                            if entry_path.exists():
+                                st = entry.stat(follow_symlinks=False)
+                                yield entry_path, st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):

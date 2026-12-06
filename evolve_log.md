@@ -430,3 +430,33 @@ assert not True
 - `2026-12-06T10:33:41` ✅ Mejora aceptada en browser.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `_is_target_valid` para garantizar que la normalización de rutas (`resolve`) sea estrictamente verificada, evitando ataques de tipo "path traversal" o fugas fuera del sandbox mediante la comparación de rutas normalizadas absoluta.
 - `2026-12-06T10:33:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T10:33:41` Corrida terminada. Total usado hoy: 252.
+- `2026-12-06T10:41:34` Arrancando corrida. Quedan hoy ~48 peticiones objetivo.
+- `2026-12-06T10:42:07` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `walk_files` al validar la existencia de la ruta antes de intentar obtener su `lstat`, previniendo potenciales excepciones en condiciones de carrera (Race Conditions) donde un archivo podría ser borrado o bloqueado entre el escaneo de `os.scandir` y el acceso a sus metadatos.
+- `2026-12-06T10:42:34` Tests FALLARON:
+```
+act_size - assert [] == [1, 2]
+  
+  Right contains 2 more items, first extra item: 1
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     1,
+  -     2,
+  - ]
+FAILED evolve/tests/test_modules.py::test_partial_hash_only_reads_the_beginning - AssertionError: assert None != None
+ +  where None = <function hash_file at 0x76dd19ad1b20>(PosixPath('/tmp/pytest-of-runner/pytest-2/test_partial_hash_only_reads_t0/a'))
+ +    where <function hash_file at 0x76dd19ad1b20> = duplicates.hash_file
+ +  and   None = <function hash_file at 0x76dd19ad1b20>(PosixPath('/tmp/pytest-of-runner/pytest-2/test_partial_hash_only_reads_t0/b'))
+ +    where <function hash_file at 0x76dd19ad1b20> = duplicates.hash_file
+FAILED evolve/tests/test_modules.py::test_suggest_keeper_prefers_the_oldest_copy - AssertionError: assert PosixPath('/tmp/pytest-of-runner/pytest-2/test_suggest_keeper_prefers_th0/nuevo.txt') == PosixPath('/tmp/pytest-of-runner/pytest-2/test_suggest_keeper_prefers_th0/viejo.txt')
+ +  where PosixPath('/tmp/pytest-of-runner/pytest-2/test_suggest_keeper_prefers_th0/nuevo.txt') = <function suggest_keeper at 0x76dd19ad20c0>(DuplicateGroup(digest='x', size_bytes=5, paths=[PosixPath('/tmp/pytest-of-runner/pytest-2/test_suggest_keeper_prefers_th0/nuevo.txt'), PosixPath('/tmp/pytest-of-runner/pytest-2/test_suggest_keeper_prefers_th0/viejo.txt')]))
+ +    where <function suggest_keeper at 0x76dd19ad20c0> = duplicates.suggest_keeper
+5 failed, 294 passed, 4 warnings in 1.72s
+
+```
+- `2026-12-06T10:42:34` ❌ Mejora descartada en duplicates.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad defensiva en `_safe_path_check` para validar explícitamente que los archivos no sean puntos de reparse (evitando bucles infinitos o cruce de límites de volumen) y se aseguró que `resolve()` no exponga rutas fuera de los límites permitidos al manejar inconsistencias en Windows.
+- `2026-12-06T10:43:05` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva al reemplazar el acceso directo a `getattr` en los decoradores de `SystemMetrics` por una validación estricta contra la lista permitida `_ALL_METRICS`, evitando así la inyección de atributos no autorizados o inesperados durante la ejecución de las métricas.
+- `2026-12-06T10:44:01` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T10:44:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T10:44:01` Corrida terminada. Total usado hoy: 256.
