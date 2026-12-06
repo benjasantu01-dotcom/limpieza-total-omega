@@ -584,3 +584,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-06T00:32:27` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): el archivo se encogió al 27% del original (posible pérdida de código)
 - `2026-12-06T00:32:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T00:32:27` Corrida terminada. Total usado hoy: 16.
+- `2026-12-06T00:41:03` Arrancando corrida. Quedan hoy ~284 peticiones objetivo.
+- `2026-12-06T00:41:35` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimizé `_iter_process_memory` pre-asignando el buffer de PIDs y reduciendo la cantidad de llamadas a la API mediante un `ctypes` array pre-dimensionado y la reutilización de la estructura `PROCESS_MEMORY_COUNTERS` en lugar de re-instanciarla dentro del bucle, reduciendo significativamente el overhead de memoria y CPU al enumerar procesos.
+- `2026-12-06T00:42:02` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Optimicé el rendimiento del escaneo recursivo mediante la pre-compilación de `JUNK_EXTENSIONS` como un `tuple` para el método `endswith()` y la eliminación de llamadas redundantemente costosas a `os.path.splitext()` dentro del bucle principal de `_process_directory`, reemplazándolo por verificaciones directas sobre `Path.suffix`.
+- `2026-12-06T00:42:47` ➖ Sin cambios en quarantine.py (enfoque: rendimiento). Motivo: Optimicé el rendimiento de `load_manifest` mediante el uso de `os.stat` para validar el estado del archivo antes de realizar el parseo JSON, reduciendo operaciones de I/O redundantes y evitando lecturas innecesarias cuando el manifiesto no ha cambiado.
+- `2026-12-06T00:42:50` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 98): unterminated f-string literal (detected at line 98)
+- `2026-12-06T00:42:50` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T00:42:50` Corrida terminada. Total usado hoy: 20.

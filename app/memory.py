@@ -392,11 +392,11 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     if not api_psapi.EnumProcesses(ctypes.byref(pids_array), ctypes.sizeof(pids_array), ctypes.byref(needed)):
         return
     
-    count = needed.value // ctypes.sizeof(wintypes.DWORD)
+    count = min(needed.value // ctypes.sizeof(wintypes.DWORD), max_pids)
     counters = PROCESS_MEMORY_COUNTERS()
     counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
     
-    for i in range(min(count, max_pids)):
+    for i in range(count):
         pid = int(pids_array[i])
         if _is_system_process(pid): continue
         

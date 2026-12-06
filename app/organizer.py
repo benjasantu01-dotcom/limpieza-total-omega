@@ -130,7 +130,7 @@ class JunkFile:
 
 def is_valid_junk_extension(filename: str) -> bool:
     """Valida si la extensión del nombre de archivo se encuentra en la lista de candidatos."""
-    return os.path.splitext(filename)[1].lower() in JUNK_EXTENSIONS
+    return Path(filename).suffix.lower() in JUNK_EXTENSIONS
 
 def _get_win_attributes(entry: Union[os.DirEntry, Path]) -> int:
     """
@@ -301,17 +301,16 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                 try:
                     if entry.is_dir(follow_symlinks=False):
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
-                    else:
-                        if entry.path.endswith(JUNK_EXTENSIONS_TUPLE):
-                            stats = entry.stat(follow_symlinks=False)
-                            if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES:
-                                junk_candidates.append(JunkFile(
-                                    Path(entry.path), 
-                                    stats.st_size, 
-                                    datetime.fromtimestamp(stats.st_mtime), 
-                                    stats.st_ino, 
-                                    stats.st_dev
-                                ))
+                    elif entry.name.lower().endswith(JUNK_EXTENSIONS_TUPLE):
+                        stats = entry.stat(follow_symlinks=False)
+                        if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES:
+                            junk_candidates.append(JunkFile(
+                                Path(entry.path), 
+                                stats.st_size, 
+                                datetime.fromtimestamp(stats.st_mtime), 
+                                stats.st_ino, 
+                                stats.st_dev
+                            ))
                 except (PermissionError, OSError): 
                     continue
     except (PermissionError, OSError): 
