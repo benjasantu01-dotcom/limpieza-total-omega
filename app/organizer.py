@@ -67,7 +67,6 @@ SYSTEM_CRITICAL_NAMES: Final[frozenset[str]] = frozenset({"pagefile.sys", "hiber
 JUNK_EXTENSIONS: Final[frozenset[str]] = frozenset({
     ".tmp", ".temp", ".log", ".bak", ".old", ".dmp", ".chk", ".cache",
 })
-JUNK_EXTENSIONS_TUPLE: Final[tuple[str, ...]] = tuple(JUNK_EXTENSIONS)
 
 @dataclass(frozen=True)
 class ScanSettings:
@@ -287,7 +286,7 @@ def _should_process_entry(entry: os.DirEntry) -> bool:
 
 def _try_add_junk_file(entry: os.DirEntry, junk_candidates: List[JunkFile]) -> None:
     """Intenta validar y registrar un archivo como candidato a limpieza."""
-    if entry.name.lower().endswith(JUNK_EXTENSIONS_TUPLE):
+    if Path(entry.name).suffix.lower() in JUNK_EXTENSIONS:
         try:
             stats = entry.stat(follow_symlinks=False)
             if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES:

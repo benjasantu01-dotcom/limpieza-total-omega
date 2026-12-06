@@ -1390,3 +1390,11 @@ FAILED evolve/tests/test_modules.py::test_largest_folders_ranks_subfolders - Att
 - `2026-12-06T09:22:01` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente al extraer `stat()` directamente desde la entrada del iterador, evitando llamadas redundantes a `path.stat()` y múltiples chequeos de seguridad.
 - `2026-12-06T09:22:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T09:22:01` Corrida terminada. Total usado hoy: 224.
+- `2026-12-06T09:30:20` Arrancando corrida. Quedan hoy ~76 peticiones objetivo.
+- `2026-12-06T09:30:48` ➖ Sin cambios en healthscore.py (enfoque: rendimiento). Motivo: Se ha optimizado el rendimiento de `compute_score` eliminando la re-iteración innecesaria sobre `PIPELINE_DEFINITIONS` y pre-calculando un mapeo de reglas por área, evitando búsquedas lineales adicionales durante la generación del resumen.
+- `2026-12-06T09:31:49` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-06T09:32:59` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T09:33:26` ➖ Sin cambios en memory.py (enfoque: rendimiento). Motivo: Se optimizó `_iter_process_memory` para evitar la creación innecesaria de objetos `PROCESS_MEMORY_COUNTERS` en cada iteración y reducir llamadas a `ctypes` al verificar PIDs antes de abrir los manejadores, mejorando el rendimiento en sistemas con muchos procesos.
+- `2026-12-06T09:33:39` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Se optimizó el proceso de escaneo sustituyendo la validación de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en un `set` y convirtiendo `JUNK_EXTENSIONS_TUPLE` en un filtro más eficiente en la función `_try_add_junk_file`.
+- `2026-12-06T09:33:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T09:33:39` Corrida terminada. Total usado hoy: 228.
