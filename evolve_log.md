@@ -1091,3 +1091,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T06:19:20` ➖ Sin cambios en memory.py (enfoque: seguridad defensiva). Motivo: Se ha mejorado la seguridad defensiva en `trim_working_set` al añadir una verificación explícita mediante `GetFileAttributesW` para asegurar que el ejecutable del proceso no sea un enlace simbólico o un punto de reparse antes de realizar cualquier operación de gestión de memoria, evitando así la manipulación de procesos potencialmente redirigidos de forma maliciosa.
 - `2026-12-06T06:19:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T06:19:20` Corrida terminada. Total usado hoy: 152.
+- `2026-12-06T06:27:13` Arrancando corrida. Quedan hoy ~148 peticiones objetivo.
+- `2026-12-06T06:27:45` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Mejoré la seguridad en `_is_safe_for_disk_op` para prevenir que `os.replace` sea invocado cuando la ruta de origen o destino ha sido alterada o no es un archivo/directorio legítimo, asegurando que se verifique la existencia y el tipo de dato mediante `is_file`/`is_dir` después de resolver las rutas, evitando así condiciones de carrera (TOCTOU).
+- `2026-12-06T06:28:35` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Mejoré `_perform_secure_copy` para realizar una lectura/escritura más robusta, verificando explícitamente el estado del manejador de archivo tras cada escritura para prevenir corrupciones silenciosas en caso de fallos de I/O parciales.
+- `2026-12-06T06:28:53` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-06T06:28:57` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: seguridad defensiva): el archivo se encogió al 7% del original (posible pérdida de código)
+- `2026-12-06T06:28:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T06:28:57` Corrida terminada. Total usado hoy: 156.

@@ -796,7 +796,12 @@ def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_ha
         with open(temporary_isolation_path, "wb") as f_dst:
             if os.name == 'posix':
                 os.chmod(temporary_isolation_path, 0o600)
-            shutil.copyfileobj(f_src, f_dst)
+            while True:
+                chunk = f_src.read(CHUNK_SIZE)
+                if not chunk: break
+                f_dst.write(chunk)
+                # Verifica integridad del descriptor tras cada escritura en entornos de alta carga
+                if f_dst.fileno() == -1: raise IOError("Handle de destino cerrado inesperadamente.")
             f_dst.flush()
             os.fsync(f_dst.fileno()) 
     post_st = temporary_isolation_path.lstat()

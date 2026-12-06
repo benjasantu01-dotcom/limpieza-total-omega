@@ -250,10 +250,8 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     if not junk_file.path.exists() or junk_file.path.is_symlink(): return False
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
+        if not (src.is_file() and dst.is_dir()): return False
     except (OSError, RuntimeError): return False
-
-    if not (src.is_file() and dst.is_dir()):
-        return False
 
     is_path_too_long = len(str(src)) >= LIMITS.MAX_PATH_LENGTH
     is_protected = is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src)

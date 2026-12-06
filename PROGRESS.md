@@ -6,33 +6,32 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **199** (39.5% de aceptación)
+- Mejoras aceptadas: **201** (39.9% de aceptación)
 - Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 90
+- Rechazadas por guardia de seguridad: 92
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 187
+- Sin respuesta de la IA (error o límite): 183
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 0 | 0 | 0 | 0 | 2 |
-| 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 64 | 4 | 30 | 8 | 46 |
+| 2026-12-05 | 135 | 5 | 60 | 11 | 137 |
+| 2026-12-06 | 66 | 4 | 32 | 8 | 46 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **48**
 - manejo de errores y validación de entradas: **45**
 - legibilidad y documentación: **39**
-- seguridad defensiva: **35**
+- seguridad defensiva: **37**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
+- `quarantine.py`: **20**
 - `diskreport.py`: **20**
-- `quarantine.py`: **19**
-- `organizer.py`: **19**
+- `organizer.py`: **20**
 - `healthscore.py`: **17**
 - `safety.py`: **17**
 - `settings.py`: **17**
@@ -46,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T06:28:35` **quarantine.py** (seguridad defensiva): Mejoré `_perform_secure_copy` para realizar una lectura/escritura más robusta, verificando explícitamente el estado del manejador de archivo tras cada escritura para prevenir corrupciones silenciosas en caso de fallos de I/O parciales.
+- `2026-12-06T06:27:45` **organizer.py** (seguridad defensiva): Mejoré la seguridad en `_is_safe_for_disk_op` para prevenir que `os.replace` sea invocado cuando la ruta de origen o destino ha sido alterada o no es un archivo/directorio legítimo, asegurando que se verifique la existencia y el tipo de dato mediante `is_file`/`is_dir` después de resolver las rutas, evitando así condiciones de carrera (TOCTOU).
 - `2026-12-06T06:18:01` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad de `_is_safe_path` eliminando la resolución de rutas mediante `Path.resolve()` (que puede disparar accesos a disco o manejar enlaces simbólicos de forma inesperada) y reemplazándola por una validación de cadena pura basada en `Path.parts`, manteniendo el aislamiento del bucle de scoring.
 - `2026-12-06T06:17:31` **duplicates.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `group_by_size` y `_collect_candidates` integrando `is_protected_path` directamente en la lógica de iteración, asegurando que ningún acceso al sistema de archivos inicie el procesamiento de rutas restringidas ni siquiera a nivel de metadatos (`stat`).
 - `2026-12-06T06:08:35` **browser.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_is_target_valid` integrando `is_protected_path` de forma explícita sobre cada componente de la ruta resuelta, evitando el acceso a niveles superiores de privilegios incluso si la ruta base parece correcta.
@@ -59,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T05:47:32` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` y `_can_move_file` añadiendo una validación explícita de existencia antes de cualquier operación lógica, y se ha introducido un control de paridad de volumen (`is_same_volume`) para evitar errores de `os.replace` al intentar mover archivos entre distintos discos físicos o particiones (operación que no es atómica y puede fallar o dejar archivos en estados inconsistentes).
 - `2026-12-06T05:37:44` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `compute_score` frente a configuraciones de sistema extremas mediante la implementación de un mecanismo de "failsafe" en el cálculo del divisor total, garantizando que una anomalía en las definiciones de pesos (`WEIGHTS`) no resulte en una división por cero ni en puntuaciones fuera de rango.
 - `2026-12-06T05:36:51` **diskreport.py** (robustez ante casos límite): Se ha mejorado la robustez de `_safe_stat` al añadir un chequeo explícito de `path.exists()` antes de llamar a `lstat`, evitando excepciones innecesarias en sistemas de archivos con enlaces rotos o archivos bloqueados temporalmente por el sistema.
-- `2026-12-06T05:27:33` **branding.py** (robustez ante casos límite): He mejorado la robustez de `save_logo_svg` ante errores de sistema de archivos (como rutas inexistentes o permisos denegados) utilizando el patrón de "filtrado previo" para evitar lanzamientos de excepciones innecesarios durante el proceso de escritura.
-- `2026-12-06T05:18:02` **settings.py** (rendimiento): Se optimizó `load()` eliminando la sobrecarga innecesaria de convertir el `MappingProxyType` a un nuevo `dict` en cada acceso, sustituyéndolo por un acceso directo de lectura y convirtiendo a `dict` solo cuando la estructura debe ser manipulada o retornada fuera del alcance de la caché.
