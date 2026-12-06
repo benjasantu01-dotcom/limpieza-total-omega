@@ -384,6 +384,7 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
             try:
                 with os.scandir(current_dir) as it:
                     for entry in it:
+                        # Validación de seguridad extra: comprobar siempre protección de ruta
                         if _cached_is_protected(str(entry.path)): continue
                         scanner.process_entry(entry, stack, depth, visited)
             except (PermissionError, OSError, ValueError, TypeError, FileNotFoundError):

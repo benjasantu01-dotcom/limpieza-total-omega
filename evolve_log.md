@@ -710,3 +710,10 @@ FAILED evolve/tests/test_basic.py::test_delete_reviewed_only_touches_the_review_
 - `2026-12-06T01:55:53` ❌ Mejora descartada en organizer.py (no pasó los tests), se revirtió. Intento: Se ha endurecido `stage_for_review` para prevenir el uso de directorios de revisión fuera del home del usuario mediante la normalización estricta de rutas y la verificación de que el destino esté contenido explícitamente en el directorio de trabajo del usuario, cerrando una posible vulnerabilidad de "path traversal" donde un destino malicioso podría saltar a rutas críticas.
 - `2026-12-06T01:55:53` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T01:55:53` Corrida terminada. Total usado hoy: 48.
+- `2026-12-06T02:02:36` Arrancando corrida. Quedan hoy ~252 peticiones objetivo.
+- `2026-12-06T02:03:27` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se reforzó la seguridad de `quarantine.py` mediante la implementación de una validación de inodos y dispositivos más estricta en `purge_all`, asegurando que la purga no solo verifique la existencia del archivo, sino que confirme su identidad física contra el manifiesto antes de cualquier operación de borrado.
+- `2026-12-06T02:03:46` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-06T02:04:11` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: seguridad defensiva): el archivo se encogió al 15% del original (posible pérdida de código)
+- `2026-12-06T02:04:27` ✅ Mejora aceptada en scanner.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva al invocar `is_protected_path` directamente desde el módulo `safety` en el bucle principal de `scan_directory` y en `_is_safe_entry`, garantizando que el escáner nunca procese rutas protegidas incluso si el sistema operativo informa cambios temporales durante el recorrido.
+- `2026-12-06T02:04:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T02:04:27` Corrida terminada. Total usado hoy: 52.

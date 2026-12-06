@@ -1090,6 +1090,7 @@ def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
     if not file_path.is_file(): return False
     try:
         st = file_path.lstat()
+        # Verificación estricta de identidad física (inodo y dispositivo)
         if st.st_ino != item.file_inode or st.st_dev != item.device_id or st.st_nlink > 1:
             return False
         _validate_file_for_unlink(file_path, item.sha256, item.file_inode, item.device_id)
@@ -1112,6 +1113,7 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
             for entry in iterator:
                 if entry.name == MANIFEST_NAME: continue
                 item = valid_items_map.get(entry.name)
+                # Purga segura verificando integridad total antes de cada borrado
                 if item and item.item_id not in purgado_ids:
                     try:
                         if _is_item_purgable(Path(entry.path), item):
