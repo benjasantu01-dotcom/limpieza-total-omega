@@ -324,9 +324,7 @@ class Scanner:
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
         """Ejecuta toda la suite de heurísticas sobre un archivo dado, manejando bloqueos de sistema."""
-        if not isinstance(path, Path): return
         try:
-            if not entry.is_file(follow_symlinks=False): return
             stats = _safe_stat(entry)
             if not _is_valid_stat(stats): 
                 return
@@ -336,9 +334,7 @@ class Scanner:
                     finding = check_func(path, entry, self.now_ts, stats)
                     if isinstance(finding, Suspicion):
                         self.results.append(finding)
-                except (OSError, ValueError, TypeError, AttributeError, KeyError) as e:
-                    if hasattr(e, 'winerror') and e.winerror == ERROR_SHARING_VIOLATION:
-                        continue
+                except (OSError, ValueError, TypeError, AttributeError, KeyError):
                     continue
         except (OSError, PermissionError, ValueError, TypeError):
             return
