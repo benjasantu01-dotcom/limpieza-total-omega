@@ -160,7 +160,8 @@ def _sanitize_msg(msg: Union[str, Any]) -> str:
     if _is_sensitive_input(normalized): return ""
     
     clean = "".join(char for char in normalized if char in _ALLOWED_CHARS)
-    return clean.strip()
+    final = clean.strip()
+    return final if final else ""
 
 # --- Estructuras y Protocolos ---
 

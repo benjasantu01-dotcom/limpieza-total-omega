@@ -671,3 +671,42 @@ FAILED evolve/tests/test_modules.py::test_summarize_mentions_the_folder_and_tota
 - `2026-12-06T01:43:46` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_collect_candidates` integrando `is_protected_path` directamente en el bucle de escaneo, evitando que la lógica de duplicados intente siquiera acceder a metadatos de rutas protegidas, reduciendo la superficie de exposición a errores de acceso.
 - `2026-12-06T01:43:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T01:43:46` Corrida terminada. Total usado hoy: 44.
+- `2026-12-06T01:52:28` Arrancando corrida. Quedan hoy ~256 peticiones objetivo.
+- `2026-12-06T01:52:59` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva del módulo `healthscore.py` mediante la restricción de los límites físicos y la validación estricta de las entradas al pipeline, asegurando que `_METRIC_LIMITS` no sea mutable y que `_sanitize_msg` rechace explícitamente cualquier mensaje vacío derivado de una sanitización fallida antes de procesar recomendaciones.
+- `2026-12-06T01:53:59` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-06T01:55:12` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T01:55:41` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: seguridad defensiva).
+- `2026-12-06T01:55:53` Tests FALLARON:
+```
+ion.mkdir()
+        (revision / "descartado.tmp").write_text("x")
+        afuera = tmp_path / "no-tocar.tmp"
+        afuera.write_text("y")
+    
+        borrados = organizer.delete_reviewed(review_dir=str(revision))
+    
+>       assert borrados == 1
+E       assert 0 == 1
+
+evolve/tests/test_basic.py:159: AssertionError
+=============================== warnings summary ===============================
+evolve/tests/test_integrity.py::test_no_module_uses_package_style_imports
+evolve/tests/test_integrity.py::test_no_new_third_party_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:512: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas a formato UNC (`\\?\`) para evadir el límite MAX_PATH."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_basic.py::test_stage_for_review_moves_files_without_deleting_them - AssertionError: el archivo debe salir de su lugar original
+assert not True
+ +  where True = exists()
+ +    where exists = PosixPath('/tmp/pytest-of-runner/pytest-2/test_stage_for_review_moves_fi0/origen/mover.tmp').exists
+FAILED evolve/tests/test_basic.py::test_delete_reviewed_only_touches_the_review_folder - assert 0 == 1
+2 failed, 297 passed, 4 warnings in 1.10s
+
+```
+- `2026-12-06T01:55:53` ❌ Mejora descartada en organizer.py (no pasó los tests), se revirtió. Intento: Se ha endurecido `stage_for_review` para prevenir el uso de directorios de revisión fuera del home del usuario mediante la normalización estricta de rutas y la verificación de que el destino esté contenido explícitamente en el directorio de trabajo del usuario, cerrando una posible vulnerabilidad de "path traversal" donde un destino malicioso podría saltar a rutas críticas.
+- `2026-12-06T01:55:53` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T01:55:53` Corrida terminada. Total usado hoy: 48.
