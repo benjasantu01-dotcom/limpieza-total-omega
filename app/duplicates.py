@@ -202,22 +202,23 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     visited_files: InodeMap = set()
     
     def _scan(current_path: Path, depth: int):
-        if depth >= MAX_RECURSION_DEPTH: return
+        if depth >= MAX_RECURSION_DEPTH or is_protected_path(current_path): return
         try:
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
+                        entry_path = Path(entry.path)
+                        if is_protected_path(entry_path): continue
                         if entry.is_dir(follow_symlinks=False):
-                            _scan(Path(entry.path), depth + 1)
+                            _scan(entry_path, depth + 1)
                         elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
                             if stat.st_size >= min_size:
-                                path_obj = Path(entry.path)
-                                if _is_valid_candidate(path_obj):
-                                    inode = _get_file_inode(stat, path_obj)
+                                if _is_valid_candidate(entry_path):
+                                    inode = _get_file_inode(stat, entry_path)
                                     if inode not in visited_files:
                                         visited_files.add(inode)
-                                        size_map[stat.st_size].append(path_obj.resolve())
+                                        size_map[stat.st_size].append(entry_path.resolve())
                     except (OSError, PermissionError): continue
         except (OSError, PermissionError): return
 

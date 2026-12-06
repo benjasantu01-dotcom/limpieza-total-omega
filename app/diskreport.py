@@ -332,6 +332,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     root_path = _validate_root(directory)
     if root_path is None: return
     
+    root_resolved = root_path.resolve()
     visited_inodes: set[Inode] = set()
     stack: List[Path] = [root_path]
     
@@ -351,7 +352,8 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     entry_path = Path(entry.path)
                     
                     try:
-                        if not entry_path.resolve().is_relative_to(root_path.resolve()):
+                        # Seguridad defensiva: verificar que la ruta resuelta pertenezca al árbol raíz
+                        if not entry_path.resolve().is_relative_to(root_resolved):
                             continue
                     except (OSError, ValueError):
                         continue

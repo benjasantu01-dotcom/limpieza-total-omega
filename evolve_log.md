@@ -664,3 +664,10 @@ FAILED evolve/tests/test_modules.py::test_summarize_mentions_the_folder_and_tota
 - `2026-12-06T01:34:02` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se endureció la validación de entrada en `_extract_text_from_gemini_json` integrando `_ensure_safe_text` y chequeos adicionales de caracteres prohibidos para prevenir cualquier posible inyección de caracteres de control o formatos maliciosos provenientes de respuestas remotas.
 - `2026-12-06T01:34:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T01:34:02` Corrida terminada. Total usado hoy: 40.
+- `2026-12-06T01:42:10` Arrancando corrida. Quedan hoy ~260 peticiones objetivo.
+- `2026-12-06T01:42:43` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-06T01:43:09` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-06T01:43:38` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se ha mejorado la robustez del escáner en `walk_files` incorporando una verificación de "escape de sandbox" más estricta mediante `path.resolve()` antes de comparar con `root_path.resolve()`, asegurando que no se sigan enlaces simbólicos o puntos de reanálisis fuera del directorio raíz objetivo, fortaleciendo la seguridad defensiva contra manipulación de rutas.
+- `2026-12-06T01:43:46` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_collect_candidates` integrando `is_protected_path` directamente en el bucle de escaneo, evitando que la lógica de duplicados intente siquiera acceder a metadatos de rutas protegidas, reduciendo la superficie de exposición a errores de acceso.
+- `2026-12-06T01:43:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T01:43:46` Corrida terminada. Total usado hoy: 44.

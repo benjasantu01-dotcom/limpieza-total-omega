@@ -6,33 +6,33 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **196** (38.9% de aceptación)
+- Mejoras aceptadas: **198** (39.3% de aceptación)
 - Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 89
+- Rechazadas por guardia de seguridad: 90
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 191
+- Sin respuesta de la IA (error o límite): 188
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 39 | 4 | 19 | 4 | 48 |
+| 2026-12-04 | 39 | 4 | 19 | 4 | 44 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 22 | 1 | 10 | 3 | 4 |
+| 2026-12-06 | 24 | 1 | 11 | 3 | 5 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - robustez ante casos límite: **46**
 - legibilidad y documentación: **39**
+- seguridad defensiva: **34**
 - rendimiento: **33**
-- seguridad defensiva: **32**
 
 ## Mejoras aceptadas por archivo
 
+- `diskreport.py`: **20**
 - `quarantine.py`: **20**
 - `organizer.py`: **20**
-- `diskreport.py`: **19**
 - `settings.py`: **18**
 - `memory.py`: **17**
 - `assistant.py`: **16**
@@ -41,11 +41,13 @@ Este archivo se regenera solo en cada corrida a partir de
 - `startup.py`: **13**
 - `branding.py`: **13**
 - `scanner.py`: **12**
-- `duplicates.py`: **11**
+- `duplicates.py`: **12**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T01:43:46` **duplicates.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_collect_candidates` integrando `is_protected_path` directamente en el bucle de escaneo, evitando que la lógica de duplicados intente siquiera acceder a metadatos de rutas protegidas, reduciendo la superficie de exposición a errores de acceso.
+- `2026-12-06T01:43:38` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez del escáner en `walk_files` incorporando una verificación de "escape de sandbox" más estricta mediante `path.resolve()` antes de comparar con `root_path.resolve()`, asegurando que no se sigan enlaces simbólicos o puntos de reanálisis fuera del directorio raíz objetivo, fortaleciendo la seguridad defensiva contra manipulación de rutas.
 - `2026-12-06T01:34:02` **assistant.py** (seguridad defensiva): Se endureció la validación de entrada en `_extract_text_from_gemini_json` integrando `_ensure_safe_text` y chequeos adicionales de caracteres prohibidos para prevenir cualquier posible inyección de caracteres de control o formatos maliciosos provenientes de respuestas remotas.
 - `2026-12-06T01:33:34` **startup.py** (robustez ante casos límite): Mejoré la robustez ante rutas de registro mal formadas o corruptas en `parse_registry_csv` añadiendo una validación explícita de `row` y control de errores al procesar los valores de los registros, evitando que una fila maliciosa o mal estructurada rompa el flujo de inventario.
 - `2026-12-06T01:33:03` **settings.py** (robustez ante casos límite): Se reforzó la robustez ante estados del sistema incoherentes en `_has_free_space` y `settings_path` mediante la captura de excepciones específicas (como dispositivos bloqueados o sin acceso a métricas), evitando que un error de lectura de disco o permisos denegados derive en una ruta de configuración volátil (fallback a CWD).
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T00:53:24` **settings.py** (rendimiento): Optimicé el rendimiento de `load()` evitando la regeneración constante de strings y el parseo redundante mediante el uso del `content_hash` y la caché local, además de reducir el tráfico a `os.stat` aprovechando la estructura existente de la caché para validar la frescura del archivo antes de cualquier procesamiento pesado.
 - `2026-12-06T00:52:22` **safety.py** (rendimiento): Se ha optimizado `_get_file_id` reemplazando la apertura de handles (lenta y propensa a fallos por permisos) por `os.stat` en sistemas operativos no Windows, y se ha introducido un caché de nivel 2 para identidades de archivo (`file_id`) persistentes durante la sesión, reduciendo significativamente las llamadas al sistema durante iteraciones repetitivas en escaneos masivos.
 - `2026-12-06T00:42:02` **organizer.py** (rendimiento): Optimicé el rendimiento del escaneo recursivo mediante la pre-compilación de `JUNK_EXTENSIONS` como un `tuple` para el método `endswith()` y la eliminación de llamadas redundantemente costosas a `os.path.splitext()` dentro del bucle principal de `_process_directory`, reemplazándolo por verificaciones directas sobre `Path.suffix`.
-- `2026-12-06T00:41:35` **memory.py** (rendimiento): Optimizé `_iter_process_memory` pre-asignando el buffer de PIDs y reduciendo la cantidad de llamadas a la API mediante un `ctypes` array pre-dimensionado y la reutilización de la estructura `PROCESS_MEMORY_COUNTERS` en lugar de re-instanciarla dentro del bucle, reduciendo significativamente el overhead de memoria y CPU al enumerar procesos.
-- `2026-12-06T00:31:46` **duplicates.py** (rendimiento): Se optimizó el rendimiento del escaneo recursivo mediante el uso de `os.scandir` de forma más eficiente y evitando llamadas redundantes a `Path.resolve()` y `path.exists()` dentro del bucle interno, reduciendo significativamente las llamadas al sistema de archivos durante la fase de recolección de candidatos.
