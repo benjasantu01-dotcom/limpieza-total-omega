@@ -234,7 +234,7 @@ def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry
     if not _is_valid_stat(stats): return None
     try:
         parent = path.parent
-        if parent and hasattr(parent, 'name') and parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
+        if parent is not None and parent.name and parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
             age_seconds = now_ts - float(stats.st_mtime)
             if age_seconds < (SCAN_LIMITS.recent_file_window_hours * 3600):
                 return Suspicion(path, "Ejecutable reciente en carpeta volátil", "info")

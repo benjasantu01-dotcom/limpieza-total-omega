@@ -436,7 +436,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
         try:
             if not file_path.exists(): return None
             st = file_path.stat()
-            # Validación previa de seguridad y tamaño (evita leer archivos masivos a memoria)
             if not _is_file_secure_to_read(file_path, resolved_str, st): return None
             
             with open(file_path, "rb") as f:
@@ -466,6 +465,7 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     for key_enum in ConfigKey:
         try:
             val = settings.get(key_enum.value)
+            # Validar solo si la clave existe y tiene un valor (None no altera defaults)
             if val is not None:
                 entry = _VALIDATOR_MAP.get(key_enum)
                 if entry:
@@ -493,7 +493,6 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     
     try:
         cached = _MANAGER.data_cache.get(key_id)
-        # Verificación rápida de frescura usando metadatos del sistema
         try:
             st = primary_path.stat()
             if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
@@ -529,7 +528,6 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
             except (OSError, PermissionError): 
                 return SETTINGS_DIR / SETTINGS_FILE
                 
-        # Validar tras resolución para confirmar que el destino sigue siendo seguro
         if not is_safe_to_modify(target_str) or is_protected_path(target_str): return SETTINGS_DIR / SETTINGS_FILE
         if not os.access(target_str, os.R_OK | os.W_OK) or _Validators._is_reparse_point(target_str): 
             return SETTINGS_DIR / SETTINGS_FILE

@@ -1087,9 +1087,9 @@ def _validate_access_permissions(path: Path) -> None:
         if not os.access(path, os.R_OK):
             raise UnsafePathError("Permisos de lectura denegados.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
         if not os.access(path, os.W_OK):
-            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     except (OSError, PermissionError, AttributeError):
-        raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+        raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
 
 def _validate_volume_integrity(path: Path) -> None:
     """Asegura que el volumen es seguro para las operaciones requeridas."""
@@ -1209,14 +1209,20 @@ def _get_final_path_normalized(p: Path) -> Path:
     perfil de usuario) en realidad redirige a una carpeta crítica del sistema.
     """
     if os.name != 'nt' or _has_invalid_chars(str(p)):
-        return p.resolve(strict=False)
+        try:
+            return p.resolve(strict=False)
+        except (OSError, RuntimeError, ValueError):
+            return p.absolute()
     
     kernel32 = ctypes.windll.kernel32
     handle = kernel32.CreateFileW(
         _to_long_path(str(p)), 0, FILE_SHARE_READ, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None
     )
     if handle == INVALID_HANDLE_VALUE:
-        return p.resolve(strict=False)
+        try:
+            return p.resolve(strict=False)
+        except (OSError, RuntimeError, ValueError):
+            return p.absolute()
     try:
         buf = ctypes.create_unicode_buffer(1024)
         if kernel32.GetFinalPathNameByHandleW(handle, buf, 1024, 0) > 0:
@@ -1229,8 +1235,8 @@ def _get_final_path_normalized(p: Path) -> Path:
                 raise UnsafePathError("Redirección hacia carpeta crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.INTEGRITY)
             return final
         return p.resolve(strict=False)
-    except (ctypes.ArgumentError, OSError, Exception):
-        return p.resolve(strict=False)
+    except (ctypes.ArgumentError, OSError, Exception) as e:
+        raise UnsafePathError(f"Error resolviendo ruta física: {e}", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
     finally:
         _validate_kernel_handles(handle)
 

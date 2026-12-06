@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **185** (36.7% de aceptación)
+- Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 80
+- Rechazadas por guardia de seguridad: 81
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 203
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 76 | 4 | 33 | 7 | 80 |
-| 2026-12-06 | 109 | 10 | 47 | 12 | 126 |
+| 2026-12-05 | 75 | 4 | 33 | 7 | 77 |
+| 2026-12-06 | 112 | 10 | 48 | 12 | 126 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **45**
-- manejo de errores y validación de entradas: **41**
+- manejo de errores y validación de entradas: **44**
 - seguridad defensiva: **36**
-- rendimiento: **33**
+- rendimiento: **32**
 - legibilidad y documentación: **30**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
 - `quarantine.py`: **19**
+- `diskreport.py`: **19**
 - `healthscore.py`: **19**
 - `organizer.py`: **18**
-- `settings.py`: **17**
-- `safety.py`: **15**
+- `settings.py`: **18**
+- `safety.py`: **16**
 - `assistant.py`: **14**
 - `branding.py`: **12**
 - `memory.py`: **12**
 - `startup.py`: **12**
+- `scanner.py`: **11**
 - `duplicates.py`: **11**
-- `scanner.py`: **10**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T12:56:16` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` capturando excepciones específicas de serialización y validación de tipos, además de asegurar que `_read_and_parse_json` valide explícitamente el tipo de cada valor cargado antes de procesarlo, evitando que valores inesperados corruptos propaguen errores al resto de la aplicación.
+- `2026-12-06T12:55:57` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas de seguridad mediante la validación explícita de `None` y errores de acceso al evaluar metadatos, evitando que fallos parciales durante el escaneo silencien la detección o causen excepciones no capturadas.
+- `2026-12-06T12:55:27` **safety.py** (manejo de errores y validación de entradas): Se introdujo una gestión de errores granular en `_get_final_path_normalized` para manejar posibles `RuntimeError` y `ValueError` durante las llamadas de `ctypes` o `pathlib`, además de refinar la captura de excepciones para asegurar que cualquier fallo en la resolución de rutas sea correctamente categorizado como `UnsafePathError` antes de ser devuelto al pipeline.
 - `2026-12-06T12:46:52` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez en `quarantine_file` encapsulando la lógica de aislamiento en un bloque `try-except` más granular para asegurar que, si el registro en el manifiesto falla tras mover el archivo, el archivo sea eliminado inmediatamente del destino temporal, evitando que queden "archivos huérfanos" dentro del sandbox que no figuran en el manifiesto.
 - `2026-12-06T12:46:03` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de tipo y presencia de datos, y refactorizando el manejo de `Path` para evitar excepciones por llamadas a métodos sobre valores `None` o rutas mal formadas.
 - `2026-12-06T12:45:34` **memory.py** (manejo de errores y validación de entradas): Se reforzó la validación de parámetros y el manejo de errores en `trim_working_set` y `_iter_process_memory`, asegurando que las llamadas a la API de Windows no procesen tipos inesperados y que los recursos (handles) se liberen siempre bajo cualquier condición de error.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T10:42:07` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` al validar la existencia de la ruta antes de intentar obtener su `lstat`, previniendo potenciales excepciones en condiciones de carrera (Race Conditions) donde un archivo podría ser borrado o bloqueado entre el escaneo de `os.scandir` y el acceso a sus metadatos.
 - `2026-12-06T10:33:41` **browser.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_target_valid` para garantizar que la normalización de rutas (`resolve`) sea estrictamente verificada, evitando ataques de tipo "path traversal" o fugas fuera del sandbox mediante la comparación de rutas normalizadas absoluta.
 - `2026-12-06T10:32:45` **assistant.py** (seguridad defensiva): Se reforzó la seguridad en `_extract_text_from_gemini_json` para prevenir inyecciones de contenido malicioso (como comandos ocultos o caracteres de control) mediante una validación más estricta del texto recibido antes de ser procesado por la interfaz.
-- `2026-12-06T10:31:59` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez ante rutas de sistema y archivos bloqueados en `StartupEntry._is_file_accessible` mediante la inclusión de un chequeo explícito de `os.access(path, os.R_OK)` y el manejo preventivo de `OSError` al llamar a `stat()`, evitando fallos silenciosos ante archivos en uso exclusivo por el sistema operativo.
-- `2026-12-06T10:23:20` **settings.py** (robustez ante casos límite): Se reforzó la robustez de `settings.py` ante errores de lectura mediante la adición de una comprobación de integridad que valida que el tamaño del archivo en disco sea menor o igual a `MAX_SETTINGS_SIZE` antes de intentar cualquier lectura de memoria, previniendo así posibles ataques de agotamiento de recursos o lecturas corruptas de archivos inesperadamente grandes.
-- `2026-12-06T10:14:00` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante casos de archivos bloqueados o inaccesibles añadiendo validaciones de tipo `None` y manejo de excepciones en `_is_file_exclusive` y `_get_win_attributes`, previniendo que la app aborte ante accesos denegados por el S.O.
