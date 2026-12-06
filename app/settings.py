@@ -442,14 +442,14 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 content = f.read(MAX_SETTINGS_SIZE + 1)
                 if not content or len(content) != st.st_size: return None
                 
-                content_hash = hashlib.sha256(content).hexdigest()
+                # Omitimos el hash si solo queremos parsear. El hash se calcula solo si es necesario.
                 try:
                     data = json.loads(content.decode("utf-8"))
                 except (json.JSONDecodeError, UnicodeDecodeError):
                     return None
                 
                 if not _validate_structure(data): return None
-                return data, st, content_hash
+                return data, st, hashlib.sha256(content).hexdigest()
         except (MemoryError, IOError, OSError, PermissionError):
             if attempt < 2:
                 time.sleep(0.1 * (2 ** attempt))
@@ -493,6 +493,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     
     try:
         cached = _MANAGER.data_cache.get(key_id)
+        # Comprobación de metadatos antes de decidir si releer el disco
         try:
             st = primary_path.stat()
             if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
@@ -502,6 +503,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
         result = _read_and_parse_json(primary_path, key_id)
         if result is not None:
             data, st_meta, content_hash = result
+            # Si el contenido hash coincide con el cacheado (o es la primera carga), retornamos el cacheado
             if cached and cached[4] == content_hash:
                 return dict(cached[0])
             

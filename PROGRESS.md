@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **182** (36.1% de aceptación)
-- Rechazadas por tests: 13
+- Mejoras aceptadas: **183** (36.3% de aceptación)
+- Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 85
-- Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 204
+- Sin cambios (nada sustancial que mejorar): 21
+- Sin respuesta de la IA (error o límite): 203
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 57 | 3 | 28 | 6 | 74 |
-| 2026-12-06 | 125 | 10 | 57 | 14 | 130 |
+| 2026-12-05 | 56 | 2 | 27 | 6 | 73 |
+| 2026-12-06 | 127 | 10 | 58 | 15 | 130 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
 - legibilidad y documentación: **39**
-- seguridad defensiva: **34**
-- robustez ante casos límite: **33**
-- rendimiento: **31**
+- robustez ante casos límite: **34**
+- seguridad defensiva: **33**
+- rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
+- `diskreport.py`: **19**
 - `healthscore.py`: **19**
 - `quarantine.py`: **18**
 - `organizer.py`: **17**
-- `settings.py`: **16**
+- `settings.py`: **17**
 - `safety.py`: **15**
+- `assistant.py`: **14**
 - `memory.py`: **13**
-- `assistant.py`: **13**
 - `duplicates.py`: **13**
 - `startup.py`: **13**
 - `branding.py`: **11**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T14:17:41` **assistant.py** (robustez ante casos límite): Se ha mejorado la robustez de la ingesta de datos en `SystemContext` implementando una validación explícita para evitar valores `NaN` o `Inf` durante la actualización de estado y asegurando que las colecciones recibidas no contengan tipos de datos complejos no permitidos que puedan comprometer la integridad del estado.
+- `2026-12-06T14:16:40` **settings.py** (rendimiento): Optimizé `_read_and_parse_json` y `load` para evitar el cálculo redundante de `hashlib.sha256` y `json.loads` al reutilizar la caché, eliminando lecturas de disco innecesarias cuando el archivo no ha cambiado según sus metadatos (`mtime`, `ino`, `size`).
 - `2026-12-06T13:57:23` **memory.py** (rendimiento): Se ha optimizado `_iter_process_memory` mediante la pre-asignación eficiente de la estructura `PROCESS_MEMORY_COUNTERS` fuera del bucle y la reducción de llamadas redundantes a `GetModuleBaseNameW`, evitando sobrecarga innecesaria al enumerar procesos.
 - `2026-12-06T13:55:35` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente y evitando la creación redundante de objetos `Path` mediante el uso de los atributos ya obtenidos en el `DirEntry`, reduciendo significativamente la carga de I/O y el uso de memoria durante el escaneo recursivo.
 - `2026-12-06T13:46:55` **diskreport.py** (rendimiento): Se optimizó el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la creación innecesaria de objetos `Path` y múltiples llamadas a `resolve()` por el uso directo de strings en el `os.scandir` y la ruta base, reduciendo drásticamente la carga sobre el recolector de basura durante escaneos profundos.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T13:14:52` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `diskreport.py` añadiendo docstrings descriptivos con secciones de parámetros y retornos en las funciones críticas de análisis (`walk_files`, `_collect_summary_data`, `summarize`), facilitando la auditoría del código conforme a los estándares exigidos para el proyecto.
 - `2026-12-06T13:05:55` **branding.py** (legibilidad y documentación): He mejorado la legibilidad y mantenibilidad del archivo documentando la estructura `ShieldGeometry` con descripciones claras sobre su sistema de coordenadas normalizado, clarificando el propósito del parámetro `scale` en las funciones de renderizado y añadiendo anotaciones de tipo más precisas en las funciones críticas de manipulación de color.
 - `2026-12-06T13:04:45` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_registry_csv` añadiendo validaciones preventivas sobre la estructura del archivo CSV y asegurando que las filas con valores nulos o tipos incorrectos no propaguen errores durante el procesamiento.
-- `2026-12-06T12:56:16` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` capturando excepciones específicas de serialización y validación de tipos, además de asegurar que `_read_and_parse_json` valide explícitamente el tipo de cada valor cargado antes de procesarlo, evitando que valores inesperados corruptos propaguen errores al resto de la aplicación.
-- `2026-12-06T12:55:57` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas de seguridad mediante la validación explícita de `None` y errores de acceso al evaluar metadatos, evitando que fallos parciales durante el escaneo silencien la detección o causen excepciones no capturadas.

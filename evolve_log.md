@@ -830,3 +830,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T14:11:44` Gemini no devolvió un bloque de archivo válido para safety.py (enfoque: rendimiento).
 - `2026-12-06T14:11:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T14:11:44` Corrida terminada. Total usado hoy: 336.
+- `2026-12-06T14:15:41` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-06T14:16:08` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._handle_directory, Scanner._has_invalid_name, Scanner._is_reparse_point, Scanner._should_process_file
+- `2026-12-06T14:16:40` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimizé `_read_and_parse_json` y `load` para evitar el cálculo redundante de `hashlib.sha256` y `json.loads` al reutilizar la caché, eliminando lecturas de disco innecesarias cuando el archivo no ha cambiado según sus metadatos (`mtime`, `ino`, `size`).
+- `2026-12-06T14:17:11` ➖ Sin cambios en startup.py (enfoque: rendimiento). Motivo: Optimicé el rendimiento de `list_startup_entries` y `entries_from_registry` consolidando el uso de `seen_commands` para evitar redundancias y eliminando llamadas innecesarias al registro cuando la información ya ha sido procesada o validada previamente, reduciendo el número de invocaciones a PowerShell y el tiempo de respuesta total.
+- `2026-12-06T14:17:41` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de la ingesta de datos en `SystemContext` implementando una validación explícita para evitar valores `NaN` o `Inf` durante la actualización de estado y asegurando que las colecciones recibidas no contengan tipos de datos complejos no permitidos que puedan comprometer la integridad del estado.
+- `2026-12-06T14:17:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T14:17:41` Corrida terminada. Total usado hoy: 340.

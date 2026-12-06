@@ -548,7 +548,8 @@ class SystemContext:
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
-            # Convertir string numérico a float si es necesario
+            # Verificar integridad de float antes de procesar
+            if _is_nan_or_inf(val): return None
             try:
                 f_val = float(val)
             except (ValueError, TypeError):
@@ -575,6 +576,8 @@ class SystemContext:
     def _validate_collection_item(self, item: Any, depth: int) -> bool:
         """Valida recursivamente elementos individuales dentro de una colección."""
         if item is None: return False
+        # Bloquear tipos complejos inyectados
+        if not isinstance(item, (str, int, float, bool, Mapping)): return False
         if isinstance(item, Mapping):
             return self._validate_keys_safe(item, depth + 1)
         if isinstance(item, str) and is_protected_path(item):
