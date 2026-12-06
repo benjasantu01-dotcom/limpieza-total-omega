@@ -285,6 +285,22 @@ def _should_process_entry(entry: os.DirEntry) -> bool:
     except (OSError, PermissionError):
         return False
 
+def _try_add_junk_file(entry: os.DirEntry, junk_candidates: List[JunkFile]) -> None:
+    """Intenta validar y registrar un archivo como candidato a limpieza."""
+    if entry.name.lower().endswith(JUNK_EXTENSIONS_TUPLE):
+        try:
+            stats = entry.stat(follow_symlinks=False)
+            if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES:
+                junk_candidates.append(JunkFile(
+                    Path(entry.path), 
+                    stats.st_size, 
+                    datetime.fromtimestamp(stats.st_mtime), 
+                    stats.st_ino, 
+                    stats.st_dev
+                ))
+        except (PermissionError, OSError, FileNotFoundError):
+            pass
+
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
     """Escaneo recursivo con detección de ciclos basada en inodos/dispositivo."""
     if depth > LIMITS.MAX_SCAN_DEPTH: 
@@ -306,19 +322,8 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
                 try:
                     if entry.is_dir(follow_symlinks=False):
                         _process_directory(entry.path, junk_candidates, depth + 1, visited)
-                    elif entry.name.lower().endswith(JUNK_EXTENSIONS_TUPLE):
-                        try:
-                            stats = entry.stat(follow_symlinks=False)
-                            if stats.st_size < LIMITS.MAX_FILE_SIZE_BYTES:
-                                junk_candidates.append(JunkFile(
-                                    Path(entry.path), 
-                                    stats.st_size, 
-                                    datetime.fromtimestamp(stats.st_mtime), 
-                                    stats.st_ino, 
-                                    stats.st_dev
-                                ))
-                        except (PermissionError, OSError, FileNotFoundError):
-                            continue
+                    else:
+                        _try_add_junk_file(entry, junk_candidates)
                 except (PermissionError, OSError): 
                     continue
     except (PermissionError, OSError): 

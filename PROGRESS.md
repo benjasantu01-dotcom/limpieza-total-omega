@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Mejoras aceptadas: **194** (38.5% de aceptación)
 - Rechazadas por tests: 9
 - Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 201
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 113 | 5 | 48 | 9 | 117 |
-| 2026-12-06 | 79 | 4 | 37 | 8 | 84 |
+| 2026-12-05 | 112 | 5 | 47 | 9 | 115 |
+| 2026-12-06 | 82 | 4 | 38 | 8 | 84 |
 
 ## Mejoras aceptadas por enfoque
 
-- robustez ante casos límite: **48**
+- robustez ante casos límite: **47**
 - manejo de errores y validación de entradas: **46**
 - seguridad defensiva: **39**
-- legibilidad y documentación: **33**
+- legibilidad y documentación: **36**
 - rendimiento: **26**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
+- `organizer.py`: **19**
+- `quarantine.py`: **19**
 - `healthscore.py`: **18**
-- `organizer.py`: **18**
-- `quarantine.py`: **18**
 - `settings.py`: **18**
-- `safety.py`: **15**
-- `assistant.py`: **14**
+- `safety.py`: **16**
 - `branding.py`: **14**
 - `duplicates.py`: **13**
 - `memory.py`: **13**
+- `assistant.py`: **13**
 - `scanner.py`: **12**
 - `startup.py`: **12**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T09:02:19` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings estructurados (usando el formato de "por qué" y "qué") en las funciones críticas de validación de bajo nivel, facilitando la comprensión de los mecanismos de defensa frente a condiciones de carrera (TOCTOU) y ataques de redirección (reparse points).
+- `2026-12-06T09:01:09` **quarantine.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructurados y detallados en las funciones de validación crítica (`_validate_unlink_constraints`, `_validate_isolation_request`, `_atomic_isolate_file`), explicando el "porqué" detrás de cada chequeo de seguridad para facilitar futuras auditorías.
+- `2026-12-06T09:00:24` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `organizer.py` mediante la refactorización de `_process_directory`, extrayendo la lógica de filtrado de archivos y la creación de objetos `JunkFile` a una función privada dedicada, facilitando así la comprensión del flujo de escaneo.
 - `2026-12-06T08:50:37` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `healthscore.py` añadiendo docstrings de nivel de módulo y función que explican el "porqué" de las decisiones (como el uso de `MappingProxyType` para inmutabilidad y la estrategia de `guard_execution_flow`), además de clarificar los tipos complejos para mejorar la mantenibilidad.
 - `2026-12-06T08:50:07` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings siguiendo las convenciones de estilo de Python (PEPs), eliminando ambigüedades en parámetros y clarificando las expectativas de cada función para facilitar su mantenimiento.
 - `2026-12-06T08:41:07` **diskreport.py** (legibilidad y documentación): Documenté el propósito de los métodos internos clave y las estructuras de datos utilizando docstrings descriptivos, y clarifiqué la lógica del analizador de archivos (`walk_files`) mediante comentarios que explican por qué se ignoran ciertos nodos, facilitando el mantenimiento a futuro.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T08:01:07` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y las funciones de dibujo mediante la validación proactiva de tipos y estados, garantizando que el manejo de errores sea específico y evitando operaciones con valores inválidos que podrían desestabilizar la interfaz.
 - `2026-12-06T08:00:36` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación explícita para evitar que la aplicación procese diccionarios con valores tipo `None` o estructuras mal formadas que podrían generar errores de tipo en las operaciones posteriores, cerrando así un posible vector de inyección de valores nulos.
 - `2026-12-06T06:39:02` **startup.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_extract_quoted_path` implementando una validación estricta que impide el procesamiento de rutas que contienen caracteres de control o que intentan escapar del directorio raíz mediante combinaciones de sintaxis sospechosa, reduciendo la superficie de ataque frente a comandos malformados en el registro.
-- `2026-12-06T06:38:31` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_file_secure_to_read` agregando una verificación explícita para prevenir enlaces simbólicos (symlinks) mediante `os.path.islink`, garantizando que el archivo de configuración sea un archivo regular real y no un enlace que apunte a rutas fuera de control, mitigando riesgos de acceso indirecto a archivos sensibles.
-- `2026-12-06T06:28:35` **quarantine.py** (seguridad defensiva): Mejoré `_perform_secure_copy` para realizar una lectura/escritura más robusta, verificando explícitamente el estado del manejador de archivo tras cada escritura para prevenir corrupciones silenciosas en caso de fallos de I/O parciales.
-- `2026-12-06T06:27:45` **organizer.py** (seguridad defensiva): Mejoré la seguridad en `_is_safe_for_disk_op` para prevenir que `os.replace` sea invocado cuando la ruta de origen o destino ha sido alterada o no es un archivo/directorio legítimo, asegurando que se verifique la existencia y el tipo de dato mediante `is_file`/`is_dir` después de resolver las rutas, evitando así condiciones de carrera (TOCTOU).

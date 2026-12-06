@@ -430,7 +430,14 @@ def _is_file_in_use_by_system(path: Path) -> bool:
         return True
 
 def _validate_unlink_constraints(path: Path, expected_hash: Optional[str], expected_inode: Inode) -> None:
-    """Audita las restricciones de seguridad estrictas antes de permitir la eliminación física (unlink)."""
+    """
+    Audita restricciones estrictas de seguridad antes de permitir la eliminación física (unlink).
+    
+    Verifica: integridad del manifiesto (no borrarlo), que la ruta no sea protegida por política
+    global, ausencia de ataques de reparse points (symlinks/junctions), consistencia de inodos
+    para evitar borrar archivos que cambiaron tras el registro en el manifiesto, y estado
+    de uso por otros procesos del sistema.
+    """
     if path.name == MANIFEST_NAME: raise UnsafePathError("Protección: No se permite borrar el manifiesto.")
     ensure_safe_to_modify(path)
     if is_protected_path(path): raise UnsafePathError("Protección: ruta protegida bloqueada.")
@@ -612,7 +619,14 @@ def _check_for_collision(source_path: Path, target_directory: Path) -> None:
         raise UnsafePathError("Colisión de rutas.")
 
 def _validate_isolation_request(source_path: Path, target_directory: Path) -> None:
-    """Auditoria general de requisitos antes de aislar archivos."""
+    """
+    Auditoria general de requisitos antes de aislar archivos.
+    
+    Verifica que el directorio de destino sea seguro, que no existan colisiones, 
+    que el sistema de archivos tenga espacio suficiente y que el origen cumpla 
+    con las políticas de aislamiento estricto (sin atributos de sistema, sin 
+    reparse points, etc).
+    """
     _check_path_for_junctions(target_directory)
     if not target_directory.is_dir() or not is_safe_to_modify(target_directory): 
         raise UnsafePathError("Destino debe ser directorio seguro.")
@@ -904,7 +918,14 @@ def _validate_isolation_inputs(source: Path, destination: Path, original_size: i
         raise UnsafePathError("Colisión rutas.")
 
 def _atomic_isolate_file(source: Path, destination: Path, original_size: int) -> Tuple[str, Inode, DeviceId, float]:
-    """Orquestador para el aislamiento atómico de archivos."""
+    """
+    Orquestador para el aislamiento atómico de archivos.
+    
+    Realiza una secuencia de pasos protegidos: validación de inputs, auditoría de 
+    TOCTOU mediante comparación de estados inodos, copia de datos usando un archivo 
+    de staging intermedio con permisos restringidos, y confirmación final de 
+    integridad mediante hash antes de moverlo al destino final en el sandbox.
+    """
     if not isinstance(source, Path) or not isinstance(destination, Path):
         raise UnsafePathError("Rutas inválidas.")
     _validate_isolation_inputs(source, destination, original_size)

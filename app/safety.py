@@ -415,7 +415,13 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
     return res
 
 def _validate_consistent_file_identity(path: Path, expected_id: tuple[int, int, int, int]) -> None:
-    """Compara la identidad actual contra una conocida para detectar ataques TOCTOU."""
+    """
+    Compara la identidad actual del archivo contra una previamente capturada.
+    
+    POR QUÉ: Previene ataques TOCTOU (Time-of-Check Time-of-Use), donde un archivo 
+    legítimo es reemplazado por un enlace simbólico o un archivo de sistema 
+    entre la validación y la escritura.
+    """
     if os.name != 'nt' or expected_id == (0, 0, 0, 0) or _has_invalid_chars(str(path)): return
     kernel32 = ctypes.windll.kernel32
     handle = kernel32.CreateFileW(_to_long_path(str(path)), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None)
@@ -460,7 +466,12 @@ class SecurityDescriptor(NamedTuple):
 
     @classmethod
     def from_path(cls, path_str: str) -> SecurityDescriptor:
-        """Constructor de factoría que audita un archivo para construir su perfil de seguridad."""
+        """
+        Constructor de factoría que audita un archivo para construir su perfil de seguridad.
+        
+        QUÉ: Realiza consultas de atributos de nivel kernel y heurísticas sobre el uso.
+        POR QUÉ: Centraliza la lógica de "qué hace a un archivo peligroso o protegido".
+        """
         if not isinstance(path_str, str) or not path_str or _has_invalid_chars(path_str):
             return cls(0, True, True, True, True)
         try:
@@ -939,7 +950,13 @@ def _rule(reason: ProtectionReason, predicate: ViolationPredicate) -> _Integrity
     return _IntegrityCheck(reason, predicate)
 
 def _validate_symlink_loop_and_traversal(path: Path) -> None:
-    """Evita ataques de agotamiento por recursividad de enlaces simbólicos."""
+    """
+    Evita ataques de agotamiento por recursividad de enlaces simbólicos.
+    
+    POR QUÉ: Un atacante podría crear un ciclo infinito de directorios mediante 
+    puntos de unión. Esta función limita la profundidad de resolución para 
+    evitar el bloqueo del proceso.
+    """
     try:
         visited = set()
         current = path
@@ -1185,7 +1202,12 @@ def is_protected_path(path: PathLike) -> bool:
         return True
 
 def _get_final_path_normalized(p: Path) -> Path:
-    """Obtiene la ruta física resolviendo reparse points."""
+    """
+    Obtiene la ruta física resolviendo reparse points.
+    
+    POR QUÉ: Para validar si una ruta que parece simple (como una carpeta en el 
+    perfil de usuario) en realidad redirige a una carpeta crítica del sistema.
+    """
     if os.name != 'nt' or _has_invalid_chars(str(p)):
         return p.resolve(strict=False)
     
@@ -1305,9 +1327,9 @@ def _validate_security_descriptor_attributes(sd: SecurityDescriptor) -> None:
     if sd.has_flag(Win32Attr.OFFLINE):
         raise UnsafePathError("Protección: Archivo offline.", SafetyValidationErrorCode.OFFLINE_FILE, SafetyValidationErrorCode.INTEGRITY)
     if sd.is_reparse:
-        raise UnsafePathError("Protección: Redirección no autorizada.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationErrorCode.INTEGRITY)
+        raise UnsafePathError("Protección: Redirección no autorizada.", SafetyValidationErrorCode.REPARSE_POINT_DETECTED, SafetyValidationCategory.INTEGRITY)
     if sd.has_flag(Win32Attr.SPARSE_FILE):
-        raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationErrorCode.INTEGRITY)
+        raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
 
 def _check_container_permissions(target_path: Path) -> None:
     """Verifica permisos de escritura en la carpeta contenedora."""
