@@ -717,3 +717,50 @@ FAILED evolve/tests/test_basic.py::test_delete_reviewed_only_touches_the_review_
 - `2026-12-06T02:04:27` ✅ Mejora aceptada en scanner.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva al invocar `is_protected_path` directamente desde el módulo `safety` en el bucle principal de `scan_directory` y en `_is_safe_entry`, garantizando que el escáner nunca procese rutas protegidas incluso si el sistema operativo informa cambios temporales durante el recorrido.
 - `2026-12-06T02:04:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T02:04:27` Corrida terminada. Total usado hoy: 52.
+- `2026-12-06T02:12:48` Arrancando corrida. Quedan hoy ~248 peticiones objetivo.
+- `2026-12-06T02:13:22` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_is_write_operation_allowed` agregando la validación explícita de `is_protected_path` sobre la ruta resuelta `target.resolve()` para evitar ataques de escalada de directorio o confusión de rutas mediante enlaces simbólicos.
+- `2026-12-06T02:13:53` Tests FALLARON:
+```
+%]
+=================================== FAILURES ===================================
+________________ test_executable_extracted_from_quoted_command _________________
+
+    def test_executable_extracted_from_quoted_command():
+        entrada = startup.StartupEntry("X", '"C:\\Program Files\\App\\app.exe" /min', "reg")
+>       assert entrada.executable == "C:\\Program Files\\App\\app.exe"
+E       AssertionError: assert '' == 'C:\\Program ...\App\\app.exe'
+E         
+E         - C:\Program Files\App\app.exe
+
+evolve/tests/test_modules.py:660: AssertionError
+=============================== warnings summary ===============================
+evolve/tests/test_integrity.py::test_no_module_uses_package_style_imports
+evolve/tests/test_integrity.py::test_no_new_third_party_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:512: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas a formato UNC (`\\?\`) para evadir el límite MAX_PATH."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_command - AssertionError: assert '' == 'C:\\Program ...\App\\app.exe'
+  
+  - C:\Program Files\App\app.exe
+1 failed, 298 passed, 4 warnings in 1.65s
+
+```
+- `2026-12-06T02:13:53` ❌ Mejora descartada en startup.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad de `startup.py` mediante la implementación de una validación de rutas absoluta (evitando rutas relativas o ambiguas) y se mejoró la sanitización de comandos para prevenir la ejecución de rutas que intenten evadir filtros de seguridad mediante manipulaciones de string.
+- `2026-12-06T02:13:53` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T02:13:53` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-06T02:14:13` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T02:14:13` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-06T02:14:43` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T02:14:43` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-06T02:14:58` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T02:14:58` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-06T02:15:18` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T02:15:18` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-06T02:15:49` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T02:15:49` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-06T02:15:49` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T02:15:49` Corrida terminada. Total usado hoy: 56.

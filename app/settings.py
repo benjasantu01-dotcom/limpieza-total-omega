@@ -191,8 +191,10 @@ class _SettingsManager:
         Valida integridad de seguridad: verifica que la ruta no sea punto de reparse, 
         que sea grabable por el usuario actual y no colisione con protecciones del sistema.
         """
+        resolved_target = target.resolve()
         if not is_safe_to_modify(str(target)): return False
-        if is_protected_path(str(target)) or is_protected_path(str(target.parent)): return False
+        if is_protected_path(str(target)) or is_protected_path(str(resolved_target)): return False
+        if is_protected_path(str(target.parent)): return False
         if not target.parent.is_dir() or not self._has_free_space(target.parent): return False
         if _Validators._is_reparse_point(str(target.parent)): return False
         if target.exists():

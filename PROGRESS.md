@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **201** (39.9% de aceptación)
-- Rechazadas por tests: 11
+- Mejoras aceptadas: **202** (40.1% de aceptación)
+- Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 93
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 181
+- Sin respuesta de la IA (error o límite): 179
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 39 | 4 | 19 | 4 | 36 |
+| 2026-12-04 | 39 | 4 | 19 | 4 | 32 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 27 | 2 | 14 | 3 | 6 |
+| 2026-12-06 | 28 | 3 | 14 | 3 | 8 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - robustez ante casos límite: **46**
 - legibilidad y documentación: **39**
-- seguridad defensiva: **37**
+- seguridad defensiva: **38**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
@@ -33,7 +33,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **21**
 - `diskreport.py`: **20**
 - `organizer.py`: **20**
-- `settings.py`: **18**
+- `settings.py`: **19**
 - `memory.py`: **17**
 - `assistant.py`: **16**
 - `safety.py`: **16**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T02:13:22` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_write_operation_allowed` agregando la validación explícita de `is_protected_path` sobre la ruta resuelta `target.resolve()` para evitar ataques de escalada de directorio o confusión de rutas mediante enlaces simbólicos.
 - `2026-12-06T02:04:27` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva al invocar `is_protected_path` directamente desde el módulo `safety` en el bucle principal de `scan_directory` y en `_is_safe_entry`, garantizando que el escáner nunca procese rutas protegidas incluso si el sistema operativo informa cambios temporales durante el recorrido.
 - `2026-12-06T02:03:27` **quarantine.py** (seguridad defensiva): Se reforzó la seguridad de `quarantine.py` mediante la implementación de una validación de inodos y dispositivos más estricta en `purge_all`, asegurando que la purga no solo verifique la existencia del archivo, sino que confirme su identidad física contra el manifiesto antes de cualquier operación de borrado.
 - `2026-12-06T01:52:59` **healthscore.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva del módulo `healthscore.py` mediante la restricción de los límites físicos y la validación estricta de las entradas al pipeline, asegurando que `_METRIC_LIMITS` no sea mutable y que `_sanitize_msg` rechace explícitamente cualquier mensaje vacío derivado de una sanitización fallida antes de procesar recomendaciones.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T01:22:27` **organizer.py** (robustez ante casos límite): Se ha mejorado `_process_directory` para incluir un manejo robusto de errores mediante `try-except` específico al acceder a los metadatos de los archivos (`entry.stat`), evitando que el escaneo completo aborte prematuramente si el sistema operativo deniega el acceso a un archivo específico o si este es eliminado por otro proceso durante la iteración (condición de carrera).
 - `2026-12-06T01:12:31` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `SystemMetrics` ante la recepción de valores no numéricos o `None` mediante la implementación de `__getattr__` como fallback y asegurando que la inicialización procese todos los campos incluso si hay fallos parciales, evitando que la instancia quede en estado inconsistente.
 - `2026-12-06T01:03:41` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de entrada y estados inválidos del sistema de archivos, asegurando que la operación de guardado no falle silenciosamente ni deje el sistema en un estado inconsistente.
-- `2026-12-06T00:53:40` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` evitando la recreación constante de listas al encadenar resultados y centralicé la normalización de rutas, aprovechando que el almacenamiento en `set` de `_norm_key` ya garantiza la unicidad sin necesidad de chequeos redundantes en los bucles de consolidación.
