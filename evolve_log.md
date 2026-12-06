@@ -819,3 +819,14 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T13:57:23` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Se ha optimizado `_iter_process_memory` mediante la pre-asignación eficiente de la estructura `PROCESS_MEMORY_COUNTERS` fuera del bucle y la reducción de llamadas redundantes a `GetModuleBaseNameW`, evitando sobrecarga innecesaria al enumerar procesos.
 - `2026-12-06T13:57:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T13:57:23` Corrida terminada. Total usado hoy: 332.
+- `2026-12-06T14:05:29` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-06T14:05:59` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: rendimiento).
+- `2026-12-06T14:06:59` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-06T14:07:03` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-06T14:08:09` Problema de red hablando con Gemini (intento 3/3). Esperando 12s...
+- `2026-12-06T14:09:22` Red inestable tras 3 reintentos (HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=60)). Se salta esta iteración.
+- `2026-12-06T14:10:37` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-06T14:10:59` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 98): unterminated string literal (detected at line 98)
+- `2026-12-06T14:11:44` Gemini no devolvió un bloque de archivo válido para safety.py (enfoque: rendimiento).
+- `2026-12-06T14:11:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T14:11:44` Corrida terminada. Total usado hoy: 336.
