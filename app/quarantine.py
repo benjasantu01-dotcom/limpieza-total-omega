@@ -914,6 +914,8 @@ def _validate_isolation_inputs(source: Path, destination: Path, original_size: i
 def _atomic_isolate_file(source: Path, destination: Path, original_size: int) -> Tuple[str, Inode, DeviceId, float]:
     """
     Orquestador para el aislamiento atómico de archivos.
+    
+    Retorna una tupla con (hash, inodo, dispositivo, tiempo_modificación).
     """
     if not isinstance(source, Path) or not isinstance(destination, Path):
         raise UnsafePathError("Rutas inválidas.")

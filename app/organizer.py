@@ -300,6 +300,18 @@ def _try_add_junk_file(entry: os.DirEntry, junk_candidates: List[JunkFile]) -> N
         except (PermissionError, OSError, FileNotFoundError):
             pass
 
+def _process_directory_entry(entry: os.DirEntry, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
+    """Procesa una entrada individual dentro de un directorio, decidiendo si recursar o registrar."""
+    if not _should_process_entry(entry):
+        return
+    try:
+        if entry.is_dir(follow_symlinks=False):
+            _process_directory(entry.path, junk_candidates, depth + 1, visited)
+        else:
+            _try_add_junk_file(entry, junk_candidates)
+    except (PermissionError, OSError):
+        pass
+
 def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth: int, visited: Set[tuple[int, int]]) -> None:
     """Escaneo recursivo con detección de ciclos basada en inodos/dispositivo."""
     if depth > LIMITS.MAX_SCAN_DEPTH: 
@@ -316,15 +328,7 @@ def _process_directory(current_path: str, junk_candidates: List[JunkFile], depth
     try:
         with os.scandir(current_path) as iterator:
             for entry in iterator:
-                if not _should_process_entry(entry): 
-                    continue
-                try:
-                    if entry.is_dir(follow_symlinks=False):
-                        _process_directory(entry.path, junk_candidates, depth + 1, visited)
-                    else:
-                        _try_add_junk_file(entry, junk_candidates)
-                except (PermissionError, OSError): 
-                    continue
+                _process_directory_entry(entry, junk_candidates, depth, visited)
     except (PermissionError, OSError): 
         return
 

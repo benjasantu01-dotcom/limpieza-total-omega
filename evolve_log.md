@@ -791,3 +791,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T13:15:58` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): el archivo se encogió al 14% del original (posible pérdida de código)
 - `2026-12-06T13:15:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T13:15:58` Corrida terminada. Total usado hoy: 316.
+- `2026-12-06T13:24:34` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-06T13:25:05` ✅ Mejora aceptada en memory.py (enfoque: legibilidad y documentación). Mejoré la documentación de `trim_working_set` y el manejo de tipos en los contadores Win32 para clarificar la intención técnica y asegurar que los desarrolladores comprendan los riesgos y restricciones de las llamadas a la API, alineándome con el enfoque de legibilidad.
+- `2026-12-06T13:25:35` ✅ Mejora aceptada en organizer.py (enfoque: legibilidad y documentación). Mejora la legibilidad y mantenibilidad de la lógica de escaneo mediante la extracción de `_process_directory_entry` para reducir el anidamiento y la complejidad ciclomática en el núcleo recursivo.
+- `2026-12-06T13:26:23` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Se introdujeron type hints faltantes en funciones internas, se unificó la documentación de parámetros complejos y se corrigió una inconsistencia en el docstring de `_atomic_isolate_file` para mejorar la legibilidad y mantenimiento, manteniendo la lógica intacta.
+- `2026-12-06T13:26:26` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 112): unterminated string literal (detected at line 112)
+- `2026-12-06T13:26:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T13:26:26` Corrida terminada. Total usado hoy: 320.

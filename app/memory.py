@@ -96,7 +96,11 @@ class MEMORYSTATUSEX(ctypes.Structure):
     ]
 
 class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
-    """Layout de contadores de memoria de proceso según Win32 API."""
+    """
+    Layout de contadores de memoria de proceso.
+    Nota: Se utiliza c_size_t para campos de tamaño (WorkingSet, Pagefile)
+    para asegurar compatibilidad con arquitecturas x86 y x64.
+    """
     _fields_: List[Tuple[str, Any]] = [
         ("cb", wintypes.DWORD),
         ("PageFaultCount", wintypes.DWORD),
@@ -410,7 +414,12 @@ TRIM_WARNING: Final[str] = (
 
 def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     """
-    Intenta vaciar el Working Set de un proceso.
+    Intenta solicitar al SO que reduzca el Working Set de un proceso.
+    
+    Esta operación utiliza la API 'EmptyWorkingSet'. Se valida la integridad 
+    del ejecutable mediante la ruta completa (evitando Reparse Points y 
+    rutas protegidas) antes de proceder, garantizando que solo se toque el
+    proceso solicitado y no enlaces simbólicos malintencionados.
     """
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
