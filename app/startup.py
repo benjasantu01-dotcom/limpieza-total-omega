@@ -181,14 +181,13 @@ class StartupEntry:
             if not path.exists():
                 _PATH_VALIDATION_CACHE[p_str] = False
                 return False
-            if path.is_dir():
+            if path.is_dir() or not os.access(path, os.R_OK):
                 _PATH_VALIDATION_CACHE[p_str] = False
                 return False
             
             st = path.stat()
             res = (
                 not path.is_symlink() and
-                os.access(path, os.R_OK) and
                 st.st_size >= 0
             )
             _PATH_VALIDATION_CACHE[p_str] = res

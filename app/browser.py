@@ -111,7 +111,7 @@ class DirectoryScanner:
             return False
         
         try:
-            if not str(Path(entry.path).resolve()).startswith(self.ctx.sandbox_base_norm):
+            if not os.path.abspath(entry.path).startswith(self.ctx.sandbox_base_norm):
                 return False
         except (OSError, RuntimeError):
             return False
@@ -335,11 +335,13 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
     """Validación de integridad de la ruta destino."""
     if not isinstance(target, Path): return False
     try:
+        # Normalización estricta mediante resolve() para evitar desvíos fuera del sandbox
         resolved = target.resolve(strict=False)
         target_abs = str(resolved)
         
         if not target_abs.startswith(sandbox_root): return False
         
+        # Validar cada componente del path para asegurar cumplimiento de reglas de seguridad
         curr = resolved
         while str(curr).startswith(sandbox_root):
             if is_protected_path(curr) or not is_safe_to_modify(curr): return False

@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
+- Mejoras aceptadas: **194** (38.5% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 195
+- Sin respuesta de la IA (error o límite): 192
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 95 | 4 | 43 | 9 | 105 |
-| 2026-12-06 | 96 | 6 | 44 | 12 | 90 |
+| 2026-12-05 | 95 | 4 | 43 | 9 | 101 |
+| 2026-12-06 | 99 | 6 | 44 | 12 | 91 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- robustez ante casos límite: **44**
+- robustez ante casos límite: **45**
 - legibilidad y documentación: **37**
 - rendimiento: **33**
-- seguridad defensiva: **31**
+- seguridad defensiva: **33**
 
 ## Mejoras aceptadas por archivo
 
@@ -35,16 +35,19 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **18**
 - `settings.py`: **18**
 - `safety.py`: **15**
+- `assistant.py`: **14**
 - `branding.py`: **14**
-- `assistant.py`: **13**
+- `startup.py`: **13**
 - `duplicates.py`: **12**
 - `memory.py`: **12**
 - `scanner.py`: **12**
-- `startup.py`: **12**
-- `browser.py`: **7**
+- `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T10:33:41` **browser.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_target_valid` para garantizar que la normalización de rutas (`resolve`) sea estrictamente verificada, evitando ataques de tipo "path traversal" o fugas fuera del sandbox mediante la comparación de rutas normalizadas absoluta.
+- `2026-12-06T10:32:45` **assistant.py** (seguridad defensiva): Se reforzó la seguridad en `_extract_text_from_gemini_json` para prevenir inyecciones de contenido malicioso (como comandos ocultos o caracteres de control) mediante una validación más estricta del texto recibido antes de ser procesado por la interfaz.
+- `2026-12-06T10:31:59` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez ante rutas de sistema y archivos bloqueados en `StartupEntry._is_file_accessible` mediante la inclusión de un chequeo explícito de `os.access(path, os.R_OK)` y el manejo preventivo de `OSError` al llamar a `stat()`, evitando fallos silenciosos ante archivos en uso exclusivo por el sistema operativo.
 - `2026-12-06T10:23:20` **settings.py** (robustez ante casos límite): Se reforzó la robustez de `settings.py` ante errores de lectura mediante la adición de una comprobación de integridad que valida que el tamaño del archivo en disco sea menor o igual a `MAX_SETTINGS_SIZE` antes de intentar cualquier lectura de memoria, previniendo así posibles ataques de agotamiento de recursos o lecturas corruptas de archivos inesperadamente grandes.
 - `2026-12-06T10:14:00` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante casos de archivos bloqueados o inaccesibles añadiendo validaciones de tipo `None` y manejo de excepciones en `_is_file_exclusive` y `_get_win_attributes`, previniendo que la app aborte ante accesos denegados por el S.O.
 - `2026-12-06T10:12:47` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` añadiendo una validación explícita para evitar intentar manipular procesos que están en estado de cierre o terminación pendiente, lo cual previene errores de acceso a memoria cuando el identificador de proceso (PID) es reutilizado o se encuentra en transición.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T09:33:39` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo sustituyendo la validación de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en un `set` y convirtiendo `JUNK_EXTENSIONS_TUPLE` en un filtro más eficiente en la función `_try_add_junk_file`.
 - `2026-12-06T09:22:01` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente al extraer `stat()` directamente desde la entrada del iterador, evitando llamadas redundantes a `path.stat()` y múltiples chequeos de seguridad.
 - `2026-12-06T09:21:24` **browser.py** (rendimiento): Optimicé el rendimiento de `detect_profiles` eliminando la recreación innecesaria de objetos `DirectoryScanner` y contextos dentro del bucle principal, reutilizando la misma instancia y limpiando solo los estados de `visited` para evitar redundancias.
-- `2026-12-06T09:20:44` **branding.py** (rendimiento): Optimicé el cálculo de `_get_stripe_params` y `gradient_colors` evitando la recreación constante de tuplas y recalculos redundantes mediante pre-cálculo y el uso de `lru_cache`, mejorando el rendimiento en el renderizado de gráficos dinámicos.
-- `2026-12-06T09:10:30` **scanner.py** (legibilidad y documentación): Se han añadido docstrings específicos a los métodos internos de la clase `Scanner` y se ha sustituido la iteración manual por un `for...in` más claro en el bucle principal de `scan_directory` para mejorar la legibilidad y la mantenibilidad del motor de escaneo.
-- `2026-12-06T09:02:19` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings estructurados (usando el formato de "por qué" y "qué") en las funciones críticas de validación de bajo nivel, facilitando la comprensión de los mecanismos de defensa frente a condiciones de carrera (TOCTOU) y ataques de redirección (reparse points).

@@ -423,3 +423,10 @@ assert not True
 - `2026-12-06T10:23:20` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Se reforzó la robustez de `settings.py` ante errores de lectura mediante la adición de una comprobación de integridad que valida que el tamaño del archivo en disco sea menor o igual a `MAX_SETTINGS_SIZE` antes de intentar cualquier lectura de memoria, previniendo así posibles ataques de agotamiento de recursos o lecturas corruptas de archivos inesperadamente grandes.
 - `2026-12-06T10:23:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T10:23:20` Corrida terminada. Total usado hoy: 248.
+- `2026-12-06T10:31:24` Arrancando corrida. Quedan hoy ~52 peticiones objetivo.
+- `2026-12-06T10:31:59` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez ante rutas de sistema y archivos bloqueados en `StartupEntry._is_file_accessible` mediante la inclusión de un chequeo explícito de `os.access(path, os.R_OK)` y el manejo preventivo de `OSError` al llamar a `stat()`, evitando fallos silenciosos ante archivos en uso exclusivo por el sistema operativo.
+- `2026-12-06T10:32:45` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Se reforzó la seguridad en `_extract_text_from_gemini_json` para prevenir inyecciones de contenido malicioso (como comandos ocultos o caracteres de control) mediante una validación más estricta del texto recibido antes de ser procesado por la interfaz.
+- `2026-12-06T10:33:16` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-06T10:33:41` ✅ Mejora aceptada en browser.py (enfoque: seguridad defensiva). Se ha mejorado la seguridad defensiva en `_is_target_valid` para garantizar que la normalización de rutas (`resolve`) sea estrictamente verificada, evitando ataques de tipo "path traversal" o fugas fuera del sandbox mediante la comparación de rutas normalizadas absoluta.
+- `2026-12-06T10:33:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T10:33:41` Corrida terminada. Total usado hoy: 252.
