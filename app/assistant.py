@@ -179,12 +179,17 @@ def _get_safe_field(obj: Any, name: str) -> Any:
     """
     Extrae un campo de forma segura, verificando que la clave esté permitida y el atributo exista.
     """
-    if _is_safe_key(name) and hasattr(obj, name):
-        val = getattr(obj, name)
-        # Asegurar que el valor no sea una ruta disfrazada de string
-        if isinstance(val, str) and is_protected_path(val): return None
-        if isinstance(val, (int, float, str)):
-            return val
+    if not isinstance(name, str) or not _is_safe_key(name):
+        return None
+    try:
+        if hasattr(obj, name):
+            val = getattr(obj, name)
+            # Asegurar que el valor no sea una ruta disfrazada de string
+            if isinstance(val, str) and is_protected_path(val): return None
+            if isinstance(val, (int, float, str)):
+                return val
+    except Exception:
+        return None
     return None
 
 def _guard_safe_query(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
@@ -543,17 +548,16 @@ class SystemContext:
         try:
             val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
-            if isinstance(val, str):
-                if is_protected_path(val): return None
-                try: val = float(val)
-                except (ValueError, TypeError): return None
-            if not isinstance(val, (int, float)): return None
-            if not spec.is_valid_type(val): return None
-            validated = _is_valid_numeric_update(val, spec)
-            if validated is None: return None
-            f_val = float(validated)
-            if f_val < 0.0: return None
-            return int(f_val) if spec.type_hint is int else f_val
+            # Convertir string numérico a float si es necesario
+            try:
+                f_val = float(val)
+            except (ValueError, TypeError):
+                return None
+            if not _check_metric_integrity(f_val): return None
+            if not spec.is_valid_type(f_val): return None
+            validated = _is_valid_numeric_update(f_val, spec)
+            if validated is None or validated < 0.0: return None
+            return int(validated) if spec.type_hint is int else validated
         except (AttributeError, TypeError):
             return None
 

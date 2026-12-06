@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
+- Mejoras aceptadas: **188** (37.3% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 87
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 19
 - Sin respuesta de la IA (error o límite): 200
 
@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 99 | 5 | 45 | 9 | 114 |
-| 2026-12-06 | 88 | 6 | 42 | 10 | 86 |
+| 2026-12-05 | 97 | 5 | 44 | 9 | 113 |
+| 2026-12-06 | 91 | 6 | 42 | 10 | 87 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- robustez ante casos límite: **38**
+- robustez ante casos límite: **39**
 - legibilidad y documentación: **37**
-- seguridad defensiva: **35**
-- rendimiento: **31**
+- seguridad defensiva: **33**
+- rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
 - `organizer.py`: **19**
+- `settings.py`: **18**
 - `quarantine.py`: **18**
-- `settings.py`: **17**
 - `healthscore.py`: **17**
 - `safety.py`: **16**
 - `branding.py`: **14**
-- `duplicates.py`: **13**
-- `memory.py`: **12**
-- `assistant.py`: **12**
+- `assistant.py`: **13**
+- `duplicates.py`: **12**
 - `scanner.py`: **12**
-- `startup.py`: **11**
+- `startup.py`: **12**
+- `memory.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T09:52:46` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `_get_safe_field` y `_apply_field` para prevenir fallos de ejecución ante entradas mal formadas o tipos inesperados que podrían ocurrir si la serialización de datos de terceros contiene valores `None` u objetos no serializables en los campos de métricas.
+- `2026-12-06T09:51:57` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` evitando la recreación innecesaria de objetos `StartupEntry` y reduciendo la redundancia en el procesamiento de rutas, consolidando la lógica de cacheo en `_norm_key` para asegurar que el escaneo conjunto de carpetas y registro no procese duplicados de forma redundante.
+- `2026-12-06T09:51:20` **settings.py** (rendimiento): Optimicé el rendimiento de `settings.py` reemplazando los múltiples llamados a `str(target)` y `str(path)` dentro de los métodos críticos de validación y escritura por el uso de variables locales pre-calculadas, evitando así la sobrecarga de conversión repetitiva de objetos `Path` a `str` en operaciones que se ejecutan frecuentemente.
 - `2026-12-06T09:42:40` **safety.py** (rendimiento): Se implementó un sistema de "Short-Circuit Caching" dentro del pipeline de `ensure_safe_to_modify` utilizando `_FILE_ID_CACHE` para evitar el cálculo redundante de la identidad de archivos (FileID) en iteraciones sobre una misma estructura de directorios, mejorando significativamente el rendimiento en escaneos masivos.
 - `2026-12-06T09:33:39` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo sustituyendo la validación de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en un `set` y convirtiendo `JUNK_EXTENSIONS_TUPLE` en un filtro más eficiente en la función `_try_add_junk_file`.
 - `2026-12-06T09:22:01` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente al extraer `stat()` directamente desde la entrada del iterador, evitando llamadas redundantes a `path.stat()` y múltiples chequeos de seguridad.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T08:50:37` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `healthscore.py` añadiendo docstrings de nivel de módulo y función que explican el "porqué" de las decisiones (como el uso de `MappingProxyType` para inmutabilidad y la estrategia de `guard_execution_flow`), además de clarificar los tipos complejos para mejorar la mantenibilidad.
 - `2026-12-06T08:50:07` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings siguiendo las convenciones de estilo de Python (PEPs), eliminando ambigüedades en parámetros y clarificando las expectativas de cada función para facilitar su mantenimiento.
 - `2026-12-06T08:41:07` **diskreport.py** (legibilidad y documentación): Documenté el propósito de los métodos internos clave y las estructuras de datos utilizando docstrings descriptivos, y clarifiqué la lógica del analizador de archivos (`walk_files`) mediante comentarios que explican por qué se ignoran ciertos nodos, facilitando el mantenimiento a futuro.
-- `2026-12-06T08:31:36` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_registry_csv` ante entradas de registro mal formadas o vacías mediante validaciones tempranas más estrictas, asegurando que `row` sea siempre un diccionario válido antes de acceder a sus claves y evitando errores en casos donde el CSV pueda tener líneas incompletas.
-- `2026-12-06T08:31:18` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_is_file_secure_to_read` mediante una validación explícita de `stat_result` antes de acceder a sus atributos, evitando `AttributeError` en entornos con sistemas de archivos restringidos o simulados.
-- `2026-12-06T08:30:47` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas de seguridad mediante la validación explícita de `stats.st_mtime` y la integridad del `path` antes de procesar, evitando errores de tipo al realizar cálculos aritméticos en `check_recent_executable_in_downloads`.

@@ -178,7 +178,6 @@ class StartupEntry:
             if not path.is_absolute() or p_str.startswith(r"\\") or len(p_str) > MAX_PATH_LIMIT:
                 _PATH_VALIDATION_CACHE[p_str] = False
                 return False
-            # Verifica existencia básica antes de operar
             if not path.exists():
                 _PATH_VALIDATION_CACHE[p_str] = False
                 return False
@@ -246,7 +245,6 @@ class StartupEntry:
                 return ""
                 
             path_str: str = raw_cmd[1:end_quote].strip()
-            # Validación defensiva extra: impedir caracteres de control y secuencias de escape no deseadas
             if not path_str or len(path_str) > MAX_PATH_LIMIT or any(c in path_str for c in "\0\r\n"):
                 return ""
             if self._is_path_suspicious(path_str) or self._is_reserved_device_name(path_str):
@@ -600,10 +598,10 @@ def list_startup_entries() -> StartupEntries:
     seen_cmds: Set[str] = set()
     results: StartupEntries = []
     
-    # Consolidación eficiente: evitamos re-validar con el set 'seen_cmds' ya implementado
-    results.extend(entries_from_folders())
-    for e in results:
-        seen_cmds.add(e._norm_key)
+    # Consolidación: procesar carpetas primero y registrar sus comandos para evitar duplicados en registro
+    for entry in entries_from_folders():
+        seen_cmds.add(entry._norm_key)
+        results.append(entry)
             
     results.extend(entries_from_registry(seen_commands=seen_cmds))
             

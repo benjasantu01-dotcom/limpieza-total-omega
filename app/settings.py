@@ -171,13 +171,14 @@ class _SettingsManager:
         try:
             target = path if path.is_dir() else path.parent
             if not target.exists(): return True
+            abs_path = str(target.absolute())
             if platform.system() == "Windows":
                 free_bytes = ctypes.c_ulonglong(0)
-                if not ctypes.windll.kernel32.GetDiskFreeSpaceExW(str(target.absolute()), None, None, ctypes.pointer(free_bytes)):
+                if not ctypes.windll.kernel32.GetDiskFreeSpaceExW(abs_path, None, None, ctypes.pointer(free_bytes)):
                     return False
                 return free_bytes.value > MAX_SETTINGS_SIZE
             else:
-                st = os.statvfs(target)
+                st = os.statvfs(abs_path)
                 return (st.f_bavail * st.f_frsize) > MAX_SETTINGS_SIZE
         except (OSError, AttributeError, ValueError, RuntimeError, PermissionError):
             return False
@@ -191,9 +192,10 @@ class _SettingsManager:
         Valida integridad de seguridad: verifica que la ruta no sea punto de reparse, 
         que sea grabable por el usuario actual y no colisione con protecciones del sistema.
         """
-        resolved_target = target.resolve()
-        if not is_safe_to_modify(str(target)): return False
-        if is_protected_path(str(target)) or is_protected_path(str(resolved_target)): return False
+        target_str = str(target)
+        resolved_target_str = str(target.resolve())
+        if not is_safe_to_modify(target_str): return False
+        if is_protected_path(target_str) or is_protected_path(resolved_target_str): return False
         if is_protected_path(str(target.parent)): return False
         if not target.parent.is_dir() or not self._has_free_space(target.parent): return False
         if _Validators._is_reparse_point(str(target.parent)): return False
@@ -201,10 +203,9 @@ class _SettingsManager:
             if not target.is_file(): return False
             try:
                 st = target.stat()
-                # Bloquea si es un link, ejecutable, o propiedad de otro usuario (en POSIX)
-                if st.st_nlink > 1 or (st.st_mode & 0o111) or _Validators._is_reparse_point(str(target)): return False
+                if st.st_nlink > 1 or (st.st_mode & 0o111) or _Validators._is_reparse_point(target_str): return False
                 if hasattr(os, 'getuid') and st.st_uid != os.getuid(): return False
-                if not os.access(target, os.W_OK): return False
+                if not os.access(target_str, os.W_OK): return False
                 if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
                     if st.st_file_attributes & 0x02: return False
             except (OSError, PermissionError): return False
@@ -215,7 +216,8 @@ class _SettingsManager:
         Escribe datos al disco mediante un archivo temporal y os.replace() 
         para garantizar que el JSON nunca quede parcialmente escrito en caso de fallo.
         """
-        if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
+        config_path_str = str(config_path)
+        if any(c in config_path_str for c in ("\0", "\r", "\n", "\033")): return False
         try:
             serialized_bytes: bytes = serialized.encode("utf-8")
         except (UnicodeEncodeError, AttributeError):
@@ -228,20 +230,20 @@ class _SettingsManager:
             temporary_file: Optional[Path] = None
             try:
                 if not config_path.parent.exists(): config_path.parent.mkdir(parents=True, exist_ok=True)
-                ensure_safe_to_modify(str(config_path))
+                ensure_safe_to_modify(config_path_str)
                 if not self._is_write_operation_allowed(config_path): return False
                 
                 resolved_parent = config_path.parent.resolve()
-                temporary_file = resolved_parent / f".tmp_{os.getpid()}_{hashlib.md5(str(config_path).encode()).hexdigest()}"
+                temporary_file = resolved_parent / f".tmp_{os.getpid()}_{hashlib.md5(config_path_str.encode()).hexdigest()}"
                 
-                fd = os.open(temporary_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
+                fd = os.open(str(temporary_file), os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 os.write(fd, serialized_bytes)
                 os.fsync(fd)
                 os.close(fd)
                 fd = -1
                 
                 if not temporary_file.is_file(): return False
-                os.replace(temporary_file, config_path.resolve())
+                os.replace(str(temporary_file), str(config_path.resolve()))
                 self.clear(str(config_path.resolve()))
                 return True
             except (OSError, PermissionError, IOError):
@@ -254,7 +256,7 @@ class _SettingsManager:
                     try: os.close(fd)
                     except OSError: pass
                 if temporary_file and temporary_file.exists():
-                    try: os.remove(temporary_file)
+                    try: os.remove(str(temporary_file))
                     except OSError: pass
         return False
 
@@ -402,20 +404,20 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos, propiedad y metadatos de seguridad del archivo antes de la lectura."""
     try:
-        # Prevenir enlaces simbólicos para asegurar que operamos sobre el archivo real
-        if os.path.islink(file_path): return False
+        if os.path.islink(str(file_path)): return False
         if not hasattr(st, 'st_mode'): return False
         if not stat.S_ISREG(st.st_mode) or stat.S_ISBLK(st.st_mode): return False
         if st.st_size < MIN_SETTINGS_SIZE or st.st_size > MAX_SETTINGS_SIZE or st.st_nlink != 1: return False
         if hasattr(os, 'getuid') and st.st_uid != os.getuid(): return False
         
+        file_path_str = str(file_path)
         if platform.system() == "Windows":
             if hasattr(st, 'st_file_attributes') and (st.st_file_attributes & (0x2 | 0x4)): return False
         else:
             if (st.st_mode & 0o022) != 0: return False 
             
         if is_protected_path(resolved_str) or is_protected_path(str(file_path.parent)): return False
-        if _Validators._is_reparse_point(str(file_path)): return False
+        if _Validators._is_reparse_point(file_path_str): return False
         return True
     except (OSError, PermissionError, AttributeError, ValueError): return False
 
@@ -517,6 +519,7 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
         if any(c in raw_path for c in ("\0", "\r", "\n", "\033")) or raw_path.startswith("\\\\"): 
             return SETTINGS_DIR / SETTINGS_FILE
         target = Path(raw_path).expanduser().resolve()
+        target_str = str(target)
         
         if not target.exists():
             try: 
@@ -525,8 +528,8 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
                 return SETTINGS_DIR / SETTINGS_FILE
                 
         # Validar tras resolución para confirmar que el destino sigue siendo seguro
-        if not is_safe_to_modify(str(target)) or is_protected_path(str(target)): return SETTINGS_DIR / SETTINGS_FILE
-        if not os.access(target, os.R_OK | os.W_OK) or _Validators._is_reparse_point(str(target)): 
+        if not is_safe_to_modify(target_str) or is_protected_path(target_str): return SETTINGS_DIR / SETTINGS_FILE
+        if not os.access(target_str, os.R_OK | os.W_OK) or _Validators._is_reparse_point(target_str): 
             return SETTINGS_DIR / SETTINGS_FILE
         return target / SETTINGS_FILE
     except (OSError, RuntimeError, PermissionError, ValueError): pass
