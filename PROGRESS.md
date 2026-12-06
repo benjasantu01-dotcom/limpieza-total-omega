@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
+- Mejoras aceptadas: **188** (37.3% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 81
-- Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 202
+- Rechazadas por guardia de seguridad: 82
+- Sin cambios (nada sustancial que mejorar): 20
+- Sin respuesta de la IA (error o límite): 201
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 69 | 3 | 30 | 6 | 76 |
-| 2026-12-06 | 120 | 10 | 51 | 13 | 126 |
+| 2026-12-05 | 66 | 3 | 30 | 6 | 75 |
+| 2026-12-06 | 122 | 10 | 52 | 14 | 126 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **43**
-- legibilidad y documentación: **37**
+- robustez ante casos límite: **40**
+- legibilidad y documentación: **39**
 - seguridad defensiva: **36**
 - rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
-- `healthscore.py`: **20**
 - `quarantine.py`: **19**
+- `diskreport.py`: **19**
+- `healthscore.py`: **19**
 - `organizer.py`: **18**
 - `settings.py`: **17**
-- `safety.py`: **15**
+- `safety.py`: **16**
+- `startup.py`: **14**
 - `memory.py`: **13**
-- `startup.py`: **13**
 - `assistant.py`: **13**
 - `branding.py`: **12**
 - `duplicates.py`: **12**
 - `scanner.py`: **11**
-- `browser.py`: **6**
+- `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T13:37:14` **startup.py** (legibilidad y documentación): He añadido type hints, mejorado la claridad de los docstrings en métodos críticos de validación y refactorizado ligeramente el bucle de procesamiento en `entries_from_folders` para mejorar la legibilidad y mantenimiento sin alterar la lógica de filtrado existente.
+- `2026-12-06T13:35:57` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la documentación técnica en los docstrings de funciones clave, la estandarización de tipos de datos en la firma de las funciones (type hints) y la extracción de lógica compleja a funciones con nombres descriptivos para clarificar el flujo de validación.
 - `2026-12-06T13:26:23` **quarantine.py** (legibilidad y documentación): Se introdujeron type hints faltantes en funciones internas, se unificó la documentación de parámetros complejos y se corrigió una inconsistencia en el docstring de `_atomic_isolate_file` para mejorar la legibilidad y mantenimiento, manteniendo la lógica intacta.
 - `2026-12-06T13:25:35` **organizer.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de la lógica de escaneo mediante la extracción de `_process_directory_entry` para reducir el anidamiento y la complejidad ciclomática en el núcleo recursivo.
 - `2026-12-06T13:25:05` **memory.py** (legibilidad y documentación): Mejoré la documentación de `trim_working_set` y el manejo de tipos en los contadores Win32 para clarificar la intención técnica y asegurar que los desarrolladores comprendan los riesgos y restricciones de las llamadas a la API, alineándome con el enfoque de legibilidad.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T12:55:27` **safety.py** (manejo de errores y validación de entradas): Se introdujo una gestión de errores granular en `_get_final_path_normalized` para manejar posibles `RuntimeError` y `ValueError` durante las llamadas de `ctypes` o `pathlib`, además de refinar la captura de excepciones para asegurar que cualquier fallo en la resolución de rutas sea correctamente categorizado como `UnsafePathError` antes de ser devuelto al pipeline.
 - `2026-12-06T12:46:52` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez en `quarantine_file` encapsulando la lógica de aislamiento en un bloque `try-except` más granular para asegurar que, si el registro en el manifiesto falla tras mover el archivo, el archivo sea eliminado inmediatamente del destino temporal, evitando que queden "archivos huérfanos" dentro del sandbox que no figuran en el manifiesto.
 - `2026-12-06T12:46:03` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de tipo y presencia de datos, y refactorizando el manejo de `Path` para evitar excepciones por llamadas a métodos sobre valores `None` o rutas mal formadas.
-- `2026-12-06T12:45:34` **memory.py** (manejo de errores y validación de entradas): Se reforzó la validación de parámetros y el manejo de errores en `trim_working_set` y `_iter_process_memory`, asegurando que las llamadas a la API de Windows no procesen tipos inesperados y que los recursos (handles) se liberen siempre bajo cualquier condición de error.
-- `2026-12-06T12:35:19` **healthscore.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `compute_score` y `summarize` mediante la validación explícita de tipos y estados, garantizando que el sistema no propague informes corruptos o valores NaN en cálculos críticos, reforzando la robustez del pipeline.

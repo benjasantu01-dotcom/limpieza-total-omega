@@ -798,3 +798,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T13:26:26` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 112): unterminated string literal (detected at line 112)
 - `2026-12-06T13:26:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T13:26:26` Corrida terminada. Total usado hoy: 320.
+- `2026-12-06T13:34:46` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-06T13:35:57` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la documentación técnica en los docstrings de funciones clave, la estandarización de tipos de datos en la firma de las funciones (type hints) y la extracción de lógica compleja a funciones con nombres descriptivos para clarificar el flujo de validación.
+- `2026-12-06T13:36:24` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: Scanner._has_invalid_name, Scanner._is_reparse_point, Scanner._should_process_file
+- `2026-12-06T13:36:56` ➖ Sin cambios en settings.py (enfoque: legibilidad y documentación). Motivo: Se ha mejorado la documentación mediante la estandarización de docstrings (utilizando el formato Google Style para una mejor integración con herramientas de generación de documentación) y se han nombrado explícitamente los tipos de retorno en las funciones críticas para mejorar la claridad de la arquitectura de la API del módulo.
+- `2026-12-06T13:37:14` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). He añadido type hints, mejorado la claridad de los docstrings en métodos críticos de validación y refactorizado ligeramente el bucle de procesamiento en `entries_from_folders` para mejorar la legibilidad y mantenimiento sin alterar la lógica de filtrado existente.
+- `2026-12-06T13:37:14` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T13:37:14` Corrida terminada. Total usado hoy: 324.
