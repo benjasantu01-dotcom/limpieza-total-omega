@@ -262,33 +262,33 @@ class Scanner:
         self._relevant_exts_tuple: Final[Tuple[str, ...]] = SUSPICIOUS_EXTS_TUPLE
 
     def _is_inside_base_root(self, norm_entry: str) -> bool:
-        """Verifica que la ruta normalizada esté dentro del ámbito del directorio raíz original."""
+        """Determina si la ruta normalizada proporcionada se encuentra dentro del alcance del directorio raíz."""
         return bool(norm_entry and norm_entry.startswith(self.root_canonical))
 
     def _has_invalid_name(self, name: str) -> bool:
-        """Valida si un nombre de entrada viola las políticas de nomenclatura seguras."""
+        """Comprueba si el nombre de archivo contiene patrones prohibidos o caracteres maliciosos."""
         return not name or _is_reserved_name(name) or _has_suspicious_chars(name)
 
     def _is_reparse_point(self, entry: os.DirEntry) -> bool:
-        """Comprueba si la entrada del sistema de archivos es un punto de reanálisis (Junction/Symlink)."""
+        """Verifica mediante atributos de sistema si la entrada es un punto de reanálisis (Junction/Symlink)."""
         return bool(_get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask)
 
     def _is_safe_entry(self, entry: os.DirEntry, norm_path: str) -> bool:
-        """Verifica si una entrada cumple con las políticas de seguridad para continuar el recorrido."""
+        """Valida si una entrada es segura para su procesamiento basándose en restricciones de seguridad."""
         if not norm_path or len(norm_path) > SCAN_LIMITS.path_length_limit: return False
         if _cached_is_protected(norm_path) or not self._is_inside_base_root(norm_path): return False
         if self._is_reparse_point(entry): return False
         return True
 
     def _should_process_file(self, entry: os.DirEntry, norm_path: str) -> bool:
-        """Determina si un archivo debe ser analizado mediante las heurísticas de seguridad."""
+        """Evalúa si un archivo requiere inspección profunda según extensión y políticas de seguridad."""
         try:
             return entry.is_file(follow_symlinks=False) and self._is_relevant_extension(entry.name) and self._is_safe_entry(entry, norm_path)
         except (OSError, PermissionError):
             return False
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
-        """Gestiona el descenso en directorios, evitando ciclos y profundidades no permitidas."""
+        """Gestiona el descenso en directorios, asegurando el cumplimiento de límites de recursión y prevención de ciclos."""
         if not entry.path: return
         if not self._is_safe_entry(entry, norm_path):
             return
@@ -304,11 +304,11 @@ class Scanner:
             return
 
     def _is_relevant_extension(self, name: str) -> bool:
-        """Filtra nombres de archivo según las extensiones consideradas como vectores de riesgo."""
+        """Verifica si el nombre de archivo posee una extensión bajo monitoreo heurístico."""
         return name.lower().endswith(self._relevant_exts_tuple)
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
-        """Analiza una entrada del sistema de archivos, decidiendo si tratarla como directorio o archivo."""
+        """Coordina la inspección de entradas del sistema, delegando el tratamiento según el tipo de archivo."""
         if not entry or not hasattr(entry, 'path') or entry.path is None: return
         try:
             if self._has_invalid_name(entry.name): return
@@ -323,7 +323,7 @@ class Scanner:
             return
 
     def _run_file_heuristics(self, path: Path, entry: os.DirEntry) -> None:
-        """Ejecuta toda la suite de heurísticas sobre un archivo dado, manejando bloqueos de sistema."""
+        """Ejecuta la batería de heurísticas sobre el archivo, capturando errores de acceso al sistema."""
         try:
             stats = _safe_stat(entry)
             if not _is_valid_stat(stats): 

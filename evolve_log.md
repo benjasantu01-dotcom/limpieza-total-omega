@@ -1353,3 +1353,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T09:02:19` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings estructurados (usando el formato de "por qué" y "qué") en las funciones críticas de validación de bajo nivel, facilitando la comprensión de los mecanismos de defensa frente a condiciones de carrera (TOCTOU) y ataques de redirección (reparse points).
 - `2026-12-06T09:02:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T09:02:20` Corrida terminada. Total usado hoy: 216.
+- `2026-12-06T09:09:59` Arrancando corrida. Quedan hoy ~84 peticiones objetivo.
+- `2026-12-06T09:10:30` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Se han añadido docstrings específicos a los métodos internos de la clase `Scanner` y se ha sustituido la iteración manual por un `for...in` más claro en el bucle principal de `scan_directory` para mejorar la legibilidad y la mantenibilidad del motor de escaneo.
+- `2026-12-06T09:11:02` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _Validators._check_path_safety, _Validators._is_safe_path, _Validators._parse_as_type, _Validators._run_safety_checks, _Validators._validate_enum_str
+- `2026-12-06T09:11:32` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: legibilidad y documentación).
+- `2026-12-06T09:12:00` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemContext._compute_active_problems
+- `2026-12-06T09:12:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T09:12:00` Corrida terminada. Total usado hoy: 220.
