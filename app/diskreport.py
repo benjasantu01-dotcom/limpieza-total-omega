@@ -226,7 +226,7 @@ def _get_local_windows_drives() -> List[str]:
     import string
     try:
         return [f"{letter}:\\" for letter in string.ascii_uppercase if os.path.exists(f"{letter}:\\")]
-    except Exception:
+    except OSError:
         return []
 
 
@@ -304,17 +304,14 @@ def drive_usage(mount: Union[str, os.PathLike, None]) -> Optional[DriveUsage]:
             return None
         usage = shutil.disk_usage(p)
         return DriveUsage(str(p), usage.total, usage.used, usage.free)
-    except (OSError, ValueError, TypeError, PermissionError, RuntimeError):
+    except (OSError, ValueError, TypeError, PermissionError):
         return None
 
 
 def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]:
     """Obtiene métricas de uso de todas las unidades o las especificadas por el usuario."""
-    try:
-        targets = mounts if mounts is not None else (_get_local_windows_drives() if os.name == "nt" else ["/"])
-        return [d for m in targets if (d := drive_usage(m)) is not None]
-    except Exception:
-        return []
+    targets = mounts if mounts is not None else (_get_local_windows_drives() if os.name == "nt" else ["/"])
+    return [d for m in targets if (d := drive_usage(m)) is not None]
 
 
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
@@ -372,9 +369,9 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             yield entry_path, st.st_size
-                    except (OSError, PermissionError, FileNotFoundError):
+                    except (OSError, PermissionError):
                         continue
-        except (PermissionError, OSError, FileNotFoundError):
+        except (PermissionError, OSError):
             continue
 
 
@@ -390,23 +387,17 @@ def largest_files(directory: Union[str, os.PathLike, None], limit: int = 20, ski
     """Retorna la lista de archivos más pesados encontrados en el directorio."""
     root = _validate_root(directory)
     if root is None: return []
-    try:
-        data = _collect_summary_data(root, skip_protected, limit=_validate_limit(limit))
-        return _to_file_entry_list(data.top_files)
-    except Exception:
-        return []
+    data = _collect_summary_data(root, skip_protected, limit=_validate_limit(limit))
+    return _to_file_entry_list(data.top_files)
 
 
 def usage_by_extension(directory: Union[str, os.PathLike, None], limit: int = 15, skip_protected: bool = True) -> List[ExtensionUsage]:
     """Retorna lista de uso distribuida por extensión, ordenada de mayor a menor consumo."""
     root = _validate_root(directory)
     if root is None: return []
-    try:
-        data = _collect_summary_data(root, skip_protected, limit=0)
-        usage_list = [ExtensionUsage(ext, s.total_bytes, s.count) for ext, s in data.ext_stats.items()]
-        return heapq.nlargest(_validate_limit(limit), usage_list, key=lambda u: u.size_bytes)
-    except Exception:
-        return []
+    data = _collect_summary_data(root, skip_protected, limit=0)
+    usage_list = [ExtensionUsage(ext, s.total_bytes, s.count) for ext, s in data.ext_stats.items()]
+    return heapq.nlargest(_validate_limit(limit), usage_list, key=lambda u: u.size_bytes)
 
 
 def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, skip_protected: bool = True) -> List[FolderUsage]:
@@ -415,37 +406,30 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     if root is None: return []
     
     stats: Dict[Path, FolderMetrics] = defaultdict(FolderMetrics)
-    
-    try:
-        for path, size in walk_files(root, skip_protected):
-            try:
-                # Determinamos la subcarpeta de primer nivel basándonos en la ruta relativa
-                relative = path.relative_to(root)
-                if not relative.parts:
-                    continue
-                first_level = root / relative.parts[0]
-                
-                if skip_protected and (not is_safe_to_modify(first_level) or is_protected_path(first_level)):
-                    continue
-                stats[first_level].add(size)
-            except (ValueError, IndexError):
+    for path, size in walk_files(root, skip_protected):
+        try:
+            # Determinamos la subcarpeta de primer nivel basándonos en la ruta relativa
+            relative = path.relative_to(root)
+            if not relative.parts:
                 continue
-                
-        results = [FolderUsage(p, m.size, m.file_count) for p, m in stats.items() if m.size > 0]
-        return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
-    except Exception:
-        return []
+            first_level = root / relative.parts[0]
+            
+            if skip_protected and (not is_safe_to_modify(first_level) or is_protected_path(first_level)):
+                continue
+            stats[first_level].add(size)
+        except (ValueError, IndexError):
+            continue
+            
+    results = [FolderUsage(p, m.size, m.file_count) for p, m in stats.items() if m.size > 0]
+    return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
 
 
 def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Tuple[int, int]:
     """Retorna una tupla conteniendo (bytes totales, número total de archivos)."""
     root = _validate_root(directory)
     if root is None: return (0, 0)
-    try:
-        data = _collect_summary_data(root, skip_protected, limit=0)
-        return (data.total_bytes, data.total_files)
-    except Exception:
-        return (0, 0)
+    data = _collect_summary_data(root, skip_protected, limit=0)
+    return (data.total_bytes, data.total_files)
 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
@@ -473,18 +457,15 @@ def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = T
     root = _validate_root(directory)
     if root is None: return ["Error: Ruta raíz inaccesible o no válida."]
     
-    try:
-        data = _collect_summary_data(root, skip_protected, limit=20)
-        if data.total_files == 0: return ["Aviso: No se encontraron archivos procesables."]
-        
-        lines = [f"Carpeta: {root}", f"Total: {format_size(data.total_bytes)} ({data.total_files} archivos)", "", "Por tipo:"]
-        for ext, stats in heapq.nlargest(8, data.ext_stats.items(), key=lambda x: x[1].total_bytes):
-            lines.append(f"  {ext:<18} {format_size(stats.total_bytes):>10}  ({stats.count} archivos)")
-        
-        if data.top_files:
-            lines.extend(["", "Mayores archivos:"])
-            for entry in _to_file_entry_list(data.top_files):
-                lines.append(f"  {format_size(entry.size_bytes):>10}  {str(entry.path)}")
-        return lines
-    except (OSError, RuntimeError, Exception):
-        return ["Error: Fallo durante la recolección de datos."]
+    data = _collect_summary_data(root, skip_protected, limit=20)
+    if data.total_files == 0: return ["Aviso: No se encontraron archivos procesables."]
+    
+    lines = [f"Carpeta: {root}", f"Total: {format_size(data.total_bytes)} ({data.total_files} archivos)", "", "Por tipo:"]
+    for ext, stats in heapq.nlargest(8, data.ext_stats.items(), key=lambda x: x[1].total_bytes):
+        lines.append(f"  {ext:<18} {format_size(stats.total_bytes):>10}  ({stats.count} archivos)")
+    
+    if data.top_files:
+        lines.extend(["", "Mayores archivos:"])
+        for entry in _to_file_entry_list(data.top_files):
+            lines.append(f"  {format_size(entry.size_bytes):>10}  {str(entry.path)}")
+    return lines

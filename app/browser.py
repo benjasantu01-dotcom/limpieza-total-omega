@@ -373,7 +373,7 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
     raw_bases = list(bases) if isinstance(bases, (list, tuple)) else base_directories()
     
     browser_map = cache_paths if isinstance(cache_paths, dict) else BROWSER_CACHE_PATHS
-    if not raw_bases or not isinstance(browser_map, dict): return []
+    if not isinstance(browser_map, dict) or not raw_bases: return []
         
     found: List[BrowserCache] = []
     kernel = _get_kernel32()

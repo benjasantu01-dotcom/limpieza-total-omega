@@ -606,7 +606,10 @@ class SystemContext:
         """Normaliza y valida datos de entrada hacia un diccionario de métricas."""
         if not isinstance(source, (Mapping, object)): return {}
         if isinstance(source, SystemContext): return {} # Prohibido ingerirse a sí mismo
-        if isinstance(source, Mapping) and not self._validate_keys_safe(source): return {}
+        
+        # Validación de estructura de mapping antes de iterar
+        if isinstance(source, Mapping):
+            if not self._validate_keys_safe(source): return {}
         
         updates = {}
         for key in _VALID_METRIC_KEYS:

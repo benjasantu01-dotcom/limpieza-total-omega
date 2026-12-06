@@ -8,44 +8,47 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **188** (37.3% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 90
+- Rechazadas por guardia de seguridad: 89
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 198
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 25 | 4 | 16 | 2 | 23 |
+| 2026-12-04 | 22 | 4 | 15 | 2 | 23 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 28 | 3 | 14 | 3 | 36 |
+| 2026-12-06 | 31 | 3 | 14 | 3 | 37 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
+- manejo de errores y validación de entradas: **40**
 - seguridad defensiva: **38**
-- manejo de errores y validación de entradas: **37**
-- legibilidad y documentación: **34**
 - rendimiento: **33**
+- legibilidad y documentación: **31**
 
 ## Mejoras aceptadas por archivo
 
-- `organizer.py`: **20**
-- `quarantine.py`: **20**
-- `diskreport.py`: **18**
+- `diskreport.py`: **19**
+- `organizer.py`: **19**
+- `quarantine.py`: **19**
 - `settings.py`: **18**
-- `memory.py`: **16**
+- `assistant.py`: **15**
 - `safety.py`: **15**
-- `assistant.py`: **14**
+- `memory.py`: **15**
 - `branding.py`: **13**
 - `healthscore.py`: **13**
 - `scanner.py`: **12**
 - `startup.py`: **12**
 - `duplicates.py`: **11**
-- `browser.py`: **6**
+- `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T03:36:11` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` reemplazando bloques `try-except` genéricos ("catch-all") por capturas de excepciones específicas, evitando así ocultar errores críticos de lógica mientras se mantiene la tolerancia a fallos por permisos de sistema.
+- `2026-12-06T03:35:59` **browser.py** (manejo de errores y validación de entradas): Reforcé la robustez de `detect_profiles` añadiendo validaciones de tipo y estructura sobre los parámetros de entrada, asegurando que el bucle de procesamiento no intente operar sobre rutas o diccionarios malformados que podrían causar excepciones no capturadas.
+- `2026-12-06T03:35:01` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando validaciones preventivas contra entradas malformadas (objetos no esperados) y refinando el manejo de errores para que un dato individual corrupto no invalide la carga completa de métricas.
 - `2026-12-06T02:13:22` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_write_operation_allowed` agregando la validación explícita de `is_protected_path` sobre la ruta resuelta `target.resolve()` para evitar ataques de escalada de directorio o confusión de rutas mediante enlaces simbólicos.
 - `2026-12-06T02:04:27` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva al invocar `is_protected_path` directamente desde el módulo `safety` en el bucle principal de `scan_directory` y en `_is_safe_entry`, garantizando que el escáner nunca procese rutas protegidas incluso si el sistema operativo informa cambios temporales durante el recorrido.
 - `2026-12-06T02:03:27` **quarantine.py** (seguridad defensiva): Se reforzó la seguridad de `quarantine.py` mediante la implementación de una validación de inodos y dispositivos más estricta en `purge_all`, asegurando que la purga no solo verifique la existencia del archivo, sino que confirme su identidad física contra el manifiesto antes de cualquier operación de borrado.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T01:32:29` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez ante errores de acceso a archivos al capturar excepciones específicas (como `FileNotFoundError`) durante `os.scandir` y al validar la existencia de la ruta antes de intentar cualquier operación de sistema, previniendo cuelgues ante archivos eliminados concurrentemente durante el escaneo.
 - `2026-12-06T01:24:25` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la validación de volúmenes mediante la adición de una verificación explícita de "Drive Ready" usando `GetVolumeInformationW` en `_is_volume_busy_or_invalid`, previniendo excepciones innecesarias cuando unidades (especialmente lectores de tarjetas o unidades de red transitorias) no responden, evitando así fallos prematuros en la cadena de seguridad.
 - `2026-12-06T01:23:17` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_file_accessible_for_copy` para detectar mejor errores de permisos y condiciones de bloqueo, integrando una validación previa de existencia y estado del archivo antes de intentar abrirlo, evitando excepciones inesperadas que podrían abortar procesos de cuarentena.
-- `2026-12-06T01:22:27` **organizer.py** (robustez ante casos límite): Se ha mejorado `_process_directory` para incluir un manejo robusto de errores mediante `try-except` específico al acceder a los metadatos de los archivos (`entry.stat`), evitando que el escaneo completo aborte prematuramente si el sistema operativo deniega el acceso a un archivo específico o si este es eliminado por otro proceso durante la iteración (condición de carrera).
-- `2026-12-06T01:12:31` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `SystemMetrics` ante la recepción de valores no numéricos o `None` mediante la implementación de `__getattr__` como fallback y asegurando que la inicialización procese todos los campos incluso si hay fallos parciales, evitando que la instancia quede en estado inconsistente.
-- `2026-12-06T01:03:41` **branding.py** (robustez ante casos límite): Se reforzó la robustez de `save_logo_svg` ante errores de entrada y estados inválidos del sistema de archivos, asegurando que la operación de guardado no falle silenciosamente ni deje el sistema en un estado inconsistente.

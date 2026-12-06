@@ -953,3 +953,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-06T03:28:10` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-12-06T03:28:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T03:28:10` Corrida terminada. Total usado hoy: 84.
+- `2026-12-06T03:34:16` Arrancando corrida. Quedan hoy ~216 peticiones objetivo.
+- `2026-12-06T03:35:01` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de la ingesta de datos en `SystemContext` agregando validaciones preventivas contra entradas malformadas (objetos no esperados) y refinando el manejo de errores para que un dato individual corrupto no invalide la carga completa de métricas.
+- `2026-12-06T03:35:31` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-06T03:35:59` ✅ Mejora aceptada en browser.py (enfoque: manejo de errores y validación de entradas). Reforcé la robustez de `detect_profiles` añadiendo validaciones de tipo y estructura sobre los parámetros de entrada, asegurando que el bucle de procesamiento no intente operar sobre rutas o diccionarios malformados que podrían causar excepciones no capturadas.
+- `2026-12-06T03:36:11` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `walk_files` y `summarize` reemplazando bloques `try-except` genéricos ("catch-all") por capturas de excepciones específicas, evitando así ocultar errores críticos de lógica mientras se mantiene la tolerancia a fallos por permisos de sistema.
+- `2026-12-06T03:36:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T03:36:11` Corrida terminada. Total usado hoy: 88.
