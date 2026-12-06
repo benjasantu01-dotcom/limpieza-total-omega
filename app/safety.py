@@ -866,6 +866,7 @@ def _is_volume_busy_or_invalid(path_str: Optional[str]) -> bool:
     drive = Path(path_str).anchor
     old_error_mode = kernel32.SetErrorMode(0x0001 | 0x8000)
     try:
+        # Intenta obtener información del volumen para verificar si la unidad está lista
         if kernel32.GetVolumeInformationW(drive, None, 0, None, None, None, None, 0) == 0:
             err = kernel32.GetLastError()
             return err not in (ERROR_DEVICE_NOT_AVAILABLE, ERROR_WRITE_PROTECT)
@@ -1065,7 +1066,7 @@ def _validate_access_permissions(path: Path) -> None:
         if not os.access(path, os.R_OK):
             raise UnsafePathError("Permisos de lectura denegados.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
         if not os.access(path, os.W_OK):
-            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     except (OSError, PermissionError, AttributeError):
         raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
 

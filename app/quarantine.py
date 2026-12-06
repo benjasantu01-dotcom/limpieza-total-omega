@@ -128,6 +128,7 @@ def _is_file_accessible_for_copy(path: Path) -> bool:
     Verifica que el archivo no sea un hardlink para evitar daños colaterales.
     """
     try:
+        if not path.exists() or not path.is_file(): return False
         _check_path_for_junctions(path)
         st = path.lstat()
         if st.st_nlink > 1: return False
