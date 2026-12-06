@@ -8,23 +8,23 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **182** (36.1% de aceptación)
 - Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 85
-- Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 203
+- Rechazadas por guardia de seguridad: 83
+- Sin cambios (nada sustancial que mejorar): 20
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 80 | 4 | 39 | 9 | 80 |
-| 2026-12-06 | 102 | 9 | 46 | 12 | 123 |
+| 2026-12-05 | 79 | 4 | 37 | 8 | 80 |
+| 2026-12-06 | 103 | 9 | 46 | 12 | 126 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **45**
 - seguridad defensiva: **36**
-- legibilidad y documentación: **34**
-- manejo de errores y validación de entradas: **34**
+- manejo de errores y validación de entradas: **35**
+- legibilidad y documentación: **33**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
@@ -35,16 +35,17 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **18**
 - `settings.py`: **17**
 - `safety.py`: **15**
-- `assistant.py`: **13**
+- `assistant.py`: **14**
 - `branding.py`: **12**
 - `startup.py`: **12**
-- `duplicates.py`: **11**
 - `scanner.py`: **11**
 - `memory.py`: **11**
+- `duplicates.py`: **10**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T12:26:22` **assistant.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el contenido de los mensajes de error en los criterios de salud (`ProblemCriterion`) y en el formateador de problemas (`_format_problem_message`), asegurando que cualquier texto dinámico generado a partir de las métricas sea filtrado por `_ensure_safe_text` antes de llegar a la interfaz, evitando inyecciones de texto accidental en las respuestas del asistente.
 - `2026-12-06T10:53:43` **quarantine.py** (seguridad defensiva): Se reforzó la seguridad de `quarantine.py` mediante la implementación de `os.fsync` sobre el manejador de archivo de destino antes de realizar el `os.replace` atómico, garantizando que los datos escritos lleguen efectivamente al almacenamiento físico y evitando la persistencia de archivos truncados o corruptos en caso de una caída del sistema durante la transferencia al sandbox.
 - `2026-12-06T10:43:05` **healthscore.py** (seguridad defensiva): Mejoré la seguridad defensiva al reemplazar el acceso directo a `getattr` en los decoradores de `SystemMetrics` por una validación estricta contra la lista permitida `_ALL_METRICS`, evitando así la inyección de atributos no autorizados o inesperados durante la ejecución de las métricas.
 - `2026-12-06T10:42:07` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` al validar la existencia de la ruta antes de intentar obtener su `lstat`, previniendo potenciales excepciones en condiciones de carrera (Race Conditions) donde un archivo podría ser borrado o bloqueado entre el escaneo de `os.scandir` y el acceso a sus metadatos.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T09:52:46` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `_get_safe_field` y `_apply_field` para prevenir fallos de ejecución ante entradas mal formadas o tipos inesperados que podrían ocurrir si la serialización de datos de terceros contiene valores `None` u objetos no serializables en los campos de métricas.
 - `2026-12-06T09:51:57` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` evitando la recreación innecesaria de objetos `StartupEntry` y reduciendo la redundancia en el procesamiento de rutas, consolidando la lógica de cacheo en `_norm_key` para asegurar que el escaneo conjunto de carpetas y registro no procese duplicados de forma redundante.
 - `2026-12-06T09:51:20` **settings.py** (rendimiento): Optimicé el rendimiento de `settings.py` reemplazando los múltiples llamados a `str(target)` y `str(path)` dentro de los métodos críticos de validación y escritura por el uso de variables locales pre-calculadas, evitando así la sobrecarga de conversión repetitiva de objetos `Path` a `str` en operaciones que se ejecutan frecuentemente.
-- `2026-12-06T09:42:40` **safety.py** (rendimiento): Se implementó un sistema de "Short-Circuit Caching" dentro del pipeline de `ensure_safe_to_modify` utilizando `_FILE_ID_CACHE` para evitar el cálculo redundante de la identidad de archivos (FileID) en iteraciones sobre una misma estructura de directorios, mejorando significativamente el rendimiento en escaneos masivos.

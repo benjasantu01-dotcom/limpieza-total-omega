@@ -751,9 +751,13 @@ def explain_area(area: Any) -> str:
 def _format_problem_message(problems: ProblemList, score: Any) -> str:
     """Formatea la lista de problemas detectados en un resumen legible."""
     clean_score: str = str(score) if (isinstance(score, (int, float)) and not isinstance(score, bool)) else "N/A"
-    if not problems:
+    
+    # Filtrar problemas que hayan fallado la validación de seguridad
+    safe_problems = [p for p in problems if _ensure_safe_text(p)]
+    
+    if not safe_problems:
         return f"Tu sistema está en buen estado ({clean_score}/100). No hay nada urgente."
-    return f"Con un puntaje de {clean_score}/100, por orden de prioridad: {', '.join(problems)}."
+    return f"Con un puntaje de {clean_score}/100, por orden de prioridad: {', '.join(safe_problems)}."
 
 @_guard_safe_query
 @_guard_valid_context
