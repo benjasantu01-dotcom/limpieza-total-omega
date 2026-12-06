@@ -246,9 +246,10 @@ class StartupEntry:
                 return ""
                 
             path_str: str = raw_cmd[1:end_quote].strip()
-            if not path_str or len(path_str) > MAX_PATH_LIMIT or self._is_path_suspicious(path_str):
+            # Validación defensiva extra: impedir caracteres de control y secuencias de escape no deseadas
+            if not path_str or len(path_str) > MAX_PATH_LIMIT or any(c in path_str for c in "\0\r\n"):
                 return ""
-            if self._is_reserved_device_name(path_str):
+            if self._is_path_suspicious(path_str) or self._is_reserved_device_name(path_str):
                 return ""
                 
             path_obj = _safe_path_factory(path_str)

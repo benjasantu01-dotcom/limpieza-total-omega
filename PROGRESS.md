@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **201** (39.9% de aceptación)
+- Mejoras aceptadas: **203** (40.3% de aceptación)
 - Rechazadas por tests: 9
 - Rechazadas por guardia de seguridad: 92
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 183
+- Sin respuesta de la IA (error o límite): 181
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 135 | 5 | 60 | 11 | 137 |
-| 2026-12-06 | 66 | 4 | 32 | 8 | 46 |
+| 2026-12-05 | 135 | 5 | 60 | 11 | 133 |
+| 2026-12-06 | 68 | 4 | 32 | 8 | 48 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **48**
 - manejo de errores y validación de entradas: **45**
 - legibilidad y documentación: **39**
-- seguridad defensiva: **37**
+- seguridad defensiva: **39**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
@@ -32,19 +32,21 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **20**
 - `diskreport.py`: **20**
 - `organizer.py`: **20**
+- `settings.py`: **18**
 - `healthscore.py`: **17**
 - `safety.py`: **17**
-- `settings.py`: **17**
 - `memory.py`: **16**
 - `assistant.py`: **15**
 - `branding.py`: **15**
 - `duplicates.py`: **13**
 - `scanner.py`: **13**
-- `startup.py`: **11**
+- `startup.py`: **12**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T06:39:02` **startup.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_extract_quoted_path` implementando una validación estricta que impide el procesamiento de rutas que contienen caracteres de control o que intentan escapar del directorio raíz mediante combinaciones de sintaxis sospechosa, reduciendo la superficie de ataque frente a comandos malformados en el registro.
+- `2026-12-06T06:38:31` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_file_secure_to_read` agregando una verificación explícita para prevenir enlaces simbólicos (symlinks) mediante `os.path.islink`, garantizando que el archivo de configuración sea un archivo regular real y no un enlace que apunte a rutas fuera de control, mitigando riesgos de acceso indirecto a archivos sensibles.
 - `2026-12-06T06:28:35` **quarantine.py** (seguridad defensiva): Mejoré `_perform_secure_copy` para realizar una lectura/escritura más robusta, verificando explícitamente el estado del manejador de archivo tras cada escritura para prevenir corrupciones silenciosas en caso de fallos de I/O parciales.
 - `2026-12-06T06:27:45` **organizer.py** (seguridad defensiva): Mejoré la seguridad en `_is_safe_for_disk_op` para prevenir que `os.replace` sea invocado cuando la ruta de origen o destino ha sido alterada o no es un archivo/directorio legítimo, asegurando que se verifique la existencia y el tipo de dato mediante `is_file`/`is_dir` después de resolver las rutas, evitando así condiciones de carrera (TOCTOU).
 - `2026-12-06T06:18:01` **healthscore.py** (seguridad defensiva): Se reforzó la seguridad de `_is_safe_path` eliminando la resolución de rutas mediante `Path.resolve()` (que puede disparar accesos a disco o manejar enlaces simbólicos de forma inesperada) y reemplazándola por una validación de cadena pura basada en `Path.parts`, manteniendo el aislamiento del bucle de scoring.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T05:57:53` **safety.py** (robustez ante casos límite): Mejoré `_validate_high_level_constraints` para detectar archivos con atributos de sistema o de solo lectura de forma proactiva mediante la API nativa, garantizando que el pipeline de seguridad rechace archivos marcados como `FILE_ATTRIBUTE_SYSTEM` o `FILE_ATTRIBUTE_READONLY` antes de intentar cualquier operación, lo cual es fundamental en un entorno Windows para evitar errores de acceso denegado durante el escaneo.
 - `2026-12-06T05:48:19` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante errores de concurrencia y acceso denegado en `_is_file_exclusive`, añadiendo un chequeo de existencia previo y manejo explícito de errores durante la manipulación de handles de archivos en Windows para evitar excepciones fatales.
 - `2026-12-06T05:47:32` **organizer.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_safe_for_disk_op` y `_can_move_file` añadiendo una validación explícita de existencia antes de cualquier operación lógica, y se ha introducido un control de paridad de volumen (`is_same_volume`) para evitar errores de `os.replace` al intentar mover archivos entre distintos discos físicos o particiones (operación que no es atómica y puede fallar o dejar archivos en estados inconsistentes).
-- `2026-12-06T05:37:44` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `compute_score` frente a configuraciones de sistema extremas mediante la implementación de un mecanismo de "failsafe" en el cálculo del divisor total, garantizando que una anomalía en las definiciones de pesos (`WEIGHTS`) no resulte en una división por cero ni en puntuaciones fuera de rango.
-- `2026-12-06T05:36:51` **diskreport.py** (robustez ante casos límite): Se ha mejorado la robustez de `_safe_stat` al añadir un chequeo explícito de `path.exists()` antes de llamar a `lstat`, evitando excepciones innecesarias en sistemas de archivos con enlaces rotos o archivos bloqueados temporalmente por el sistema.

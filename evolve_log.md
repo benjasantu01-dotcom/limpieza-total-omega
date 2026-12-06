@@ -1098,3 +1098,15 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T06:28:57` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: seguridad defensiva): el archivo se encogió al 7% del original (posible pérdida de código)
 - `2026-12-06T06:28:57` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T06:28:57` Corrida terminada. Total usado hoy: 156.
+- `2026-12-06T06:37:29` Arrancando corrida. Quedan hoy ~144 peticiones objetivo.
+- `2026-12-06T06:37:59` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: seguridad defensiva).
+- `2026-12-06T06:38:31` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_is_file_secure_to_read` agregando una verificación explícita para prevenir enlaces simbólicos (symlinks) mediante `os.path.islink`, garantizando que el archivo de configuración sea un archivo regular real y no un enlace que apunte a rutas fuera de control, mitigando riesgos de acceso indirecto a archivos sensibles.
+- `2026-12-06T06:39:02` ✅ Mejora aceptada en startup.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `_extract_quoted_path` implementando una validación estricta que impide el procesamiento de rutas que contienen caracteres de control o que intentan escapar del directorio raíz mediante combinaciones de sintaxis sospechosa, reduciendo la superficie de ataque frente a comandos malformados en el registro.
+- `2026-12-06T06:39:02` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T06:39:02` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-06T06:39:22` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T06:39:22` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-06T06:39:52` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T06:39:52` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-06T06:39:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T06:39:52` Corrida terminada. Total usado hoy: 160.
