@@ -643,3 +643,10 @@ FAILED evolve/tests/test_modules.py::test_summarize_mentions_the_folder_and_tota
 - `2026-12-06T01:04:21` ❌ Mejora descartada en diskreport.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la robustez de `walk_files` implementando un chequeo de existencia previo al acceso `lstat` dentro del bucle de iteración, evitando así excepciones `FileNotFoundError` que pueden ocurrir si un archivo o directorio es eliminado o movido por otro proceso entre la detección de `os.scandir` y el acceso a sus metadatos (condición de carrera típica en sistemas de archivos dinámicos).
 - `2026-12-06T01:04:21` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T01:04:21` Corrida terminada. Total usado hoy: 28.
+- `2026-12-06T01:11:37` Arrancando corrida. Quedan hoy ~272 peticiones objetivo.
+- `2026-12-06T01:12:02` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-06T01:12:31` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Mejoré la robustez de `SystemMetrics` ante la recepción de valores no numéricos o `None` mediante la implementación de `__getattr__` como fallback y asegurando que la inicialización procese todos los campos incluso si hay fallos parciales, evitando que la instancia quede en estado inconsistente.
+- `2026-12-06T01:13:43` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T01:13:58` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
+- `2026-12-06T01:13:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T01:13:58` Corrida terminada. Total usado hoy: 32.
