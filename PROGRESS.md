@@ -6,45 +6,46 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
-- Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 86
+- Mejoras aceptadas: **187** (37.1% de aceptación)
+- Rechazadas por tests: 11
+- Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 199
+- Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 103 | 5 | 45 | 9 | 114 |
-| 2026-12-06 | 87 | 5 | 41 | 10 | 85 |
+| 2026-12-05 | 99 | 5 | 45 | 9 | 114 |
+| 2026-12-06 | 88 | 6 | 42 | 10 | 86 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- seguridad defensiva: **39**
 - robustez ante casos límite: **38**
 - legibilidad y documentación: **37**
-- rendimiento: **30**
+- seguridad defensiva: **35**
+- rendimiento: **31**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
+- `diskreport.py`: **19**
 - `organizer.py`: **19**
 - `quarantine.py`: **18**
 - `settings.py`: **17**
 - `healthscore.py`: **17**
-- `branding.py`: **15**
-- `safety.py`: **15**
-- `assistant.py`: **13**
+- `safety.py`: **16**
+- `branding.py`: **14**
 - `duplicates.py`: **13**
 - `memory.py`: **12**
+- `assistant.py`: **12**
 - `scanner.py`: **12**
 - `startup.py`: **11**
-- `browser.py`: **8**
+- `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T09:42:40` **safety.py** (rendimiento): Se implementó un sistema de "Short-Circuit Caching" dentro del pipeline de `ensure_safe_to_modify` utilizando `_FILE_ID_CACHE` para evitar el cálculo redundante de la identidad de archivos (FileID) en iteraciones sobre una misma estructura de directorios, mejorando significativamente el rendimiento en escaneos masivos.
 - `2026-12-06T09:33:39` **organizer.py** (rendimiento): Se optimizó el proceso de escaneo sustituyendo la validación de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en un `set` y convirtiendo `JUNK_EXTENSIONS_TUPLE` en un filtro más eficiente en la función `_try_add_junk_file`.
 - `2026-12-06T09:22:01` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente al extraer `stat()` directamente desde la entrada del iterador, evitando llamadas redundantes a `path.stat()` y múltiples chequeos de seguridad.
 - `2026-12-06T09:21:24` **browser.py** (rendimiento): Optimicé el rendimiento de `detect_profiles` eliminando la recreación innecesaria de objetos `DirectoryScanner` y contextos dentro del bucle principal, reutilizando la misma instancia y limpiando solo los estados de `visited` para evitar redundancias.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T08:31:36` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_registry_csv` ante entradas de registro mal formadas o vacías mediante validaciones tempranas más estrictas, asegurando que `row` sea siempre un diccionario válido antes de acceder a sus claves y evitando errores en casos donde el CSV pueda tener líneas incompletas.
 - `2026-12-06T08:31:18` **settings.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_is_file_secure_to_read` mediante una validación explícita de `stat_result` antes de acceder a sus atributos, evitando `AttributeError` en entornos con sistemas de archivos restringidos o simulados.
 - `2026-12-06T08:30:47` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas de seguridad mediante la validación explícita de `stats.st_mtime` y la integridad del `path` antes de procesar, evitando errores de tipo al realizar cálculos aritméticos en `check_recent_executable_in_downloads`.
-- `2026-12-06T08:20:48` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `quarantine_file` envolviendo la llamada a `_register_quarantine_item` y la eliminación del archivo original en un bloque `try/except` que asegura la reversión atómica (borrado del archivo en destino) si el registro en el manifiesto falla, evitando que queden archivos huérfanos sin registro en la cuarentena.

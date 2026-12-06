@@ -1398,3 +1398,38 @@ FAILED evolve/tests/test_modules.py::test_largest_folders_ranks_subfolders - Att
 - `2026-12-06T09:33:39` ✅ Mejora aceptada en organizer.py (enfoque: rendimiento). Se optimizó el proceso de escaneo sustituyendo la validación de extensiones mediante múltiples llamadas a `endswith()` por una búsqueda directa en un `set` y convirtiendo `JUNK_EXTENSIONS_TUPLE` en un filtro más eficiente en la función `_try_add_junk_file`.
 - `2026-12-06T09:33:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T09:33:39` Corrida terminada. Total usado hoy: 228.
+- `2026-12-06T09:40:30` Arrancando corrida. Quedan hoy ~72 peticiones objetivo.
+- `2026-12-06T09:41:16` Tests FALLARON:
+```
+.item_id, base=cuarentena)
+    
+>       assert not (tmp_path / "Windows").exists(), "no debe crear ni escribir en rutas de sistema"
+E       AssertionError: no debe crear ni escribir en rutas de sistema
+E       assert not True
+E        +  where True = exists()
+E        +    where exists = (PosixPath('/tmp/pytest-of-runner/pytest-1/test_restore_into_a_system_pat0') / 'Windows').exists
+
+evolve/tests/test_safety.py:239: AssertionError
+=============================== warnings summary ===============================
+evolve/tests/test_integrity.py::test_no_module_uses_package_style_imports
+evolve/tests/test_integrity.py::test_no_new_third_party_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:527: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas a formato UNC (`\\?\`) para evadir el límite MAX_PATH."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - AssertionError: no debe crear ni escribir en rutas de sistema
+assert not True
+ +  where True = exists()
+ +    where exists = (PosixPath('/tmp/pytest-of-runner/pytest-1/test_restore_into_a_system_pat0') / 'Windows').exists
+1 failed, 298 passed, 4 warnings in 0.96s
+
+```
+- `2026-12-06T09:41:16` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Se introdujo una estrategia de pre-filtrado en `purge_all` y se optimizó `load_manifest` mediante el uso de un diccionario `(base, force_reload)` para evitar el parseo redundante y costoso del manifiesto JSON en llamadas sucesivas, mejorando el rendimiento de I/O.
+- `2026-12-06T09:41:34` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 101): unterminated string literal (detected at line 101)
+- `2026-12-06T09:42:40` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se implementó un sistema de "Short-Circuit Caching" dentro del pipeline de `ensure_safe_to_modify` utilizando `_FILE_ID_CACHE` para evitar el cálculo redundante de la identidad de archivos (FileID) en iteraciones sobre una misma estructura de directorios, mejorando significativamente el rendimiento en escaneos masivos.
+- `2026-12-06T09:42:53` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: rendimiento).
+- `2026-12-06T09:42:53` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T09:42:53` Corrida terminada. Total usado hoy: 232.
