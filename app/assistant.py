@@ -860,6 +860,7 @@ def _parse_config(raw_cfg: Any) -> AssistantConfig:
         api_key = os.environ.get("LTO_API_KEY", raw_cfg.get("asistente_api_key", ""))
         model_raw = raw_cfg.get("asistente_modelo", "gemini-3.1-flash-lite")
         allow_raw = raw_cfg.get("asistente_enviar_metricas", True)
+        # Validación estricta: si los valores son sospechosos (rutas o caracteres prohibidos), revertir al default
         if not isinstance(api_key, str) or is_protected_path(api_key) or not _API_KEY_REGEX.match(str(api_key)):
             api_key = ""
         if not isinstance(model_raw, str) or is_protected_path(model_raw) or not _MODEL_NAME_REGEX.match(str(model_raw)):

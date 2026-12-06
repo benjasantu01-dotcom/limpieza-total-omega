@@ -346,9 +346,10 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
         
         if not target_abs.startswith(sandbox_root): return False
         
-        # Verificación estricta de la cadena de padres contra reparse points
+        # Verificación estricta de la cadena de padres contra reparse points y seguridad
         curr = resolved
         while str(curr).startswith(sandbox_root):
+            # Seguridad adicional: verificar cada nivel contra la lista de protegidos
             if is_protected_path(curr) or not is_safe_to_modify(curr): return False
             if curr.name.lower() in NEVER_TOUCH: return False
             # Reparse point check en la jerarquía
