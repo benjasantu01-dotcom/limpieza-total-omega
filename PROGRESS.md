@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 89
+- Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 18
 - Sin respuesta de la IA (error o límite): 199
 
@@ -16,27 +16,27 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 3 | 0 | 2 | 0 | 17 |
+| 2026-12-04 | 2 | 0 | 0 | 0 | 16 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 51 | 4 | 27 | 7 | 43 |
+| 2026-12-06 | 53 | 4 | 28 | 7 | 44 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **40**
+- robustez ante casos límite: **42**
 - legibilidad y documentación: **39**
-- seguridad defensiva: **33**
+- seguridad defensiva: **32**
 - rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **19**
-- `diskreport.py`: **19**
+- `diskreport.py`: **20**
+- `quarantine.py`: **18**
 - `organizer.py`: **18**
 - `settings.py`: **17**
 - `memory.py`: **16**
+- `healthscore.py`: **16**
 - `safety.py`: **16**
-- `healthscore.py`: **15**
 - `assistant.py`: **14**
 - `branding.py`: **14**
 - `duplicates.py`: **12**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T05:37:44` **healthscore.py** (robustez ante casos límite): Se ha mejorado la robustez de `compute_score` frente a configuraciones de sistema extremas mediante la implementación de un mecanismo de "failsafe" en el cálculo del divisor total, garantizando que una anomalía en las definiciones de pesos (`WEIGHTS`) no resulte en una división por cero ni en puntuaciones fuera de rango.
+- `2026-12-06T05:36:51` **diskreport.py** (robustez ante casos límite): Se ha mejorado la robustez de `_safe_stat` al añadir un chequeo explícito de `path.exists()` antes de llamar a `lstat`, evitando excepciones innecesarias en sistemas de archivos con enlaces rotos o archivos bloqueados temporalmente por el sistema.
 - `2026-12-06T05:27:33` **branding.py** (robustez ante casos límite): He mejorado la robustez de `save_logo_svg` ante errores de sistema de archivos (como rutas inexistentes o permisos denegados) utilizando el patrón de "filtrado previo" para evitar lanzamientos de excepciones innecesarios durante el proceso de escritura.
 - `2026-12-06T05:18:02` **settings.py** (rendimiento): Se optimizó `load()` eliminando la sobrecarga innecesaria de convertir el `MappingProxyType` a un nuevo `dict` en cada acceso, sustituyéndolo por un acceso directo de lectura y convirtiendo a `dict` solo cuando la estructura debe ser manipulada o retornada fuera del alcance de la caché.
 - `2026-12-06T05:08:24` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` y la carga del manifiesto al reducir drásticamente las syscalls de I/O, reemplazando las verificaciones redundantes de existencia por el uso del `os.scandir` ya existente y optimizando el acceso al diccionario de ítems.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T04:26:40` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings descriptivos con parámetros y retornos (`Args`/`Returns`) en las funciones clave, clarifiqué el propósito de los tipos alias y añadí comentarios de sección para delimitar la lógica de bajo nivel (Win32) de la de alto nivel.
 - `2026-12-06T04:25:39` **healthscore.py** (legibilidad y documentación): Mejoré la legibilidad del pipeline de evaluación documentando explícitamente el propósito de cada `RecommendationRule` y añadiendo docstrings descriptivos a las funciones de adaptación, lo que facilita el mantenimiento futuro ante la adición de nuevas reglas de salud.
 - `2026-12-06T04:16:30` **duplicates.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de Type Hints detallados en las funciones de escaneo y la clarificación de las responsabilidades de las funciones de filtrado, facilitando el mantenimiento y la auditoría del flujo de trabajo sin modificar la lógica operativa.
-- `2026-12-06T04:16:21` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructuradas en las clases de datos y la normalización de la terminología de tipos, permitiendo que el IDE y los desarrolladores identifiquen rápidamente las unidades y el propósito de cada campo, manteniendo la coherencia con el resto del código.
-- `2026-12-06T04:15:29` **branding.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `branding.py` mediante la refactorización de `ShieldGeometry` para incluir métodos de cálculo de coordenadas y la adición de docstrings técnicos que explican la lógica de normalización geométrica y las dependencias de los parámetros de renderizado.

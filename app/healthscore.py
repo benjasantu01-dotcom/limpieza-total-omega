@@ -429,7 +429,11 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if metrics.quarantined_count > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
-    divisor = _TOTAL_POSSIBLE_POINTS if _TOTAL_POSSIBLE_POINTS > 1e-6 else 1.0
+    # Failsafe para evitar división por cero si la configuración es nula
+    divisor = float(_TOTAL_POSSIBLE_POINTS)
+    if divisor <= 1e-6:
+        return HealthResult(0, "F", {}, ["Error: Configuración de métricas inválida."])
+        
     final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
             
     return HealthResult(

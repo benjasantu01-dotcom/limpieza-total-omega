@@ -1056,3 +1056,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T05:27:44` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-06T05:27:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T05:27:44` Corrida terminada. Total usado hoy: 132.
+- `2026-12-06T05:36:21` Arrancando corrida. Quedan hoy ~168 peticiones objetivo.
+- `2026-12-06T05:36:51` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `_safe_stat` al añadir un chequeo explícito de `path.exists()` antes de llamar a `lstat`, evitando excepciones innecesarias en sistemas de archivos con enlaces rotos o archivos bloqueados temporalmente por el sistema.
+- `2026-12-06T05:37:14` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: robustez ante casos límite).
+- `2026-12-06T05:37:44` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `compute_score` frente a configuraciones de sistema extremas mediante la implementación de un mecanismo de "failsafe" en el cálculo del divisor total, garantizando que una anomalía en las definiciones de pesos (`WEIGHTS`) no resulte en una división por cero ni en puntuaciones fuera de rango.
+- `2026-12-06T05:38:35` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T05:38:35` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T05:38:35` Corrida terminada. Total usado hoy: 136.
