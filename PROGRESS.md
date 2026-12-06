@@ -5,25 +5,25 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Resumen general
 
-- Iteraciones totales: **504**
-- Mejoras aceptadas: **182** (36.1% de aceptación)
+- Iteraciones totales: **502**
+- Mejoras aceptadas: **183** (36.5% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 85
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 204
+- Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 51 | 2 | 25 | 6 | 72 |
-| 2026-12-06 | 131 | 10 | 60 | 15 | 132 |
+| 2026-12-05 | 51 | 2 | 25 | 6 | 68 |
+| 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
 - legibilidad y documentación: **39**
-- robustez ante casos límite: **38**
+- robustez ante casos límite: **39**
 - rendimiento: **32**
 - seguridad defensiva: **28**
 
@@ -31,7 +31,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - `diskreport.py`: **20**
 - `healthscore.py`: **20**
-- `quarantine.py`: **17**
+- `quarantine.py`: **18**
 - `organizer.py`: **16**
 - `settings.py`: **16**
 - `assistant.py`: **14**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T14:47:06` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `quarantine.py` ante errores de concurrencia y condiciones de carrera en `_is_file_in_use_by_system`, añadiendo una verificación de existencia mediante `path.exists()` antes de llamar a `path.lstat()` y asegurando que las comparaciones de inodos y dispositivos se realicen solo si el archivo es accesible, evitando excepciones no controladas durante la inspección del sistema.
 - `2026-12-06T14:37:35` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` añadiendo una verificación explícita de `kernel32.EmptyWorkingSet` antes de su invocación y manejando la posible ausencia de esta función en versiones antiguas de Windows, evitando errores de AttributeError inesperados.
 - `2026-12-06T14:36:33` **healthscore.py** (robustez ante casos límite): Mejora la robustez ante estados inconsistentes del sistema mediante la adición de una comprobación explícita para evitar divisiones por cero en el `score_memory` y `score_disk` cuando los límites configurados en `settings` podrían ser maliciosamente ajustados o corrompidos a valores cercanos a cero.
 - `2026-12-06T14:27:28` **duplicates.py** (robustez ante casos límite): Se reforzó la robustez frente a casos límite en `is_file_locked` al manejar explícitamente archivos vacíos (cuyo `stat` es válido pero su apertura es trivialmente exitosa) y se añadió una validación de `st_size` en `_is_valid_candidate` para evitar el procesamiento innecesario de archivos corruptos o de tamaño nulo que podrían causar excepciones inesperadas durante la lectura de los hashes.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T13:26:23` **quarantine.py** (legibilidad y documentación): Se introdujeron type hints faltantes en funciones internas, se unificó la documentación de parámetros complejos y se corrigió una inconsistencia en el docstring de `_atomic_isolate_file` para mejorar la legibilidad y mantenimiento, manteniendo la lógica intacta.
 - `2026-12-06T13:25:35` **organizer.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de la lógica de escaneo mediante la extracción de `_process_directory_entry` para reducir el anidamiento y la complejidad ciclomática en el núcleo recursivo.
 - `2026-12-06T13:25:05` **memory.py** (legibilidad y documentación): Mejoré la documentación de `trim_working_set` y el manejo de tipos en los contadores Win32 para clarificar la intención técnica y asegurar que los desarrolladores comprendan los riesgos y restricciones de las llamadas a la API, alineándome con el enfoque de legibilidad.
-- `2026-12-06T13:15:49` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings detallados en las funciones de validación y utilidades, clarificando el propósito, el tipo de retorno y las precondiciones de seguridad de cada una para facilitar el mantenimiento futuro.

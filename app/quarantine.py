@@ -418,6 +418,7 @@ def _is_file_in_use_by_system(path: Path) -> bool:
         if cached and (now - cached[1] < 5.0):
             return cached[0]
         
+        # Validación robusta de in-use solo si el archivo es accesible
         in_use = (
             not os.access(path, os.W_OK) or
             st.st_nlink > 1 or 

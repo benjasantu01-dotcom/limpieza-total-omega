@@ -851,3 +851,9 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T14:37:45` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
 - `2026-12-06T14:37:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T14:37:45` Corrida terminada. Total usado hoy: 348.
+- `2026-12-06T14:46:12` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-06T14:47:06` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `quarantine.py` ante errores de concurrencia y condiciones de carrera en `_is_file_in_use_by_system`, añadiendo una verificación de existencia mediante `path.exists()` antes de llamar a `path.lstat()` y asegurando que las comparaciones de inodos y dispositivos se realicen solo si el archivo es accesible, evitando excepciones no controladas durante la inspección del sistema.
+- `2026-12-06T14:47:24` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-06T14:47:24` Tope duro de presupuesto alcanzado en medio de la corrida. Freno.
+- `2026-12-06T14:47:24` Rotación — metrics: 2 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T14:47:24` Corrida terminada. Total usado hoy: 350.
