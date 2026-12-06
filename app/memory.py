@@ -323,15 +323,14 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
     if not handle_ptr or handle_ptr == INVALID_HANDLE_VALUE: return None
     return wintypes.HANDLE(handle_ptr)
 
-def _collect_process_memory_usage(pid: int, proc_handle: wintypes.HANDLE, counters: PROCESS_MEMORY_COUNTERS, api_psapi: Any) -> Optional[ProcessMemory]:
+def _collect_process_memory_usage(pid: int, proc_handle: wintypes.HANDLE, counters: PROCESS_MEMORY_COUNTERS, api_psapi: Any, name_buf: Any) -> Optional[ProcessMemory]:
     """Lee memoria de proceso mediante PSAPI."""
     try:
         if api_psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
             ws_size = counters.WorkingSetSize
             if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
-                name_buffer = ctypes.create_unicode_buffer(128)
-                if hasattr(api_psapi, "GetModuleBaseNameW") and api_psapi.GetModuleBaseNameW(proc_handle, None, name_buffer, 128) > 0:
-                    proc_name = str(name_buffer.value)
+                if api_psapi.GetModuleBaseNameW(proc_handle, None, name_buf, 128) > 0:
+                    proc_name = str(name_buf.value)
                     if not _is_invalid_process_name(proc_name):
                         return ProcessMemory(proc_name, pid, BytesValue(ws_size))
                 return ProcessMemory(f"PID-{pid}", pid, BytesValue(ws_size))
@@ -351,13 +350,14 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     count = min(needed.value // ctypes.sizeof(wintypes.DWORD), max_pids)
     counters = PROCESS_MEMORY_COUNTERS()
     counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
+    name_buf = ctypes.create_unicode_buffer(128)
     for i in range(count):
         pid = int(pids_array[i])
         if _is_system_process(pid): continue
         proc_handle = _get_process_handle(pid, WinAccessMasks.QUERY_FULL)
         if not proc_handle: continue
         try:
-            result = _collect_process_memory_usage(pid, proc_handle, counters, api_psapi)
+            result = _collect_process_memory_usage(pid, proc_handle, counters, api_psapi, name_buf)
             if result: yield result
         finally:
             api_kernel.CloseHandle(proc_handle)

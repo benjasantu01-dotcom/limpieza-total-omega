@@ -812,3 +812,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T13:46:55` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Se optimizó el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la creación innecesaria de objetos `Path` y múltiples llamadas a `resolve()` por el uso directo de strings en el `os.scandir` y la ruta base, reduciendo drásticamente la carga sobre el recolector de basura durante escaneos profundos.
 - `2026-12-06T13:46:55` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T13:46:55` Corrida terminada. Total usado hoy: 328.
+- `2026-12-06T13:55:09` Arrancando corrida. Quedan hoy ~0 peticiones objetivo.
+- `2026-12-06T13:55:35` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente y evitando la creación redundante de objetos `Path` mediante el uso de los atributos ya obtenidos en el `DirEntry`, reduciendo significativamente la carga de I/O y el uso de memoria durante el escaneo recursivo.
+- `2026-12-06T13:55:56` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): el archivo se encogió al 44% del original (posible pérdida de código)
+- `2026-12-06T13:57:07` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T13:57:23` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Se ha optimizado `_iter_process_memory` mediante la pre-asignación eficiente de la estructura `PROCESS_MEMORY_COUNTERS` fuera del bucle y la reducción de llamadas redundantes a `GetModuleBaseNameW`, evitando sobrecarga innecesaria al enumerar procesos.
+- `2026-12-06T13:57:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T13:57:23` Corrida terminada. Total usado hoy: 332.

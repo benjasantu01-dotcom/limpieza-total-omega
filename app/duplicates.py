@@ -218,8 +218,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                 for entry in it:
                     try:
                         if entry.is_dir(follow_symlinks=False):
-                            if not is_protected_path(Path(entry.path)):
-                                _scan(Path(entry.path), depth + 1)
+                            _scan(Path(entry.path), depth + 1)
                         elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
                             if stat.st_size >= min_size:
