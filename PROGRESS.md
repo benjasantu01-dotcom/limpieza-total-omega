@@ -6,46 +6,50 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Mejoras aceptadas: **196** (38.9% de aceptación)
 - Rechazadas por tests: 10
 - Rechazadas por guardia de seguridad: 89
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 195
+- Sin respuesta de la IA (error o límite): 191
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 39 | 4 | 19 | 4 | 52 |
+| 2026-12-04 | 39 | 4 | 19 | 4 | 48 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 18 | 1 | 10 | 3 | 4 |
+| 2026-12-06 | 22 | 1 | 10 | 3 | 4 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- robustez ante casos límite: **43**
+- robustez ante casos límite: **46**
 - legibilidad y documentación: **39**
 - rendimiento: **33**
-- seguridad defensiva: **31**
+- seguridad defensiva: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **20**
 - `organizer.py`: **20**
 - `diskreport.py`: **19**
+- `settings.py`: **18**
 - `memory.py`: **17**
-- `settings.py`: **17**
+- `assistant.py`: **16**
 - `safety.py`: **16**
-- `assistant.py`: **15**
 - `healthscore.py`: **14**
+- `startup.py`: **13**
 - `branding.py`: **13**
-- `startup.py`: **12**
-- `scanner.py`: **11**
+- `scanner.py`: **12**
 - `duplicates.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T01:34:02` **assistant.py** (seguridad defensiva): Se endureció la validación de entrada en `_extract_text_from_gemini_json` integrando `_ensure_safe_text` y chequeos adicionales de caracteres prohibidos para prevenir cualquier posible inyección de caracteres de control o formatos maliciosos provenientes de respuestas remotas.
+- `2026-12-06T01:33:34` **startup.py** (robustez ante casos límite): Mejoré la robustez ante rutas de registro mal formadas o corruptas en `parse_registry_csv` añadiendo una validación explícita de `row` y control de errores al procesar los valores de los registros, evitando que una fila maliciosa o mal estructurada rompa el flujo de inventario.
+- `2026-12-06T01:33:03` **settings.py** (robustez ante casos límite): Se reforzó la robustez ante estados del sistema incoherentes en `_has_free_space` y `settings_path` mediante la captura de excepciones específicas (como dispositivos bloqueados o sin acceso a métricas), evitando que un error de lectura de disco o permisos denegados derive en una ruta de configuración volátil (fallback a CWD).
+- `2026-12-06T01:32:29` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez ante errores de acceso a archivos al capturar excepciones específicas (como `FileNotFoundError`) durante `os.scandir` y al validar la existencia de la ruta antes de intentar cualquier operación de sistema, previniendo cuelgues ante archivos eliminados concurrentemente durante el escaneo.
 - `2026-12-06T01:24:25` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la validación de volúmenes mediante la adición de una verificación explícita de "Drive Ready" usando `GetVolumeInformationW` en `_is_volume_busy_or_invalid`, previniendo excepciones innecesarias cuando unidades (especialmente lectores de tarjetas o unidades de red transitorias) no responden, evitando así fallos prematuros en la cadena de seguridad.
 - `2026-12-06T01:23:17` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_file_accessible_for_copy` para detectar mejor errores de permisos y condiciones de bloqueo, integrando una validación previa de existencia y estado del archivo antes de intentar abrirlo, evitando excepciones inesperadas que podrían abortar procesos de cuarentena.
 - `2026-12-06T01:22:27` **organizer.py** (robustez ante casos límite): Se ha mejorado `_process_directory` para incluir un manejo robusto de errores mediante `try-except` específico al acceder a los metadatos de los archivos (`entry.stat`), evitando que el escaneo completo aborte prematuramente si el sistema operativo deniega el acceso a un archivo específico o si este es eliminado por otro proceso durante la iteración (condición de carrera).
@@ -57,7 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T00:42:02` **organizer.py** (rendimiento): Optimicé el rendimiento del escaneo recursivo mediante la pre-compilación de `JUNK_EXTENSIONS` como un `tuple` para el método `endswith()` y la eliminación de llamadas redundantemente costosas a `os.path.splitext()` dentro del bucle principal de `_process_directory`, reemplazándolo por verificaciones directas sobre `Path.suffix`.
 - `2026-12-06T00:41:35` **memory.py** (rendimiento): Optimizé `_iter_process_memory` pre-asignando el buffer de PIDs y reduciendo la cantidad de llamadas a la API mediante un `ctypes` array pre-dimensionado y la reutilización de la estructura `PROCESS_MEMORY_COUNTERS` en lugar de re-instanciarla dentro del bucle, reduciendo significativamente el overhead de memoria y CPU al enumerar procesos.
 - `2026-12-06T00:31:46` **duplicates.py** (rendimiento): Se optimizó el rendimiento del escaneo recursivo mediante el uso de `os.scandir` de forma más eficiente y evitando llamadas redundantes a `Path.resolve()` y `path.exists()` dentro del bucle interno, reduciendo significativamente las llamadas al sistema de archivos durante la fase de recolección de candidatos.
-- `2026-12-06T00:31:22` **diskreport.py** (rendimiento): Optimicé el rendimiento de `largest_folders` reduciendo el costo de resolución de rutas al calcular la carpeta de primer nivel, evitando llamadas redundantes a `path.resolve()` dentro del bucle de escaneo.
-- `2026-12-06T00:21:14` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `StartupEntry` y sus métodos de validación mediante la adición de docstrings precisos que describen las precondiciones y el propósito de cada verificación, facilitando el mantenimiento y la auditoría de seguridad del módulo.
-- `2026-12-06T00:12:38` **settings.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados a los métodos de `_SettingsManager` y reorganizando los validadores para documentar explícitamente sus condiciones de borde y restricciones de seguridad.
-- `2026-12-06T00:11:54` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `safety.py` mediante la refactorización de `_validate_high_level_constraints` para separar la lógica de validación de condiciones de alto nivel en bloques lógicos, facilitando la auditoría del código y reduciendo el anidamiento de ifs.

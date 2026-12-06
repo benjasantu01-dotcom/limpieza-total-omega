@@ -345,7 +345,7 @@ class Scanner:
 
 def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) -> ScanResult:
     """Escanea un único archivo contra toda la suite de heurísticas."""
-    if not isinstance(path, Path): return []
+    if not isinstance(path, Path) or not path.exists(): return []
     path_str = str(path)
     if not _get_canonical_path(path_str) or not _is_readable(path_str): return []
     if not _is_safe_by_attributes(path): return []
@@ -371,10 +371,10 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
     """Realiza un recorrido profundo del sistema de archivos para aplicar análisis heurístico."""
     if directory is None: return []
     abs_path_str = _get_canonical_path(str(directory))
-    if not abs_path_str or _cached_is_protected(abs_path_str): return []
+    if not abs_path_str or not os.path.exists(abs_path_str) or _cached_is_protected(abs_path_str): return []
     try:
-        if not os.path.isdir(abs_path_str): return []
         st = os.stat(abs_path_str)
+        if not os.path.isdir(abs_path_str): return []
         scanner: Scanner = Scanner(base_root=Path(abs_path_str))
         stack: TraversalStack = [(abs_path_str, 0)]
         visited: VisitedNodes = {(st.st_dev, st.st_ino)}

@@ -541,9 +541,12 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
                 continue
 
             if _is_registry_entry_safe(clean_name, clean_cmd, seen):
-                entry = StartupEntry(name=clean_name, command=clean_cmd, source=source)
-                seen.add(entry._norm_key)
-                parsed_entries.append(entry)
+                try:
+                    entry = StartupEntry(name=clean_name, command=clean_cmd, source=source)
+                    seen.add(entry._norm_key)
+                    parsed_entries.append(entry)
+                except (ValueError, TypeError, AttributeError):
+                    continue
                 
     except (csv.Error, ValueError, TypeError, AttributeError, OSError):
         return []

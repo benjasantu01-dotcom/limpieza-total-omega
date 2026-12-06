@@ -179,7 +179,7 @@ class _SettingsManager:
             else:
                 st = os.statvfs(target)
                 return (st.f_bavail * st.f_frsize) > MAX_SETTINGS_SIZE
-        except (OSError, AttributeError, ValueError, RuntimeError):
+        except (OSError, AttributeError, ValueError, RuntimeError, PermissionError):
             return False
 
     def clear(self, resolved_path_str: str) -> None:
