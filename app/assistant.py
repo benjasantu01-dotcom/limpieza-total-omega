@@ -570,6 +570,7 @@ class SystemContext:
 
     def _validate_collection_item(self, item: Any, depth: int) -> bool:
         """Valida recursivamente elementos individuales dentro de una colección."""
+        if item is None: return False
         if isinstance(item, Mapping):
             return self._validate_keys_safe(item, depth + 1)
         if isinstance(item, str) and is_protected_path(item):

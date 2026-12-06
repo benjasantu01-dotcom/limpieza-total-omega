@@ -1299,3 +1299,15 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T07:52:46` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-12-06T07:52:46` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T07:52:46` Corrida terminada. Total usado hoy: 188.
+- `2026-12-06T07:58:47` Arrancando corrida. Quedan hoy ~112 peticiones objetivo.
+- `2026-12-06T07:58:49` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T07:58:49` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-06T07:59:09` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T07:59:09` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-06T07:59:39` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-06T07:59:39` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-06T08:00:36` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación explícita para evitar que la aplicación procese diccionarios con valores tipo `None` o estructuras mal formadas que podrían generar errores de tipo en las operaciones posteriores, cerrando así un posible vector de inyección de valores nulos.
+- `2026-12-06T08:01:07` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `save_logo_svg` y las funciones de dibujo mediante la validación proactiva de tipos y estados, garantizando que el manejo de errores sea específico y evitando operaciones con valores inválidos que podrían desestabilizar la interfaz.
+- `2026-12-06T08:01:18` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-06T08:01:18` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T08:01:18` Corrida terminada. Total usado hoy: 192.

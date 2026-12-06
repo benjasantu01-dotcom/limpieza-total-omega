@@ -343,15 +343,14 @@ def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_S
     if destination is None: return None
     try:
         target = Path(destination).resolve()
-        # Filtrado preventivo de seguridad
+        # Verificar seguridad y existencia de la ruta padre
         if not is_safe_to_modify(target): return None
         
         target_dir = target.parent.resolve()
-        if not is_safe_to_modify(target_dir): return None
-
         if not target_dir.exists():
             target_dir.mkdir(parents=True, exist_ok=True)
             
+        # Validación final de integridad
         ensure_safe_to_modify(target)
         target.write_text(logo_svg(size), encoding="utf-8")
         return target
@@ -394,6 +393,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     try:
         n = max(6, int(GEOM.stripe_count_factor * scale))
         params = _get_stripe_params(scale, n)
+        if not params: return
         base_y, center_x = y + GEOM.base_y_offset * scale, x + GEOM.center_x * scale
         for seg in get_gradient_segments(n):
             if seg.end_index > len(params): continue
