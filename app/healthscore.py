@@ -390,7 +390,7 @@ def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(sc
 @_guard_execution_flow
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     """Orquesta el cálculo de salud validando los resultados de cada etapa del pipeline."""
-    if metrics is None or not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
+    if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Métricas inválidas o corruptas."])
     
     metric_breakdown: Dict[str, int] = {}
@@ -400,19 +400,18 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     for entry in _VALIDATED_PIPELINE:
         try:
             ratio = entry.scorer(metrics)
-        except Exception:
-            continue
+            if not _is_finite_numeric(ratio): continue
             
-        if not _is_finite_numeric(ratio): continue
-        
-        contrib = float(ratio * entry.weight)
-        metric_breakdown[entry.area] = int(contrib)
-        total_points += contrib
-        
-        for rule in entry.rules:
-            if rule.is_triggered(metrics, ratio):
-                msg = _sanitize_msg(rule.msg_factory(metrics))
-                if msg: recommendations.append(msg)
+            contrib = float(ratio * entry.weight)
+            metric_breakdown[entry.area] = int(contrib)
+            total_points += contrib
+            
+            for rule in entry.rules:
+                if rule.is_triggered(metrics, ratio):
+                    msg = _sanitize_msg(rule.msg_factory(metrics))
+                    if msg: recommendations.append(msg)
+        except (Exception):
+            continue
     
     if metrics.quarantined_count > 0:
         recommendations.append("Existen elementos en cuarentena.")
@@ -437,7 +436,7 @@ def _render_bar(points: int, max_val: int) -> str:
 
 def summarize(result: Union[HealthResult, None]) -> List[str]:
     """Genera una representación textual formateada del resultado del diagnóstico."""
-    if result is None or not isinstance(result, HealthResult):
+    if not isinstance(result, HealthResult):
         return ["Error: Informe de salud no disponible (datos inválidos)."]
     
     lines = [f"Salud del sistema: {result.score}/100  (nota {result.grade})", "", "Desglose por área:"]

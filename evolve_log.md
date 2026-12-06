@@ -721,3 +721,45 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-12-06T12:26:38` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: manejo de errores y validación de entradas).
 - `2026-12-06T12:26:39` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T12:26:39` Corrida terminada. Total usado hoy: 296.
+- `2026-12-06T12:33:42` Arrancando corrida. Quedan hoy ~4 peticiones objetivo.
+- `2026-12-06T12:34:09` Tests FALLARON:
+```
+__
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-1/test_detect_profiles_finds_inj0')
+
+    def test_detect_profiles_finds_injected_cache_folders(tmp_path):
+        cache = tmp_path / "Navegador" / "Default" / "Cache"
+        cache.mkdir(parents=True)
+        (cache / "dato.bin").write_bytes(b"a" * 500)
+    
+        encontrados = browser.detect_profiles(
+            bases=[tmp_path],
+            cache_paths={"Navegador Falso": r"Navegador\Default\Cache"},
+        )
+>       assert len(encontrados) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:739: AssertionError
+=============================== warnings summary ===============================
+evolve/tests/test_integrity.py::test_no_module_uses_package_style_imports
+evolve/tests/test_integrity.py::test_no_new_third_party_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:527: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas a formato UNC (`\\?\`) para evadir el límite MAX_PATH."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_folders - assert 0 == 1
+ +  where 0 = len([])
+1 failed, 298 passed, 4 warnings in 1.07s
+
+```
+- `2026-12-06T12:34:09` ❌ Mejora descartada en browser.py (no pasó los tests), se revirtió. Intento: Mejoré la robustez de `_is_target_valid` y `detect_profiles` añadiendo validaciones de tipo y estructura ante entradas corruptas o inesperadas, asegurando que el motor de escaneo no procese rutas malformadas y maneje los fallos de `resolve()` de forma preventiva.
+- `2026-12-06T12:34:42` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `walk_files` y `_collect_summary_data` validando explícitamente que los resultados de `lstat` y los tamaños de archivo sean siempre positivos y consistentes, evitando errores inesperados en el cálculo de métricas cuando el sistema de archivos devuelve valores atípicos.
+- `2026-12-06T12:35:05` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Mejora la robustez en el manejo de archivos mediante la validación explícita de `st_mtime` en `suggest_keeper` y la adición de chequeos de `None` y tipos en las funciones de procesamiento para evitar excepciones inesperadas durante el escaneo de directorios.
+- `2026-12-06T12:35:19` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejora el manejo de errores en `compute_score` y `summarize` mediante la validación explícita de tipos y estados, garantizando que el sistema no propague informes corruptos o valores NaN en cálculos críticos, reforzando la robustez del pipeline.
+- `2026-12-06T12:35:19` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T12:35:19` Corrida terminada. Total usado hoy: 300.

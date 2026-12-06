@@ -267,10 +267,12 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     if not isinstance(group, DuplicateGroup) or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
-        if not isinstance(p, Path) or not p.is_file(): continue
+        if not isinstance(p, Path) or not p.exists(): continue
         with suppress(OSError, PermissionError):
-            if _safe_path_check(p):
-                candidates.append((float(p.stat().st_mtime), p))
+            st = p.stat()
+            # Validar existencia de st_mtime para evitar errores en sistemas con FS atípicos
+            if hasattr(st, 'st_mtime') and _safe_path_check(p):
+                candidates.append((float(st.st_mtime), p))
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:

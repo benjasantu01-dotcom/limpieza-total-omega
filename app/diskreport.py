@@ -331,16 +331,6 @@ def all_drives_usage(mounts: Optional[Iterable[str]] = None) -> List[DriveUsage]
 def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> Generator[Tuple[Path, int], None, None]:
     """
     Recorre el sistema de archivos de forma segura usando un stack (evita recursión infinita).
-    
-    Utiliza un set de 'visited_inodes' para manejar enlaces simbólicos o junctions que apunten 
-    a directorios ya visitados, previniendo duplicidad y bucles.
-    
-    Args:
-        directory: Directorio raíz desde el cual comenzar el escaneo.
-        skip_protected: Si es True, utiliza `is_protected_path` para omitir rutas críticas.
-        
-    Yields:
-        Tupla conteniendo el Path del archivo encontrado y su tamaño en bytes.
     """
     root_path = _validate_root(directory)
     if root_path is None: return
@@ -363,7 +353,6 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         continue
                         
                     entry_path = Path(entry.path)
-                    
                     try:
                         if not entry_path.resolve().is_relative_to(root_resolved):
                             continue
@@ -382,8 +371,8 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     visited_inodes.add(inode)
                                     stack.append(entry_path)
                         elif entry.is_file(follow_symlinks=False):
-                            if entry_path.exists():
-                                st = entry.stat(follow_symlinks=False)
+                            st = entry.stat(follow_symlinks=False)
+                            if st.st_size >= 0:
                                 yield entry_path, st.st_size
                     except (OSError, PermissionError):
                         continue
@@ -445,8 +434,7 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
     """
-    Recorre el árbol de directorios y recolecta métricas globales de tamaño y tipo,
-    usando un heap para mantener los 'limit' archivos más pesados de forma eficiente.
+    Recorre el árbol de directorios y recolecta métricas globales de tamaño y tipo.
     """
     if not isinstance(directory, Path):
         return SummaryData(0, 0, {}, [])
