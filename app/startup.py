@@ -534,13 +534,11 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             return []
         
         for row in reader:
-            if not isinstance(row, dict): continue
-            
-            raw_name = row.get("Name")
-            raw_cmd = row.get("Value")
-            
-            if not isinstance(raw_name, str) or not isinstance(raw_cmd, str):
+            if not isinstance(row, dict) or None in (row.get("Name"), row.get("Value")):
                 continue
+            
+            raw_name = str(row["Name"])
+            raw_cmd = str(row["Value"])
             
             clean_name, clean_cmd = raw_name.strip(), raw_cmd.strip()
             if not clean_name or not clean_cmd or len(clean_cmd) > MAX_PATH_LIMIT:

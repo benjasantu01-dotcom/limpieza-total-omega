@@ -1325,3 +1325,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T08:20:51` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 109): unterminated string literal (detected at line 109)
 - `2026-12-06T08:20:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T08:20:51` Corrida terminada. Total usado hoy: 200.
+- `2026-12-06T08:29:18` Arrancando corrida. Quedan hoy ~100 peticiones objetivo.
+- `2026-12-06T08:30:20` Gemini no devolvió un bloque de archivo válido para safety.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-06T08:30:47` ✅ Mejora aceptada en scanner.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de las heurísticas de seguridad mediante la validación explícita de `stats.st_mtime` y la integridad del `path` antes de procesar, evitando errores de tipo al realizar cálculos aritméticos en `check_recent_executable_in_downloads`.
+- `2026-12-06T08:31:18` ✅ Mejora aceptada en settings.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de `_is_file_secure_to_read` mediante una validación explícita de `stat_result` antes de acceder a sus atributos, evitando `AttributeError` en entornos con sistemas de archivos restringidos o simulados.
+- `2026-12-06T08:31:36` ✅ Mejora aceptada en startup.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `parse_registry_csv` ante entradas de registro mal formadas o vacías mediante validaciones tempranas más estrictas, asegurando que `row` sea siempre un diccionario válido antes de acceder a sus claves y evitando errores en casos donde el CSV pueda tener líneas incompletas.
+- `2026-12-06T08:31:36` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T08:31:36` Corrida terminada. Total usado hoy: 204.
