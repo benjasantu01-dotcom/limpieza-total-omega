@@ -1002,3 +1002,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-06T04:37:11` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Se han incorporado type hints explícitos en los parámetros y retornos de las funciones de heurística y métodos de `Scanner`, mejorando la claridad de la interfaz interna y facilitando el mantenimiento preventivo ante errores de tipos.
 - `2026-12-06T04:37:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T04:37:11` Corrida terminada. Total usado hoy: 112.
+- `2026-12-06T04:45:28` Arrancando corrida. Quedan hoy ~188 peticiones objetivo.
+- `2026-12-06T04:46:00` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _Validators._check_path_safety, _Validators._is_safe_path, _Validators._run_safety_checks
+- `2026-12-06T04:46:32` Gemini no devolvió un bloque de archivo válido para startup.py (enfoque: legibilidad y documentación).
+- `2026-12-06T04:47:14` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Optimicé el acceso a los criterios de salud eliminando la reconstrucción de tuplas dentro de `_evaluate_active_problems` y utilizando el mapa precomputado `_CRITERIOS_MAP_IMMUTABLE` para evitar búsquedas lineales, mejorando el rendimiento en cada consulta del asistente.
+- `2026-12-06T04:47:30` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
+- `2026-12-06T04:47:30` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T04:47:30` Corrida terminada. Total usado hoy: 116.
