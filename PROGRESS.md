@@ -8,44 +8,47 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **193** (38.3% de aceptación)
 - Rechazadas por tests: 8
-- Rechazadas por guardia de seguridad: 86
+- Rechazadas por guardia de seguridad: 85
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 201
+- Sin respuesta de la IA (error o límite): 202
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 13 | 0 | 4 | 0 | 21 |
+| 2026-12-04 | 10 | 0 | 3 | 0 | 21 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 45 | 3 | 22 | 5 | 41 |
+| 2026-12-06 | 48 | 3 | 22 | 5 | 42 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
-- robustez ante casos límite: **44**
+- robustez ante casos límite: **41**
 - legibilidad y documentación: **39**
 - seguridad defensiva: **38**
-- rendimiento: **27**
+- rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
-- `organizer.py`: **19**
-- `quarantine.py`: **19**
-- `diskreport.py`: **19**
-- `safety.py`: **17**
+- `diskreport.py`: **20**
+- `quarantine.py`: **18**
+- `organizer.py`: **18**
 - `settings.py`: **17**
 - `memory.py`: **17**
+- `healthscore.py`: **16**
+- `safety.py`: **16**
 - `assistant.py`: **15**
-- `healthscore.py`: **15**
 - `scanner.py`: **13**
 - `branding.py`: **13**
+- `duplicates.py`: **12**
 - `startup.py`: **11**
-- `duplicates.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T04:57:13` **healthscore.py** (rendimiento): Se optimizó el rendimiento del motor de cálculo mediante la eliminación de llamadas redundantes a `safe_get` dentro del bucle principal `compute_score`, accediendo a los atributos directamente tras la validación de `is_finite`, lo cual reduce el *overhead* de validación de nombres de campos en cada iteración del pipeline.
+- `2026-12-06T04:56:58` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` para evitar llamadas redundantes a `stat()` y `path.exists()` dentro del bucle de escaneo, centralizando la obtención de metadatos mediante `entry.stat()` y consolidando los chequeos de seguridad antes de procesar el archivo.
+- `2026-12-06T04:56:34` **diskreport.py** (rendimiento): Se optimizó el rendimiento de `largest_folders` reemplazando la iteración completa del árbol de archivos por el uso del acumulador ya implementado `_collect_summary_data`, evitando la doble carga de trabajo y mejorando la eficiencia al manejar el heap internamente.
 - `2026-12-06T04:47:14` **assistant.py** (rendimiento): Optimicé el acceso a los criterios de salud eliminando la reconstrucción de tuplas dentro de `_evaluate_active_problems` y utilizando el mapa precomputado `_CRITERIOS_MAP_IMMUTABLE` para evitar búsquedas lineales, mejorando el rendimiento en cada consulta del asistente.
 - `2026-12-06T04:37:11` **scanner.py** (legibilidad y documentación): Se han incorporado type hints explícitos en los parámetros y retornos de las funciones de heurística y métodos de `Scanner`, mejorando la claridad de la interfaz interna y facilitando el mantenimiento preventivo ante errores de tipos.
 - `2026-12-06T04:36:58` **safety.py** (legibilidad y documentación): He refactorizado la estructura de `_execute_safety_pipeline` extrayendo la lógica de validación de condiciones de alto nivel y del sistema en funciones pequeñas, privadas y con nombres descriptivos (`_is_unsupported_ntfs_attribute`, `_is_restricted_drive_type`) para mejorar la legibilidad y facilitar el mantenimiento del pipeline.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T04:05:16` **scanner.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `_safe_stat` y las funciones de escaneo delegando la validación de integridad a `_is_valid_stat` y normalizando el manejo de `os.DirEntry` para evitar excepciones por accesos concurrentes o permisos denegados en directorios del sistema.
 - `2026-12-06T03:56:45` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `ensure_safe_to_modify` y sus funciones de soporte encapsulando la validación del descriptor de seguridad mediante `try-except` explícitos y comprobaciones de integridad más estrictas, evitando así que errores inesperados de I/O en la API de Windows se traduzcan en una validación "silenciosamente" insegura.
 - `2026-12-06T03:55:44` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `load_manifest` mediante el manejo explícito de errores durante la carga de los ítems, garantizando que una entrada corrupta en el JSON no invalide el manifiesto completo y añadiendo validaciones más estrictas sobre la estructura de datos para evitar errores de tipo `None` en tiempo de ejecución.
-- `2026-12-06T03:46:48` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_linux_meminfo` mediante la validación explícita de tipos y la captura de errores en el parseo de líneas, evitando que un archivo `/proc/meminfo` mal formado o con datos inesperados provoque estados inconsistentes o retornos vacíos en el diagnóstico de memoria.
-- `2026-12-06T03:45:21` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `compute_score` y `summarize` reemplazando chequeos de tipos laxos por validaciones de estado más seguras y mensajes de error específicos, evitando comportamientos indefinidos ante estados de entrada inesperados.
-- `2026-12-06T03:36:11` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` reemplazando bloques `try-except` genéricos ("catch-all") por capturas de excepciones específicas, evitando así ocultar errores críticos de lógica mientras se mantiene la tolerancia a fallos por permisos de sistema.

@@ -197,7 +197,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """Escaneo recursivo eficiente usando os.scandir y filtrado por inodo."""
+    """Escaneo recursivo eficiente usando os.scandir y filtrado por inodo centralizado."""
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     
@@ -207,18 +207,17 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
-                        entry_path = Path(entry.path)
-                        if is_protected_path(entry_path): continue
                         if entry.is_dir(follow_symlinks=False):
-                            _scan(entry_path, depth + 1)
+                            _scan(Path(entry.path), depth + 1)
                         elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
                             if stat.st_size >= min_size:
-                                if _is_valid_candidate(entry_path):
-                                    inode = _get_file_inode(stat, entry_path)
+                                path_obj = Path(entry.path)
+                                if _is_valid_candidate(path_obj):
+                                    inode = _get_file_inode(stat, path_obj)
                                     if inode not in visited_files:
                                         visited_files.add(inode)
-                                        size_map[stat.st_size].append(entry_path.resolve())
+                                        size_map[stat.st_size].append(path_obj)
                     except (OSError, PermissionError): continue
         except (OSError, PermissionError): return
 

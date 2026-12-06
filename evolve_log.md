@@ -1009,3 +1009,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-06T04:47:30` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: rendimiento).
 - `2026-12-06T04:47:30` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T04:47:30` Corrida terminada. Total usado hoy: 116.
+- `2026-12-06T04:55:40` Arrancando corrida. Quedan hoy ~184 peticiones objetivo.
+- `2026-12-06T04:56:07` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: rendimiento).
+- `2026-12-06T04:56:34` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Se optimizó el rendimiento de `largest_folders` reemplazando la iteración completa del árbol de archivos por el uso del acumulador ya implementado `_collect_summary_data`, evitando la doble carga de trabajo y mejorando la eficiencia al manejar el heap internamente.
+- `2026-12-06T04:56:58` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` para evitar llamadas redundantes a `stat()` y `path.exists()` dentro del bucle de escaneo, centralizando la obtención de metadatos mediante `entry.stat()` y consolidando los chequeos de seguridad antes de procesar el archivo.
+- `2026-12-06T04:57:13` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Se optimizó el rendimiento del motor de cálculo mediante la eliminación de llamadas redundantes a `safe_get` dentro del bucle principal `compute_score`, accediendo a los atributos directamente tras la validación de `is_finite`, lo cual reduce el *overhead* de validación de nombres de campos en cada iteración del pipeline.
+- `2026-12-06T04:57:13` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T04:57:13` Corrida terminada. Total usado hoy: 120.

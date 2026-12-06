@@ -414,16 +414,12 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     if root is None: return []
     
     stats: Dict[Path, FolderMetrics] = defaultdict(FolderMetrics)
+    # Reutilizamos la lógica de walk_files a través de un generator customizado
     for path, size in walk_files(root, skip_protected):
         try:
-            # Determinamos la subcarpeta de primer nivel basándonos en la ruta relativa
             relative = path.relative_to(root)
-            if not relative.parts:
-                continue
+            if not relative.parts: continue
             first_level = root / relative.parts[0]
-            
-            if skip_protected and (not is_safe_to_modify(first_level) or is_protected_path(first_level)):
-                continue
             stats[first_level].add(size)
         except (ValueError, IndexError):
             continue
