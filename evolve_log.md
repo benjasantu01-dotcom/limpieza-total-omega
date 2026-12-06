@@ -1023,3 +1023,29 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-06T05:08:24` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimicé el rendimiento de `purge_all` y la carga del manifiesto al reducir drásticamente las syscalls de I/O, reemplazando las verificaciones redundantes de existencia por el uso del `os.scandir` ya existente y optimizando el acceso al diccionario de ítems.
 - `2026-12-06T05:08:24` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T05:08:24` Corrida terminada. Total usado hoy: 124.
+- `2026-12-06T05:16:00` Arrancando corrida. Quedan hoy ~176 peticiones objetivo.
+- `2026-12-06T05:16:20` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 103): unterminated string literal (detected at line 103)
+- `2026-12-06T05:17:19` Tests FALLARON:
+```
++: extra in left side)
+  + set()
+  - {
+  -     'ok.tmp',
+  -     'otro.log',
+  - }
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_records_the_original_path_for_restoring - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_where_it_was - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_purge_item_cannot_delete_outside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_purge_all_only_deletes_inside_the_quarantine - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_two_files_with_the_same_name_do_not_collide - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - safety.UnsafePathError: [STRUCTURE] [GENERIC] Destino debe ser directorio seguro.
+50 failed, 249 passed, 5 warnings in 2.44s
+
+```
+- `2026-12-06T05:17:19` ❌ Mejora descartada en safety.py (no pasó los tests), se revirtió. Intento: Optimicé el sistema de caché en `safety.py` sustituyendo el diccionario global `_CACHE` (y su lógica manual de expiración/limpieza) por `functools.lru_cache`, que es significativamente más eficiente en memoria, más rápido y garantiza un comportamiento consistente al reducir el overhead de las operaciones `time.monotonic()` y el filtrado manual de claves en cada iteración de escaneo masivo.
+- `2026-12-06T05:17:45` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: Scanner._handle_directory, Scanner._has_invalid_name, Scanner._is_relevant_extension, Scanner._should_process_file
+- `2026-12-06T05:18:02` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Se optimizó `load()` eliminando la sobrecarga innecesaria de convertir el `MappingProxyType` a un nuevo `dict` en cada acceso, sustituyéndolo por un acceso directo de lectura y convirtiendo a `dict` solo cuando la estructura debe ser manipulada o retornada fuera del alcance de la caché.
+- `2026-12-06T05:18:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T05:18:02` Corrida terminada. Total usado hoy: 128.

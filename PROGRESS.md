@@ -6,46 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
-- Rechazadas por tests: 8
-- Rechazadas por guardia de seguridad: 86
+- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Rechazadas por tests: 9
+- Rechazadas por guardia de seguridad: 88
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 202
+- Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 7 | 0 | 3 | 0 | 20 |
+| 2026-12-04 | 5 | 0 | 3 | 0 | 18 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 49 | 3 | 23 | 6 | 43 |
+| 2026-12-06 | 50 | 4 | 25 | 6 | 43 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
 - legibilidad y documentación: **39**
 - robustez ante casos límite: **39**
-- seguridad defensiva: **37**
-- rendimiento: **31**
+- seguridad defensiva: **35**
+- rendimiento: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
 - `quarantine.py`: **19**
+- `diskreport.py`: **19**
 - `organizer.py`: **18**
 - `memory.py`: **17**
+- `settings.py`: **17**
 - `healthscore.py`: **16**
-- `settings.py`: **16**
 - `safety.py`: **16**
 - `assistant.py`: **14**
 - `branding.py`: **13**
 - `duplicates.py`: **12**
 - `scanner.py`: **12**
 - `startup.py`: **11**
-- `browser.py`: **7**
+- `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T05:18:02` **settings.py** (rendimiento): Se optimizó `load()` eliminando la sobrecarga innecesaria de convertir el `MappingProxyType` a un nuevo `dict` en cada acceso, sustituyéndolo por un acceso directo de lectura y convirtiendo a `dict` solo cuando la estructura debe ser manipulada o retornada fuera del alcance de la caché.
 - `2026-12-06T05:08:24` **quarantine.py** (rendimiento): Optimicé el rendimiento de `purge_all` y la carga del manifiesto al reducir drásticamente las syscalls de I/O, reemplazando las verificaciones redundantes de existencia por el uso del `os.scandir` ya existente y optimizando el acceso al diccionario de ítems.
 - `2026-12-06T04:57:13` **healthscore.py** (rendimiento): Se optimizó el rendimiento del motor de cálculo mediante la eliminación de llamadas redundantes a `safe_get` dentro del bucle principal `compute_score`, accediendo a los atributos directamente tras la validación de `is_finite`, lo cual reduce el *overhead* de validación de nombres de campos en cada iteración del pipeline.
 - `2026-12-06T04:56:58` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` para evitar llamadas redundantes a `stat()` y `path.exists()` dentro del bucle de escaneo, centralizando la obtención de metadatos mediante `entry.stat()` y consolidando los chequeos de seguridad antes de procesar el archivo.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T04:16:21` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructuradas en las clases de datos y la normalización de la terminología de tipos, permitiendo que el IDE y los desarrolladores identifiquen rápidamente las unidades y el propósito de cada campo, manteniendo la coherencia con el resto del código.
 - `2026-12-06T04:15:29` **branding.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `branding.py` mediante la refactorización de `ShieldGeometry` para incluir métodos de cálculo de coordenadas y la adición de docstrings técnicos que explican la lógica de normalización geométrica y las dependencias de los parámetros de renderizado.
 - `2026-12-06T04:05:16` **scanner.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `_safe_stat` y las funciones de escaneo delegando la validación de integridad a `_is_valid_stat` y normalizando el manejo de `os.DirEntry` para evitar excepciones por accesos concurrentes o permisos denegados en directorios del sistema.
-- `2026-12-06T03:56:45` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `ensure_safe_to_modify` y sus funciones de soporte encapsulando la validación del descriptor de seguridad mediante `try-except` explícitos y comprobaciones de integridad más estrictas, evitando así que errores inesperados de I/O en la API de Windows se traduzcan en una validación "silenciosamente" insegura.
