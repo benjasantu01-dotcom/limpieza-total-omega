@@ -325,11 +325,8 @@ class SystemMetrics:
 
     def __post_init__(self) -> None: 
         for f in _ALL_METRICS:
-            try:
-                val = getattr(self, f, 0.0)
-                self._set_validated_field(f, val)
-            except AttributeError:
-                continue
+            val = getattr(self, f, 0.0)
+            self._set_validated_field(f, val)
         self.validate()
         object.__setattr__(self, "_frozen", True)
 
@@ -369,8 +366,11 @@ class SystemMetrics:
 
     def validate(self) -> None:
         """Verifica que todos los campos críticos contengan valores numéricos finitivos."""
-        valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
-        object.__setattr__(self, "_is_valid", valid)
+        try:
+            valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
+            object.__setattr__(self, "_is_valid", valid)
+        except Exception:
+            object.__setattr__(self, "_is_valid", False)
 
     @property
     def is_finite(self) -> bool: 

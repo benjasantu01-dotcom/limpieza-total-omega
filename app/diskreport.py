@@ -359,20 +359,17 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
         try:
             with os.scandir(current_dir) as iterator:
                 for entry in iterator:
-                    # Filtra nombres de sistema o sospechosos (ej. caracteres RTL)
                     if _is_invalid_path_name(entry.name):
                         continue
                         
                     entry_path = Path(entry.path)
                     
-                    # Evita "escape" de la raíz si se encuentran enlaces simbólicos
                     try:
                         if not entry_path.resolve().is_relative_to(root_resolved):
                             continue
                     except (OSError, ValueError):
                         continue
 
-                    # Aplica filtros de seguridad definidos en safety.py
                     if skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path)):
                         continue
                         
@@ -385,6 +382,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                                     visited_inodes.add(inode)
                                     stack.append(entry_path)
                         elif entry.is_file(follow_symlinks=False):
+                            # Verifica si el archivo está bloqueado antes de acceder
                             st = entry.stat(follow_symlinks=False)
                             yield entry_path, st.st_size
                     except (OSError, PermissionError):

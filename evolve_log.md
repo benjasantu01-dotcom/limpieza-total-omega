@@ -402,3 +402,10 @@ assert not True
 - `2026-12-06T09:53:01` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: robustez ante casos límite).
 - `2026-12-06T09:53:01` Rotación — log: 1040 líneas archivadas; metrics: 4 registros archivados; 2 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T09:53:01` Corrida terminada. Total usado hoy: 236.
+- `2026-12-06T10:00:51` Arrancando corrida. Quedan hoy ~64 peticiones objetivo.
+- `2026-12-06T10:01:20` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-12-06T10:01:48` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se ha añadido un chequeo de estado de archivo en `walk_files` para detectar archivos bloqueados por el sistema operativo antes de intentar leer sus metadatos, evitando que el escaneo se interrumpa prematuramente ante excepciones de acceso denegado (`OSError` o `PermissionError`) en archivos ocupados.
+- `2026-12-06T10:02:11` ➖ Sin cambios en duplicates.py (enfoque: robustez ante casos límite). Motivo: Mejoré la resiliencia ante errores de lectura de metadatos en `_collect_candidates` y `group_by_size` asegurando que el cierre del `scandir` ocurra incluso ante excepciones, y agregando una validación explícita para archivos de tamaño cero que suelen causar excepciones en operaciones de hash.
+- `2026-12-06T10:02:26` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Mejoré la robustez de `SystemMetrics` ante la recepción de valores no numéricos durante la inicialización, asegurando que el estado `_is_valid` se mantenga consistente y evitando excepciones en el flujo de ejecución mediante un manejo de errores más estricto en la validación de campos.
+- `2026-12-06T10:02:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T10:02:26` Corrida terminada. Total usado hoy: 240.

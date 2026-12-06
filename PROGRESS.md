@@ -6,35 +6,35 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **188** (37.3% de aceptación)
-- Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 86
-- Sin cambios (nada sustancial que mejorar): 19
+- Mejoras aceptadas: **189** (37.5% de aceptación)
+- Rechazadas por tests: 10
+- Rechazadas por guardia de seguridad: 85
+- Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 97 | 5 | 44 | 9 | 113 |
-| 2026-12-06 | 91 | 6 | 42 | 10 | 87 |
+| 2026-12-05 | 96 | 4 | 43 | 9 | 112 |
+| 2026-12-06 | 93 | 6 | 42 | 11 | 88 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- robustez ante casos límite: **39**
+- robustez ante casos límite: **41**
 - legibilidad y documentación: **37**
-- seguridad defensiva: **33**
 - rendimiento: **33**
+- seguridad defensiva: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **19**
+- `diskreport.py`: **20**
 - `organizer.py`: **19**
 - `settings.py`: **18**
+- `healthscore.py`: **18**
 - `quarantine.py`: **18**
-- `healthscore.py`: **17**
-- `safety.py`: **16**
+- `safety.py`: **15**
 - `branding.py`: **14**
 - `assistant.py`: **13**
 - `duplicates.py`: **12**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T10:02:26` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `SystemMetrics` ante la recepción de valores no numéricos durante la inicialización, asegurando que el estado `_is_valid` se mantenga consistente y evitando excepciones en el flujo de ejecución mediante un manejo de errores más estricto en la validación de campos.
+- `2026-12-06T10:01:48` **diskreport.py** (robustez ante casos límite): Se ha añadido un chequeo de estado de archivo en `walk_files` para detectar archivos bloqueados por el sistema operativo antes de intentar leer sus metadatos, evitando que el escaneo se interrumpa prematuramente ante excepciones de acceso denegado (`OSError` o `PermissionError`) en archivos ocupados.
 - `2026-12-06T09:52:46` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `_get_safe_field` y `_apply_field` para prevenir fallos de ejecución ante entradas mal formadas o tipos inesperados que podrían ocurrir si la serialización de datos de terceros contiene valores `None` u objetos no serializables en los campos de métricas.
 - `2026-12-06T09:51:57` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` evitando la recreación innecesaria de objetos `StartupEntry` y reduciendo la redundancia en el procesamiento de rutas, consolidando la lógica de cacheo en `_norm_key` para asegurar que el escaneo conjunto de carpetas y registro no procese duplicados de forma redundante.
 - `2026-12-06T09:51:20` **settings.py** (rendimiento): Optimicé el rendimiento de `settings.py` reemplazando los múltiples llamados a `str(target)` y `str(path)` dentro de los métodos críticos de validación y escritura por el uso de variables locales pre-calculadas, evitando así la sobrecarga de conversión repetitiva de objetos `Path` a `str` en operaciones que se ejecutan frecuentemente.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T09:01:09` **quarantine.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructurados y detallados en las funciones de validación crítica (`_validate_unlink_constraints`, `_validate_isolation_request`, `_atomic_isolate_file`), explicando el "porqué" detrás de cada chequeo de seguridad para facilitar futuras auditorías.
 - `2026-12-06T09:00:24` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `organizer.py` mediante la refactorización de `_process_directory`, extrayendo la lógica de filtrado de archivos y la creación de objetos `JunkFile` a una función privada dedicada, facilitando así la comprensión del flujo de escaneo.
 - `2026-12-06T08:50:37` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `healthscore.py` añadiendo docstrings de nivel de módulo y función que explican el "porqué" de las decisiones (como el uso de `MappingProxyType` para inmutabilidad y la estrategia de `guard_execution_flow`), además de clarificar los tipos complejos para mejorar la mantenibilidad.
-- `2026-12-06T08:50:07` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de docstrings siguiendo las convenciones de estilo de Python (PEPs), eliminando ambigüedades en parámetros y clarificando las expectativas de cada función para facilitar su mantenimiento.
-- `2026-12-06T08:41:07` **diskreport.py** (legibilidad y documentación): Documenté el propósito de los métodos internos clave y las estructuras de datos utilizando docstrings descriptivos, y clarifiqué la lógica del analizador de archivos (`walk_files`) mediante comentarios que explican por qué se ignoran ciertos nodos, facilitando el mantenimiento a futuro.
