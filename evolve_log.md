@@ -1016,3 +1016,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-06T04:57:13` ✅ Mejora aceptada en healthscore.py (enfoque: rendimiento). Se optimizó el rendimiento del motor de cálculo mediante la eliminación de llamadas redundantes a `safe_get` dentro del bucle principal `compute_score`, accediendo a los atributos directamente tras la validación de `is_finite`, lo cual reduce el *overhead* de validación de nombres de campos en cada iteración del pipeline.
 - `2026-12-06T04:57:13` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T04:57:13` Corrida terminada. Total usado hoy: 120.
+- `2026-12-06T05:05:50` Arrancando corrida. Quedan hoy ~180 peticiones objetivo.
+- `2026-12-06T05:06:59` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T05:07:26` ➖ Sin cambios en memory.py (enfoque: rendimiento). Motivo: Optimizé la enumeración de procesos en `_iter_process_memory` reduciendo las llamadas a `OpenProcess` para procesos del sistema y PID cero, y consolidé las verificaciones previas dentro del bucle para evitar llamadas innecesarias a la API cuando el proceso es inválido o crítico.
+- `2026-12-06T05:07:51` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: rendimiento).
+- `2026-12-06T05:08:24` ✅ Mejora aceptada en quarantine.py (enfoque: rendimiento). Optimicé el rendimiento de `purge_all` y la carga del manifiesto al reducir drásticamente las syscalls de I/O, reemplazando las verificaciones redundantes de existencia por el uso del `os.scandir` ya existente y optimizando el acceso al diccionario de ítems.
+- `2026-12-06T05:08:24` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T05:08:24` Corrida terminada. Total usado hoy: 124.

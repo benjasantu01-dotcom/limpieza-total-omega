@@ -1109,20 +1109,22 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         items = load_manifest(base)
         if not items: return 0
         
+        # Mapeo rápido para lookup O(1)
         valid_items_map = {item.stored_name: item for item in items}
         purgado_ids: Set[str] = set()
         
         with os.scandir(root_path) as iterator:
             for entry in iterator:
-                if entry.name == MANIFEST_NAME: continue
-                item = valid_items_map.get(entry.name)
-                # Purga segura verificando integridad total antes de cada borrado
-                if item and item.item_id not in purgado_ids:
-                    try:
-                        if _is_item_purgable(Path(entry.path), item):
-                            purgado_ids.add(item.item_id)
-                    except Exception:
-                        continue
+                # Omitir manifiesto y entradas no presentes en el manifiesto actual
+                if entry.name == MANIFEST_NAME or entry.name not in valid_items_map:
+                    continue
+                    
+                item = valid_items_map[entry.name]
+                try:
+                    if _is_item_purgable(Path(entry.path), item):
+                        purgado_ids.add(item.item_id)
+                except Exception:
+                    continue
         
         if purgado_ids:
             new_manifest = [i for i in items if i.item_id not in purgado_ids]
