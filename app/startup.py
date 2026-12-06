@@ -531,7 +531,7 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             return []
         
         for row in reader:
-            if not isinstance(row, dict) or None in (row.get("Name"), row.get("Value")):
+            if not isinstance(row, dict) or row.get("Name") is None or row.get("Value") is None:
                 continue
             
             raw_name = str(row["Name"])

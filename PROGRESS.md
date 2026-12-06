@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
-- Rechazadas por tests: 14
+- Mejoras aceptadas: **188** (37.3% de aceptación)
+- Rechazadas por tests: 13
 - Rechazadas por guardia de seguridad: 81
-- Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 203
+- Sin cambios (nada sustancial que mejorar): 20
+- Sin respuesta de la IA (error o límite): 202
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 75 | 4 | 33 | 7 | 77 |
-| 2026-12-06 | 112 | 10 | 48 | 12 | 126 |
+| 2026-12-05 | 74 | 3 | 32 | 7 | 76 |
+| 2026-12-06 | 114 | 10 | 49 | 13 | 126 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **45**
-- manejo de errores y validación de entradas: **44**
+- manejo de errores y validación de entradas: **45**
 - seguridad defensiva: **36**
-- rendimiento: **32**
-- legibilidad y documentación: **30**
+- rendimiento: **31**
+- legibilidad y documentación: **31**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **19**
 - `diskreport.py`: **19**
 - `healthscore.py`: **19**
-- `organizer.py`: **18**
 - `settings.py`: **18**
+- `organizer.py`: **17**
 - `safety.py`: **16**
 - `assistant.py`: **14**
-- `branding.py`: **12**
+- `branding.py`: **13**
+- `startup.py`: **13**
 - `memory.py`: **12**
-- `startup.py`: **12**
 - `scanner.py`: **11**
 - `duplicates.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T13:05:55` **branding.py** (legibilidad y documentación): He mejorado la legibilidad y mantenibilidad del archivo documentando la estructura `ShieldGeometry` con descripciones claras sobre su sistema de coordenadas normalizado, clarificando el propósito del parámetro `scale` en las funciones de renderizado y añadiendo anotaciones de tipo más precisas en las funciones críticas de manipulación de color.
+- `2026-12-06T13:04:45` **startup.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_registry_csv` añadiendo validaciones preventivas sobre la estructura del archivo CSV y asegurando que las filas con valores nulos o tipos incorrectos no propaguen errores durante el procesamiento.
 - `2026-12-06T12:56:16` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` capturando excepciones específicas de serialización y validación de tipos, además de asegurar que `_read_and_parse_json` valide explícitamente el tipo de cada valor cargado antes de procesarlo, evitando que valores inesperados corruptos propaguen errores al resto de la aplicación.
 - `2026-12-06T12:55:57` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas de seguridad mediante la validación explícita de `None` y errores de acceso al evaluar metadatos, evitando que fallos parciales durante el escaneo silencien la detección o causen excepciones no capturadas.
 - `2026-12-06T12:55:27` **safety.py** (manejo de errores y validación de entradas): Se introdujo una gestión de errores granular en `_get_final_path_normalized` para manejar posibles `RuntimeError` y `ValueError` durante las llamadas de `ctypes` o `pathlib`, además de refinar la captura de excepciones para asegurar que cualquier fallo en la resolución de rutas sea correctamente categorizado como `UnsafePathError` antes de ser devuelto al pipeline.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T10:53:43` **quarantine.py** (seguridad defensiva): Se reforzó la seguridad de `quarantine.py` mediante la implementación de `os.fsync` sobre el manejador de archivo de destino antes de realizar el `os.replace` atómico, garantizando que los datos escritos lleguen efectivamente al almacenamiento físico y evitando la persistencia de archivos truncados o corruptos en caso de una caída del sistema durante la transferencia al sandbox.
 - `2026-12-06T10:43:05` **healthscore.py** (seguridad defensiva): Mejoré la seguridad defensiva al reemplazar el acceso directo a `getattr` en los decoradores de `SystemMetrics` por una validación estricta contra la lista permitida `_ALL_METRICS`, evitando así la inyección de atributos no autorizados o inesperados durante la ejecución de las métricas.
 - `2026-12-06T10:42:07` **diskreport.py** (seguridad defensiva): Mejoré la seguridad defensiva en `walk_files` al validar la existencia de la ruta antes de intentar obtener su `lstat`, previniendo potenciales excepciones en condiciones de carrera (Race Conditions) donde un archivo podría ser borrado o bloqueado entre el escaneo de `os.scandir` y el acceso a sus metadatos.
-- `2026-12-06T10:33:41` **browser.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_is_target_valid` para garantizar que la normalización de rutas (`resolve`) sea estrictamente verificada, evitando ataques de tipo "path traversal" o fugas fuera del sandbox mediante la comparación de rutas normalizadas absoluta.
-- `2026-12-06T10:32:45` **assistant.py** (seguridad defensiva): Se reforzó la seguridad en `_extract_text_from_gemini_json` para prevenir inyecciones de contenido malicioso (como comandos ocultos o caracteres de control) mediante una validación más estricta del texto recibido antes de ser procesado por la interfaz.

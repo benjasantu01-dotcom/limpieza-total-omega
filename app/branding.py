@@ -35,8 +35,11 @@ DEFAULT_SVG_SIZE: Final[int] = 128
 
 class ShieldGeometry(NamedTuple):
     """
-    Define las dimensiones base y puntos de control para la construcción geométrica
-    del escudo. El sistema está normalizado para un viewBox de 128x128.
+    Define los puntos de control y dimensiones base para el escudo (viewBox 128x128).
+    
+    El sistema utiliza coordenadas relativas normalizadas donde el centro es (64, 64).
+    Los valores de 'tri' y 'line' definen los elementos visuales decorativos 
+    del frente del escudo.
     """
     width: float = 128.0
     center_x: float = 64.0
@@ -270,7 +273,7 @@ def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
 
 @lru_cache(maxsize=256)
 def blend(start: ColorHex, end: ColorHex, ratio: float) -> ColorHex:
-    """Interpola linealmente colores."""
+    """Interpola linealmente colores usando un ratio entre 0.0 y 1.0."""
     try:
         r1, g1, b1 = _hex_to_rgb(start)
         r2, g2, b2 = _hex_to_rgb(end)
@@ -373,6 +376,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     return tuple(res)
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
+    """Dibuja el resplandor radial detrás del escudo."""
     try:
         radius = GEOM.glow_offset * scale
         canvas.create_oval(
@@ -383,6 +387,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     except (AttributeError, TypeError): pass
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
+    """Renderiza las bandas decorativas frontales con degradado."""
     try:
         n = max(6, int(GEOM.stripe_count_factor * scale))
         params = _get_stripe_params(scale, n)
@@ -397,6 +402,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     except (AttributeError, TypeError, ZeroDivisionError): pass
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
+    """Dibuja detalles iconográficos (línea, triángulo y glifo Omega) sobre el escudo."""
     try:
         p_back, ts = PALETTE["background"], max(8, int(UI_CONFIG.header_size * scale))
         canvas.create_line(x + GEOM.line_x1 * scale, y + GEOM.line_y1 * scale, x + GEOM.line_x2 * scale, y + GEOM.line_y2 * scale, fill=p_back, width=max(2, int(GEOM.stroke_width * scale)), capstyle="round")
@@ -405,6 +411,10 @@ def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, sca
     except (AttributeError, TypeError): pass
 
 def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, canvas_y: float = 0.0) -> None:
+    """
+    Dibuja el escudo institucional en un Canvas, aplicando escalado dinámico.
+    'size' define el ancho total en píxeles.
+    """
     if canvas is None: return
     try:
         s_val, x_off, y_off = float(size), float(canvas_x), float(canvas_y)
@@ -426,6 +436,7 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
     except (AttributeError, TypeError): pass
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:
+    """Dibuja un anillo de progreso circular para métricas de salud."""
     if canvas is None or percent is None: return
     try:
         val = max(0.0, min(100.0, float(percent)))
