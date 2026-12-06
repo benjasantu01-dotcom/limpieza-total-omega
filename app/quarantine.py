@@ -603,6 +603,12 @@ def _check_isolation_safety_strict(source_abs: Path, target_abs: Path) -> None:
         raise UnsafePathError("Propiedad incorrecta.")
     _check_device_consistency(source_abs, target_abs)
 
+def _check_for_collision(source_path: Path, target_directory: Path) -> None:
+    """Verifica colisiones de rutas entre origen y destino."""
+    resolved_target = _is_path_canonical(target_directory)
+    if is_within_directory(source_path, resolved_target) or source_path == resolved_target:
+        raise UnsafePathError("Colisión de rutas.")
+
 def _validate_isolation_request(source_path: Path, target_directory: Path) -> None:
     """Auditoria general de requisitos antes de aislar archivos."""
     _check_path_for_junctions(target_directory)
@@ -627,11 +633,9 @@ def _validate_isolation_request(source_path: Path, target_directory: Path) -> No
         raise UnsafePathError("Aislamiento denegado: atributos de sistema.")
     if len(str(target_directory)) > 240: 
         raise UnsafePathError("Ruta demasiado larga.")
-    resolved_target = _is_path_canonical(target_directory)
-    if is_within_directory(source_path, resolved_target) or source_path == resolved_target:
-        raise UnsafePathError("Colisión de rutas.")
+    _check_for_collision(source_path, target_directory)
     _ensure_disk_space(target_directory, source_path.lstat().st_size)
-    _check_isolation_safety_strict(source_path, resolved_target)
+    _check_isolation_safety_strict(source_path, _is_path_canonical(target_directory))
 
 def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = False) -> List[QuarantineItem]:
     """Carga y parsea el archivo de manifiesto JSON del sandbox, utilizando caché para eficiencia."""

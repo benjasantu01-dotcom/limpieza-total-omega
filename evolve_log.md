@@ -556,3 +556,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-05T23:29:37` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-05T23:39:49` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-05T23:49:59` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-06T00:00:08` Arrancando corrida. Quedan hoy ~300 peticiones objetivo.
+- `2026-12-06T00:01:19` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T00:01:49` ✅ Mejora aceptada en memory.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y la mantenibilidad del módulo mediante la adición de Type Hints detallados, la unificación de nombres para variables de bytes y la mejora de los docstrings en funciones críticas, asegurando que cada responsabilidad técnica quede claramente documentada.
+- `2026-12-06T00:02:39` ✅ Mejora aceptada en organizer.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación mediante la inclusión de type hints precisos en las firmas de funciones, la adición de docstrings técnicos detallados en funciones críticas (como `_is_file_locked` y `_is_safe_for_disk_op`) y la estandarización de las descripciones para reflejar claramente el contrato de cada función, facilitando el mantenimiento y la auditoría del código.
+- `2026-12-06T00:03:12` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_validate_isolation_request` para reducir su complejidad ciclomática, extrayendo las validaciones de colisión y profundidad en funciones auxiliares claras que facilitan la auditoría del código.
+- `2026-12-06T00:03:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T00:03:12` Corrida terminada. Total usado hoy: 4.
