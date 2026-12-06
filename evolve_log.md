@@ -857,3 +857,4 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T14:47:24` Tope duro de presupuesto alcanzado en medio de la corrida. Freno.
 - `2026-12-06T14:47:24` Rotación — metrics: 2 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T14:47:24` Corrida terminada. Total usado hoy: 350.
+- `2026-12-06T14:56:20` Presupuesto diario agotado (350 usados). Corte hasta mañana.
