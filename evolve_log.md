@@ -563,3 +563,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-06T00:03:12` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_validate_isolation_request` para reducir su complejidad ciclomática, extrayendo las validaciones de colisión y profundidad en funciones auxiliares claras que facilitan la auditoría del código.
 - `2026-12-06T00:03:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T00:03:12` Corrida terminada. Total usado hoy: 4.
+- `2026-12-06T00:10:19` Arrancando corrida. Quedan hoy ~296 peticiones objetivo.
+- `2026-12-06T00:10:40` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-06T00:11:54` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación y legibilidad de `safety.py` mediante la refactorización de `_validate_high_level_constraints` para separar la lógica de validación de condiciones de alto nivel en bloques lógicos, facilitando la auditoría del código y reduciendo el anidamiento de ifs.
+- `2026-12-06T00:12:21` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: Scanner._has_invalid_name, Scanner._should_process_file
+- `2026-12-06T00:12:38` ✅ Mejora aceptada en settings.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados a los métodos de `_SettingsManager` y reorganizando los validadores para documentar explícitamente sus condiciones de borde y restricciones de seguridad.
+- `2026-12-06T00:12:38` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T00:12:38` Corrida terminada. Total usado hoy: 8.

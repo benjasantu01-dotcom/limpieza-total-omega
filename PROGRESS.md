@@ -8,37 +8,37 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **193** (38.3% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 84
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 201
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 55 | 6 | 23 | 4 | 62 |
+| 2026-12-04 | 53 | 6 | 23 | 4 | 60 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 3 | 0 | 1 | 0 | 0 |
+| 2026-12-06 | 5 | 0 | 3 | 0 | 0 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- robustez ante casos límite: **45**
+- robustez ante casos límite: **43**
 - seguridad defensiva: **40**
-- legibilidad y documentación: **36**
+- legibilidad y documentación: **38**
 - rendimiento: **26**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
 - `quarantine.py`: **20**
+- `diskreport.py`: **19**
 - `memory.py`: **18**
+- `settings.py`: **18**
 - `organizer.py`: **18**
-- `settings.py`: **17**
 - `assistant.py`: **16**
 - `healthscore.py`: **15**
-- `branding.py`: **14**
-- `safety.py`: **14**
+- `safety.py`: **15**
+- `branding.py`: **13**
 - `duplicates.py`: **11**
 - `startup.py`: **11**
 - `scanner.py`: **11**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T00:12:38` **settings.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings técnicos detallados a los métodos de `_SettingsManager` y reorganizando los validadores para documentar explícitamente sus condiciones de borde y restricciones de seguridad.
+- `2026-12-06T00:11:54` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad de `safety.py` mediante la refactorización de `_validate_high_level_constraints` para separar la lógica de validación de condiciones de alto nivel en bloques lógicos, facilitando la auditoría del código y reduciendo el anidamiento de ifs.
 - `2026-12-06T00:03:12` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `quarantine.py` mediante la refactorización de `_validate_isolation_request` para reducir su complejidad ciclomática, extrayendo las validaciones de colisión y profundidad en funciones auxiliares claras que facilitan la auditoría del código.
 - `2026-12-06T00:02:39` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la inclusión de type hints precisos en las firmas de funciones, la adición de docstrings técnicos detallados en funciones críticas (como `_is_file_locked` y `_is_safe_for_disk_op`) y la estandarización de las descripciones para reflejar claramente el contrato de cada función, facilitando el mantenimiento y la auditoría del código.
 - `2026-12-06T00:01:49` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y la mantenibilidad del módulo mediante la adición de Type Hints detallados, la unificación de nombres para variables de bytes y la mejora de los docstrings en funciones críticas, asegurando que cada responsabilidad técnica quede claramente documentada.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-05T14:31:01` **safety.py** (manejo de errores y validación de entradas): Se introdujo un manejo robusto de excepciones en el pipeline de seguridad, asegurando que `_execute_safety_pipeline` capture errores de tipo y acceso antes de que propaguen, devolviendo `PathValidationResult` consistentes en lugar de permitir que excepciones inesperadas rompan el flujo de ejecución.
 - `2026-12-05T14:21:33` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `quarantine_dir` centralizando la validación de sus requisitos (espacio, permisos y estado de bloqueos) mediante excepciones explícitas y chequeos de estado atómicos, reduciendo el riesgo de dejar el directorio en un estado inconsistente tras fallos parciales de I/O.
 - `2026-12-05T14:20:40` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez en el manejo de rutas en `stage_for_review` y `delete_reviewed` al validar explícitamente el tipo de entrada y prevenir excepciones de `TypeError` o `AttributeError` ante entradas malformadas mediante verificaciones de tipo más estrictas y manejo defensivo de `Path.resolve()`.
-- `2026-12-05T14:20:10` **memory.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `trim_working_set` reemplazando la verificación de `ExitCode` por `GetExitCodeProcess` (que fallaba si el proceso cerraba repentinamente) por un control de flujo más robusto mediante `ctypes` y validación de tipos, además de asegurar que `psapi` sea verificado antes de cada invocación para evitar errores de puntero nulo.
-- `2026-12-05T14:10:44` **healthscore.py** (manejo de errores y validación de entradas): Mejora el manejo de errores en `summarize` y `compute_score` validando explícitamente el estado interno del objeto `HealthResult` y garantizando que las métricas procesadas no se vean afectadas por entradas `None` o inconsistentes antes de su cálculo.

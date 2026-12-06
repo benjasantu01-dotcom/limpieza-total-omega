@@ -167,7 +167,7 @@ class _SettingsManager:
         self.max_cache_size: int = 8
 
     def _has_free_space(self, path: Path) -> bool:
-        """Verifica si el sistema de archivos destino tiene espacio suficiente para el JSON."""
+        """Verifica capacidad de disco del volumen destino (mínimo MAX_SETTINGS_SIZE)."""
         try:
             target = path if path.is_dir() else path.parent
             if not target.exists(): return True
@@ -183,17 +183,21 @@ class _SettingsManager:
             return False
 
     def clear(self, resolved_path_str: str) -> None:
-        """Invalida una entrada específica en la caché de memoria."""
+        """Elimina una configuración específica de la caché de memoria."""
         self.data_cache.pop(resolved_path_str, None)
 
     def _is_write_operation_allowed(self, target: Path) -> bool:
-        """Valida que la ruta objetivo sea apta para escritura según las políticas de seguridad."""
+        """
+        Valida integridad de seguridad: verifica que la ruta no sea punto de reparse, 
+        que sea grabable por el usuario actual y no colisione con protecciones del sistema.
+        """
         if not is_safe_to_modify(str(target)): return False
         if is_protected_path(str(target)) or is_protected_path(str(target.parent)): return False
         if not target.parent.is_dir() or not self._has_free_space(target.parent): return False
         if _Validators._is_reparse_point(str(target.parent)): return False
         if target.exists():
             st = target.stat()
+            # Bloquea si es un link, ejecutable, o propiedad de otro usuario (en POSIX)
             if not target.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111) or _Validators._is_reparse_point(str(target)): return False
             if hasattr(os, 'getuid') and st.st_uid != os.getuid(): return False
             if not os.access(target, os.W_OK): return False
@@ -202,7 +206,10 @@ class _SettingsManager:
         return True
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
-        """Realiza la escritura atómica mediante archivo temporal con integridad forzada."""
+        """
+        Escribe datos al disco mediante un archivo temporal y os.replace() 
+        para garantizar que el JSON nunca quede parcialmente escrito en caso de fallo.
+        """
         if any(c in str(config_path) for c in ("\0", "\r", "\n", "\033")): return False
         try:
             serialized_bytes: bytes = serialized.encode("utf-8")
