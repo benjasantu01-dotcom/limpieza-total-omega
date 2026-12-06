@@ -348,9 +348,7 @@ def sort_junk(files: Sequence[JunkFile], by: SortField = "size", ascending: bool
     return sorted(files, key=config.key_func, reverse=not bool(ascending))
 
 def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> Optional[Path]:
-    """
-    Gestiona el movimiento de archivos validados al directorio de cuarentena (sandbox).
-    """
+    """Gestiona el movimiento de archivos validados al directorio de cuarentena (sandbox)."""
     if not files: return None
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
@@ -361,7 +359,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             return None
             
         for junk_file in files:
-            if not isinstance(junk_file, JunkFile) or not hasattr(junk_file, 'path'): continue
+            if not isinstance(junk_file, JunkFile) or not hasattr(junk_file, 'path') or junk_file.path is None: continue
             try:
                 if not junk_file.path.exists() or junk_file.path.parent.resolve(strict=False) == dest_base: continue
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
@@ -381,7 +379,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     """Calcula la ruta de destino validando que permanezca dentro de los límites del sandbox."""
-    if not junk_file or not junk_file.path.exists() or not junk_file.path.is_file(): return None
+    if not junk_file or not hasattr(junk_file, 'path') or not junk_file.path.exists() or not junk_file.path.is_file(): return None
     try:
         timestamp = int(junk_file.modified.timestamp())
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"

@@ -313,7 +313,7 @@ def read_snapshot() -> MemorySnapshot:
 @_handle_api_errors(default=None)
 def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]:
     """Abre un identificador de proceso (Windows)."""
-    if WindowsAPI.kernel32 is None or pid <= 0 or _is_system_process(pid): 
+    if WindowsAPI.kernel32 is None or not isinstance(pid, int) or pid <= 0 or _is_system_process(pid): 
         return None
     handle_ptr = WindowsAPI.kernel32.OpenProcess(access_mask, False, pid)
     if not handle_ptr or handle_ptr == INVALID_HANDLE_VALUE: return None
@@ -368,7 +368,7 @@ def _get_process_snapshot(limit: int) -> List[ProcessMemory]:
 def top_memory_processes(limit: int = 10) -> List[ProcessMemory]:
     """Retorna top N procesos con caché de 60s."""
     global _CACHE_TOP_PROC
-    if not _is_windows: return []
+    if not _is_windows or not isinstance(limit, int): return []
     now = time.time()
     if (now - _CACHE_TOP_PROC.timestamp) > 60:
         _CACHE_TOP_PROC = CacheEntry(now, _get_process_snapshot(limit))
@@ -411,12 +411,6 @@ TRIM_WARNING: Final[str] = (
 def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     """
     Intenta vaciar el Working Set de un proceso.
-    
-    Args:
-        pid: ID del proceso objetivo.
-    
-    Returns:
-        Tupla (éxito: bool, mensaje: str).
     """
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
@@ -455,4 +449,5 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     except (ctypes.WinError, OSError, ValueError, AttributeError) as e:
         return False, "Error de sistema al intentar limpiar el proceso."
     finally:
-        if handle: WindowsAPI.kernel32.CloseHandle(handle)
+        if handle and isinstance(handle, wintypes.HANDLE): 
+            WindowsAPI.kernel32.CloseHandle(handle)
