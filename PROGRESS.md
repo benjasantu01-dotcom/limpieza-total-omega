@@ -6,8 +6,8 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
-- Rechazadas por tests: 10
+- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Rechazadas por tests: 9
 - Rechazadas por guardia de seguridad: 84
 - Sin cambios (nada sustancial que mejorar): 18
 - Sin respuesta de la IA (error o límite): 201
@@ -16,36 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 20 | 2 | 7 | 2 | 23 |
+| 2026-12-04 | 18 | 1 | 6 | 2 | 23 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 36 | 3 | 17 | 5 | 39 |
+| 2026-12-06 | 39 | 3 | 18 | 5 | 39 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
 - manejo de errores y validación de entradas: **45**
 - seguridad defensiva: **38**
-- rendimiento: **31**
-- legibilidad y documentación: **31**
+- legibilidad y documentación: **34**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **20**
-- `organizer.py`: **19**
+- `quarantine.py`: **19**
+- `diskreport.py`: **19**
 - `settings.py`: **18**
-- `diskreport.py`: **18**
+- `organizer.py`: **18**
 - `safety.py`: **16**
 - `memory.py`: **16**
 - `assistant.py`: **15**
+- `branding.py`: **14**
 - `healthscore.py`: **14**
 - `scanner.py`: **13**
-- `branding.py`: **13**
 - `startup.py`: **12**
-- `duplicates.py`: **10**
+- `duplicates.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T04:16:30` **duplicates.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de Type Hints detallados en las funciones de escaneo y la clarificación de las responsabilidades de las funciones de filtrado, facilitando el mantenimiento y la auditoría del flujo de trabajo sin modificar la lógica operativa.
+- `2026-12-06T04:16:21` **diskreport.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructuradas en las clases de datos y la normalización de la terminología de tipos, permitiendo que el IDE y los desarrolladores identifiquen rápidamente las unidades y el propósito de cada campo, manteniendo la coherencia con el resto del código.
+- `2026-12-06T04:15:29` **branding.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `branding.py` mediante la refactorización de `ShieldGeometry` para incluir métodos de cálculo de coordenadas y la adición de docstrings técnicos que explican la lógica de normalización geométrica y las dependencias de los parámetros de renderizado.
 - `2026-12-06T04:05:16` **scanner.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `_safe_stat` y las funciones de escaneo delegando la validación de integridad a `_is_valid_stat` y normalizando el manejo de `os.DirEntry` para evitar excepciones por accesos concurrentes o permisos denegados en directorios del sistema.
 - `2026-12-06T03:56:45` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `ensure_safe_to_modify` y sus funciones de soporte encapsulando la validación del descriptor de seguridad mediante `try-except` explícitos y comprobaciones de integridad más estrictas, evitando así que errores inesperados de I/O en la API de Windows se traduzcan en una validación "silenciosamente" insegura.
 - `2026-12-06T03:55:44` **quarantine.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `load_manifest` mediante el manejo explícito de errores durante la carga de los ítems, garantizando que una entrada corrupta en el JSON no invalide el manifiesto completo y añadiendo validaciones más estrictas sobre la estructura de datos para evitar errores de tipo `None` en tiempo de ejecución.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T02:04:27` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva al invocar `is_protected_path` directamente desde el módulo `safety` en el bucle principal de `scan_directory` y en `_is_safe_entry`, garantizando que el escáner nunca procese rutas protegidas incluso si el sistema operativo informa cambios temporales durante el recorrido.
 - `2026-12-06T02:03:27` **quarantine.py** (seguridad defensiva): Se reforzó la seguridad de `quarantine.py` mediante la implementación de una validación de inodos y dispositivos más estricta en `purge_all`, asegurando que la purga no solo verifique la existencia del archivo, sino que confirme su identidad física contra el manifiesto antes de cualquier operación de borrado.
 - `2026-12-06T01:52:59` **healthscore.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva del módulo `healthscore.py` mediante la restricción de los límites físicos y la validación estricta de las entradas al pipeline, asegurando que `_METRIC_LIMITS` no sea mutable y que `_sanitize_msg` rechace explícitamente cualquier mensaje vacío derivado de una sanitización fallida antes de procesar recomendaciones.
-- `2026-12-06T01:43:46` **duplicates.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_collect_candidates` integrando `is_protected_path` directamente en el bucle de escaneo, evitando que la lógica de duplicados intente siquiera acceder a metadatos de rutas protegidas, reduciendo la superficie de exposición a errores de acceso.
-- `2026-12-06T01:43:38` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez del escáner en `walk_files` incorporando una verificación de "escape de sandbox" más estricta mediante `path.resolve()` antes de comparar con `root_path.resolve()`, asegurando que no se sigan enlaces simbólicos o puntos de reanálisis fuera del directorio raíz objetivo, fortaleciendo la seguridad defensiva contra manipulación de rutas.
-- `2026-12-06T01:34:02` **assistant.py** (seguridad defensiva): Se endureció la validación de entrada en `_extract_text_from_gemini_json` integrando `_ensure_safe_text` y chequeos adicionales de caracteres prohibidos para prevenir cualquier posible inyección de caracteres de control o formatos maliciosos provenientes de respuestas remotas.

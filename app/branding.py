@@ -36,7 +36,7 @@ DEFAULT_SVG_SIZE: Final[int] = 128
 class ShieldGeometry(NamedTuple):
     """
     Define las dimensiones base y puntos de control para la construcción geométrica
-    del escudo. Normalizado para un viewBox de 128x128.
+    del escudo. El sistema está normalizado para un viewBox de 128x128.
     """
     width: float = 128.0
     center_x: float = 64.0
@@ -57,9 +57,13 @@ class ShieldGeometry(NamedTuple):
     
     @property
     def base_outline(self) -> CoordinateSequence:
-        """Vértices del polígono base (escudo) en coordenadas 128x128."""
+        """Vértices del polígono del cuerpo del escudo en el sistema 128x128."""
         return (64.0, 18.0, 100.0, 31.0, 100.0, 67.0, 90.0, 90.0, 
                 64.0, 110.0, 38.0, 90.0, 28.0, 67.0, 28.0, 31.0)
+
+    def get_scaled_point(self, x: float, y: float, scale: float) -> Tuple[float, float]:
+        """Aplica el factor de escala a una coordenada relativa al sistema base."""
+        return (x * scale, y * scale)
 
 GEOM: Final[ShieldGeometry] = ShieldGeometry()
 

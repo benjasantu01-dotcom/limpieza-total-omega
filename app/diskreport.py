@@ -232,38 +232,45 @@ def _get_local_windows_drives() -> List[str]:
 
 @dataclass(frozen=True)
 class FileEntry:
+    """Información de un archivo individual."""
     path: Path
     size_bytes: int
 
     @property
     def size_mb(self) -> float:
+        """Tamaño en Megabytes."""
         return _bytes_to_mb(self.size_bytes)
 
 
 @dataclass(frozen=True)
 class ExtensionUsage:
+    """Agregado de uso de disco para una extensión específica."""
     extension: str
     size_bytes: int
     count: int
 
     @property
     def size_mb(self) -> float:
+        """Tamaño total en Megabytes."""
         return _bytes_to_mb(self.size_bytes)
 
 
 @dataclass(frozen=True)
 class FolderUsage:
+    """Uso de disco acumulado para un directorio específico."""
     path: Path
     size_bytes: int
     file_count: int
 
     @property
     def size_mb(self) -> float:
+        """Tamaño total en Megabytes."""
         return _bytes_to_mb(self.size_bytes)
 
 
 @dataclass(frozen=True)
 class DriveUsage:
+    """Estado de uso de una unidad de almacenamiento."""
     mount: str
     total: int
     used: int
@@ -271,6 +278,7 @@ class DriveUsage:
 
     @property
     def used_percent(self) -> float:
+        """Porcentaje de espacio utilizado (0.0 a 100.0)."""
         return round(self.used / self.total * 100, 1) if self.total > 0 else 0.0
 
     @property

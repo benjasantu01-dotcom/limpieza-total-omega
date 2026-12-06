@@ -201,7 +201,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     
-    def _scan(current_path: Path, depth: int):
+    def _scan(current_path: Path, depth: int) -> None:
         if depth >= MAX_RECURSION_DEPTH or is_protected_path(current_path): return
         try:
             with os.scandir(current_path) as it:
