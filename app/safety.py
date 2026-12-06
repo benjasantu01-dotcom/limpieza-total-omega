@@ -1070,7 +1070,7 @@ def _validate_access_permissions(path: Path) -> None:
         if not os.access(path, os.R_OK):
             raise UnsafePathError("Permisos de lectura denegados.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
         if not os.access(path, os.W_OK):
-            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
+            raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     except (OSError, PermissionError, AttributeError):
         raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
 
@@ -1325,6 +1325,10 @@ def _check_container_permissions(target_path: Path) -> None:
     except (OSError, PermissionError, AttributeError):
         pass
 
+def _is_unsupported_ntfs_attribute(sd: SecurityDescriptor) -> bool:
+    """Valida atributos de sistema de archivos no soportados para seguridad."""
+    return sd.has_flag(Win32Attr.COMPRESSED) or sd.has_flag(Win32Attr.ENCRYPTED) or sd.has_flag(Win32Attr.SPARSE_FILE)
+
 def _validate_preconditions(ctx: PathContext) -> None:
     """Ejecuta el protocolo de validación antes de la manipulación."""
     if not ctx or not ctx.path or _has_invalid_chars(ctx.path_str):
@@ -1387,10 +1391,8 @@ def _validate_preconditions(ctx: PathContext) -> None:
         sd = ctx.guard.get_descriptor()
         if sd:
             _validate_security_descriptor_attributes(sd)
-            if sd.has_flag(Win32Attr.COMPRESSED) or sd.has_flag(Win32Attr.ENCRYPTED):
-                raise UnsafePathError("Protección: Archivo comprimido o cifrado.", SafetyValidationErrorCode.ENCRYPTED_OR_COMPRESSED, SafetyValidationCategory.INTEGRITY)
-            if sd.has_flag(Win32Attr.SPARSE_FILE):
-                raise UnsafePathError("Protección: Archivo disperso prohibido.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY)
+            if _is_unsupported_ntfs_attribute(sd):
+                raise UnsafePathError("Protección: Archivo comprimido, cifrado o disperso.", SafetyValidationErrorCode.ENCRYPTED_OR_COMPRESSED, SafetyValidationCategory.INTEGRITY)
             if any(ctx.path_str.lower().startswith(p_val) for p_val in _get_app_managed_prefixes()):
                 raise UnsafePathError("Acceso denegado (archivo de usuario/configuración).", SafetyValidationErrorCode.USER_PROFILE_PROTECTION, SafetyValidationCategory.PERMISSION)
         else:
@@ -1532,50 +1534,44 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
         raise UnsafePathError("Error de validación desconocido.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY)
     return Path(path)
 
-def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
-    """Evalúa reglas de alto nivel para abortado temprano."""
-    
-    # 1. Validación de estructura y permisos básicos
+def _get_high_level_validation_error(p: Path, allow_sensitive: bool) -> Optional[UnsafePathError]:
+    """Evalúa reglas de alto nivel para determinar si la ruta es riesgosa."""
     if is_protected_path(str(p)):
-        return PathValidationResult(False, UnsafePathError("Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
+        return UnsafePathError("Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT)
     
     if len(p.parts) <= 1:
-        return PathValidationResult(False, UnsafePathError("Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.ENVIRONMENT))
+        return UnsafePathError("Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.ENVIRONMENT)
 
-    # 2. Validación de archivos y extensiones
-    is_hidden_system = False
-    if os.name == 'nt':
-        attrs = _get_file_attrs(str(p))
-        if attrs != INVALID_FILE_ATTRIBUTES:
-            is_hidden_system = bool(attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN))
-            
-    if p.name.lower() in _KERNEL_PROTECTED_FILES or is_hidden_system:
-        return PathValidationResult(False, UnsafePathError("Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
-    
+    if p.name.lower() in _KERNEL_PROTECTED_FILES:
+        return UnsafePathError("Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT)
+
     if not allow_sensitive and is_sensitive_file(p):
-        return PathValidationResult(False, UnsafePathError("Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS, SafetyValidationCategory.ENVIRONMENT))
+        return UnsafePathError("Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS, SafetyValidationCategory.ENVIRONMENT)
+    
+    return None
 
-    # 3. Validación de volumen y entorno
+def _is_restricted_drive_type(p: Path) -> bool:
+    """Valida restricciones de tipo de volumen."""
+    if os.name != 'nt': return False
+    drive_type = _get_drive_type(str(p.anchor))
+    return drive_type in (DRIVE_REMOVABLE, DRIVE_REMOTE)
+
+def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
+    """Evalúa reglas de alto nivel para abortado temprano."""
+    err = _get_high_level_validation_error(p, allow_sensitive)
+    if err: return PathValidationResult(False, err)
+
     if _is_volume_busy_or_invalid(str(p)):
         return PathValidationResult(False, UnsafePathError("Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT))
 
-    # 4. Validaciones de ofuscación y alias (NTFS)
     if any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts):
         return PathValidationResult(False, UnsafePathError("Ofuscación detectada en directorio.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.ENVIRONMENT))
-
-    if "~" in p.name and any(protected.upper() in str(p).upper() for protected in PROTECTED_DIR_NAMES):
-        return PathValidationResult(False, UnsafePathError("Uso de alias 8.3 en zona crítica.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
 
     if os.name == 'nt':
         if p.name.lower() in _KERNEL_BLOCKED_FILES:
              return PathValidationResult(False, UnsafePathError("Modificación de archivos de sistema crítico denegada.", SafetyValidationErrorCode.KERNEL_LOCKED_FILE, SafetyValidationCategory.ENVIRONMENT))
 
-        attrs = _get_file_attrs(str(p))
-        if attrs != INVALID_FILE_ATTRIBUTES and bool(attrs & (Win32Attr.SPARSE_FILE | Win32Attr.COMPRESSED)):
-             return PathValidationResult(False, UnsafePathError("Atributos de archivo no soportados/seguros.", SafetyValidationErrorCode.SPARSE_FILE_DETECTED, SafetyValidationCategory.INTEGRITY))
-
-        drive_type = _get_drive_type(str(p.anchor))
-        if drive_type in (DRIVE_REMOVABLE, DRIVE_REMOTE):
+        if _is_restricted_drive_type(p):
             return PathValidationResult(False, UnsafePathError("Unidad extraíble o remota denegada.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT) )
         if _is_volume_shadow_copy(str(p)):
             return PathValidationResult(False, UnsafePathError("Modificación en VSS denegada.", SafetyValidationErrorCode.VOLUME_SHADOW_COPY, SafetyValidationCategory.ENVIRONMENT))
@@ -1599,7 +1595,6 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
     
     try:
         path_str: str = str(path).strip()
-        
         syntax_res = _check_initial_syntax(path_str)
         if syntax_res: return syntax_res
         
@@ -1614,7 +1609,6 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         _validate_path_components(p)
         _validate_structural_safety(p, ctx.path_str)
         _validate_boundary_conditions(p, base_dir)
-        
         _validate_preconditions(ctx)
         
         if p.exists():

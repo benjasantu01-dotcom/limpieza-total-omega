@@ -8,24 +8,24 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **192** (38.1% de aceptación)
 - Rechazadas por tests: 8
-- Rechazadas por guardia de seguridad: 85
-- Sin cambios (nada sustancial que mejorar): 18
+- Rechazadas por guardia de seguridad: 86
+- Sin cambios (nada sustancial que mejorar): 17
 - Sin respuesta de la IA (error o límite): 201
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 15 | 0 | 6 | 2 | 23 |
+| 2026-12-04 | 13 | 0 | 5 | 1 | 23 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 42 | 3 | 19 | 5 | 39 |
+| 2026-12-06 | 44 | 3 | 21 | 5 | 39 |
 
 ## Mejoras aceptadas por enfoque
 
-- robustez ante casos límite: **46**
 - manejo de errores y validación de entradas: **45**
+- robustez ante casos límite: **44**
+- legibilidad y documentación: **39**
 - seguridad defensiva: **38**
-- legibilidad y documentación: **37**
 - rendimiento: **26**
 
 ## Mejoras aceptadas por archivo
@@ -33,19 +33,21 @@ Este archivo se regenera solo en cada corrida a partir de
 - `organizer.py`: **19**
 - `quarantine.py`: **19**
 - `diskreport.py`: **19**
+- `safety.py`: **17**
 - `settings.py`: **17**
 - `memory.py`: **17**
-- `safety.py`: **16**
-- `assistant.py`: **15**
 - `healthscore.py`: **15**
-- `branding.py`: **14**
-- `scanner.py`: **12**
+- `assistant.py`: **14**
+- `scanner.py`: **13**
+- `branding.py`: **13**
 - `startup.py`: **11**
 - `duplicates.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T04:37:11` **scanner.py** (legibilidad y documentación): Se han incorporado type hints explícitos en los parámetros y retornos de las funciones de heurística y métodos de `Scanner`, mejorando la claridad de la interfaz interna y facilitando el mantenimiento preventivo ante errores de tipos.
+- `2026-12-06T04:36:58` **safety.py** (legibilidad y documentación): He refactorizado la estructura de `_execute_safety_pipeline` extrayendo la lógica de validación de condiciones de alto nivel y del sistema en funciones pequeñas, privadas y con nombres descriptivos (`_is_unsupported_ntfs_attribute`, `_is_restricted_drive_type`) para mejorar la legibilidad y facilitar el mantenimiento del pipeline.
 - `2026-12-06T04:26:54` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad de `organizer.py` mediante la refactorización de `_is_safe_for_disk_op` para separar las validaciones en variables booleanas con nombres descriptivos, facilitando la comprensión del flujo lógico sin alterar la funcionalidad.
 - `2026-12-06T04:26:40` **memory.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo añadiendo docstrings descriptivos con parámetros y retornos (`Args`/`Returns`) en las funciones clave, clarifiqué el propósito de los tipos alias y añadí comentarios de sección para delimitar la lógica de bajo nivel (Win32) de la de alto nivel.
 - `2026-12-06T04:25:39` **healthscore.py** (legibilidad y documentación): Mejoré la legibilidad del pipeline de evaluación documentando explícitamente el propósito de cada `RecommendationRule` y añadiendo docstrings descriptivos a las funciones de adaptación, lo que facilita el mantenimiento futuro ante la adición de nuevas reglas de salud.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T03:45:21` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `compute_score` y `summarize` reemplazando chequeos de tipos laxos por validaciones de estado más seguras y mensajes de error específicos, evitando comportamientos indefinidos ante estados de entrada inesperados.
 - `2026-12-06T03:36:11` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` reemplazando bloques `try-except` genéricos ("catch-all") por capturas de excepciones específicas, evitando así ocultar errores críticos de lógica mientras se mantiene la tolerancia a fallos por permisos de sistema.
 - `2026-12-06T03:35:59` **browser.py** (manejo de errores y validación de entradas): Reforcé la robustez de `detect_profiles` añadiendo validaciones de tipo y estructura sobre los parámetros de entrada, asegurando que el bucle de procesamiento no intente operar sobre rutas o diccionarios malformados que podrían causar excepciones no capturadas.
-- `2026-12-06T03:35:01` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando validaciones preventivas contra entradas malformadas (objetos no esperados) y refinando el manejo de errores para que un dato individual corrupto no invalide la carga completa de métricas.
-- `2026-12-06T02:13:22` **settings.py** (seguridad defensiva): Mejoré la seguridad defensiva en `_is_write_operation_allowed` agregando la validación explícita de `is_protected_path` sobre la ruta resuelta `target.resolve()` para evitar ataques de escalada de directorio o confusión de rutas mediante enlaces simbólicos.

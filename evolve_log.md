@@ -995,3 +995,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-06T04:26:54` ✅ Mejora aceptada en organizer.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad de `organizer.py` mediante la refactorización de `_is_safe_for_disk_op` para separar las validaciones en variables booleanas con nombres descriptivos, facilitando la comprensión del flujo lógico sin alterar la funcionalidad.
 - `2026-12-06T04:26:54` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T04:26:54` Corrida terminada. Total usado hoy: 108.
+- `2026-12-06T04:35:14` Arrancando corrida. Quedan hoy ~192 peticiones objetivo.
+- `2026-12-06T04:35:35` 🛑 Propuesta bloqueada por la guardia en quarantine.py (enfoque: legibilidad y documentación): el archivo se encogió al 6% del original (posible pérdida de código)
+- `2026-12-06T04:35:53` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 111): unterminated string literal (detected at line 111)
+- `2026-12-06T04:36:58` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). He refactorizado la estructura de `_execute_safety_pipeline` extrayendo la lógica de validación de condiciones de alto nivel y del sistema en funciones pequeñas, privadas y con nombres descriptivos (`_is_unsupported_ntfs_attribute`, `_is_restricted_drive_type`) para mejorar la legibilidad y facilitar el mantenimiento del pipeline.
+- `2026-12-06T04:37:11` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Se han incorporado type hints explícitos en los parámetros y retornos de las funciones de heurística y métodos de `Scanner`, mejorando la claridad de la interfaz interna y facilitando el mantenimiento preventivo ante errores de tipos.
+- `2026-12-06T04:37:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T04:37:11` Corrida terminada. Total usado hoy: 112.

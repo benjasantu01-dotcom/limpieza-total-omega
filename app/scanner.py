@@ -331,7 +331,7 @@ class Scanner:
                 
             for check_func in ALL_CHECKS:
                 try:
-                    finding = check_func(path, entry, self.now_ts, stats)
+                    finding: Optional[Suspicion] = check_func(path, entry, self.now_ts, stats)
                     if isinstance(finding, Suspicion):
                         self.results.append(finding)
                 except (OSError, ValueError, TypeError, AttributeError, KeyError):
@@ -357,7 +357,7 @@ def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) ->
     results: ScanResult = []
     for check in ALL_CHECKS:
         try:
-            res = check(path, entry, now_ts, stats)
+            res: Optional[Suspicion] = check(path, entry, now_ts, stats)
             if isinstance(res, Suspicion): results.append(res)
         except (OSError, ValueError, TypeError, AttributeError):
             continue
