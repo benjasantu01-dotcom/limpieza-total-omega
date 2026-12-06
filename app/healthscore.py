@@ -184,7 +184,15 @@ class Grade(Enum):
         return cls._get_letter(float(score))
 
 class RecommendationRule(NamedTuple):
-    """Regla lógica para emitir alertas."""
+    """
+    Regla lógica para emitir alertas.
+    
+    Attributes:
+        area: Identificador del área de salud evaluada.
+        threshold: Valor de corte del ratio [0.0, 1.0] para activar la regla.
+        msg_factory: Función que genera un mensaje contextualizado para el usuario.
+        is_triggered: Lógica booleana que determina si la regla debe dispararse.
+    """
     area: MetricKey
     threshold: float
     msg_factory: Callable[[SystemMetrics], str]
@@ -278,12 +286,29 @@ def _t_low(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESH
 def _t_med(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_MED
 def _t_high(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_HIGH
 
-def _adapt_security(m: SystemMetrics) -> NormalizedRatio: return score_security(m.safe_get('suspicious_count', 0), m.safe_get('suspicious_warnings', 0))
-def _adapt_disk(m: SystemMetrics) -> NormalizedRatio: return score_disk(m.safe_get('disk_free_percent', 100.0))
-def _adapt_memory(m: SystemMetrics) -> NormalizedRatio: return score_memory(m.safe_get('memory_available_percent', 100.0))
-def _adapt_junk(m: SystemMetrics) -> NormalizedRatio: return score_junk(m.safe_get('junk_mb', 0.0))
-def _adapt_duplicates(m: SystemMetrics) -> NormalizedRatio: return score_duplicates(m.safe_get('duplicate_mb', 0.0))
-def _adapt_startup(m: SystemMetrics) -> NormalizedRatio: return score_startup(m.safe_get('startup_count', 0))
+def _adapt_security(m: SystemMetrics) -> NormalizedRatio: 
+    """Adaptador para el área de Seguridad."""
+    return score_security(m.safe_get('suspicious_count', 0), m.safe_get('suspicious_warnings', 0))
+
+def _adapt_disk(m: SystemMetrics) -> NormalizedRatio: 
+    """Adaptador para el área de Disco."""
+    return score_disk(m.safe_get('disk_free_percent', 100.0))
+
+def _adapt_memory(m: SystemMetrics) -> NormalizedRatio: 
+    """Adaptador para el área de Memoria RAM."""
+    return score_memory(m.safe_get('memory_available_percent', 100.0))
+
+def _adapt_junk(m: SystemMetrics) -> NormalizedRatio: 
+    """Adaptador para el área de Archivos Basura."""
+    return score_junk(m.safe_get('junk_mb', 0.0))
+
+def _adapt_duplicates(m: SystemMetrics) -> NormalizedRatio: 
+    """Adaptador para el área de Duplicados."""
+    return score_duplicates(m.safe_get('duplicate_mb', 0.0))
+
+def _adapt_startup(m: SystemMetrics) -> NormalizedRatio: 
+    """Adaptador para el área de Programas en Arranque."""
+    return score_startup(m.safe_get('startup_count', 0))
 
 PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("seguridad", 30, _adapt_security, (RecommendationRule("seguridad", WARN_THRESHOLD_HIGH, _msg_security, _t_high),), "Seguridad  "),

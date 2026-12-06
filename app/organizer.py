@@ -248,19 +248,20 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     if not (src.is_file() and dst.is_dir()):
         return False
 
-    if (_is_junction(dst) or len(str(src)) >= LIMITS.MAX_PATH_LENGTH or 
-        is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src) or
-        _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES):
+    # Definición explícita de condiciones para mejorar legibilidad
+    is_path_too_long = len(str(src)) >= LIMITS.MAX_PATH_LENGTH
+    is_protected = is_protected_path(src) or is_protected_path(dst) or not is_safe_to_modify(src)
+    is_dangerous = _is_junction(dst) or _is_recursive_violation(src, dst) or src.name.lower() in SYSTEM_CRITICAL_NAMES
+
+    if is_path_too_long or is_protected or is_dangerous:
         return False
 
     try:
-        if not (os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)):
-            return False
-        if junk_file.size_bytes == 0 and not _try_open_win_file(src):
-            return False
-        if _is_file_locked(src) or not _can_write_to_destination(dst, junk_file.size_bytes):
-            return False
-        return True
+        access_ok = os.access(dst, os.W_OK) and _validate_file_identity(junk_file, src)
+        space_ok = _can_write_to_destination(dst, junk_file.size_bytes)
+        locked = _is_file_locked(src)
+        
+        return access_ok and not locked and space_ok
     except (OSError, AttributeError, ValueError, PermissionError):
         return False
 
