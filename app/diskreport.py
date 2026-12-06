@@ -74,11 +74,11 @@ def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
     if path is None:
         return None
     try:
-        p = Path(path)
+        p = Path(path).resolve(strict=False)
         if not p.exists() or not is_safe_to_modify(p) or is_protected_path(p):
             return None
         return p.lstat()
-    except (OSError, PermissionError, FileNotFoundError, TypeError):
+    except (OSError, PermissionError, FileNotFoundError, TypeError, RuntimeError):
         return None
 
 
@@ -201,7 +201,7 @@ def _validate_root(directory: Union[str, os.PathLike, None]) -> Optional[Path]:
     if not directory:
         return None
     try:
-        target = Path(directory).absolute()
+        target = Path(directory).resolve(strict=False)
         if not target.exists() or not target.is_dir():
             return None
         if _is_unc_path(target):
@@ -340,7 +340,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     stack: List[str] = [root_str]
     
     try:
-        st = os.lstat(root_path)
+        st = root_path.lstat()
         visited_inodes.add((st.st_dev, st.st_ino))
     except (OSError, PermissionError): return
     
@@ -351,8 +351,9 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                 for entry in iterator:
                     if _is_invalid_path_name(entry.name):
                         continue
-                        
-                    if skip_protected and (not is_safe_to_modify(Path(entry.path)) or is_protected_path(Path(entry.path))):
+                    
+                    entry_path = Path(entry.path)
+                    if skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path)):
                         continue
                         
                     try:
@@ -366,7 +367,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
-                                yield Path(entry.path), st.st_size
+                                yield entry_path, st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):
