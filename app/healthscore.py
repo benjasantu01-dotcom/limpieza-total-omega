@@ -1,17 +1,19 @@
 """
 healthscore.py — El motor analítico de salud del sistema.
 
-Implementa un motor de puntuación (scoring) basado en una arquitectura funcional de 
+Este módulo implementa un motor de puntuación basado en una arquitectura funcional de 
 "Pipeline". La lógica separa la recolección de datos (SystemMetrics) de la 
 evaluación (Scorer) y la generación de sugerencias (RecommendationRule).
 
-El proceso de cálculo sigue tres pasos fundamentales:
-1. Normalización: Conversión de métricas crudas (ej: MB, %) a un ratio [0.0, 1.0].
+Arquitectura:
+1. Normalización: Conversión de métricas (MB, %) a un ratio [0.0, 1.0].
 2. Ponderación: Aplicación de pesos definidos en WEIGHTS al ratio normalizado.
 3. Evaluación: Ejecución de reglas condicionales para emitir recomendaciones.
 
-Seguridad: Todas las entradas son validadas contra inyecciones y términos sensibles.
-Los cálculos utilizan decoradores para asegurar que solo se procesen métricas permitidas.
+Seguridad:
+Utilizamos decoradores de "Guardia" (_guard_execution_flow, _guard_calculation) para 
+aislar fallos catastróficos, asegurando que un error en una regla no detenga el 
+cálculo total de salud. Los límites físicos son inmutables gracias a MappingProxyType.
 """
 
 from __future__ import annotations
@@ -54,6 +56,7 @@ _BLOCKED_TERMS: Final[frozenset[str]] = frozenset([
 _MAX_MSG_LEN: Final[int] = 128
 
 # Límites físicos para validar la integridad de las métricas recibidas (Inmutables)
+# Se usa MappingProxyType para prevenir modificaciones accidentales en tiempo de ejecución.
 _METRIC_LIMITS: Final[MappingProxyType[str, Tuple[float, float]]] = MappingProxyType({
     "junk_mb": (0.0, 1000000.0),
     "duplicate_mb": (0.0, 1000000.0),
@@ -94,7 +97,6 @@ def _validate_numeric(value: Any, default: float, min_val: float, max_val: float
     try:
         val = float(value) if value is not None else default
         if not math.isfinite(val): return default
-        # Asegurar que los límites estén ordenados
         low, high = (min(min_val, max_val), max(min_val, max_val))
         return float(max(low, min(high, val)))
     except (ValueError, TypeError):
@@ -123,7 +125,7 @@ def _guard_execution_flow(func: Callable[..., Any]) -> Callable[..., Any]:
     return wrapper
 
 def _guard_calculation(func: Callable[..., float]) -> Callable[..., float]:
-    """Interceptor para asegurar que los resultados matemáticos se mantengan en rangos válidos (0.0-1.0)."""
+    """Interceptor para asegurar que los resultados matemáticos se mantengan en rangos válidos."""
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> float:
         try:
@@ -150,8 +152,8 @@ def _is_sensitive_input(data: Any) -> bool:
 
 def _sanitize_msg(msg: Union[str, Any]) -> str:
     """
-    Limpieza profunda de mensajes para la interfaz: normaliza caracteres, 
-    filtra inyecciones y términos sensibles, y trunca para integridad UI.
+    Limpieza profunda de mensajes: normaliza caracteres, filtra términos prohibidos
+    y trunca la longitud para prevenir ataques por desbordamiento en la interfaz.
     """
     if not isinstance(msg, str): return ""
     if len(msg) > (_MAX_MSG_LEN * 2) or _is_potentially_unsafe(msg): return ""
@@ -189,10 +191,10 @@ class RecommendationRule(NamedTuple):
     Regla lógica para emitir alertas.
     
     Attributes:
-        area: Identificador del área de salud evaluada.
-        threshold: Valor de corte del ratio [0.0, 1.0] para activar la regla.
-        msg_factory: Función que genera un mensaje contextualizado para el usuario.
-        is_triggered: Lógica booleana que determina si la regla debe dispararse.
+        area: Identificador del área de salud.
+        threshold: Valor de corte [0.0, 1.0].
+        msg_factory: Función generadora de mensajes (contextualizada).
+        is_triggered: Lógica de activación (evalúa métricas y ratio).
     """
     area: MetricKey
     threshold: float
@@ -230,7 +232,7 @@ WEIGHTS: Final[MappingProxyType[str, int]] = MappingProxyType({
 # --- Scorers: Funciones de Normalización ---
 
 def create_linear_scorer(limit: float, inverse: bool = True) -> Callable[[float], NormalizedRatio]:
-    """Factory: genera funciones de normalización lineal."""
+    """Factory: genera funciones de normalización lineal con caché para optimización."""
     safe_limit = float(limit) if isinstance(limit, (int, float)) and limit > 1e-6 else 1.0
     
     @lru_cache(maxsize=32)
@@ -257,7 +259,7 @@ def score_security(suspicious_count: Union[int, float], warnings: Union[int, flo
 @lru_cache(maxsize=16)
 @_guard_calculation
 def score_memory(available_percent: Union[float, int]) -> NormalizedRatio: 
-    """Calcula ratio de salud de memoria."""
+    """Calcula ratio de salud de memoria comparado contra el límite de eficiencia."""
     denom = _validate_numeric(_LIMIT_RAM_PERCENT, 1.0, 1.0, 100.0)
     return float(available_percent) / denom
 
@@ -287,29 +289,12 @@ def _t_low(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESH
 def _t_med(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_MED
 def _t_high(m: SystemMetrics, r: NormalizedRatio) -> bool: return r < WARN_THRESHOLD_HIGH
 
-def _adapt_security(m: SystemMetrics) -> NormalizedRatio: 
-    """Adaptador para el área de Seguridad."""
-    return score_security(m.suspicious_count, m.suspicious_warnings)
-
-def _adapt_disk(m: SystemMetrics) -> NormalizedRatio: 
-    """Adaptador para el área de Disco."""
-    return score_disk(m.disk_free_percent)
-
-def _adapt_memory(m: SystemMetrics) -> NormalizedRatio: 
-    """Adaptador para el área de Memoria RAM."""
-    return score_memory(m.memory_available_percent)
-
-def _adapt_junk(m: SystemMetrics) -> NormalizedRatio: 
-    """Adaptador para el área de Archivos Basura."""
-    return score_junk(m.junk_mb)
-
-def _adapt_duplicates(m: SystemMetrics) -> NormalizedRatio: 
-    """Adaptador para el área de Duplicados."""
-    return score_duplicates(m.duplicate_mb)
-
-def _adapt_startup(m: SystemMetrics) -> NormalizedRatio: 
-    """Adaptador para el área de Programas en Arranque."""
-    return score_startup(m.startup_count)
+def _adapt_security(m: SystemMetrics) -> NormalizedRatio: return score_security(m.suspicious_count, m.suspicious_warnings)
+def _adapt_disk(m: SystemMetrics) -> NormalizedRatio: return score_disk(m.disk_free_percent)
+def _adapt_memory(m: SystemMetrics) -> NormalizedRatio: return score_memory(m.memory_available_percent)
+def _adapt_junk(m: SystemMetrics) -> NormalizedRatio: return score_junk(m.junk_mb)
+def _adapt_duplicates(m: SystemMetrics) -> NormalizedRatio: return score_duplicates(m.duplicate_mb)
+def _adapt_startup(m: SystemMetrics) -> NormalizedRatio: return score_startup(m.startup_count)
 
 PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("seguridad", 30, _adapt_security, (RecommendationRule("seguridad", WARN_THRESHOLD_HIGH, _msg_security, _t_high),), "Seguridad  "),
@@ -320,7 +305,7 @@ PIPELINE_DEFINITIONS: Final[Tuple[PipelineEntry, ...]] = (
     PipelineEntry("arranque", 8, _adapt_startup, (RecommendationRule("arranque", WARN_THRESHOLD_LOW, _msg_startup, _t_low),), "Arranque   "),
 )
 
-# Pre-validación de integridad del pipeline para evitar recalcularla en cada ejecución
+# Pre-validación de integridad para evitar recalcularla en cada ejecución
 _VALIDATED_PIPELINE: Final[Tuple[PipelineEntry, ...]] = tuple(p for p in PIPELINE_DEFINITIONS if p.validate_integrity())
 _TOTAL_POSSIBLE_POINTS: Final[float] = float(sum(max(0, p.weight) for p in _VALIDATED_PIPELINE))
 
@@ -339,7 +324,6 @@ class SystemMetrics:
     _frozen: bool = False
 
     def __post_init__(self) -> None: 
-        # Validación inicial rigurosa y congelamiento
         for f in _ALL_METRICS:
             try:
                 val = getattr(self, f, 0.0)
@@ -415,7 +399,6 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     recommendations: List[str] = []
     
     for entry in _VALIDATED_PIPELINE:
-        # Validación extra: saltar si la métrica no es finita antes de procesar
         try:
             ratio = entry.scorer(metrics)
         except Exception:
@@ -435,7 +418,6 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if metrics.quarantined_count > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
-    # Failsafe para evitar división por cero si la configuración es nula
     divisor = float(_TOTAL_POSSIBLE_POINTS)
     if divisor <= 1e-6:
         return HealthResult(0, "F", {}, ["Error: Configuración de métricas inválida."])
