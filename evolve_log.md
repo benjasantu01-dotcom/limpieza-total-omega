@@ -960,3 +960,10 @@ FAILED evolve/tests/test_modules.py::test_executable_extracted_from_quoted_comma
 - `2026-12-06T03:36:11` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `walk_files` y `summarize` reemplazando bloques `try-except` genéricos ("catch-all") por capturas de excepciones específicas, evitando así ocultar errores críticos de lógica mientras se mantiene la tolerancia a fallos por permisos de sistema.
 - `2026-12-06T03:36:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T03:36:11` Corrida terminada. Total usado hoy: 88.
+- `2026-12-06T03:44:26` Arrancando corrida. Quedan hoy ~212 peticiones objetivo.
+- `2026-12-06T03:44:51` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-06T03:45:21` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `compute_score` y `summarize` reemplazando chequeos de tipos laxos por validaciones de estado más seguras y mensajes de error específicos, evitando comportamientos indefinidos ante estados de entrada inesperados.
+- `2026-12-06T03:46:33` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T03:46:48` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `parse_linux_meminfo` mediante la validación explícita de tipos y la captura de errores en el parseo de líneas, evitando que un archivo `/proc/meminfo` mal formado o con datos inesperados provoque estados inconsistentes o retornos vacíos en el diagnóstico de memoria.
+- `2026-12-06T03:46:48` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T03:46:48` Corrida terminada. Total usado hoy: 92.

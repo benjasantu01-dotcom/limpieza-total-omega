@@ -6,24 +6,24 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **188** (37.3% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 89
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 199
+- Sin respuesta de la IA (error o límite): 200
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-04 | 22 | 4 | 15 | 2 | 23 |
+| 2026-12-04 | 22 | 4 | 11 | 2 | 23 |
 | 2026-12-05 | 135 | 5 | 60 | 11 | 139 |
-| 2026-12-06 | 31 | 3 | 14 | 3 | 37 |
+| 2026-12-06 | 33 | 3 | 15 | 3 | 38 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **46**
-- manejo de errores y validación de entradas: **40**
+- manejo de errores y validación de entradas: **42**
 - seguridad defensiva: **38**
 - rendimiento: **33**
 - legibilidad y documentación: **31**
@@ -34,11 +34,11 @@ Este archivo se regenera solo en cada corrida a partir de
 - `organizer.py`: **19**
 - `quarantine.py`: **19**
 - `settings.py`: **18**
+- `memory.py`: **16**
 - `assistant.py`: **15**
 - `safety.py`: **15**
-- `memory.py`: **15**
+- `healthscore.py`: **14**
 - `branding.py`: **13**
-- `healthscore.py`: **13**
 - `scanner.py`: **12**
 - `startup.py`: **12**
 - `duplicates.py`: **11**
@@ -46,6 +46,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T03:46:48` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `parse_linux_meminfo` mediante la validación explícita de tipos y la captura de errores en el parseo de líneas, evitando que un archivo `/proc/meminfo` mal formado o con datos inesperados provoque estados inconsistentes o retornos vacíos en el diagnóstico de memoria.
+- `2026-12-06T03:45:21` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `compute_score` y `summarize` reemplazando chequeos de tipos laxos por validaciones de estado más seguras y mensajes de error específicos, evitando comportamientos indefinidos ante estados de entrada inesperados.
 - `2026-12-06T03:36:11` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `summarize` reemplazando bloques `try-except` genéricos ("catch-all") por capturas de excepciones específicas, evitando así ocultar errores críticos de lógica mientras se mantiene la tolerancia a fallos por permisos de sistema.
 - `2026-12-06T03:35:59` **browser.py** (manejo de errores y validación de entradas): Reforcé la robustez de `detect_profiles` añadiendo validaciones de tipo y estructura sobre los parámetros de entrada, asegurando que el bucle de procesamiento no intente operar sobre rutas o diccionarios malformados que podrían causar excepciones no capturadas.
 - `2026-12-06T03:35:01` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando validaciones preventivas contra entradas malformadas (objetos no esperados) y refinando el manejo de errores para que un dato individual corrupto no invalide la carga completa de métricas.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T01:33:34` **startup.py** (robustez ante casos límite): Mejoré la robustez ante rutas de registro mal formadas o corruptas en `parse_registry_csv` añadiendo una validación explícita de `row` y control de errores al procesar los valores de los registros, evitando que una fila maliciosa o mal estructurada rompa el flujo de inventario.
 - `2026-12-06T01:33:03` **settings.py** (robustez ante casos límite): Se reforzó la robustez ante estados del sistema incoherentes en `_has_free_space` y `settings_path` mediante la captura de excepciones específicas (como dispositivos bloqueados o sin acceso a métricas), evitando que un error de lectura de disco o permisos denegados derive en una ruta de configuración volátil (fallback a CWD).
 - `2026-12-06T01:32:29` **scanner.py** (robustez ante casos límite): Se ha mejorado la robustez ante errores de acceso a archivos al capturar excepciones específicas (como `FileNotFoundError`) durante `os.scandir` y al validar la existencia de la ruta antes de intentar cualquier operación de sistema, previniendo cuelgues ante archivos eliminados concurrentemente durante el escaneo.
-- `2026-12-06T01:24:25` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la validación de volúmenes mediante la adición de una verificación explícita de "Drive Ready" usando `GetVolumeInformationW` en `_is_volume_busy_or_invalid`, previniendo excepciones innecesarias cuando unidades (especialmente lectores de tarjetas o unidades de red transitorias) no responden, evitando así fallos prematuros en la cadena de seguridad.
-- `2026-12-06T01:23:17` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `_is_file_accessible_for_copy` para detectar mejor errores de permisos y condiciones de bloqueo, integrando una validación previa de existencia y estado del archivo antes de intentar abrirlo, evitando excepciones inesperadas que podrían abortar procesos de cuarentena.

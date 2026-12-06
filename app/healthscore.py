@@ -381,8 +381,10 @@ def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(sc
 @_guard_execution_flow
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     """Orquesta el cálculo de salud validando los resultados de cada etapa del pipeline."""
-    if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
-        return HealthResult(0, "F", {}, ["Error: SystemMetrics inválidas o incompletas."])
+    if metrics is None or not isinstance(metrics, SystemMetrics):
+        return HealthResult(0, "F", {}, ["Error: Sistema de métricas no inicializado."])
+    if not metrics.is_finite:
+        return HealthResult(0, "F", {}, ["Error: Métricas corruptas detectadas."])
     
     metric_breakdown: Dict[str, int] = {}
     total_points = 0.0
@@ -421,8 +423,8 @@ def _render_bar(points: int, max_val: int) -> str:
 
 def summarize(result: Union[HealthResult, None]) -> List[str]:
     """Genera una representación textual formateada del resultado del diagnóstico."""
-    if not isinstance(result, HealthResult):
-        return ["Error: Informe no disponible."]
+    if result is None or not isinstance(result, HealthResult):
+        return ["Error: Informe de salud no disponible (datos inválidos)."]
     
     lines = [f"Salud del sistema: {result.score}/100  (nota {result.grade})", "", "Desglose por área:"]
     for entry in PIPELINE_DEFINITIONS:

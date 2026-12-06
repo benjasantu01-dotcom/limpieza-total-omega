@@ -259,11 +259,14 @@ def parse_linux_meminfo(meminfo_text: str) -> MemorySnapshot:
     metrics: Dict[str, BytesValue] = {}
     for line in meminfo_text.splitlines():
         if ":" not in line: continue
-        parts = line.split(":", 1)
-        key = parts[0].strip()
-        val_str = parts[1].strip().split()
-        if key and val_str:
-            metrics[key] = _safe_int_conversion(val_str[0], 1024)
+        try:
+            parts = line.split(":", 1)
+            key = parts[0].strip()
+            val_str = parts[1].strip().split()
+            if key and val_str and val_str[0].isdigit():
+                metrics[key] = _safe_int_conversion(val_str[0], 1024)
+        except (ValueError, IndexError):
+            continue
     total = metrics.get("MemTotal", BytesValue(0))
     if total <= 0: return _EMPTY_SNAPSHOT
     avail_raw = metrics.get("MemAvailable", metrics.get("MemFree", BytesValue(0)))
