@@ -1049,3 +1049,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-06T05:18:02` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Se optimizó `load()` eliminando la sobrecarga innecesaria de convertir el `MappingProxyType` a un nuevo `dict` en cada acceso, sustituyéndolo por un acceso directo de lectura y convirtiendo a `dict` solo cuando la estructura debe ser manipulada o retornada fuera del alcance de la caché.
 - `2026-12-06T05:18:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T05:18:02` Corrida terminada. Total usado hoy: 128.
+- `2026-12-06T05:26:09` Arrancando corrida. Quedan hoy ~172 peticiones objetivo.
+- `2026-12-06T05:26:43` ➖ Sin cambios en startup.py (enfoque: rendimiento). Motivo: Se optimizó el rendimiento del escaneo al evitar re-procesar entradas de registro que ya existen en el sistema de archivos (carpetas de inicio), utilizando el `_norm_key` existente para realizar búsquedas rápidas mediante un `set` unificado de comandos normalizados.
+- `2026-12-06T05:27:01` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 3): unexpected indent
+- `2026-12-06T05:27:33` ✅ Mejora aceptada en branding.py (enfoque: robustez ante casos límite). He mejorado la robustez de `save_logo_svg` ante errores de sistema de archivos (como rutas inexistentes o permisos denegados) utilizando el patrón de "filtrado previo" para evitar lanzamientos de excepciones innecesarios durante el proceso de escritura.
+- `2026-12-06T05:27:44` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-06T05:27:44` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T05:27:44` Corrida terminada. Total usado hoy: 132.
