@@ -883,3 +883,4 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T18:50:39` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-06T19:00:48` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-06T19:10:58` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-06T19:21:08` Presupuesto diario agotado (350 usados). Corte hasta mañana.
