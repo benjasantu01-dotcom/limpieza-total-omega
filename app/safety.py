@@ -1542,6 +1542,14 @@ def _get_high_level_validation_error(p: Path, allow_sensitive: bool) -> Optional
     if len(p.parts) <= 1:
         return UnsafePathError("Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.ENVIRONMENT)
 
+    # Validaciones proactivas adicionales
+    attrs = _get_file_attrs(str(p))
+    if attrs != INVALID_FILE_ATTRIBUTES:
+        if attrs & Win32Attr.SYSTEM:
+            return UnsafePathError("Archivo protegido por sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT)
+        if attrs & Win32Attr.READONLY:
+            return UnsafePathError("Archivo de solo lectura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.ENVIRONMENT)
+
     if p.name.lower() in _KERNEL_PROTECTED_FILES:
         return UnsafePathError("Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT)
 

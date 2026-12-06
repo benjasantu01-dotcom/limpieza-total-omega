@@ -376,12 +376,13 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
         visited: VisitedNodes = {(st.st_dev, st.st_ino)}
         while stack:
             current_dir, depth = stack.pop()
-            if not current_dir or depth >= SCAN_LIMITS.max_recursion_depth: continue
+            norm_curr = _get_canonical_path(current_dir)
+            if not norm_curr or depth >= SCAN_LIMITS.max_recursion_depth: continue
             try:
                 with os.scandir(current_dir) as it:
                     for entry in it:
-                        # Validación de seguridad extra: comprobar siempre protección de ruta
-                        if _cached_is_protected(str(entry.path)): continue
+                        # Validación de seguridad defensiva antes de procesar
+                        if not entry or _cached_is_protected(str(entry.path)): continue
                         scanner.process_entry(entry, stack, depth, visited)
             except (PermissionError, OSError, ValueError, TypeError, FileNotFoundError):
                 continue

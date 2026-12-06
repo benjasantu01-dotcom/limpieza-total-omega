@@ -178,9 +178,14 @@ class StartupEntry:
             if not path.is_absolute() or p_str.startswith(r"\\") or len(p_str) > MAX_PATH_LIMIT:
                 _PATH_VALIDATION_CACHE[p_str] = False
                 return False
-            if not os.path.exists(path) or path.is_dir():
+            # Verifica existencia básica antes de operar
+            if not path.exists():
                 _PATH_VALIDATION_CACHE[p_str] = False
                 return False
+            if path.is_dir():
+                _PATH_VALIDATION_CACHE[p_str] = False
+                return False
+            
             st = path.stat()
             res = (
                 not path.is_symlink() and
@@ -201,7 +206,7 @@ class StartupEntry:
             return False
 
         try:
-            if not self._is_file_accessible(path):
+            if not path.exists() or not self._is_file_accessible(path):
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
             

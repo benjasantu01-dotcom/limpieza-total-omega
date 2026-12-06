@@ -198,13 +198,16 @@ class _SettingsManager:
         if not target.parent.is_dir() or not self._has_free_space(target.parent): return False
         if _Validators._is_reparse_point(str(target.parent)): return False
         if target.exists():
-            st = target.stat()
-            # Bloquea si es un link, ejecutable, o propiedad de otro usuario (en POSIX)
-            if not target.is_file() or st.st_nlink > 1 or (st.st_mode & 0o111) or _Validators._is_reparse_point(str(target)): return False
-            if hasattr(os, 'getuid') and st.st_uid != os.getuid(): return False
-            if not os.access(target, os.W_OK): return False
-            if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
-                if st.st_file_attributes & 0x02: return False
+            if not target.is_file(): return False
+            try:
+                st = target.stat()
+                # Bloquea si es un link, ejecutable, o propiedad de otro usuario (en POSIX)
+                if st.st_nlink > 1 or (st.st_mode & 0o111) or _Validators._is_reparse_point(str(target)): return False
+                if hasattr(os, 'getuid') and st.st_uid != os.getuid(): return False
+                if not os.access(target, os.W_OK): return False
+                if platform.system() == "Windows" and hasattr(st, 'st_file_attributes'):
+                    if st.st_file_attributes & 0x02: return False
+            except (OSError, PermissionError): return False
         return True
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
