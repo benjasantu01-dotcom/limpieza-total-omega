@@ -433,7 +433,7 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0:
             return False, "No se pudo consultar el estado del proceso."
         if exit_code.value != STILL_ACTIVE_EXIT_CODE:
-            return False, "El proceso ya no está activo."
+            return False, "El proceso no está ejecutándose o está terminando."
         if not hasattr(WindowsAPI.psapi, "GetModuleFileNameExW"):
             return False, "Función de integridad no disponible."
         buffer_size: Final[int] = 1024

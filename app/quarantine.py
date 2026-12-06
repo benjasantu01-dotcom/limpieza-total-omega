@@ -128,7 +128,7 @@ def _is_file_accessible_for_copy(path: Path) -> bool:
     Verifica que el archivo no sea un hardlink para evitar daños colaterales.
     """
     try:
-        if not path.exists() or not path.is_file(): return False
+        if path is None or not path.exists() or not path.is_file(): return False
         _check_path_for_junctions(path)
         st = path.lstat()
         if st.st_nlink > 1: return False
@@ -197,6 +197,7 @@ def _check_for_reparse_points(path: Path) -> None:
 
 def _check_path_for_junctions(path: Path) -> None:
     """Verifica recursivamente que ningún ancestro sea un punto de redirección (Junction/Mountpoint)."""
+    if path is None: return
     curr = path
     for _ in range(16):
         _check_for_reparse_points(curr)
@@ -205,7 +206,7 @@ def _check_path_for_junctions(path: Path) -> None:
 
 def _get_win_attributes(path: Path) -> int:
     """Obtiene atributos de archivo de bajo nivel en Windows usando la WinAPI."""
-    if os.name != 'nt': return 0
+    if os.name != 'nt' or path is None: return 0
     p_str: str = str(path)
     
     cached = _WIN_ATTR_CACHE.get(p_str)
@@ -214,6 +215,7 @@ def _get_win_attributes(path: Path) -> int:
             
     try:
         attrs = ctypes.windll.kernel32.GetFileAttributesW(p_str)
+        if attrs == 0xFFFFFFFF: return -1
         _WIN_ATTR_CACHE[p_str] = (attrs, time.monotonic())
         return attrs
     except (OSError, AttributeError):
@@ -234,6 +236,7 @@ def _win_has_system_attributes(path: Path) -> bool:
 
 def _verify_source_fs_permissions(path: Path) -> None:
     """Valida que la ruta sea local y esté libre de atributos de protección restrictivos."""
+    if path is None: return
     p_str: str = str(path)
     if p_str.startswith(r"\\") or p_str.startswith("//"):
         raise UnsafePathError("Operaciones en rutas UNC no permitidas.")
@@ -251,7 +254,6 @@ def _is_filesystem_read_only(path: Path) -> bool:
 def _is_file_exclusive(path: Path) -> bool:
     """
     Confirma mediante intento de apertura exclusiva si el archivo puede ser manipulado.
-    Utiliza caché temporal para evitar syscalls repetitivas costosas.
     """
     if path is None or not path.exists():
         return False
@@ -269,9 +271,8 @@ def _is_file_exclusive(path: Path) -> bool:
         if st.st_nlink > 1:
             is_exclusive = False
         elif os.name == 'nt':
-            # 0x40000000 = GENERIC_WRITE, 0 = FILE_SHARE_NONE (exclusivo)
             handle = ctypes.windll.kernel32.CreateFileW(str(path), 0x40000000, 0, None, 3, 0x00000080, None)
-            if handle != -1 and handle != -1: # INVALID_HANDLE_VALUE
+            if handle != -1 and handle != 0xFFFFFFFF:
                 ctypes.windll.kernel32.CloseHandle(handle)
                 is_exclusive = True
         else:
@@ -432,12 +433,8 @@ def _is_file_in_use_by_system(path: Path) -> bool:
 def _validate_unlink_constraints(path: Path, expected_hash: Optional[str], expected_inode: Inode) -> None:
     """
     Audita restricciones estrictas de seguridad antes de permitir la eliminación física (unlink).
-    
-    Verifica: integridad del manifiesto (no borrarlo), que la ruta no sea protegida por política
-    global, ausencia de ataques de reparse points (symlinks/junctions), consistencia de inodos
-    para evitar borrar archivos que cambiaron tras el registro en el manifiesto, y estado
-    de uso por otros procesos del sistema.
     """
+    if path is None: raise UnsafePathError("Ruta nula.")
     if path.name == MANIFEST_NAME: raise UnsafePathError("Protección: No se permite borrar el manifiesto.")
     ensure_safe_to_modify(path)
     if is_protected_path(path): raise UnsafePathError("Protección: ruta protegida bloqueada.")
@@ -527,7 +524,6 @@ def _generate_safe_stored_name(original_path: Path, item_id: str) -> str:
     candidate: str = f"{item_id}__{name_base[:64]}{extension}".replace(":", "_")[:128]
     if candidate.split('.')[0].upper() in WINDOWS_RESERVED_NAMES: candidate = f"safe_{candidate}"
     
-    # Validar que no quede vacío tras la sanitización
     if not candidate or candidate.startswith('.'): candidate = f"q_{uuid.uuid4().hex[:8]}"
     return candidate
 
@@ -621,11 +617,6 @@ def _check_for_collision(source_path: Path, target_directory: Path) -> None:
 def _validate_isolation_request(source_path: Path, target_directory: Path) -> None:
     """
     Auditoria general de requisitos antes de aislar archivos.
-    
-    Verifica que el directorio de destino sea seguro, que no existan colisiones, 
-    que el sistema de archivos tenga espacio suficiente y que el origen cumpla 
-    con las políticas de aislamiento estricto (sin atributos de sistema, sin 
-    reparse points, etc).
     """
     _check_path_for_junctions(target_directory)
     if not target_directory.is_dir() or not is_safe_to_modify(target_directory): 
@@ -814,7 +805,6 @@ def _perform_secure_copy(source: Path, temporary_isolation_path: Path, source_ha
                 chunk = f_src.read(CHUNK_SIZE)
                 if not chunk: break
                 f_dst.write(chunk)
-                # Verifica integridad del descriptor tras cada escritura en entornos de alta carga
                 if f_dst.fileno() == -1: raise IOError("Handle de destino cerrado inesperadamente.")
             f_dst.flush()
             os.fsync(f_dst.fileno()) 
@@ -920,11 +910,6 @@ def _validate_isolation_inputs(source: Path, destination: Path, original_size: i
 def _atomic_isolate_file(source: Path, destination: Path, original_size: int) -> Tuple[str, Inode, DeviceId, float]:
     """
     Orquestador para el aislamiento atómico de archivos.
-    
-    Realiza una secuencia de pasos protegidos: validación de inputs, auditoría de 
-    TOCTOU mediante comparación de estados inodos, copia de datos usando un archivo 
-    de staging intermedio con permisos restringidos, y confirmación final de 
-    integridad mediante hash antes de moverlo al destino final en el sandbox.
     """
     if not isinstance(source, Path) or not isinstance(destination, Path):
         raise UnsafePathError("Rutas inválidas.")
@@ -1035,7 +1020,6 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
         try:
             return _register_quarantine_item(destination, p_source, file_hash, file_inode, dev_id, mtime, reason, initial_stat.st_size, base)
         except Exception:
-            # Reversión atómica si falla el registro: eliminamos el archivo aislado
             if destination.exists():
                 try: os.remove(destination)
                 except OSError: pass
@@ -1121,7 +1105,6 @@ def _is_item_purgable(file_path: Path, item: QuarantineItem) -> bool:
     if not file_path.is_file(): return False
     try:
         st = file_path.lstat()
-        # Verificación estricta de identidad física (inodo y dispositivo)
         if st.st_ino != item.file_inode or st.st_dev != item.device_id or st.st_nlink > 1:
             return False
         _validate_file_for_unlink(file_path, item.sha256, item.file_inode, item.device_id)
@@ -1137,13 +1120,11 @@ def purge_all(base: PathLike = DEFAULT_QUARANTINE_DIR) -> int:
         items = load_manifest(base)
         if not items: return 0
         
-        # Mapeo rápido para lookup O(1)
         valid_items_map = {item.stored_name: item for item in items}
         purgado_ids: Set[str] = set()
         
         with os.scandir(root_path) as iterator:
             for entry in iterator:
-                # Omitir manifiesto y entradas no presentes en el manifiesto actual
                 if entry.name == MANIFEST_NAME or entry.name not in valid_items_map:
                     continue
                     

@@ -409,3 +409,10 @@ assert not True
 - `2026-12-06T10:02:26` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Mejoré la robustez de `SystemMetrics` ante la recepción de valores no numéricos durante la inicialización, asegurando que el estado `_is_valid` se mantenga consistente y evitando excepciones en el flujo de ejecución mediante un manejo de errores más estricto en la validación de campos.
 - `2026-12-06T10:02:26` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T10:02:26` Corrida terminada. Total usado hoy: 240.
+- `2026-12-06T10:11:04` Arrancando corrida. Quedan hoy ~60 peticiones objetivo.
+- `2026-12-06T10:12:19` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-06T10:12:47` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se mejora la robustez de `trim_working_set` añadiendo una validación explícita para evitar intentar manipular procesos que están en estado de cierre o terminación pendiente, lo cual previene errores de acceso a memoria cuando el identificador de proceso (PID) es reutilizado o se encuentra en transición.
+- `2026-12-06T10:13:31` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: robustez ante casos límite).
+- `2026-12-06T10:14:00` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré la robustez de `quarantine.py` ante casos de archivos bloqueados o inaccesibles añadiendo validaciones de tipo `None` y manejo de excepciones en `_is_file_exclusive` y `_get_win_attributes`, previniendo que la app aborte ante accesos denegados por el S.O.
+- `2026-12-06T10:14:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T10:14:00` Corrida terminada. Total usado hoy: 244.

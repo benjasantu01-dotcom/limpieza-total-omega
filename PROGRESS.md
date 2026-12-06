@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 85
+- Rechazadas por guardia de seguridad: 86
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 200
+- Sin respuesta de la IA (error o límite): 198
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 96 | 4 | 43 | 9 | 112 |
-| 2026-12-06 | 93 | 6 | 42 | 11 | 88 |
+| 2026-12-05 | 95 | 4 | 43 | 9 | 109 |
+| 2026-12-06 | 95 | 6 | 43 | 11 | 89 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- robustez ante casos límite: **41**
+- robustez ante casos límite: **43**
 - legibilidad y documentación: **37**
 - rendimiento: **33**
-- seguridad defensiva: **32**
+- seguridad defensiva: **31**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
 - `organizer.py`: **19**
-- `settings.py`: **18**
+- `quarantine.py`: **19**
 - `healthscore.py`: **18**
-- `quarantine.py`: **18**
+- `settings.py`: **17**
 - `safety.py`: **15**
 - `branding.py`: **14**
 - `assistant.py`: **13**
 - `duplicates.py`: **12**
+- `memory.py`: **12**
 - `scanner.py`: **12**
 - `startup.py`: **12**
-- `memory.py`: **11**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-06T10:14:00` **quarantine.py** (robustez ante casos límite): Mejoré la robustez de `quarantine.py` ante casos de archivos bloqueados o inaccesibles añadiendo validaciones de tipo `None` y manejo de excepciones en `_is_file_exclusive` y `_get_win_attributes`, previniendo que la app aborte ante accesos denegados por el S.O.
+- `2026-12-06T10:12:47` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` añadiendo una validación explícita para evitar intentar manipular procesos que están en estado de cierre o terminación pendiente, lo cual previene errores de acceso a memoria cuando el identificador de proceso (PID) es reutilizado o se encuentra en transición.
 - `2026-12-06T10:02:26` **healthscore.py** (robustez ante casos límite): Mejoré la robustez de `SystemMetrics` ante la recepción de valores no numéricos durante la inicialización, asegurando que el estado `_is_valid` se mantenga consistente y evitando excepciones en el flujo de ejecución mediante un manejo de errores más estricto en la validación de campos.
 - `2026-12-06T10:01:48` **diskreport.py** (robustez ante casos límite): Se ha añadido un chequeo de estado de archivo en `walk_files` para detectar archivos bloqueados por el sistema operativo antes de intentar leer sus metadatos, evitando que el escaneo se interrumpa prematuramente ante excepciones de acceso denegado (`OSError` o `PermissionError`) en archivos ocupados.
 - `2026-12-06T09:52:46` **assistant.py** (robustez ante casos límite): Mejoré la robustez de `_get_safe_field` y `_apply_field` para prevenir fallos de ejecución ante entradas mal formadas o tipos inesperados que podrían ocurrir si la serialización de datos de terceros contiene valores `None` u objetos no serializables en los campos de métricas.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T09:10:30` **scanner.py** (legibilidad y documentación): Se han añadido docstrings específicos a los métodos internos de la clase `Scanner` y se ha sustituido la iteración manual por un `for...in` más claro en el bucle principal de `scan_directory` para mejorar la legibilidad y la mantenibilidad del motor de escaneo.
 - `2026-12-06T09:02:19` **safety.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la adición de docstrings estructurados (usando el formato de "por qué" y "qué") en las funciones críticas de validación de bajo nivel, facilitando la comprensión de los mecanismos de defensa frente a condiciones de carrera (TOCTOU) y ataques de redirección (reparse points).
 - `2026-12-06T09:01:09` **quarantine.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante la adición de docstrings estructurados y detallados en las funciones de validación crítica (`_validate_unlink_constraints`, `_validate_isolation_request`, `_atomic_isolate_file`), explicando el "porqué" detrás de cada chequeo de seguridad para facilitar futuras auditorías.
-- `2026-12-06T09:00:24` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `organizer.py` mediante la refactorización de `_process_directory`, extrayendo la lógica de filtrado de archivos y la creación de objetos `JunkFile` a una función privada dedicada, facilitando así la comprensión del flujo de escaneo.
-- `2026-12-06T08:50:37` **healthscore.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo `healthscore.py` añadiendo docstrings de nivel de módulo y función que explican el "porqué" de las decisiones (como el uso de `MappingProxyType` para inmutabilidad y la estrategia de `guard_execution_flow`), además de clarificar los tipos complejos para mejorar la mantenibilidad.
