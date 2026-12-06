@@ -481,16 +481,17 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     
     try:
         cached = _MANAGER.data_cache.get(key_id)
-        if cached:
-            try:
-                st = primary_path.stat()
-                if cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
-                    return dict(cached[0]) # type: ignore
-            except (OSError, PermissionError): pass
+        # Verificación rápida de frescura usando metadatos del sistema
+        try:
+            st = primary_path.stat()
+            if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
+                return dict(cached[0]) # type: ignore
+        except (OSError, PermissionError): pass
             
         result = _read_and_parse_json(primary_path, key_id)
         if result is not None:
             data, st_meta, content_hash = result
+            # Si el archivo cambió pero el hash es igual (escritura fallida o redundante), evitamos re-procesar
             if cached and cached[4] == content_hash:
                 return dict(cached[0]) # type: ignore
             

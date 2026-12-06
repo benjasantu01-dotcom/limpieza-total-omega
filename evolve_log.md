@@ -591,3 +591,10 @@ FAILED evolve/tests/test_assistant.py::test_a_healthy_system_gets_a_calm_answer 
 - `2026-12-06T00:42:50` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: rendimiento): error de sintaxis en la propuesta (línea 98): unterminated f-string literal (detected at line 98)
 - `2026-12-06T00:42:50` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-06T00:42:50` Corrida terminada. Total usado hoy: 20.
+- `2026-12-06T00:51:15` Arrancando corrida. Quedan hoy ~280 peticiones objetivo.
+- `2026-12-06T00:52:22` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se ha optimizado `_get_file_id` reemplazando la apertura de handles (lenta y propensa a fallos por permisos) por `os.stat` en sistemas operativos no Windows, y se ha introducido un caché de nivel 2 para identidades de archivo (`file_id`) persistentes durante la sesión, reduciendo significativamente las llamadas al sistema durante iteraciones repetitivas en escaneos masivos.
+- `2026-12-06T00:52:51` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: rendimiento).
+- `2026-12-06T00:53:24` ✅ Mejora aceptada en settings.py (enfoque: rendimiento). Optimicé el rendimiento de `load()` evitando la regeneración constante de strings y el parseo redundante mediante el uso del `content_hash` y la caché local, además de reducir el tráfico a `os.stat` aprovechando la estructura existente de la caché para validar la frescura del archivo antes de cualquier procesamiento pesado.
+- `2026-12-06T00:53:40` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Optimicé el rendimiento de `list_startup_entries` evitando la recreación constante de listas al encadenar resultados y centralicé la normalización de rutas, aprovechando que el almacenamiento en `set` de `_norm_key` ya garantiza la unicidad sin necesidad de chequeos redundantes en los bucles de consolidación.
+- `2026-12-06T00:53:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-06T00:53:40` Corrida terminada. Total usado hoy: 24.

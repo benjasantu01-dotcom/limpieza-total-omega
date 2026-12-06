@@ -59,6 +59,7 @@ ValidatorMap: TypeAlias = Dict["ProtectionReason", ViolationPredicate]
 # Caché con política LRU para prevenir fugas de memoria
 _CACHE_SIZE_LIMIT: Final[int] = 1024
 _CACHE: Dict[str, tuple[Any, float]] = {}
+_FILE_ID_CACHE: Dict[str, tuple[int, int, int, int]] = {}
 
 def _get_from_cache(key: str) -> Any:
     """
@@ -380,11 +381,13 @@ def _get_volume_serial(root_path: str) -> int:
         kernel32.SetErrorMode(old_error_mode)
     return 0
 
-@lru_cache(maxsize=512)
 def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
-    """Genera un identificador único (Volumen + Índice) inmutable para un archivo."""
+    """Genera un identificador único (Volumen + Índice) inmutable para un archivo con caché de sesión."""
     if not isinstance(path_str, str) or not path_str:
         return (0, 0, 0, 0)
+    
+    if path_str in _FILE_ID_CACHE:
+        return _FILE_ID_CACHE[path_str]
     
     res = (0, 0, 0, 0)
     if os.name == 'nt':
@@ -404,6 +407,7 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
         except (OSError, AttributeError, ValueError):
             pass
                 
+    _FILE_ID_CACHE[path_str] = res
     return res
 
 def _validate_consistent_file_identity(path: Path, expected_id: tuple[int, int, int, int]) -> None:
