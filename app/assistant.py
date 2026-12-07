@@ -556,17 +556,23 @@ class SystemContext:
         """Extrae y normaliza un campo específico usando la especificación definida."""
         try:
             val = _get_safe_field(source, key)
+            # Validación base de tipo antes de forzar conversión a float
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
-            # Verificar integridad de float antes de procesar
             if not _check_metric_integrity(val): return None
+            
+            # Conversión controlada
             try:
                 f_val = float(val)
             except (ValueError, TypeError):
                 return None
-            if not _check_metric_integrity(f_val): return None
+            
+            # Validación estricta contra spec y seguridad
+            if not _is_safe_numeric_context(f_val): return None
             if not spec.is_valid_type(f_val): return None
+            
             validated = _is_valid_numeric_update(f_val, spec)
             if validated is None or validated < 0.0: return None
+            
             return int(validated) if spec.type_hint is int else validated
         except (AttributeError, TypeError):
             return None

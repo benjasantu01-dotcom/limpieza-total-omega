@@ -6,35 +6,35 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **197** (39.1% de aceptación)
+- Mejoras aceptadas: **195** (38.7% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 75
+- Rechazadas por guardia de seguridad: 74
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 202
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 95 | 7 | 43 | 10 | 93 |
-| 2026-12-07 | 102 | 5 | 32 | 8 | 109 |
+| 2026-12-06 | 92 | 7 | 42 | 10 | 93 |
+| 2026-12-07 | 103 | 5 | 32 | 8 | 112 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **45**
-- legibilidad y documentación: **44**
-- manejo de errores y validación de entradas: **38**
+- legibilidad y documentación: **41**
+- manejo de errores y validación de entradas: **39**
 - seguridad defensiva: **37**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
-- `duplicates.py`: **18**
+- `diskreport.py`: **19**
 - `quarantine.py`: **18**
-- `healthscore.py`: **17**
+- `assistant.py`: **17**
+- `duplicates.py`: **17**
 - `startup.py`: **17**
-- `assistant.py`: **16**
+- `healthscore.py`: **16**
 - `memory.py`: **15**
 - `organizer.py`: **15**
 - `settings.py`: **15**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T11:02:13` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `assistant.py` mediante una validación más estricta en `_apply_field`, asegurando que cualquier valor numérico se valide contra el `type_hint` antes de intentar una asignación, y protegiendo el estado de `SystemContext` ante posibles valores `NaN/Inf` o tipos de datos inesperados que pudieran evadir las comprobaciones previas.
 - `2026-12-07T09:47:47` **startup.py** (seguridad defensiva): Se ha mejorado la robustez defensiva en `_process_folder_entry` y `entries_from_registry` para garantizar que las rutas procesadas pasen por una validación de seguridad estricta antes de ser instanciadas como objetos `StartupEntry`, evitando la propagación de rutas mal formadas o potencialmente peligrosas hacia el resto de la aplicación.
 - `2026-12-07T09:38:42` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `scanner.py` implementando validaciones explícitas contra caracteres nulos (null bytes) y rutas excesivamente largas en todas las entradas del bucle `os.scandir`, asegurando que `_is_safe_entry` se evalúe de forma preventiva para mitigar ataques de inyección de rutas antes de cualquier operación de I/O.
 - `2026-12-07T09:30:24` **quarantine.py** (seguridad defensiva): Se ha añadido un chequeo de seguridad preventivo en `_safe_unlink` para verificar explícitamente que la ruta a eliminar no sea un punto de unión (junction) o enlace simbólico antes de invocar la eliminación, fortaleciendo la defensa contra la manipulación del sistema de archivos.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T08:58:29` **scanner.py** (robustez ante casos límite): Se mejoró la robustez de `_get_canonical_path` para prevenir la resolución de rutas mediante la inclusión de comprobaciones de seguridad contra caracteres nulos y validación estricta de rutas UNC, asegurando que el motor de escaneo no acceda a recursos de red potencialmente inestables o peligrosos.
 - `2026-12-07T08:58:15` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la detección de puntos de montaje y reparseo, consolidando la lógica de `_validate_volume_integrity` para evitar excepciones no controladas durante el escaneo de unidades, asegurando que la validación de integridad no falle si el volumen es inaccesible o si el handle del sistema raíz genera una respuesta ambigua.
 - `2026-12-07T08:56:43` **quarantine.py** (robustez ante casos límite): Se mejora la robustez de `quarantine_file` ante la posible interrupción de la ejecución (por ejemplo, cierre inesperado de la app) durante el proceso de aislamiento, añadiendo un chequeo explícito de la existencia del archivo de destino y su integridad previa al registro en el manifiesto para evitar estados de cuarentena corruptos.
-- `2026-12-07T08:48:24` **organizer.py** (robustez ante casos límite): Mejoré la robustez ante casos límite en `_can_move_file` y `stage_for_review` asegurando que el nombre de archivo generado sea sanitizado para evitar caracteres de control o nombres de dispositivo reservados en Windows, y añadiendo una validación explícita de longitud de nombre después de la generación del destino.
