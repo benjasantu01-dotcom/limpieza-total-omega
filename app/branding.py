@@ -38,8 +38,6 @@ class ShieldGeometry(NamedTuple):
     Define los puntos de control y dimensiones base para el escudo (viewBox 128x128).
     
     El sistema utiliza coordenadas relativas normalizadas donde el centro es (64, 64).
-    Los valores de 'tri' y 'line' definen los elementos visuales decorativos 
-    del frente del escudo.
     """
     width: float = 128.0
     center_x: float = 64.0
@@ -365,15 +363,22 @@ def logo_ascii() -> str: return _ASCII_LOGO
 
 @lru_cache(maxsize=16)
 def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
+    """Calcula el grosor y posición de las bandas decorativas usando decaimiento no lineal."""
     if not math.isfinite(scale) or scale <= 0 or n < 1: return ()
     total_thick = GEOM.stripe_thickness_scale * scale
     step = total_thick / n
-    res = []
+    params: List[StripeParams] = []
+    
     for i in range(n):
-        rel = i / (n - 1) if n > 1 else 0
-        thick = total_thick * (1.0 if rel < 0.55 else 1.0 - ((rel - 0.55) * 1.9))
-        res.append((float(max(0.1, thick)), float(i * step), float((i + 1) * step)))
-    return tuple(res)
+        rel_pos = i / (n - 1) if n > 1 else 0.0
+        # El grosor decae orgánicamente después de pasar la mitad de la sección
+        decay = 1.0 - ((rel_pos - 0.55) * 1.9) if rel_pos >= 0.55 else 1.0
+        thickness = float(max(0.1, total_thick * decay))
+        y_start = float(i * step)
+        y_end = float((i + 1) * step)
+        params.append((thickness, y_start, y_end))
+        
+    return tuple(params)
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza el efecto visual de resplandor (glow) tras el escudo central."""

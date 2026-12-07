@@ -64,16 +64,16 @@ SYSTEM_HIDDEN_FLAGS: int = (
 @dataclass
 class ScanContext:
     """
-    Contenedor de estado compartido durante el escaneo recursivo.
+    Contenedor de estado compartido durante el escaneo recursivo del sistema.
 
     Attributes:
         sandbox_base_norm: Ruta absoluta normalizada para restringir el alcance.
-        kernel32: Handle a kernel32.dll para consultas de atributos de bajo nivel.
-        is_junction: Callback para detectar puntos de reparse sin seguir enlaces.
-        visited_files: Conjunto de (dev, ino) para evitar conteo doble de archivos.
-        visited_dirs: Conjunto de (dev, ino) para prevenir ciclos en el FS.
-        never_touch_lower: Lista de nombres de archivos/carpetas sensibles bloqueados.
-        max_depth: Límite de seguridad para evitar desbordamiento de recursión.
+        kernel32: Handle de Windows para inspecciones de atributos de bajo nivel.
+        is_junction: Callback para detectar puntos de reparse (evita seguir bucles).
+        visited_files: Historial de (dev, ino) para evitar contar el mismo archivo dos veces.
+        visited_dirs: Historial de (dev, ino) para prevenir ciclos de directorios.
+        never_touch_lower: Nombres de carpetas/archivos sensibles que el escáner ignora.
+        max_depth: Límite de seguridad para prevenir ataques de desbordamiento de recursión.
     """
     sandbox_base_norm: str
     kernel32: Optional[ctypes.WinDLL]
@@ -85,24 +85,24 @@ class ScanContext:
 
 class DirectoryScanner:
     """
-    Motor recursivo diseñado para calcular el uso de disco de cachés.
+    Motor recursivo diseñado para calcular el uso de disco de cachés con seguridad.
     
-    Estrategia de escaneo:
-    1. Utiliza `os.scandir` para minimizar llamadas al sistema por entrada.
-    2. Valida inodos (st_dev, st_ino) para detectar enlaces duros y ciclos.
-    3. Aplica chequeos de seguridad (`is_safe_to_modify`) por directorio.
-    4. Implementa un sandbox virtual basado en la normalización de rutas.
+    Estrategia de escaneo y protección:
+    1. Minimización de llamadas al sistema mediante `os.scandir`.
+    2. Validaciones de inodos (st_dev, st_ino) para garantizar unicidad y evitar ciclos.
+    3. Validación estricta de sandbox: ninguna ruta escapa del `sandbox_base_norm`.
+    4. Aplicación de `is_safe_to_modify` para asegurar que el path no sea de sistema.
     """
     def __init__(self, context: ScanContext) -> None:
         self.ctx = context
 
     def _is_restricted_name(self, name: str) -> bool:
-        """Comprueba si el nombre del archivo está prohibido o en la lista negra."""
+        """Comprueba si el nombre del archivo contiene caracteres ilegales o está en lista negra."""
         if not name: return True
         return any(ord(c) < 32 for c in name) or name.lower() in self.ctx.never_touch_lower
 
     def _is_entry_valid(self, entry: os.DirEntry) -> bool:
-        """Valida que una entrada del FS sea segura y esté dentro del sandbox."""
+        """Valida que la entrada del FS respete las reglas de seguridad y alcance."""
         if self._is_restricted_name(entry.name):
             return False
         if entry.is_symlink() or self.ctx.is_junction(entry.path):
@@ -111,6 +111,7 @@ class DirectoryScanner:
             return False
         
         try:
+            # Verifica que la ruta normalizada esté dentro de la raíz del sandbox
             if not os.path.abspath(entry.path).startswith(self.ctx.sandbox_base_norm):
                 return False
         except (OSError, RuntimeError):
@@ -119,13 +120,13 @@ class DirectoryScanner:
         return True
 
     def _should_stop_traversal(self, entry: os.DirEntry, depth: int) -> bool:
-        """Evalúa si la recursión debe abortar en la entrada actual."""
+        """Determina si la recursión debe abortar por límites de seguridad o profundidad."""
         if not self._is_entry_valid(entry):
             return True
         return depth > self.ctx.max_depth
 
     def _is_path_allowed(self, path_str: str) -> bool:
-        """Verifica permisos de acceso y seguridad para una ruta específica."""
+        """Verifica la integridad de la ruta contra políticas de seguridad generales."""
         if not isinstance(path_str, str) or not path_str or _is_unc_path(path_str): 
             return False
         
@@ -138,13 +139,14 @@ class DirectoryScanner:
             return False
 
     def _handle_directory(self, entry: os.DirEntry, depth: int) -> int:
-        """Procesa recursivamente un directorio si es seguro."""
+        """Procesa un directorio si es seguro, evitando el seguimiento de enlaces simbólicos."""
         try:
             if not os.access(entry.path, os.R_OK):
                 return 0
             if not entry.is_dir(follow_symlinks=False):
                 return 0
             if not self.ctx.is_junction(entry.path):
+                # La validación de seguridad es necesaria antes de recursar
                 if not is_safe_to_modify(Path(entry.path)):
                     return 0
                 return self.get_size(entry.path, depth + 1).bytes_found
@@ -153,7 +155,7 @@ class DirectoryScanner:
         return 0
 
     def _handle_file(self, entry: os.DirEntry) -> int:
-        """Obtiene el tamaño de un archivo evitando conteos duplicados vía inodo."""
+        """Retorna el tamaño del archivo tras validar inodos para evitar conteos duplicados."""
         try:
             if not os.access(entry.path, os.R_OK):
                 return 0
@@ -167,7 +169,7 @@ class DirectoryScanner:
         return 0
 
     def _process_entry(self, entry: os.DirEntry, depth: int, total_bytes: int) -> int:
-        """Coordina el despacho del procesamiento según el tipo de entrada."""
+        """Coordina la lógica de despacho de directorios y archivos dentro del escaneo."""
         try:
             if not self._is_entry_valid(entry):
                 return total_bytes
@@ -184,7 +186,7 @@ class DirectoryScanner:
         return total_bytes
 
     def get_size(self, root_path: str, depth: int = 0) -> ScanResult:
-        """Escanea un directorio y devuelve el tamaño acumulado de sus archivos."""
+        """Escanea un árbol de archivos y acumula su tamaño total de forma segura."""
         if depth > self.ctx.max_depth or not os.access(root_path, os.R_OK) or _is_unc_path(root_path):
             return ScanResult(0, True)
 

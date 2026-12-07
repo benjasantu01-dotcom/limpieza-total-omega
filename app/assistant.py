@@ -145,10 +145,12 @@ def _sanitize_config_value(val: Any, min_val: float = 0.0) -> float:
         return min_val
 
 def _is_safe_numeric_context(val: Any) -> bool:
-    """Valida rango de seguridad para prevenir desbordamientos numéricos y valores prohibidos."""
+    """
+    Valida rango de seguridad para prevenir desbordamientos numéricos en métricas.
+    Garantiza que el valor sea un número finito dentro de un rango operativo lógico.
+    """
     if not _check_metric_integrity(val): return False
     if isinstance(val, (Path, type, Callable)): return False
-    # Evitar desbordamiento y forzar rango finito estricto
     try:
         fval = float(val)
         return -1e12 < fval < 1e12
@@ -177,7 +179,7 @@ def _is_valid_numeric_update(val: Any, spec: MetricSpec) -> Optional[float]:
 
 def _get_safe_field(obj: Any, name: str) -> Any:
     """
-    Extracte un campo de un objeto/mapping de forma segura.
+    Extrae un campo de un objeto/mapping de forma segura.
     Verifica seguridad de la clave, existencia y que no sea una ruta disfrazada.
     """
     if not _is_safe_key(name):
@@ -612,7 +614,7 @@ class SystemContext:
             return False
 
     def _extract_grade(self, source: Any) -> str:
-        """Extracte la nota del sistema de forma segura desde la fuente de datos."""
+        """Extrae la nota del sistema de forma segura desde la fuente de datos."""
         val = _get_safe_field(source, "grade")
         if isinstance(val, bool): return ""
         return self._clean_grade(val)
@@ -637,7 +639,10 @@ class SystemContext:
         return updates
 
     def _validate_ingestion_source(self, source: Any) -> bool:
-        """Valida si el origen de la ingesta tiene la estructura adecuada y segura."""
+        """
+        Valida si el origen de la ingesta es seguro.
+        Verifica tipos permitidos, profundidad máxima y ausencia de ciclos o rutas.
+        """
         if source is None or not isinstance(source, (Mapping, dict, object)): return False
         if isinstance(source, (set, bytearray, bytes, type, Callable, Path, SystemContext)): return False
         try:
