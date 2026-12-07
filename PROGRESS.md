@@ -6,19 +6,19 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **197** (39.1% de aceptación)
-- Rechazadas por tests: 13
-- Rechazadas por guardia de seguridad: 81
+- Mejoras aceptadas: **198** (39.3% de aceptación)
+- Rechazadas por tests: 14
+- Rechazadas por guardia de seguridad: 82
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 193
+- Sin respuesta de la IA (error o límite): 190
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 15 | 0 | 4 | 0 | 19 |
+| 2026-12-05 | 15 | 0 | 4 | 0 | 15 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 50 | 3 | 16 | 5 | 42 |
+| 2026-12-07 | 51 | 4 | 17 | 5 | 43 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -26,7 +26,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - legibilidad y documentación: **45**
 - robustez ante casos límite: **40**
 - rendimiento: **33**
-- seguridad defensiva: **32**
+- seguridad defensiva: **33**
 
 ## Mejoras aceptadas por archivo
 
@@ -37,7 +37,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - `duplicates.py`: **17**
 - `assistant.py`: **16**
 - `startup.py`: **16**
-- `memory.py`: **14**
+- `memory.py`: **15**
 - `organizer.py`: **14**
 - `safety.py`: **14**
 - `branding.py`: **13**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T05:02:32` **memory.py** (seguridad defensiva): Mejoré la seguridad defensiva en `trim_working_set` añadiendo una validación explícita para evitar el seguimiento de enlaces simbólicos o puntos de reparse (Junctions) mediante `GetFileAttributesW` antes de cualquier interacción, asegurando que el proceso objetivo sea una ruta física legítima y no un redireccionamiento potencialmente inseguro.
 - `2026-12-07T04:52:50` **healthscore.py** (seguridad defensiva): Se ha endurecido el decorador `_guard_execution_flow` para asegurar que las excepciones capturadas sean registradas o manejadas de forma que no silencien fallos críticos de integridad, y se ha reemplazado el `except (Exception):` genérico en `compute_score` por una captura específica, cumpliendo con la exigencia de seguridad defensiva al evitar la supresión ciega de errores.
 - `2026-12-07T04:52:19` **duplicates.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `duplicates.py` mediante la implementación de una validación estricta de rutas absolutas y el uso de `path.resolve()` antes de cualquier operación, asegurando que los archivos procesados sean accesibles y no violen las restricciones de seguridad del sistema.
 - `2026-12-07T04:51:55` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez de `walk_files` implementando una validación explícita mediante `is_safe_to_modify` para cada subdirectorio antes de intentar acceder a él, evitando así posibles desbordamientos o accesos no autorizados en estructuras de directorios profundas o maliciosas.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T04:00:53` **settings.py** (rendimiento): Optimicé el método `load` introduciendo una validación de `st_ino` (inodo) además de los timestamps y el tamaño para asegurar la detección de cambios en archivos de forma eficiente y robusta sin relecturas innecesarias de disco, minimizando el impacto en el sistema de archivos al evitar accesos redundantemente frecuentes.
 - `2026-12-07T03:52:26` **scanner.py** (rendimiento): Se optimizó el rendimiento del motor de escaneo utilizando un `frozenset` para `SUSPICIOUS_ALL_EXTS` y cacheando la conversión de las extensiones a minúsculas, evitando la creación de tuplas y llamadas a `lower()` redundantes dentro del bucle crítico `_is_relevant_extension`.
 - `2026-12-07T03:52:13` **safety.py** (rendimiento): Se implementó un sistema de caché de resultados de validación de alto nivel utilizando `lru_cache` y una estructura de diccionario con TTL para evitar llamadas costosas y redundantes a la API de Windows (`GetFileAttributesW` y `CreateFileW`) en las iteraciones del bucle, optimizando significativamente el rendimiento al escanear múltiples archivos.
-- `2026-12-07T03:42:12` **memory.py** (rendimiento): Se optimizó el rendimiento del escaneo de procesos mediante la pre-asignación de memoria para el buffer de nombres de módulos y evitando la recreación de objetos innecesarios dentro del bucle de recolección de memoria (`_iter_process_memory`), reduciendo significativamente la carga de llamadas al sistema y la presión sobre el recolector de basura.

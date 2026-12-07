@@ -1325,3 +1325,26 @@ FAILED evolve/tests/test_assistant.py::test_build_context_ignores_non_numeric_ex
 - `2026-12-07T04:53:42` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-07T04:53:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T04:53:42` Corrida terminada. Total usado hoy: 116.
+- `2026-12-07T05:01:34` Arrancando corrida. Quedan hoy ~184 peticiones objetivo.
+- `2026-12-07T05:02:32` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Mejoré la seguridad defensiva en `trim_working_set` añadiendo una validación explícita para evitar el seguimiento de enlaces simbólicos o puntos de reparse (Junctions) mediante `GetFileAttributesW` antes de cualquier interacción, asegurando que el proceso objetivo sea una ruta física legítima y no un redireccionamiento potencialmente inseguro.
+- `2026-12-07T05:02:59` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: seguridad defensiva).
+- `2026-12-07T05:03:47` Tests FALLARON:
+```
+n/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_safety.py::test_quarantine_moves_the_file_without_deleting_it - safety.UnsafePathError: [STRUCTURE] [GENERIC] Origen bloqueado por política de seguridad.
+FAILED evolve/tests/test_safety.py::test_quarantine_records_the_original_path_for_restoring - AttributeError: module 'os' has no attribute 'normpath'
+FAILED evolve/tests/test_safety.py::test_restore_puts_the_file_back_exactly_where_it_was - AttributeError: module 'os' has no attribute 'normpath'
+FAILED evolve/tests/test_safety.py::test_restore_into_a_system_path_is_blocked - AttributeError: module 'os' has no attribute 'normpath'
+FAILED evolve/tests/test_safety.py::test_purge_item_cannot_delete_outside_the_quarantine - AttributeError: module 'os' has no attribute 'normpath'
+FAILED evolve/tests/test_safety.py::test_purge_all_only_deletes_inside_the_quarantine - AttributeError: module 'os' has no attribute 'normpath'
+FAILED evolve/tests/test_safety.py::test_quarantine_two_files_with_the_same_name_do_not_collide - AttributeError: module 'os' has no attribute 'normpath'
+FAILED evolve/tests/test_safety.py::test_corrupt_manifest_does_not_break_the_app - AttributeError: module 'os' has no attribute 'normpath'
+FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_origin - AttributeError: module 'os' has no attribute 'normpath'
+9 failed, 290 passed, 4 warnings in 1.85s
+
+```
+- `2026-12-07T05:03:47` ❌ Mejora descartada en quarantine.py (no pasó los tests), se revirtió. Intento: Se reforzó la seguridad de `quarantine_file` añadiendo una validación explícita mediante `is_safe_to_modify` sobre el archivo de origen antes de realizar cualquier operación destructiva o de movimiento, garantizando que el origen cumpla con las políticas de seguridad del proyecto antes de procesar su aislamiento.
+- `2026-12-07T05:03:51` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-07T05:03:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T05:03:51` Corrida terminada. Total usado hoy: 120.
