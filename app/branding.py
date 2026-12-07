@@ -441,9 +441,10 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
     if canvas is None or not isinstance(width, int) or width < 1: return
     try:
         x_start, y_start = float(canvas_x), float(canvas_y)
-        if not math.isfinite(x_start) or not math.isfinite(y_start): return
+        h = float(height)
+        if not all(math.isfinite(v) for v in (x_start, y_start, h)): return
         for segment in get_gradient_segments(width, stops):
-            canvas.create_line(x_start + segment.start_index, y_start, x_start + segment.end_index, y_start, fill=segment.hex_color, width=max(1, int(height)))
+            canvas.create_line(x_start + segment.start_index, y_start, x_start + segment.end_index, y_start, fill=segment.hex_color, width=max(1, int(h)))
     except (AttributeError, TypeError): pass
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:
@@ -453,7 +454,7 @@ def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int
         val = max(0.0, min(100.0, float(percent)))
         d, t = max(20, min(2048, int(size))), max(1, int(thickness))
         x_val, y_val = float(canvas_x), float(canvas_y)
-        if not math.isfinite(x_val) or not math.isfinite(y_val): return
+        if not all(math.isfinite(v) for v in (x_val, y_val, val)): return
         pad = t / 2.0
         bb = (x_val + pad, y_val + pad, x_val + d - pad, y_val + d - pad)
         canvas.create_arc(*bb, start=0.0, extent=359.9, style="arc", outline=track or PALETTE["surface_alt"], width=t)

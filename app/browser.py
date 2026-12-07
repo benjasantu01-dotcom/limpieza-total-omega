@@ -339,7 +339,10 @@ def _is_target_valid(target: Any, sandbox_root: str, kernel: Optional[ctypes.Win
     """Validación de integridad de la ruta destino."""
     if not isinstance(target, Path): return False
     try:
-        resolved = target.resolve(strict=False)
+        # Validación temprana de existencia antes de cualquier operación de resolución
+        if not target.exists(): return False
+        
+        resolved = target.resolve(strict=True)
         target_abs = str(resolved)
         
         if not target_abs.startswith(sandbox_root): return False
@@ -352,7 +355,6 @@ def _is_target_valid(target: Any, sandbox_root: str, kernel: Optional[ctypes.Win
             if curr == Path(sandbox_root): break
             curr = curr.parent
         
-        if not target.exists(): return False
         st = os.lstat(target)
         attrs = getattr(st, 'st_file_attributes', 0)
         if (attrs & FileAttributes.REPARSE_POINT) or os.path.islink(target):

@@ -65,7 +65,7 @@ _full_hash_cache: Dict[Path, str] = {}
 
 def is_junction(path: Path) -> bool:
     """Verifica si la ruta es un punto de unión de NTFS usando GetFileAttributesW."""
-    if not isinstance(path, Path): return False
+    if not isinstance(path, Path) or not path.exists(): return False
     with suppress(AttributeError, OSError, RuntimeError):
         attrs: int = ctypes.windll.kernel32.GetFileAttributesW(str(path))
         return bool(attrs != -1 and (attrs & Win32Attributes.REPARSE_POINT))
@@ -73,7 +73,7 @@ def is_junction(path: Path) -> bool:
 
 def is_system_or_hidden(path: Path) -> bool:
     """Verifica si el archivo tiene atributos de sistema o está oculto en Windows."""
-    if not isinstance(path, Path): return False
+    if not isinstance(path, Path) or not path.exists(): return False
     try:
         attrs: int = ctypes.windll.kernel32.GetFileAttributesW(str(path))
         return bool(attrs != -1 and (attrs & (Win32Attributes.HIDDEN | Win32Attributes.SYSTEM)))
@@ -121,7 +121,7 @@ def _safe_path_check(path: Path) -> bool:
     Valida si una ruta es segura para lectura siguiendo las reglas de seguridad
     de la aplicación y evitando puntos de reparse o rutas protegidas.
     """
-    if not isinstance(path, Path): return False
+    if not isinstance(path, Path) or not path.exists(): return False
     try:
         path_str = str(path)
         if len(path_str) >= MAX_PATH_LENGTH or "\0" in path_str:
@@ -140,15 +140,15 @@ def _safe_path_check(path: Path) -> bool:
 
 def _is_valid_candidate(path: Path) -> bool:
     """Verifica si el archivo es un candidato apto para ser procesado por las funciones hash."""
-    if not isinstance(path, Path): return False
+    if not isinstance(path, Path) or not path.exists(): return False
     try:
-        if not path.exists() or path.stat().st_size <= 0: return False
+        if path.stat().st_size <= 0: return False
     except (OSError, PermissionError): return False
     return not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """Calcula el hash SHA256 completo de un archivo tras validar su integridad."""
-    if not isinstance(path, Path): return None
+    if not isinstance(path, Path) or not path.exists(): return None
     if path in _full_hash_cache: return _full_hash_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -165,7 +165,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """Calcula un hash SHA256 sobre los primeros N bytes para filtrado rápido."""
-    if not isinstance(path, Path): return None
+    if not isinstance(path, Path) or not path.exists(): return None
     if path in _partial_cache: return _partial_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
