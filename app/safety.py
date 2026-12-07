@@ -3,14 +3,13 @@ safety.py — capa de seguridad para la manipulación de archivos.
 
 Este módulo provee funciones de validación estricta para prevenir modificaciones
 accidentales o maliciosas en directorios del sistema o archivos críticos.
-Todo cambio destructivo debe pasar obligatoriamente por `ensure_safe_to_modify`.
 
-El diseño sigue un enfoque defensivo:
-1. Las rutas son normalizadas y resueltas antes de cualquier inspección.
-2. Se utilizan identificadores de archivo (File ID) en lugar de nombres de ruta 
-   para mitigar condiciones de carrera (Time-of-Check Time-of-Use).
-3. Las operaciones de E/S nativas se encapsulan para manejar excepciones de 
-   Windows que no mapean directamente a `OSError`.
+REGLAS DE USO PARA EL DESARROLLADOR:
+| Qué querés hacer | Qué usar |
+|---|---|
+| Saltear lo inseguro en un bucle/if | `is_safe_to_modify(f)` |
+| Borrar o mover algo puntual | `ensure_safe_to_modify(f)` |
+| Solo leer o listar la ruta | `is_protected_path` |
 """
 
 from __future__ import annotations
@@ -1503,8 +1502,8 @@ def _validate_file_operations_security(ctx: PathContext, allow_sensitive: bool, 
 
 def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> Path:
     """
-    Lanza excepción si la ruta no cumple los requisitos de seguridad.
-    Debe utilizarse antes de cualquier operación destructiva.
+    Valida y garantiza que una ruta es segura para operaciones destructivas (borrado/mover).
+    Lanza una `UnsafePathError` si la ruta es insegura.
     """
     if path is None:
         raise UnsafePathError("Ruta nula recibida.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.STRUCTURE)
@@ -1515,7 +1514,6 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
             raise result.error
         raise UnsafePathError("Error de validación desconocido.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY)
     
-    # Verificación final post-validación (TOCTOU)
     fid = _get_file_id(str(path))
     _validate_consistent_file_identity(Path(path), fid)
     return Path(path)
@@ -1626,7 +1624,10 @@ def _execute_safety_pipeline(path: PathLike, *, allow_sensitive: bool = False, b
         return PathValidationResult(False, UnsafePathError(f"Error inesperado en pipeline: {e}", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY))
 
 def is_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base_dir: Optional[PathLike] = None) -> bool:
-    """Predicado seguro: booleano para bucles."""
+    """
+    Predicado booleano para filtrado en tiempo de ejecución.
+    Uso: `if is_safe_to_modify(file): ...`
+    """
     if path is None: return False
     return _execute_safety_pipeline(path, allow_sensitive=allow_sensitive, base_dir=base_dir).is_valid
 
