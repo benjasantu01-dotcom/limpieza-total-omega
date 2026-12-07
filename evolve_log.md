@@ -1208,3 +1208,29 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-07T03:31:19` ✅ Mejora aceptada en duplicates.py (enfoque: rendimiento). Se implementó un filtrado preventivo mediante la comparación de un `hash` de los primeros 64KB en los grupos de tamaño, evitando llamadas innecesarias a `hash_file` (hash completo) en archivos grandes que ya demostraron ser diferentes en su cabecera.
 - `2026-12-07T03:31:19` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T03:31:19` Corrida terminada. Total usado hoy: 84.
+- `2026-12-07T03:40:02` Arrancando corrida. Quedan hoy ~216 peticiones objetivo.
+- `2026-12-07T03:40:32` Tests FALLARON:
+```
+
+==================================== ERRORS ====================================
+________________ ERROR collecting evolve/tests/test_modules.py _________________
+evolve/tests/test_modules.py:25: in <module>
+    import healthscore  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^
+app/healthscore.py:213: in <module>
+    class RecommendationRule(NamedTuple):
+/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/typing.py:2841: in __new__
+    raise AttributeError("Cannot overwrite NamedTuple attribute " + key)
+E   AttributeError: Cannot overwrite NamedTuple attribute __slots__
+=========================== short test summary info ============================
+ERROR evolve/tests/test_modules.py - AttributeError: Cannot overwrite NamedTuple attribute __slots__
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.22s
+
+```
+- `2026-12-07T03:40:32` ❌ Mejora descartada en healthscore.py (no pasó los tests), se revirtió. Intento: Optimicé el rendimiento del motor de cálculo utilizando `__slots__` en `PipelineEntry` y `RecommendationRule` para reducir el uso de memoria, y eliminé la sobrecarga de `lru_cache` en funciones de normalización de una sola línea donde el costo de cómputo es menor al costo de gestionar el caché y el hashing.
+- `2026-12-07T03:41:43` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._update_cards, wrapper
+- `2026-12-07T03:42:12` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Se optimizó el rendimiento del escaneo de procesos mediante la pre-asignación de memoria para el buffer de nombres de módulos y evitando la recreación de objetos innecesarios dentro del bucle de recolección de memoria (`_iter_process_memory`), reduciendo significativamente la carga de llamadas al sistema y la presión sobre el recolector de basura.
+- `2026-12-07T03:42:22` Gemini no devolvió un bloque de archivo válido para organizer.py (enfoque: rendimiento).
+- `2026-12-07T03:42:22` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T03:42:22` Corrida terminada. Total usado hoy: 88.

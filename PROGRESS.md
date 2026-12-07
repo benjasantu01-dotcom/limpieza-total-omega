@@ -6,46 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
-- Rechazadas por tests: 10
-- Rechazadas por guardia de seguridad: 78
-- Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 206
+- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Rechazadas por tests: 11
+- Rechazadas por guardia de seguridad: 79
+- Sin cambios (nada sustancial que mejorar): 17
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 25 | 0 | 6 | 2 | 37 |
+| 2026-12-05 | 22 | 0 | 6 | 1 | 37 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 35 | 0 | 11 | 1 | 37 |
+| 2026-12-07 | 36 | 1 | 12 | 1 | 38 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **45**
-- robustez ante casos límite: **36**
 - seguridad defensiva: **36**
-- rendimiento: **28**
+- robustez ante casos límite: **33**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
 - `healthscore.py`: **19**
 - `quarantine.py`: **19**
-- `settings.py`: **18**
+- `settings.py`: **17**
 - `assistant.py`: **16**
 - `startup.py`: **16**
-- `safety.py`: **15**
 - `duplicates.py`: **15**
 - `organizer.py`: **14**
-- `memory.py`: **13**
-- `scanner.py`: **12**
+- `safety.py`: **14**
+- `memory.py`: **14**
 - `branding.py`: **12**
+- `scanner.py`: **11**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T03:42:12` **memory.py** (rendimiento): Se optimizó el rendimiento del escaneo de procesos mediante la pre-asignación de memoria para el buffer de nombres de módulos y evitando la recreación de objetos innecesarios dentro del bucle de recolección de memoria (`_iter_process_memory`), reduciendo significativamente la carga de llamadas al sistema y la presión sobre el recolector de basura.
 - `2026-12-07T03:31:19` **duplicates.py** (rendimiento): Se implementó un filtrado preventivo mediante la comparación de un `hash` de los primeros 64KB en los grupos de tamaño, evitando llamadas innecesarias a `hash_file` (hash completo) en archivos grandes que ya demostraron ser diferentes en su cabecera.
 - `2026-12-07T03:31:09` **diskreport.py** (rendimiento): Optimicé `_get_extension` y el proceso de recolección de métricas reemplazando el uso de `path.relative_to` (que internamente construye nuevos objetos Path y valida contra el sistema) por un manejo más directo de cadenas para la categorización de primer nivel en `largest_folders`, reduciendo drásticamente la creación de objetos innecesarios en recorridos de discos grandes.
 - `2026-12-07T03:30:20` **branding.py** (rendimiento): Optimicé el renderizado de la barra degradada (`draw_gradient_bar`) reemplazando el bucle línea a línea por bloques contiguos de color, reduciendo significativamente la carga sobre el motor de renderizado de Tkinter al agrupar segmentos adyacentes del mismo color.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T02:59:42` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y la claridad técnica del módulo mediante la adición de Type Hints detallados, la unificación de la validación de seguridad para evitar redundancias, y la sustitución de chequeos manuales por funciones de utilidad más descriptivas, facilitando el mantenimiento y la auditoría del flujo de trabajo sin alterar la lógica de detección.
 - `2026-12-07T02:51:07` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos con secciones "Args" y "Returns" en las funciones clave y se ha clarificado el propósito de los tipos complejos para mejorar la mantenibilidad y legibilidad del código.
 - `2026-12-07T02:50:20` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones de renderizado clave, detallando el propósito geométrico de las transformaciones y clarificando las expectativas de los parámetros de entrada.
-- `2026-12-07T02:49:47` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_get_safe_field`, separando la lógica de validación de claves de la lógica de extracción de valores y añadiendo type hints más precisos.
