@@ -245,6 +245,11 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     """
     Validación de seguridad integral antes de una operación de movimiento.
+    Verifica:
+    1. Existencia y tipo del recurso.
+    2. Integridad de la ruta vs protección del sistema.
+    3. Validación contra colisiones de volumen.
+    4. Disponibilidad de escritura (TOCTOU).
     """
     if not junk_file.path or not junk_file.path.exists() or junk_file.path.is_symlink(): return False
     try:

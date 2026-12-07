@@ -8,24 +8,24 @@ Este archivo se regenera solo en cada corrida a partir de
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **199** (39.5% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 74
-- Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 203
+- Rechazadas por guardia de seguridad: 73
+- Sin cambios (nada sustancial que mejorar): 16
+- Sin respuesta de la IA (error o límite): 205
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 83 | 6 | 37 | 9 | 89 |
-| 2026-12-07 | 116 | 5 | 37 | 8 | 114 |
+| 2026-12-06 | 82 | 6 | 35 | 8 | 89 |
+| 2026-12-07 | 117 | 5 | 38 | 8 | 116 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **49**
 - robustez ante casos límite: **45**
-- legibilidad y documentación: **40**
+- legibilidad y documentación: **41**
 - seguridad defensiva: **37**
-- rendimiento: **28**
+- rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
@@ -34,9 +34,9 @@ Este archivo se regenera solo en cada corrida a partir de
 - `startup.py`: **18**
 - `duplicates.py`: **18**
 - `healthscore.py`: **17**
-- `settings.py`: **16**
+- `organizer.py`: **16**
 - `assistant.py`: **16**
-- `organizer.py`: **15**
+- `settings.py`: **15**
 - `branding.py`: **14**
 - `memory.py`: **14**
 - `safety.py`: **13**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T12:03:26` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos detallados en las funciones de manipulación de archivos y la unificación de los criterios de validación de seguridad, asegurando que el "porqué" de cada restricción esté explícitamente documentado.
 - `2026-12-07T11:51:27` **healthscore.py** (legibilidad y documentación): Mejora la legibilidad y mantenimiento del código mediante la refactorización de `compute_score` para extraer la lógica de procesamiento de cada entrada del pipeline a una función privada dedicada, facilitando la comprensión del flujo y permitiendo tests unitarios aislados.
 - `2026-12-07T11:51:08` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones privadas y la clarificación de tipos, facilitando el mantenimiento y la comprensión de la lógica de cascada de hashing.
 - `2026-12-07T11:50:28` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y la robustez del código añadiendo *docstrings* detallados en las funciones clave y aplicando *type hinting* consistente para clarificar las intenciones y los retornos de las estructuras de datos, facilitando el mantenimiento futuro.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T11:10:27` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `drive_usage` capturando excepciones específicas durante la instanciación de `Path` y el acceso a `os.scandir`, evitando fallos silenciosos o cuelgues ante rutas malformadas o restricciones de permisos inesperadas.
 - `2026-12-07T11:09:13` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `draw_logo` y `draw_gradient_bar` mediante validaciones de parámetros más estrictas, eliminando el riesgo de errores inesperados en el motor de renderizado al recibir tipos o valores no numéricos.
 - `2026-12-07T11:02:13` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `assistant.py` mediante una validación más estricta en `_apply_field`, asegurando que cualquier valor numérico se valide contra el `type_hint` antes de intentar una asignación, y protegiendo el estado de `SystemContext` ante posibles valores `NaN/Inf` o tipos de datos inesperados que pudieran evadir las comprobaciones previas.
-- `2026-12-07T09:47:47` **startup.py** (seguridad defensiva): Se ha mejorado la robustez defensiva en `_process_folder_entry` y `entries_from_registry` para garantizar que las rutas procesadas pasen por una validación de seguridad estricta antes de ser instanciadas como objetos `StartupEntry`, evitando la propagación de rutas mal formadas o potencialmente peligrosas hacia el resto de la aplicación.
