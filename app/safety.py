@@ -1514,6 +1514,10 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
         if result.error:
             raise result.error
         raise UnsafePathError("Error de validación desconocido.", SafetyValidationErrorCode.GENERIC, SafetyValidationCategory.INTEGRITY)
+    
+    # Verificación final post-validación (TOCTOU)
+    fid = _get_file_id(str(path))
+    _validate_consistent_file_identity(Path(path), fid)
     return Path(path)
 
 def _get_high_level_validation_error(p: Path, allow_sensitive: bool) -> Optional[UnsafePathError]:

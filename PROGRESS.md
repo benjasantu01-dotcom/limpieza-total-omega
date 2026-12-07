@@ -6,39 +6,39 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
+- Mejoras aceptadas: **192** (38.1% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 89
+- Rechazadas por guardia de seguridad: 90
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 192
+- Sin respuesta de la IA (error o límite): 188
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 51 | 2 | 25 | 6 | 58 |
+| 2026-12-05 | 51 | 2 | 25 | 6 | 54 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 6 | 0 | 3 | 1 | 2 |
+| 2026-12-07 | 9 | 0 | 4 | 1 | 2 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
 - robustez ante casos límite: **42**
 - legibilidad y documentación: **39**
+- seguridad defensiva: **34**
 - rendimiento: **32**
-- seguridad defensiva: **31**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
 - `healthscore.py`: **20**
-- `quarantine.py`: **18**
+- `quarantine.py`: **19**
+- `organizer.py`: **17**
 - `settings.py`: **17**
-- `organizer.py`: **16**
 - `assistant.py`: **15**
 - `duplicates.py`: **15**
+- `safety.py`: **15**
 - `memory.py`: **14**
-- `safety.py`: **14**
 - `startup.py`: **14**
 - `branding.py`: **11**
 - `scanner.py`: **11**
@@ -46,6 +46,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T00:39:02` **safety.py** (seguridad defensiva): Se ha mejorado la robustez de `ensure_safe_to_modify` ante condiciones de carrera (TOCTOU) introduciendo un chequeo de identidad de archivo post-validación en `_execute_safety_pipeline`, garantizando que la ruta no haya sido sustituida por un enlace o archivo distinto después de ser inspeccionada por el motor de seguridad.
+- `2026-12-07T00:37:56` **quarantine.py** (seguridad defensiva): Se introdujo una validación estricta de permisos de inodo y dispositivo durante la persistencia atómica del manifiesto y se añadió una verificación de seguridad al cerrar el descriptor de archivo para asegurar que la integridad del manifiesto no se vea comprometida por bloqueos incompletos o errores de I/O silenciosos.
+- `2026-12-07T00:37:07` **organizer.py** (seguridad defensiva): Se añadió una validación explícita para asegurar que el directorio de destino (`review_dir`) esté físicamente bajo una unidad de almacenamiento local, evitando manipulaciones accidentales sobre recursos de red (UNC) o rutas volátiles que podrían comprometer la integridad del sistema o la seguridad.
 - `2026-12-07T00:28:45` **memory.py** (seguridad defensiva): Se ha endurecido `trim_working_set` añadiendo una validación de longitud máxima y caracteres inválidos sobre el path del ejecutable extraído, mitigando riesgos ante procesos que pudieran inyectar rutas malformadas o excesivamente largas en los buffers de la API de Windows.
 - `2026-12-07T00:26:51` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_collect_candidates` y `group_by_size` asegurando que las rutas se resuelvan e inspeccionen mediante `is_safe_to_modify` antes de cualquier acceso, previniendo riesgos de manipulación de enlaces simbólicos o rutas externas al contexto de trabajo.
 - `2026-12-07T00:17:06` **assistant.py** (seguridad defensiva): Reforcé la seguridad en `_extract_text_from_gemini_json` para asegurar que el texto recibido desde la API externa sea tratado como contenido de usuario no confiable, añadiendo una validación adicional antes de su procesamiento y confirmando explícitamente que no contenga patrones de inyección tras la limpieza.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T14:27:28` **duplicates.py** (robustez ante casos límite): Se reforzó la robustez frente a casos límite en `is_file_locked` al manejar explícitamente archivos vacíos (cuyo `stat` es válido pero su apertura es trivialmente exitosa) y se añadió una validación de `st_size` en `_is_valid_candidate` para evitar el procesamiento innecesario de archivos corruptos o de tamaño nulo que podrían causar excepciones inesperadas durante la lectura de los hashes.
 - `2026-12-06T14:27:18` **diskreport.py** (robustez ante casos límite): Se ha mejorado la resiliencia de `walk_files` y `_safe_stat` frente a errores de acceso (`OSError`, `PermissionError`) y rutas huérfanas mediante una normalización temprana de rutas y un manejo más estricto de excepciones, evitando que el escaneo se detenga abruptamente al encontrar entradas inaccesibles en sistemas con permisos restrictivos.
 - `2026-12-06T14:17:41` **assistant.py** (robustez ante casos límite): Se ha mejorado la robustez de la ingesta de datos en `SystemContext` implementando una validación explícita para evitar valores `NaN` o `Inf` durante la actualización de estado y asegurando que las colecciones recibidas no contengan tipos de datos complejos no permitidos que puedan comprometer la integridad del estado.
-- `2026-12-06T14:16:40` **settings.py** (rendimiento): Optimizé `_read_and_parse_json` y `load` para evitar el cálculo redundante de `hashlib.sha256` y `json.loads` al reutilizar la caché, eliminando lecturas de disco innecesarias cuando el archivo no ha cambiado según sus metadatos (`mtime`, `ino`, `size`).
-- `2026-12-06T13:57:23` **memory.py** (rendimiento): Se ha optimizado `_iter_process_memory` mediante la pre-asignación eficiente de la estructura `PROCESS_MEMORY_COUNTERS` fuera del bucle y la reducción de llamadas redundantes a `GetModuleBaseNameW`, evitando sobrecarga innecesaria al enumerar procesos.
-- `2026-12-06T13:55:35` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente y evitando la creación redundante de objetos `Path` mediante el uso de los atributos ya obtenidos en el `DirEntry`, reduciendo significativamente la carga de I/O y el uso de memoria durante el escaneo recursivo.

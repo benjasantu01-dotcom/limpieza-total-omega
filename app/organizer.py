@@ -359,8 +359,16 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
         if not dest_base.exists():
             dest_base.mkdir(parents=True, exist_ok=True)
         
+        # Validaciones de seguridad de destino: evitar UNC, rutas protegidas y reparse points
         if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base):
             return None
+        
+        # Verificar que el sandbox esté en un disco local fijo (evita unidades de red/extraíbles)
+        if os.name == 'nt' and len(str(dest_base)) > 2 and str(dest_base)[1] == ':':
+            drive = str(dest_base)[:3]
+            try:
+                if ctypes.windll.kernel32.GetDriveTypeW(drive) != 3: return None
+            except: pass
             
         for junk_file in files:
             if not isinstance(junk_file, JunkFile) or not hasattr(junk_file, 'path') or junk_file.path is None: continue

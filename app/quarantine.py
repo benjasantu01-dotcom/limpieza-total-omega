@@ -711,6 +711,10 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
             f.write(json_data)
             f.flush()
             os.fsync(f.fileno())
+            # Verificación de integridad post-sync
+            st = os.fstat(f.fileno())
+            if st.st_dev != base_path.lstat().st_dev or st.st_nlink != 1:
+                 raise RuntimeError("Integridad de persistencia comprometida.")
         os.replace(temp_name, target_path)
     except (OSError, IOError, PermissionError) as e:
         if os.path.exists(temp_name): os.remove(temp_name)
