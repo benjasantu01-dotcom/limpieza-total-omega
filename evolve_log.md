@@ -528,3 +528,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-07T07:16:00` ✅ Mejora aceptada en browser.py (enfoque: legibilidad y documentación). Se introdujeron docstrings detallados en el `DirectoryScanner` y `ScanContext` para explicar las decisiones de diseño sobre el sandbox virtual y el manejo de enlaces, cumpliendo con el enfoque de legibilidad y documentación sin alterar la lógica de escaneo.
 - `2026-12-07T07:16:00` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T07:16:00` Corrida terminada. Total usado hoy: 172.
+- `2026-12-07T07:24:06` Arrancando corrida. Quedan hoy ~128 peticiones objetivo.
+- `2026-12-07T07:24:35` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenimiento del código mediante la adición de Type Hints en la lógica de agregación y la centralización de los cálculos de metadatos en `FolderMetrics` para evitar la redundancia en el manejo de bytes a megabytes.
+- `2026-12-07T07:24:59` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: legibilidad y documentación).
+- `2026-12-07T07:25:30` ✅ Mejora aceptada en healthscore.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación de los métodos de la clase `SystemMetrics` mediante la adición de docstrings estructurados, detallando sus contratos, restricciones de inmutabilidad y comportamiento ante errores para facilitar el mantenimiento futuro.
+- `2026-12-07T07:26:25` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-07T07:26:25` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T07:26:25` Corrida terminada. Total usado hoy: 176.

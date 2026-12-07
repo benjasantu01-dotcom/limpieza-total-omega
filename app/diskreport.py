@@ -441,7 +441,7 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
     """
     Recorre el árbol de directorios y recolecta métricas globales de tamaño y tipo.
     """
-    stats = GlobalStats()
+    stats: GlobalStats = GlobalStats()
     top_heap: List[FileRecord] = []
     
     for path, size in walk_files(directory, skip_protected):

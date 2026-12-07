@@ -356,6 +356,10 @@ class SystemMetrics:
     _frozen: bool = False
 
     def __post_init__(self) -> None: 
+        """
+        Inicializa las métricas validándolas contra los límites físicos.
+        Se bloquea la instancia tras la inicialización para garantizar inmutabilidad.
+        """
         for f in _ALL_METRICS:
             try:
                 val = getattr(self, f, 0.0)
@@ -366,15 +370,18 @@ class SystemMetrics:
         object.__setattr__(self, "_frozen", True)
 
     def __getattr__(self, name: str) -> Any:
+        """Retorna valor por defecto para métricas si el campo no existe o no se inicializó."""
         if name in _ALL_METRICS: return 0.0
         raise AttributeError(f"Campo desconocido: {name}")
 
     def _set_validated_field(self, name: str, value: Any) -> None:
+        """Aplica validación de límites (clamping) a un campo específico."""
         limits = _METRIC_LIMITS.get(name, (0.0, 1e9))
         clean_val = _validate_numeric(value, 0.0, *limits)
         object.__setattr__(self, name, clean_val)
 
     def __setattr__(self, name: str, value: Any) -> None:
+        """Intercepta asignaciones para preservar la inmutabilidad de la instancia."""
         if getattr(self, "_frozen", False):
             raise AttributeError("Instancia inmutable: sin acceso post-inicialización.")
         if name in _ALL_METRICS:
@@ -386,20 +393,30 @@ class SystemMetrics:
             raise AttributeError(f"Campo protegido o inexistente: {name}")
     
     def __delattr__(self, name: str) -> None:
+        """Impide la eliminación de atributos para mantener la estructura de datos."""
         raise AttributeError(f"Acción prohibida.")
 
     @_guard_metric_access
     def safe_get(self, field_name: str, default: Any = 0.0) -> Any: 
-        """Obtiene una métrica tras validación de nombre."""
+        """
+        Accede a una métrica de forma segura.
+        Valida que el campo sea parte de _ALL_METRICS antes de extraer su valor.
+        """
         return getattr(self, field_name, default)
 
     def get_clamped_metric(self, field_name: str) -> float:
-        """Acceso robusto a métricas con validación de límites físicos."""
+        """
+        Retorna el valor de una métrica asegurando que esté dentro de los límites físicos.
+        Si la métrica no existe o es inválida, retorna 0.0.
+        """
         if field_name not in _ALL_METRICS: return 0.0
         return _validate_numeric(getattr(self, field_name, 0.0), 0.0, *_METRIC_LIMITS.get(field_name, (0.0, 1e9)))
 
     def validate(self) -> None:
-        """Verifica que todos los campos críticos contengan valores numéricos finitivos."""
+        """
+        Actualiza el estado de integridad interna de la instancia.
+        Marca _is_valid como False si algún valor crítico no es un número finito.
+        """
         try:
             valid = all(_is_finite_numeric(getattr(self, f, None)) for f in _ALL_METRICS)
             object.__setattr__(self, "_is_valid", valid)
@@ -408,6 +425,7 @@ class SystemMetrics:
 
     @property
     def is_finite(self) -> bool: 
+        """Retorna True si todas las métricas almacenadas son numéricas y finitas."""
         return getattr(self, "_is_valid", False)
 
 @dataclass
