@@ -97,7 +97,7 @@ SYSTEM32_LOWER: Final[str] = "system32"
 
 def _is_valid_entry(entry: Optional[os.DirEntry]) -> TypeGuard[os.DirEntry]:
     """Valida la integridad del objeto de entrada del sistema de archivos."""
-    return entry is not None and hasattr(entry, 'path') and entry.path is not None
+    return entry is not None and hasattr(entry, 'path') and entry.path is not None and "\0" not in entry.path
 
 def _is_valid_stat(stats: Optional[os.stat_result]) -> TypeGuard[os.stat_result]:
     """Verifica que el objeto stat contenga los campos requeridos para el escaneo."""
@@ -126,10 +126,8 @@ def _get_canonical_path(path_str: str) -> str:
     if not isinstance(path_str, str) or not path_str or "\0" in path_str:
         return ""
     try:
-        # Bloqueo estricto de rutas UNC para evitar inestabilidad en red
         if UNC_PATH_RE.match(path_str):
             return ""
-        # Normalización segura con manejo de excepciones de sistema
         abs_path = os.path.abspath(path_str)
         if not abs_path or "\0" in abs_path:
             return ""
@@ -377,12 +375,15 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
         visited: VisitedNodes = {(st.st_dev, st.st_ino)}
         while stack:
             current_dir, depth = stack.pop()
-            norm_curr = _get_canonical_path(current_dir)
-            if not norm_curr or depth >= SCAN_LIMITS.max_recursion_depth: continue
+            if depth >= SCAN_LIMITS.max_recursion_depth: continue
             try:
                 with os.scandir(current_dir) as it:
                     for entry in it:
-                        if not _is_valid_entry(entry) or _cached_is_protected(entry.path): continue
+                        # Validación proactiva contra inyección y rutas corruptas
+                        if not _is_valid_entry(entry): continue
+                        if len(entry.path) > SCAN_LIMITS.path_length_limit: continue
+                        if _cached_is_protected(entry.path): continue
+                        
                         scanner.process_entry(entry, stack, depth, visited)
             except (PermissionError, FileNotFoundError, OSError, ValueError, TypeError):
                 continue

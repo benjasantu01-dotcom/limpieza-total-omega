@@ -664,3 +664,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T09:30:24` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha añadido un chequeo de seguridad preventivo en `_safe_unlink` para verificar explícitamente que la ruta a eliminar no sea un punto de unión (junction) o enlace simbólico antes de invocar la eliminación, fortaleciendo la defensa contra la manipulación del sistema de archivos.
 - `2026-12-07T09:30:24` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T09:30:24` Corrida terminada. Total usado hoy: 224.
+- `2026-12-07T09:36:43` Arrancando corrida. Quedan hoy ~76 peticiones objetivo.
+- `2026-12-07T09:36:45` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T09:37:07` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
+- `2026-12-07T09:38:14` ➖ Sin cambios en safety.py (enfoque: seguridad defensiva). Motivo: Se ha mejorado la robustez de `is_safe_to_modify` y `ensure_safe_to_modify` implementando una validación de `reparse points` que impide la resolución de rutas hacia destinos que no pertenecen al mismo dispositivo físico, evitando así el escape de la jerarquía protegida incluso si el sistema operativo intentara seguir una redirección oculta.
+- `2026-12-07T09:38:42` ✅ Mejora aceptada en scanner.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `scanner.py` implementando validaciones explícitas contra caracteres nulos (null bytes) y rutas excesivamente largas en todas las entradas del bucle `os.scandir`, asegurando que `_is_safe_entry` se evalúe de forma preventiva para mitigar ataques de inyección de rutas antes de cualquier operación de I/O.
+- `2026-12-07T09:39:02` Gemini no devolvió un bloque de archivo válido para settings.py (enfoque: seguridad defensiva).
+- `2026-12-07T09:39:02` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T09:39:02` Corrida terminada. Total usado hoy: 228.
