@@ -878,3 +878,13 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T11:02:13` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de la ingesta de datos en `assistant.py` mediante una validación más estricta en `_apply_field`, asegurando que cualquier valor numérico se valide contra el `type_hint` antes de intentar una asignación, y protegiendo el estado de `SystemContext` ante posibles valores `NaN/Inf` o tipos de datos inesperados que pudieran evadir las comprobaciones previas.
 - `2026-12-07T11:02:13` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T11:02:13` Corrida terminada. Total usado hoy: 260.
+- `2026-12-07T11:08:37` Arrancando corrida. Quedan hoy ~40 peticiones objetivo.
+- `2026-12-07T11:09:13` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `draw_logo` y `draw_gradient_bar` mediante validaciones de parámetros más estrictas, eliminando el riesgo de errores inesperados en el motor de renderizado al recibir tipos o valores no numéricos.
+- `2026-12-07T11:09:14` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T11:09:17` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-07T11:09:24` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-07T11:10:02` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-07T11:10:27` ✅ Mejora aceptada en diskreport.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `walk_files` y `drive_usage` capturando excepciones específicas durante la instanciación de `Path` y el acceso a `os.scandir`, evitando fallos silenciosos o cuelgues ante rutas malformadas o restricciones de permisos inesperadas.
+- `2026-12-07T11:10:37` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez del manejo de archivos mediante la validación explícita de `st_mtime` y la captura de errores en `suggest_keeper`, evitando que una lectura fallida en el sistema de archivos pueda devolver un valor inválido o causar una excepción inesperada durante la comparación de fechas.
+- `2026-12-07T11:10:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T11:10:37` Corrida terminada. Total usado hoy: 264.

@@ -276,10 +276,14 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
         if not isinstance(p, Path) or not p.exists(): continue
-        with suppress(OSError, PermissionError):
+        try:
             st = p.stat()
-            if hasattr(st, 'st_mtime') and _safe_path_check(p):
-                candidates.append((float(st.st_mtime), p))
+            # Validar que st_mtime sea numérico y la ruta sea segura antes de considerar
+            mtime = getattr(st, 'st_mtime', None)
+            if mtime is not None and _safe_path_check(p):
+                candidates.append((float(mtime), p))
+        except (OSError, PermissionError, ValueError, TypeError):
+            continue
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:

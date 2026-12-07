@@ -425,7 +425,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
     Dibuja el escudo institucional en un Canvas, aplicando escalado dinámico.
     'size' define el ancho total en píxeles.
     """
-    if canvas is None: return
+    if canvas is None or not all(isinstance(v, (int, float)) for v in (size, canvas_x, canvas_y)): return
     try:
         s_val, x_off, y_off = float(size), float(canvas_x), float(canvas_y)
         if not all(math.isfinite(v) for v in (s_val, x_off, y_off)): return
@@ -440,7 +440,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
 
 def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas_x: float = 0.0, canvas_y: float = 0.0, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> None:
     """Dibuja una barra degradada en el canvas, optimizada mediante el uso de segmentos contiguos."""
-    if canvas is None or not isinstance(width, int) or width < 1: return
+    if canvas is None or not isinstance(width, int) or width < 1 or not all(isinstance(v, (int, float)) for v in (height, canvas_x, canvas_y)): return
     try:
         x_start, y_start = float(canvas_x), float(canvas_y)
         h = float(height)

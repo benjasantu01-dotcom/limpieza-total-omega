@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **195** (38.7% de aceptación)
+- Mejoras aceptadas: **196** (38.9% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 74
+- Rechazadas por guardia de seguridad: 73
 - Sin cambios (nada sustancial que mejorar): 18
 - Sin respuesta de la IA (error o límite): 205
 
@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 92 | 7 | 42 | 10 | 93 |
-| 2026-12-07 | 103 | 5 | 32 | 8 | 112 |
+| 2026-12-06 | 90 | 7 | 40 | 10 | 93 |
+| 2026-12-07 | 106 | 5 | 33 | 8 | 112 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **45**
-- legibilidad y documentación: **41**
-- manejo de errores y validación de entradas: **39**
+- manejo de errores y validación de entradas: **42**
+- legibilidad y documentación: **39**
 - seguridad defensiva: **37**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **19**
+- `diskreport.py`: **20**
+- `duplicates.py`: **18**
 - `quarantine.py`: **18**
 - `assistant.py`: **17**
-- `duplicates.py`: **17**
 - `startup.py`: **17**
 - `healthscore.py`: **16**
-- `memory.py`: **15**
-- `organizer.py`: **15**
 - `settings.py`: **15**
+- `branding.py`: **14**
+- `organizer.py`: **14**
+- `memory.py`: **14**
 - `safety.py`: **13**
 - `scanner.py`: **13**
-- `branding.py`: **13**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T11:10:37` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez del manejo de archivos mediante la validación explícita de `st_mtime` y la captura de errores en `suggest_keeper`, evitando que una lectura fallida en el sistema de archivos pueda devolver un valor inválido o causar una excepción inesperada durante la comparación de fechas.
+- `2026-12-07T11:10:27` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `drive_usage` capturando excepciones específicas durante la instanciación de `Path` y el acceso a `os.scandir`, evitando fallos silenciosos o cuelgues ante rutas malformadas o restricciones de permisos inesperadas.
+- `2026-12-07T11:09:13` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `draw_logo` y `draw_gradient_bar` mediante validaciones de parámetros más estrictas, eliminando el riesgo de errores inesperados en el motor de renderizado al recibir tipos o valores no numéricos.
 - `2026-12-07T11:02:13` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `assistant.py` mediante una validación más estricta en `_apply_field`, asegurando que cualquier valor numérico se valide contra el `type_hint` antes de intentar una asignación, y protegiendo el estado de `SystemContext` ante posibles valores `NaN/Inf` o tipos de datos inesperados que pudieran evadir las comprobaciones previas.
 - `2026-12-07T09:47:47` **startup.py** (seguridad defensiva): Se ha mejorado la robustez defensiva en `_process_folder_entry` y `entries_from_registry` para garantizar que las rutas procesadas pasen por una validación de seguridad estricta antes de ser instanciadas como objetos `StartupEntry`, evitando la propagación de rutas mal formadas o potencialmente peligrosas hacia el resto de la aplicación.
 - `2026-12-07T09:38:42` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `scanner.py` implementando validaciones explícitas contra caracteres nulos (null bytes) y rutas excesivamente largas en todas las entradas del bucle `os.scandir`, asegurando que `_is_safe_entry` se evalúe de forma preventiva para mitigar ataques de inyección de rutas antes de cualquier operación de I/O.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T09:10:23` **branding.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `save_logo_svg` validando la integridad de la ruta y el directorio antes de la escritura mediante el chequeo de seguridad centralizado, asegurando que cualquier manipulación de archivos pase por los filtros de `safety.py`.
 - `2026-12-07T09:09:21` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la resolución de ejecutables dentro de `StartupEntry` añadiendo un manejo explícito de errores y validación de tipos ante rutas mal formadas que podrían contener caracteres de control o estructuras inválidas, evitando que `_resolve_path_from_command` o `_extract_quoted_path` propaguen excepciones al resto del bucle.
 - `2026-12-07T09:07:45` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante fallos de I/O y condiciones de carrera al implementar un bloque `try-finally` para asegurar el cierre de descriptores de archivo incluso cuando ocurren errores inesperados durante la serialización, y añadí una verificación adicional `os.path.realpath` en `_is_file_secure_to_read` para prevenir ataques de sustitución de archivos mediante enlaces simbólicos.
-- `2026-12-07T08:58:29` **scanner.py** (robustez ante casos límite): Se mejoró la robustez de `_get_canonical_path` para prevenir la resolución de rutas mediante la inclusión de comprobaciones de seguridad contra caracteres nulos y validación estricta de rutas UNC, asegurando que el motor de escaneo no acceda a recursos de red potencialmente inestables o peligrosos.
-- `2026-12-07T08:58:15` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la detección de puntos de montaje y reparseo, consolidando la lógica de `_validate_volume_integrity` para evitar excepciones no controladas durante el escaneo de unidades, asegurando que la validación de integridad no falle si el volumen es inaccesible o si el handle del sistema raíz genera una respuesta ambigua.
-- `2026-12-07T08:56:43` **quarantine.py** (robustez ante casos límite): Se mejora la robustez de `quarantine_file` ante la posible interrupción de la ejecución (por ejemplo, cierre inesperado de la app) durante el proceso de aislamiento, añadiendo un chequeo explícito de la existencia del archivo de destino y su integridad previa al registro en el manifiesto para evitar estados de cuarentena corruptos.
