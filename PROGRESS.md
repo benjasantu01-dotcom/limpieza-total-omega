@@ -6,37 +6,37 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
+- Mejoras aceptadas: **188** (37.3% de aceptación)
 - Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 77
+- Rechazadas por guardia de seguridad: 76
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 205
+- Sin respuesta de la IA (error o límite): 207
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 110 | 9 | 50 | 12 | 127 |
-| 2026-12-07 | 79 | 5 | 27 | 7 | 78 |
+| 2026-12-06 | 107 | 9 | 49 | 12 | 127 |
+| 2026-12-07 | 81 | 5 | 27 | 7 | 80 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **45**
-- seguridad defensiva: **34**
-- rendimiento: **32**
-- robustez ante casos límite: **32**
+- rendimiento: **33**
+- robustez ante casos límite: **33**
+- seguridad defensiva: **31**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
-- `healthscore.py`: **18**
+- `diskreport.py`: **19**
 - `quarantine.py`: **18**
-- `duplicates.py`: **17**
-- `assistant.py`: **16**
+- `assistant.py`: **17**
+- `healthscore.py`: **17**
+- `duplicates.py`: **16**
 - `settings.py`: **15**
+- `startup.py`: **15**
 - `memory.py`: **14**
-- `startup.py`: **14**
 - `scanner.py`: **13**
 - `safety.py`: **13**
 - `organizer.py`: **13**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T08:27:47` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del manejo de métricas en `SystemContext` añadiendo una validación explícita para evitar que `nan` (Not a Number) o valores infinitos, que escapan a las comprobaciones de tipo simples, degraden la lógica de decisión y el cálculo de problemas.
+- `2026-12-07T08:27:12` **startup.py** (rendimiento): Optimicé el rendimiento de `_is_file_accessible` y `_is_valid_executable` reduciendo la redundancia de llamadas a `path.exists()` y `is_protected_path()`, aprovechando que los resultados de estas verificaciones ya están siendo cacheados en estructuras globales (`_PATH_VALIDATION_CACHE` y `_EXCLUDED_PATH_CACHE`).
 - `2026-12-07T08:17:23` **safety.py** (rendimiento): Se ha optimizado el rendimiento de `is_protected_path` reemplazando la resolución completa de ruta (`Path.resolve()`) —que realiza llamadas al sistema para verificar cada nodo— por una comprobación directa de las partes componentes y el uso de `os.path.commonpath`, reduciendo drásticamente las llamadas innecesarias al disco al procesar listas grandes de archivos.
 - `2026-12-07T08:15:37` **organizer.py** (rendimiento): Optimicé el rendimiento de `scan_for_junk` y `_process_directory` pre-compilando `JUNK_EXTENSIONS` en un `set` local (si fuera necesario) y, fundamentalmente, evitando llamadas redundantes a `Path.resolve()` dentro de los bucles de escaneo intensivo, delegando la validación profunda solo a las operaciones de movimiento.
 - `2026-12-07T08:07:52` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` eliminando la creación repetitiva de búferes de memoria y estructuras dentro del loop mediante su pre-asignación y reutilización, reduciendo significativamente la presión sobre el recolector de basura y mejorando la velocidad de escaneo.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T07:35:20` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la inclusión de docstrings detallados en las funciones de validación de seguridad (`_is_safe_for_disk_op`, `_is_file_locked`, `_is_recursive_violation`), clarificando el propósito de cada chequeo defensivo y mejorando la legibilidad para auditorías de código.
 - `2026-12-07T07:25:30` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación de los métodos de la clase `SystemMetrics` mediante la adición de docstrings estructurados, detallando sus contratos, restricciones de inmutabilidad y comportamiento ante errores para facilitar el mantenimiento futuro.
 - `2026-12-07T07:24:35` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y mantenimiento del código mediante la adición de Type Hints en la lógica de agregación y la centralización de los cálculos de metadatos en `FolderMetrics` para evitar la redundancia en el manejo de bytes a megabytes.
-- `2026-12-07T07:16:00` **browser.py** (legibilidad y documentación): Se introdujeron docstrings detallados en el `DirectoryScanner` y `ScanContext` para explicar las decisiones de diseño sobre el sandbox virtual y el manejo de enlaces, cumpliendo con el enfoque de legibilidad y documentación sin alterar la lógica de escaneo.
-- `2026-12-07T07:15:47` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación interna y el tipado de los métodos de renderizado geométrico, además de refactorizar la lógica de `_get_stripe_params` para mayor claridad en el cálculo del degradado, asegurando que el código sea más legible y mantenible según los estándares de la misión técnica.

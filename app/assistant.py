@@ -493,7 +493,7 @@ class SystemContext:
     @cached_property
     def metrics_snapshot(self) -> MetricsDict:
         """Genera un diccionario inmutable con las métricas actuales válidas."""
-        return {k: float(getattr(self, k)) for k in _VALID_METRIC_KEYS if getattr(self, k, -1.0) != -1.0}
+        return {k: float(getattr(self, k)) for k in _VALID_METRIC_KEYS if _check_metric_integrity(getattr(self, k, -1.0))}
 
     @cached_property
     def _cached_active_problems(self) -> ProblemList:
@@ -558,7 +558,7 @@ class SystemContext:
             val = _get_safe_field(source, key)
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
             # Verificar integridad de float antes de procesar
-            if _is_nan_or_inf(val): return None
+            if not _check_metric_integrity(val): return None
             try:
                 f_val = float(val)
             except (ValueError, TypeError):
@@ -760,7 +760,7 @@ def context_as_text(context: SystemContext) -> str:
     lines = []
     for m in _CONTEXT_SCHEMA:
         val = snap.get(m.key, -1.0)
-        if val >= 0.0 and not _is_nan_or_inf(val):
+        if val >= 0.0:
             line = f"{m.key}: {val:.{m.precision}f}{m.suffix}"
             if _ensure_safe_text(line):
                 lines.append(line)

@@ -608,3 +608,12 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T08:17:23` ✅ Mejora aceptada en safety.py (enfoque: rendimiento). Se ha optimizado el rendimiento de `is_protected_path` reemplazando la resolución completa de ruta (`Path.resolve()`) —que realiza llamadas al sistema para verificar cada nodo— por una comprobación directa de las partes componentes y el uso de `os.path.commonpath`, reduciendo drásticamente las llamadas innecesarias al disco al procesar listas grandes de archivos.
 - `2026-12-07T08:17:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T08:17:23` Corrida terminada. Total usado hoy: 196.
+- `2026-12-07T08:25:25` Arrancando corrida. Quedan hoy ~104 peticiones objetivo.
+- `2026-12-07T08:25:33` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T08:26:06` Gemini no devolvió un bloque de archivo válido para scanner.py (enfoque: rendimiento).
+- `2026-12-07T08:26:41` Gemini no devolvió un bloque de archivo válido para settings.py (enfoque: rendimiento).
+- `2026-12-07T08:27:12` ✅ Mejora aceptada en startup.py (enfoque: rendimiento). Optimicé el rendimiento de `_is_file_accessible` y `_is_valid_executable` reduciendo la redundancia de llamadas a `path.exists()` y `is_protected_path()`, aprovechando que los resultados de estas verificaciones ya están siendo cacheados en estructuras globales (`_PATH_VALIDATION_CACHE` y `_EXCLUDED_PATH_CACHE`).
+- `2026-12-07T08:27:13` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T08:27:47` ✅ Mejora aceptada en assistant.py (enfoque: robustez ante casos límite). Se reforzó la robustez del manejo de métricas en `SystemContext` añadiendo una validación explícita para evitar que `nan` (Not a Number) o valores infinitos, que escapan a las comprobaciones de tipo simples, degraden la lógica de decisión y el cálculo de problemas.
+- `2026-12-07T08:27:47` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T08:27:47` Corrida terminada. Total usado hoy: 200.

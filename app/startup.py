@@ -188,18 +188,13 @@ class StartupEntry:
             if not path.is_absolute() or p_str.startswith(r"\\") or len(p_str) > MAX_PATH_LIMIT:
                 _PATH_VALIDATION_CACHE[p_str] = False
                 return False
-            if not path.exists():
-                _PATH_VALIDATION_CACHE[p_str] = False
-                return False
+            # La existencia se valida con stat para evitar doble llamada
+            st = path.stat()
             if path.is_dir() or not os.access(path, os.R_OK):
                 _PATH_VALIDATION_CACHE[p_str] = False
                 return False
             
-            st = path.stat()
-            res = (
-                not path.is_symlink() and
-                st.st_size >= 0
-            )
+            res = (not path.is_symlink() and st.st_size >= 0)
             _PATH_VALIDATION_CACHE[p_str] = res
             return res
         except (OSError, PermissionError, ValueError, RuntimeError):
@@ -211,28 +206,18 @@ class StartupEntry:
         p_str: str = str(path)
         if p_str in _EXECUTABLE_VALIDATION_CACHE:
             return _EXECUTABLE_VALIDATION_CACHE[p_str]
-        if p_str in _EXCLUDED_PATH_CACHE:
-            return False
-
+        
         try:
-            if p_str.startswith(r"\\") or not (path.drive and path.drive.endswith(':')):
-                _EXECUTABLE_VALIDATION_CACHE[p_str] = False
+            # Reutilizamos caché y validaciones de estructura antes de costosos checks
+            if p_str in _EXCLUDED_PATH_CACHE or not (path.drive and path.drive.endswith(':')):
                 return False
 
-            if not path.exists() or not self._is_file_accessible(path):
-                _EXECUTABLE_VALIDATION_CACHE[p_str] = False
-                return False
-            
-            if is_protected_path(path):
+            if not self._is_file_accessible(path) or is_protected_path(path):
                 _EXCLUDED_PATH_CACHE.add(p_str)
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
                 
-            if not _is_safe_path_structure(path):
-                _EXECUTABLE_VALIDATION_CACHE[p_str] = False
-                return False
-
-            if path.suffix.lower() not in EXECUTABLE_EXTS:
+            if not _is_safe_path_structure(path) or path.suffix.lower() not in EXECUTABLE_EXTS:
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
             
