@@ -1290,3 +1290,31 @@ FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_s
 - `2026-12-07T04:33:41` ❌ Mejora descartada en settings.py (no pasó los tests), se revirtió. Intento: Se ha añadido un chequeo de integridad en `_is_file_secure_to_read` para prevenir que `load()` procese archivos de configuración que sean enlaces simbólicos o tengan permisos de escritura inseguros, blindando la carga ante posibles ataques de suplantación o condiciones de carrera en el sistema de archivos.
 - `2026-12-07T04:33:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T04:33:41` Corrida terminada. Total usado hoy: 108.
+- `2026-12-07T04:41:07` Arrancando corrida. Quedan hoy ~192 peticiones objetivo.
+- `2026-12-07T04:41:37` ➖ Sin cambios en startup.py (enfoque: robustez ante casos límite). Motivo: Se reforzó la robustez de `StartupEntry._resolve_path_from_command` mediante un manejo más granular de excepciones y una validación defensiva contra strings mal formados en el split, evitando caídas ante líneas de comando maliciosas o mal construidas.
+- `2026-12-07T04:42:20` Tests FALLARON:
+```
+0.0 == 8.0
+E        +  where 0.0 = SystemContext(score=None, grade='', junk_mb=0.0, suspicious_count=0, suspicious_warnings=0, memory_available_percent=0...0, disk_free_percent=0.0, duplicate_mb=0.0, startup_count=0, quarantined_count=0, browser_cache_mb=0.0, analyzed=False).memory_total_gb
+
+evolve/tests/test_assistant.py:217: AssertionError
+=============================== warnings summary ===============================
+evolve/tests/test_integrity.py::test_no_module_uses_package_style_imports
+evolve/tests/test_integrity.py::test_no_new_third_party_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:503: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas a formato UNC (`\\?\`) para evadir el límite MAX_PATH."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_assistant.py::test_build_context_ignores_non_numeric_extras - AssertionError: assert 0.0 == 8.0
+ +  where 0.0 = SystemContext(score=None, grade='', junk_mb=0.0, suspicious_count=0, suspicious_warnings=0, memory_available_percent=0...0, disk_free_percent=0.0, duplicate_mb=0.0, startup_count=0, quarantined_count=0, browser_cache_mb=0.0, analyzed=False).memory_total_gb
+1 failed, 298 passed, 4 warnings in 0.93s
+
+```
+- `2026-12-07T04:42:20` ❌ Mejora descartada en assistant.py (no pasó los tests), se revirtió. Intento: Se ha restringido el método `ingest` de `SystemContext` para que verifique que el `source_data` no contenga claves que coincidan con atributos protegidos o métodos de clase, evitando que se inyecten propiedades maliciosas o se sobrescriban funciones internas mediante la manipulación del diccionario de entrada.
+- `2026-12-07T04:42:50` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-07T04:43:01` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: seguridad defensiva).
+- `2026-12-07T04:43:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T04:43:01` Corrida terminada. Total usado hoy: 112.
