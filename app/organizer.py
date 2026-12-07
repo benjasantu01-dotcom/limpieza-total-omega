@@ -345,7 +345,7 @@ def scan_for_junk(directories: Optional[Iterable[PathLike]] = None) -> List[Junk
     for d in scan_list:
         if not d: continue
         try:
-            p = Path(d).expanduser().resolve(strict=False)
+            p = Path(d).expanduser()
             if p.exists() and p.is_dir() and not _is_unc_path(p) and not is_protected_path(p):
                 _process_directory(str(p), junk_candidates, 0, visited)
         except (OSError, RuntimeError): continue

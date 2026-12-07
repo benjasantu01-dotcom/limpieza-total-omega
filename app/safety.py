@@ -661,6 +661,7 @@ def _get_system_root_paths() -> tuple[str, ...]:
         env_val = os.environ.get(v)
         if env_val:
             try:
+                # Usamos lower para comparaciones eficientes
                 paths.add(str(Path(env_val).resolve()).lower())
             except (OSError, RuntimeError):
                 continue
@@ -1065,7 +1066,7 @@ def _validate_access_permissions(path: Path) -> None:
         if not os.access(path, os.W_OK):
             raise UnsafePathError("Permisos de escritura denegados.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
     except (OSError, PermissionError, AttributeError):
-        raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationErrorCode.PERMISSION)
+        raise UnsafePathError("Error de acceso al validar permisos.", SafetyValidationErrorCode.ACCESS_DENIED, SafetyValidationCategory.PERMISSION)
 
 def _validate_volume_integrity(path: Path) -> None:
     """Verifica integridad del volumen contenedor."""
@@ -1146,35 +1147,34 @@ def is_drive_root(path: PathLike) -> bool:
 
 @lru_cache(maxsize=512)
 def is_protected_path(path: PathLike) -> bool:
-    """Audita protección de sistemas en ruta."""
+    """Audita protección de sistemas en ruta mediante análisis lógico de partes."""
     if path is None: return True
     path_str = str(path)
     if _is_unc_path(path_str): return False
     
-    path_parts = Path(path_str).parts
-    if any(p.lower() in PROTECTED_DIR_NAMES for p in path_parts):
+    p = Path(path_str)
+    # Optimización: primero revisar partes conocidas antes de invocar I/O
+    if any(part.lower() in PROTECTED_DIR_NAMES for part in p.parts):
         return True
 
+    # Cacheo basado en la estructura de la cadena para evitar re-análisis
     cache_key = f"prot_{path_str}"
     cached = _get_from_cache(cache_key)
     if cached is not None: return cached
 
     try:
-        resolved_path = str(Path(path_str).resolve())
-        norm_p = Path(resolved_path)
-        norm_str = resolved_path.lower()
+        # Usamos commonpath para comparar con raíces sin resolver recursivamente cada nodo
+        path_norm = p.absolute()
+        system_roots = _get_system_root_paths()
+        is_protected = any(os.path.commonpath([path_norm, Path(root)]) == Path(root) for root in system_roots)
         
-        is_protected = any(part.lower() in PROTECTED_DIR_NAMES for part in norm_p.parts)
         if not is_protected:
-            is_protected = any(norm_str.startswith(root) for root in _get_system_root_paths())
-            
-        if not is_protected:
-            attrs = _get_file_attrs(norm_str)
-            is_protected = (attrs != INVALID_FILE_ATTRIBUTES and (attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN | Win32Attr.REPARSE_POINT))) or len(norm_p.parts) <= 1
+            attrs = _get_file_attrs(str(path_norm))
+            is_protected = (attrs != INVALID_FILE_ATTRIBUTES and (attrs & (Win32Attr.SYSTEM | Win32Attr.HIDDEN | Win32Attr.REPARSE_POINT))) or len(path_norm.parts) <= 1
         
         _set_cache(cache_key, is_protected)
         return is_protected
-    except (OSError, AttributeError, ValueError, TypeError, RuntimeError):
+    except (OSError, AttributeError, ValueError, TypeError, RuntimeError, ValueError):
         return True
 
 def _get_final_path_normalized(p: Path) -> Path:
