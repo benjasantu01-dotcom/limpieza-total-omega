@@ -404,7 +404,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
             if seg.end_index > len(params): continue
             y_start = base_y + params[seg.start_index][1]
             y_end = base_y + params[seg.end_index - 1][2]
-            avg_thick = sum(params[i][0] for i in range(seg.start_index, seg.end_index)) / (seg.end_index - seg.start_index)
+            avg_thick = sum(p[0] for p in params[seg.start_index:seg.end_index]) / (seg.end_index - seg.start_index)
             canvas.create_rectangle(center_x - avg_thick, y_start, center_x + avg_thick, y_end, fill=seg.hex_color, outline="")
     except (AttributeError, TypeError, ZeroDivisionError): pass
 

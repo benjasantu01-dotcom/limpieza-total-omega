@@ -506,6 +506,7 @@ class SystemContext:
         Calcula qué criterios de salud están activados basándose en el estado actual.
         """
         snap = self.metrics_snapshot
+        # Filtrado previo para asegurar que solo iteramos sobre métricas que tienen criterios
         items = tuple((k, snap[k]) for k in snap if k in _KEYS_WITH_CRITERIA)
         return _evaluate_active_problems(items)
 

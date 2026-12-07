@@ -584,3 +584,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T07:46:49` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación de la clase `StartupEntry` y sus métodos clave, aclarando la distinción entre validación sintáctica (seguridad de rutas), validación de existencia (acceso a disco) y resolución lógica, mejorando la mantenibilidad para futuras extensiones.
 - `2026-12-07T07:46:49` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T07:46:49` Corrida terminada. Total usado hoy: 184.
+- `2026-12-07T07:54:50` Arrancando corrida. Quedan hoy ~116 peticiones objetivo.
+- `2026-12-07T07:55:36` ✅ Mejora aceptada en assistant.py (enfoque: rendimiento). Optimicé el rendimiento de `_evaluate_active_problems` reemplazando la creación dinámica de tuplas y filtrados recurrentes en cada llamada por una pre-agrupación en `_CRITERIOS_MAP_IMMUTABLE`, eliminando el overhead de procesar la lista completa `_CRITERIOS_SALUD` en cada iteración.
+- `2026-12-07T07:56:09` ✅ Mejora aceptada en branding.py (enfoque: rendimiento). Se optimizó el renderizado de bandas decorativas en `_draw_shield_stripes` eliminando el cálculo iterativo del grosor promedio dentro del bucle de pintado, aprovechando que los segmentos ya contienen la lógica necesaria y precalculada.
+- `2026-12-07T07:57:09` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-07T07:57:37` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-07T07:58:33` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la lógica de validación repetitiva (que llamaba `is_safe_to_modify` y `is_protected_path` múltiples veces por archivo) por una única verificación en el punto de entrada del directorio, reduciendo el número de llamadas a funciones costosas en el loop principal.
+- `2026-12-07T07:58:33` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T07:58:33` Corrida terminada. Total usado hoy: 188.
