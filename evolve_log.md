@@ -918,3 +918,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T11:42:29` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: legibilidad y documentación).
 - `2026-12-07T11:42:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T11:42:29` Corrida terminada. Total usado hoy: 276.
+- `2026-12-07T11:49:36` Arrancando corrida. Quedan hoy ~24 peticiones objetivo.
+- `2026-12-07T11:50:02` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-07T11:50:28` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y la robustez del código añadiendo *docstrings* detallados en las funciones clave y aplicando *type hinting* consistente para clarificar las intenciones y los retornos de las estructuras de datos, facilitando el mantenimiento futuro.
+- `2026-12-07T11:51:08` ✅ Mejora aceptada en duplicates.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones privadas y la clarificación de tipos, facilitando el mantenimiento y la comprensión de la lógica de cascada de hashing.
+- `2026-12-07T11:51:08` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T11:51:27` ✅ Mejora aceptada en healthscore.py (enfoque: legibilidad y documentación). Mejora la legibilidad y mantenimiento del código mediante la refactorización de `compute_score` para extraer la lógica de procesamiento de cada entrada del pipeline a una función privada dedicada, facilitando la comprensión del flujo y permitiendo tests unitarios aislados.
+- `2026-12-07T11:51:27` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T11:51:27` Corrida terminada. Total usado hoy: 280.

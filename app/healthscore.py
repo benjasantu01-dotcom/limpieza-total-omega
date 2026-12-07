@@ -440,13 +440,27 @@ class HealthResult:
 
 def grade_for_score(score: Union[float, int]) -> str: return Grade.from_score(score)
 
+def _process_pipeline_entry(metrics: SystemMetrics, entry: PipelineEntry) -> Tuple[int, List[str]]:
+    """Procesa una única entrada del pipeline, devolviendo contribución y mensajes."""
+    recommendations = []
+    ratio = entry.scorer(metrics)
+    if not _is_finite_numeric(ratio):
+        return 0, []
+    
+    contrib = int(ratio * entry.weight)
+    for rule in entry.rules:
+        if rule.is_triggered(metrics, ratio):
+            msg = _sanitize_msg(rule.msg_factory(metrics))
+            if msg:
+                recommendations.append(msg)
+    return contrib, recommendations
+
 @_guard_execution_flow
 def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     """Orquesta el cálculo de salud validando los resultados de cada etapa del pipeline."""
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Métricas inválidas o corruptas."])
     
-    # Validación de integridad de configuración
     if not _VALIDATED_PIPELINE or _TOTAL_POSSIBLE_POINTS <= 1e-6:
         return HealthResult(0, "F", {}, ["Error: Configuración de pipeline vacía."])
     
@@ -456,17 +470,10 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     
     for entry in _VALIDATED_PIPELINE:
         try:
-            ratio = entry.scorer(metrics)
-            if not _is_finite_numeric(ratio): continue
-            
-            contrib = float(ratio * entry.weight)
-            metric_breakdown[entry.area] = int(contrib)
+            contrib, msgs = _process_pipeline_entry(metrics, entry)
+            metric_breakdown[entry.area] = contrib
             total_points += contrib
-            
-            for rule in entry.rules:
-                if rule.is_triggered(metrics, ratio):
-                    msg = _sanitize_msg(rule.msg_factory(metrics))
-                    if msg: recommendations.append(msg)
+            recommendations.extend(msgs)
         except (ValueError, TypeError, AttributeError, ZeroDivisionError, RuntimeError):
             continue
     

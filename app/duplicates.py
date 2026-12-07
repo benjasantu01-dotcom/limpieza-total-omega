@@ -194,7 +194,11 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """Escanea directorios recursivamente respetando las restricciones de seguridad."""
+    """
+    Escanea directorios recursivamente para hallar candidatos de duplicados.
+    Utiliza una estrategia de Inode tracking para evitar duplicados en el 
+    sistema de archivos por hard links.
+    """
     if directories is None: return {}
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
@@ -237,7 +241,11 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """Refina grupos de archivos grandes mediante cascada de hash (parcial -> completo)."""
+    """
+    Refina grupos de archivos grandes mediante cascada de hash:
+    primero calcula el hash parcial y, si persisten grupos, realiza
+    el hash SHA256 completo para evitar colisiones.
+    """
     final: Dict[str, List[Path]] = {}
     partial_groups = _group_paths_by_hash(paths, partial_hash)
     for subset in partial_groups.values():
