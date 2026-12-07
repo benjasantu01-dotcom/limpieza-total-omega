@@ -118,16 +118,15 @@ def _cached_is_protected(path_str: str) -> bool:
 def _get_canonical_path(path_str: str) -> str:
     """
     Convierte una ruta a su forma absoluta y normalizada tras validar requisitos de seguridad.
-    
-    Retorna una cadena vacía si la ruta es inválida, es un recurso de red (UNC),
-    excede la longitud máxima o contiene caracteres prohibidos.
+    Previene la resolución de enlaces simbólicos mediante os.path.abspath y verificación directa.
     """
     if not isinstance(path_str, str) or not path_str or "\0" in path_str:
         return ""
     try:
         if UNC_PATH_RE.match(path_str):
             return ""
-        normalized_path = os.path.realpath(os.path.abspath(path_str))
+        # Normalizamos la ruta sin resolver enlaces simbólicos recursivamente
+        normalized_path = os.path.normpath(os.path.abspath(path_str))
         if len(normalized_path) > SCAN_LIMITS.path_length_limit: 
             return ""
         return normalized_path

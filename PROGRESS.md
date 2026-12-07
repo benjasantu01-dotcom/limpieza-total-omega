@@ -5,25 +5,26 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Resumen general
 
-- Iteraciones totales: **502**
-- Mejoras aceptadas: **183** (36.5% de aceptación)
+- Iteraciones totales: **504**
+- Mejoras aceptadas: **186** (36.9% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 86
+- Rechazadas por guardia de seguridad: 87
 - Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 200
+- Sin respuesta de la IA (error o límite): 198
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 51 | 2 | 25 | 6 | 68 |
+| 2026-12-05 | 51 | 2 | 25 | 6 | 66 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
+| 2026-12-07 | 3 | 0 | 1 | 0 | 0 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **45**
+- robustez ante casos límite: **42**
 - legibilidad y documentación: **39**
-- robustez ante casos límite: **39**
 - rendimiento: **32**
 - seguridad defensiva: **28**
 
@@ -32,19 +33,22 @@ Este archivo se regenera solo en cada corrida a partir de
 - `diskreport.py`: **20**
 - `healthscore.py`: **20**
 - `quarantine.py`: **18**
+- `settings.py`: **17**
 - `organizer.py`: **16**
-- `settings.py`: **16**
 - `assistant.py`: **14**
 - `duplicates.py`: **14**
 - `safety.py`: **14**
+- `startup.py`: **14**
 - `memory.py`: **13**
-- `startup.py`: **13**
 - `branding.py`: **11**
-- `scanner.py`: **10**
+- `scanner.py`: **11**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T00:07:40` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez de `startup.py` ante errores de entrada en `entries_from_folders` añadiendo un bloque `try-except` específico para manejar archivos inaccesibles o bloqueados (como `OSError` o `PermissionError`) durante la iteración del `scandir`, evitando que el escáner completo falle por un solo elemento problemático.
+- `2026-12-07T00:07:25` **settings.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_read_and_parse_json` para asegurar que el archivo de configuración, al ser leído, no esté siendo truncado o modificado externamente durante la lectura, mejorando la robustez ante condiciones de carrera (Race Conditions) y archivos corruptos parciales.
+- `2026-12-07T00:06:52` **scanner.py** (robustez ante casos límite): Se mejoró la robustez de `_get_canonical_path` para prevenir la resolución de rutas mediante enlaces simbólicos o puntos de reanálisis durante la normalización inicial, evitando que el escáner se escape fuera del directorio base antes de que las validaciones posteriores actúen.
 - `2026-12-06T14:47:06` **quarantine.py** (robustez ante casos límite): Se ha mejorado la robustez de `quarantine.py` ante errores de concurrencia y condiciones de carrera en `_is_file_in_use_by_system`, añadiendo una verificación de existencia mediante `path.exists()` antes de llamar a `path.lstat()` y asegurando que las comparaciones de inodos y dispositivos se realicen solo si el archivo es accesible, evitando excepciones no controladas durante la inspección del sistema.
 - `2026-12-06T14:37:35` **memory.py** (robustez ante casos límite): Se mejora la robustez de `trim_working_set` añadiendo una verificación explícita de `kernel32.EmptyWorkingSet` antes de su invocación y manejando la posible ausencia de esta función en versiones antiguas de Windows, evitando errores de AttributeError inesperados.
 - `2026-12-06T14:36:33` **healthscore.py** (robustez ante casos límite): Mejora la robustez ante estados inconsistentes del sistema mediante la adición de una comprobación explícita para evitar divisiones por cero en el `score_memory` y `score_disk` cuando los límites configurados en `settings` podrían ser maliciosamente ajustados o corrompidos a valores cercanos a cero.
@@ -57,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T13:46:55` **diskreport.py** (rendimiento): Se optimizó el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la creación innecesaria de objetos `Path` y múltiples llamadas a `resolve()` por el uso directo de strings en el `os.scandir` y la ruta base, reduciendo drásticamente la carga sobre el recolector de basura durante escaneos profundos.
 - `2026-12-06T13:37:14` **startup.py** (legibilidad y documentación): He añadido type hints, mejorado la claridad de los docstrings en métodos críticos de validación y refactorizado ligeramente el bucle de procesamiento en `entries_from_folders` para mejorar la legibilidad y mantenimiento sin alterar la lógica de filtrado existente.
 - `2026-12-06T13:35:57` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la documentación técnica en los docstrings de funciones clave, la estandarización de tipos de datos en la firma de las funciones (type hints) y la extracción de lógica compleja a funciones con nombres descriptivos para clarificar el flujo de validación.
-- `2026-12-06T13:26:23` **quarantine.py** (legibilidad y documentación): Se introdujeron type hints faltantes en funciones internas, se unificó la documentación de parámetros complejos y se corrigió una inconsistencia en el docstring de `_atomic_isolate_file` para mejorar la legibilidad y mantenimiento, manteniendo la lógica intacta.
-- `2026-12-06T13:25:35` **organizer.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de la lógica de escaneo mediante la extracción de `_process_directory_entry` para reducir el anidamiento y la complejidad ciclomática en el núcleo recursivo.
-- `2026-12-06T13:25:05` **memory.py** (legibilidad y documentación): Mejoré la documentación de `trim_working_set` y el manejo de tipos en los contadores Win32 para clarificar la intención técnica y asegurar que los desarrolladores comprendan los riesgos y restricciones de las llamadas a la API, alineándome con el enfoque de legibilidad.

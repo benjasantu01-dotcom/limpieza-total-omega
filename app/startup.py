@@ -464,7 +464,14 @@ def entries_from_folders(folders: Optional[Iterable[Path]] = None) -> StartupEnt
     for folder in scan_folders:
         try:
             with os.scandir(folder) as it:
-                results.extend(entry for entry in (_process_folder_entry(e) for e in it) if entry)
+                while True:
+                    try:
+                        entry = next(it, None)
+                        if entry is None: break
+                        item = _process_folder_entry(entry)
+                        if item: results.append(item)
+                    except (OSError, PermissionError):
+                        continue
         except (OSError, PermissionError):
             continue
     return results

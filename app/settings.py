@@ -442,7 +442,10 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 content = f.read(MAX_SETTINGS_SIZE + 1)
                 if not content or len(content) != st.st_size: return None
                 
-                # Omitimos el hash si solo queremos parsear. El hash se calcula solo si es necesario.
+                # Integridad post-lectura: Re-verificar metadatos para asegurar consistencia
+                if file_path.stat().st_mtime != st.st_mtime or file_path.stat().st_size != st.st_size:
+                    continue
+                
                 try:
                     data = json.loads(content.decode("utf-8"))
                 except (json.JSONDecodeError, UnicodeDecodeError):

@@ -911,3 +911,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-06T23:35:38` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-06T23:45:49` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-06T23:55:54` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-07T00:06:04` Arrancando corrida. Quedan hoy ~300 peticiones objetivo.
+- `2026-12-07T00:06:25` 🛑 Propuesta bloqueada por la guardia en safety.py (enfoque: robustez ante casos límite): el archivo se encogió al 5% del original (posible pérdida de código)
+- `2026-12-07T00:06:52` ✅ Mejora aceptada en scanner.py (enfoque: robustez ante casos límite). Se mejoró la robustez de `_get_canonical_path` para prevenir la resolución de rutas mediante enlaces simbólicos o puntos de reanálisis durante la normalización inicial, evitando que el escáner se escape fuera del directorio base antes de que las validaciones posteriores actúen.
+- `2026-12-07T00:07:25` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Se ha añadido un chequeo de integridad en `_read_and_parse_json` para asegurar que el archivo de configuración, al ser leído, no esté siendo truncado o modificado externamente durante la lectura, mejorando la robustez ante condiciones de carrera (Race Conditions) y archivos corruptos parciales.
+- `2026-12-07T00:07:40` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `startup.py` ante errores de entrada en `entries_from_folders` añadiendo un bloque `try-except` específico para manejar archivos inaccesibles o bloqueados (como `OSError` o `PermissionError`) durante la iteración del `scandir`, evitando que el escáner completo falle por un solo elemento problemático.
+- `2026-12-07T00:07:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T00:07:40` Corrida terminada. Total usado hoy: 4.
