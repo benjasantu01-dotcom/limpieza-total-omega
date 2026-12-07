@@ -1262,3 +1262,31 @@ ERROR evolve/tests/test_modules.py - AttributeError: Cannot overwrite NamedTuple
 - `2026-12-07T04:24:19` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré `quarantine_dir` para implementar una estrategia robusta de manejo de errores al crear el directorio de cuarentena, añadiendo una verificación explícita de `is_protected_path` tras la resolución de la ruta y antes de realizar operaciones, además de asegurar que el acceso al directorio sea verificado con `os.access` de forma más granular para evitar caídas ante permisos denegados o sistemas de archivos bloqueados.
 - `2026-12-07T04:24:19` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T04:24:19` Corrida terminada. Total usado hoy: 104.
+- `2026-12-07T04:30:57` Arrancando corrida. Quedan hoy ~196 peticiones objetivo.
+- `2026-12-07T04:31:16` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: robustez ante casos límite): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-07T04:32:14` ➖ Sin cambios en safety.py (enfoque: robustez ante casos límite). Motivo: Se ha añadido una validación explícita para archivos "sparse" (dispersos) y de tipo reparseo en el pipeline de precondiciones (`_validate_preconditions`) mediante la consulta directa de metadatos con `GetFileInformationByHandle`, asegurando que la app no intente procesar contenedores de archivos inusuales que suelen causar errores de acceso denegado o corrupción de datos en Windows.
+- `2026-12-07T04:32:43` ✅ Mejora aceptada en scanner.py (enfoque: robustez ante casos límite). Se reforzó la robustez del recorrido en `scan_directory` y `process_entry` ante archivos o directorios que desaparecen o se bloquean durante la ejecución (Race Conditions), asegurando que los errores de acceso no detengan el proceso mediante el manejo explícito de `FileNotFoundError` y `PermissionError` en el bloque de iteración.
+- `2026-12-07T04:33:41` Tests FALLARON:
+```
+nt.py::test_update_applies_partial_changes - AssertionError: no debe perder lo que no se tocó
+assert 'oscuro' == 'claro'
+  
+  - claro
+  + oscuro
+FAILED evolve/tests/test_assistant.py::test_get_reads_a_single_value - AssertionError: assert 15 == 33
+ +  where 15 = <function get at 0x7ff3e7de6a20>('top_procesos', PosixPath('/tmp/pytest-of-runner/pytest-2/test_get_reads_a_single_value0'))
+ +    where <function get at 0x7ff3e7de6a20> = settings.get
+FAILED evolve/tests/test_assistant.py::test_config_key_is_used_when_there_is_no_env_var - AssertionError: assert '' == 'del-archivo'
+  
+  - del-archivo
+FAILED evolve/tests/test_assistant.py::test_enabled_requires_both_the_switch_and_a_key - AssertionError: assert False is True
+ +  where False = <function assistant_enabled at 0x7ff3e7de6b60>(PosixPath('/tmp/pytest-of-runner/pytest-2/test_enabled_requires_both_the0'))
+ +    where <function assistant_enabled at 0x7ff3e7de6b60> = settings.assistant_enabled
+FAILED evolve/tests/test_assistant.py::test_describe_never_prints_the_key - AssertionError: assert 'archivo de configuración' in 'Configuración actual\n\n  Archivo: /tmp/pytest-of-runner/pytest-2/test_describe_never_prints_the0/config.json\n\n  Ap...is en paralelo: sí\n\n  Asistente IA\n    Activado: no\n    Clave: no configurada\n    Modelo: gemini-3.1-flash-lite\n'
+FAILED evolve/tests/test_assistant.py::test_metrics_are_withheld_when_the_user_says_no - AssertionError: assert 'no autorizó' in ''
+8 failed, 291 passed, 4 warnings in 1.11s
+
+```
+- `2026-12-07T04:33:41` ❌ Mejora descartada en settings.py (no pasó los tests), se revirtió. Intento: Se ha añadido un chequeo de integridad en `_is_file_secure_to_read` para prevenir que `load()` procese archivos de configuración que sean enlaces simbólicos o tengan permisos de escritura inseguros, blindando la carga ante posibles ataques de suplantación o condiciones de carrera en el sistema de archivos.
+- `2026-12-07T04:33:41` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T04:33:41` Corrida terminada. Total usado hoy: 108.

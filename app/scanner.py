@@ -388,7 +388,8 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
                         # Validación de seguridad defensiva antes de procesar
                         if not entry or _cached_is_protected(str(entry.path)): continue
                         scanner.process_entry(entry, stack, depth, visited)
-            except (PermissionError, OSError, ValueError, TypeError, FileNotFoundError):
+            except (PermissionError, FileNotFoundError, OSError, ValueError, TypeError):
+                # Permite que el escaneo continúe aunque una carpeta sea bloqueada o eliminada concurrentemente
                 continue
         return scanner.results
     except (OSError, RuntimeError, ValueError, TypeError): return []

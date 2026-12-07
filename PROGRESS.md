@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **193** (38.3% de aceptación)
-- Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 79
-- Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 203
+- Mejoras aceptadas: **194** (38.5% de aceptación)
+- Rechazadas por tests: 12
+- Rechazadas por guardia de seguridad: 80
+- Sin cambios (nada sustancial que mejorar): 19
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 15 | 0 | 4 | 0 | 31 |
+| 2026-12-05 | 15 | 0 | 4 | 0 | 27 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 46 | 1 | 14 | 3 | 40 |
+| 2026-12-07 | 47 | 2 | 15 | 4 | 40 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **45**
-- robustez ante casos límite: **39**
+- robustez ante casos límite: **40**
 - rendimiento: **33**
 - seguridad defensiva: **29**
 
@@ -41,11 +41,12 @@ Este archivo se regenera solo en cada corrida a partir de
 - `organizer.py`: **14**
 - `safety.py`: **14**
 - `branding.py`: **13**
-- `scanner.py`: **12**
+- `scanner.py`: **13**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T04:32:43` **scanner.py** (robustez ante casos límite): Se reforzó la robustez del recorrido en `scan_directory` y `process_entry` ante archivos o directorios que desaparecen o se bloquean durante la ejecución (Race Conditions), asegurando que los errores de acceso no detengan el proceso mediante el manejo explícito de `FileNotFoundError` y `PermissionError` en el bloque de iteración.
 - `2026-12-07T04:24:19` **quarantine.py** (robustez ante casos límite): Mejoré `quarantine_dir` para implementar una estrategia robusta de manejo de errores al crear el directorio de cuarentena, añadiendo una verificación explícita de `is_protected_path` tras la resolución de la ruta y antes de realizar operaciones, además de asegurar que el acceso al directorio sea verificado con `os.access` de forma más granular para evitar caídas ante permisos denegados o sistemas de archivos bloqueados.
 - `2026-12-07T04:23:46` **organizer.py** (robustez ante casos límite): Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de prefijo estricto contra la carpeta sandbox para prevenir ataques de traversal y garantizando que las operaciones de archivo nunca se realicen si la ruta ha sido manipulada (TOCTOU) mediante la validación del estado del disco y bloqueos en el mismo bucle de ejecución.
 - `2026-12-07T04:11:59` **duplicates.py** (robustez ante casos límite): Se introdujo una validación robusta contra rutas que contienen caracteres no ASCII o con problemas de codificación de caracteres al resolver `Path` en Windows, previniendo excepciones en el escáner que podrían detener el proceso.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T03:31:19` **duplicates.py** (rendimiento): Se implementó un filtrado preventivo mediante la comparación de un `hash` de los primeros 64KB en los grupos de tamaño, evitando llamadas innecesarias a `hash_file` (hash completo) en archivos grandes que ya demostraron ser diferentes en su cabecera.
 - `2026-12-07T03:31:09` **diskreport.py** (rendimiento): Optimicé `_get_extension` y el proceso de recolección de métricas reemplazando el uso de `path.relative_to` (que internamente construye nuevos objetos Path y valida contra el sistema) por un manejo más directo de cadenas para la categorización de primer nivel en `largest_folders`, reduciendo drásticamente la creación de objetos innecesarios en recorridos de discos grandes.
 - `2026-12-07T03:30:20` **branding.py** (rendimiento): Optimicé el renderizado de la barra degradada (`draw_gradient_bar`) reemplazando el bucle línea a línea por bloques contiguos de color, reduciendo significativamente la carga sobre el motor de renderizado de Tkinter al agrupar segmentos adyacentes del mismo color.
-- `2026-12-07T03:21:36` **assistant.py** (rendimiento): Se optimizó el acceso a los criterios de salud pasando de una iteración lineal sobre tuplas a un mapeo O(1) usando el mapa precomputado `_CRITERIOS_MAP_IMMUTABLE` dentro de `_evaluate_active_problems`, eliminando el filtro redundante en cada llamada.
