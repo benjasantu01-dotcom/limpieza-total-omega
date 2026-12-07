@@ -442,9 +442,9 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
         buffer_size: Final[int] = 1024
         path_buf = ctypes.create_unicode_buffer(buffer_size)
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
-        if res > 0:
+        if 0 < res < buffer_size:
             path_val = str(path_buf.value)
-            if not _is_path_safe(path_val):
+            if not _is_path_safe(path_val) or any(ord(c) < 32 for c in path_val):
                 return False, "Operación denegada por política de seguridad de rutas."
             attrs = WindowsAPI.kernel32.GetFileAttributesW(path_val)
             if attrs != -1 and (attrs & FILE_ATTRIBUTE_REPARSE_POINT):

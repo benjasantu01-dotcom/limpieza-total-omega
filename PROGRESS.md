@@ -6,19 +6,19 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **187** (37.1% de aceptación)
+- Mejoras aceptadas: **189** (37.5% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 88
+- Rechazadas por guardia de seguridad: 89
 - Sin cambios (nada sustancial que mejorar): 22
-- Sin respuesta de la IA (error o límite): 195
+- Sin respuesta de la IA (error o límite): 192
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 51 | 2 | 25 | 6 | 62 |
+| 2026-12-05 | 51 | 2 | 25 | 6 | 58 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 4 | 0 | 2 | 1 | 1 |
+| 2026-12-07 | 6 | 0 | 3 | 1 | 2 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -26,7 +26,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - robustez ante casos límite: **42**
 - legibilidad y documentación: **39**
 - rendimiento: **32**
-- seguridad defensiva: **29**
+- seguridad defensiva: **31**
 
 ## Mejoras aceptadas por archivo
 
@@ -36,16 +36,18 @@ Este archivo se regenera solo en cada corrida a partir de
 - `settings.py`: **17**
 - `organizer.py`: **16**
 - `assistant.py`: **15**
-- `duplicates.py`: **14**
+- `duplicates.py`: **15**
+- `memory.py`: **14**
 - `safety.py`: **14**
 - `startup.py`: **14**
-- `memory.py`: **13**
 - `branding.py`: **11**
 - `scanner.py`: **11**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T00:28:45` **memory.py** (seguridad defensiva): Se ha endurecido `trim_working_set` añadiendo una validación de longitud máxima y caracteres inválidos sobre el path del ejecutable extraído, mitigando riesgos ante procesos que pudieran inyectar rutas malformadas o excesivamente largas en los buffers de la API de Windows.
+- `2026-12-07T00:26:51` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_collect_candidates` y `group_by_size` asegurando que las rutas se resuelvan e inspeccionen mediante `is_safe_to_modify` antes de cualquier acceso, previniendo riesgos de manipulación de enlaces simbólicos o rutas externas al contexto de trabajo.
 - `2026-12-07T00:17:06` **assistant.py** (seguridad defensiva): Reforcé la seguridad en `_extract_text_from_gemini_json` para asegurar que el texto recibido desde la API externa sea tratado como contenido de usuario no confiable, añadiendo una validación adicional antes de su procesamiento y confirmando explícitamente que no contenga patrones de inyección tras la limpieza.
 - `2026-12-07T00:07:40` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez de `startup.py` ante errores de entrada en `entries_from_folders` añadiendo un bloque `try-except` específico para manejar archivos inaccesibles o bloqueados (como `OSError` o `PermissionError`) durante la iteración del `scandir`, evitando que el escáner completo falle por un solo elemento problemático.
 - `2026-12-07T00:07:25` **settings.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_read_and_parse_json` para asegurar que el archivo de configuración, al ser leído, no esté siendo truncado o modificado externamente durante la lectura, mejorando la robustez ante condiciones de carrera (Race Conditions) y archivos corruptos parciales.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T14:16:40` **settings.py** (rendimiento): Optimizé `_read_and_parse_json` y `load` para evitar el cálculo redundante de `hashlib.sha256` y `json.loads` al reutilizar la caché, eliminando lecturas de disco innecesarias cuando el archivo no ha cambiado según sus metadatos (`mtime`, `ino`, `size`).
 - `2026-12-06T13:57:23` **memory.py** (rendimiento): Se ha optimizado `_iter_process_memory` mediante la pre-asignación eficiente de la estructura `PROCESS_MEMORY_COUNTERS` fuera del bucle y la reducción de llamadas redundantes a `GetModuleBaseNameW`, evitando sobrecarga innecesaria al enumerar procesos.
 - `2026-12-06T13:55:35` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente y evitando la creación redundante de objetos `Path` mediante el uso de los atributos ya obtenidos en el `DirEntry`, reduciendo significativamente la carga de I/O y el uso de memoria durante el escaneo recursivo.
-- `2026-12-06T13:46:55` **diskreport.py** (rendimiento): Se optimizó el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la creación innecesaria de objetos `Path` y múltiples llamadas a `resolve()` por el uso directo de strings en el `os.scandir` y la ruta base, reduciendo drásticamente la carga sobre el recolector de basura durante escaneos profundos.
-- `2026-12-06T13:37:14` **startup.py** (legibilidad y documentación): He añadido type hints, mejorado la claridad de los docstrings en métodos críticos de validación y refactorizado ligeramente el bucle de procesamiento en `entries_from_folders` para mejorar la legibilidad y mantenimiento sin alterar la lógica de filtrado existente.

@@ -925,3 +925,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-07T00:18:10` ➖ Sin cambios en diskreport.py (enfoque: seguridad defensiva). Motivo: Mejoré la seguridad en `walk_files` implementando una validación estricta del path antes de procesar su contenido mediante `is_safe_to_modify`, asegurando que no solo el archivo final, sino también el directorio que se está iterando, cumpla con los estándares de seguridad antes de intentar cualquier acceso.
 - `2026-12-07T00:18:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T00:18:10` Corrida terminada. Total usado hoy: 8.
+- `2026-12-07T00:26:26` Arrancando corrida. Quedan hoy ~292 peticiones objetivo.
+- `2026-12-07T00:26:51` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `_collect_candidates` y `group_by_size` asegurando que las rutas se resuelvan e inspeccionen mediante `is_safe_to_modify` antes de cualquier acceso, previniendo riesgos de manipulación de enlaces simbólicos o rutas externas al contexto de trabajo.
+- `2026-12-07T00:27:18` Gemini no devolvió un bloque de archivo válido para healthscore.py (enfoque: seguridad defensiva).
+- `2026-12-07T00:28:31` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-07T00:28:45` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Se ha endurecido `trim_working_set` añadiendo una validación de longitud máxima y caracteres inválidos sobre el path del ejecutable extraído, mitigando riesgos ante procesos que pudieran inyectar rutas malformadas o excesivamente largas en los buffers de la API de Windows.
+- `2026-12-07T00:28:45` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T00:28:45` Corrida terminada. Total usado hoy: 12.

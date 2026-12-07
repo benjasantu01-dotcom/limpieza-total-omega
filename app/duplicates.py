@@ -86,7 +86,6 @@ def is_file_locked(path: Path) -> bool:
     """
     if not isinstance(path, Path) or not path.exists(): return True
     try:
-        # Los archivos vacíos no requieren bloqueo real, se asumen seguros para lectura
         if path.stat().st_size == 0: return False
         with open(path, 'rb'):
             return False
@@ -135,7 +134,6 @@ def _safe_path_check(path: Path) -> bool:
 def _is_valid_candidate(path: Path) -> bool:
     """Verifica si el archivo está libre de atributos de sistema y es seguro para lectura."""
     if not isinstance(path, Path) or not path.exists(): return False
-    # Evitar archivos sin contenido o corruptos que fallan en stat
     try:
         if path.stat().st_size <= 0: return False
     except (OSError, PermissionError): return False
@@ -180,7 +178,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
         if raw_path is None: continue
         try:
             path_obj = Path(raw_path).resolve()
-            if not is_protected_path(path_obj) and path_obj.is_file() and _is_valid_candidate(path_obj):
+            if _is_valid_candidate(path_obj):
                 groups_by_size[path_obj.stat().st_size].append(path_obj)
         except (OSError, PermissionError, TypeError, ValueError):
             continue
@@ -192,28 +190,30 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     visited_files: InodeMap = set()
     
     def _scan(current_path: Path, depth: int) -> None:
-        if depth >= MAX_RECURSION_DEPTH or is_protected_path(current_path): return
+        if depth >= MAX_RECURSION_DEPTH or not is_safe_to_modify(current_path): return
         try:
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
+                        path_obj = Path(entry.path).resolve()
                         if entry.is_dir(follow_symlinks=False):
-                            _scan(Path(entry.path), depth + 1)
+                            _scan(path_obj, depth + 1)
                         elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
-                            if stat.st_size >= min_size:
-                                path_obj = Path(entry.path)
-                                if _is_valid_candidate(path_obj):
-                                    inode = _get_file_inode(stat, path_obj)
-                                    if inode not in visited_files:
-                                        visited_files.add(inode)
-                                        size_map[stat.st_size].append(path_obj)
+                            if stat.st_size >= min_size and _is_valid_candidate(path_obj):
+                                inode = _get_file_inode(stat, path_obj)
+                                if inode not in visited_files:
+                                    visited_files.add(inode)
+                                    size_map[stat.st_size].append(path_obj)
                     except (OSError, PermissionError): continue
         except (OSError, PermissionError): return
 
     if directories:
         for d in directories:
-            if d: _scan(Path(d).resolve(), 0)
+            if d: 
+                start_path = Path(d).resolve()
+                if is_safe_to_modify(start_path):
+                    _scan(start_path, 0)
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
