@@ -200,12 +200,13 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     visited_files: InodeMap = set()
     
     def _scan(current_path: Path, depth: int) -> None:
-        if depth >= MAX_RECURSION_DEPTH or not is_safe_to_modify(current_path): return
+        if depth >= MAX_RECURSION_DEPTH or not _safe_path_check(current_path): return
         try:
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
                         path_obj = Path(entry.path).resolve(strict=True)
+                        if not _safe_path_check(path_obj): continue
                         if entry.is_dir(follow_symlinks=False):
                             _scan(path_obj, depth + 1)
                         elif entry.is_file(follow_symlinks=False):
@@ -222,7 +223,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
         if not d: continue
         try:
             start_path = Path(d).resolve(strict=True)
-            if is_safe_to_modify(start_path):
+            if _safe_path_check(start_path):
                 _scan(start_path, 0)
         except (OSError, RuntimeError, TypeError): continue
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}

@@ -109,6 +109,8 @@ class DirectoryScanner:
             return False
         if _is_system_hidden(entry.path, self.ctx.kernel32):
             return False
+        if not is_safe_to_modify(Path(entry.path)):
+            return False
         
         try:
             # Verifica que la ruta normalizada esté dentro de la raíz del sandbox
@@ -146,9 +148,6 @@ class DirectoryScanner:
             if not entry.is_dir(follow_symlinks=False):
                 return 0
             if not self.ctx.is_junction(entry.path):
-                # La validación de seguridad es necesaria antes de recursar
-                if not is_safe_to_modify(Path(entry.path)):
-                    return 0
                 return self.get_size(entry.path, depth + 1).bytes_found
         except (OSError, PermissionError):
             return 0

@@ -319,20 +319,22 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                     if _is_invalid_path_name(entry.name):
                         continue
                     
+                    entry_path = Path(entry.path)
+                    if skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path)):
+                        continue
+                    
                     try:
                         if entry.is_dir(follow_symlinks=False):
                             if not _is_reparse_point(entry):
-                                entry_path = Path(entry.path)
-                                if not skip_protected or (is_safe_to_modify(entry_path) and not is_protected_path(entry_path)):
-                                    st = entry.stat(follow_symlinks=False)
-                                    inode: Inode = (st.st_dev, st.st_ino)
-                                    if inode not in visited_inodes:
-                                        visited_inodes.add(inode)
-                                        stack.append(entry.path)
+                                st = entry.stat(follow_symlinks=False)
+                                inode: Inode = (st.st_dev, st.st_ino)
+                                if inode not in visited_inodes:
+                                    visited_inodes.add(inode)
+                                    stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
                             if st.st_size >= 0:
-                                yield Path(entry.path), st.st_size
+                                yield entry_path, st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):

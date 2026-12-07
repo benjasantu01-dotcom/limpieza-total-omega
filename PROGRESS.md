@@ -6,18 +6,18 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **198** (39.3% de aceptación)
+- Mejoras aceptadas: **201** (39.9% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 76
+- Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 199
+- Sin respuesta de la IA (error o límite): 195
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 104 | 7 | 47 | 12 | 118 |
-| 2026-12-07 | 94 | 5 | 29 | 7 | 81 |
+| 2026-12-06 | 104 | 7 | 47 | 12 | 114 |
+| 2026-12-07 | 97 | 5 | 30 | 7 | 81 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -25,15 +25,15 @@ Este archivo se regenera solo en cada corrida a partir de
 - legibilidad y documentación: **45**
 - robustez ante casos límite: **45**
 - rendimiento: **33**
-- seguridad defensiva: **29**
+- seguridad defensiva: **32**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
+- `diskreport.py`: **21**
 - `healthscore.py`: **18**
 - `quarantine.py`: **18**
+- `duplicates.py`: **18**
 - `assistant.py`: **17**
-- `duplicates.py`: **17**
 - `startup.py`: **16**
 - `memory.py`: **15**
 - `settings.py`: **15**
@@ -41,10 +41,13 @@ Este archivo se regenera solo en cada corrida a partir de
 - `branding.py`: **14**
 - `organizer.py`: **14**
 - `scanner.py`: **13**
-- `browser.py`: **7**
+- `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T09:17:35` **duplicates.py** (seguridad defensiva): Se ha robustecido el filtrado de seguridad en `_collect_candidates` para asegurar que las rutas obtenidas de `os.scandir` sean validadas explícitamente a través de `_safe_path_check` antes de realizar cualquier operación sobre ellas, eliminando el riesgo de procesar rutas inválidas o fuera de los límites permitidos tras la resolución de enlaces.
+- `2026-12-07T09:17:11` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez del escaneo en `walk_files` mediante la validación explícita de `is_safe_to_modify` antes de procesar cualquier entrada, garantizando que el analizador no acceda a rutas restringidas incluso si el sistema operativo permitiera el acceso temporal.
+- `2026-12-07T09:16:45` **browser.py** (seguridad defensiva): Mejoré la seguridad defensiva al integrar `is_safe_to_modify` dentro de `DirectoryScanner._is_entry_valid` para garantizar que cada subdirectorio y archivo visitado cumpla con los filtros de seguridad, previniendo el acceso a rutas protegidas no detectadas previamente por la validación inicial.
 - `2026-12-07T09:10:23` **branding.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `save_logo_svg` validando la integridad de la ruta y el directorio antes de la escritura mediante el chequeo de seguridad centralizado, asegurando que cualquier manipulación de archivos pase por los filtros de `safety.py`.
 - `2026-12-07T09:09:21` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la resolución de ejecutables dentro de `StartupEntry` añadiendo un manejo explícito de errores y validación de tipos ante rutas mal formadas que podrían contener caracteres de control o estructuras inválidas, evitando que `_resolve_path_from_command` o `_extract_quoted_path` propaguen excepciones al resto del bucle.
 - `2026-12-07T09:07:45` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante fallos de I/O y condiciones de carrera al implementar un bloque `try-finally` para asegurar el cierre de descriptores de archivo incluso cuando ocurren errores inesperados durante la serialización, y añadí una verificación adicional `os.path.realpath` en `_is_file_secure_to_read` para prevenir ataques de sustitución de archivos mediante enlaces simbólicos.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T08:37:10` **duplicates.py** (robustez ante casos límite): Se mejora la robustez frente a casos límite en `is_file_locked` y `_is_valid_candidate` al agregar una verificación explícita de `path.exists()` antes de invocar métodos que podrían fallar catastróficamente con rutas inexistentes, cumpliendo con el enfoque de robustez ante condiciones de carrera en el sistema de archivos.
 - `2026-12-07T08:37:03` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `_collect_summary_data` frente a fallos de acceso a disco y archivos inexistentes o bloqueados durante la iteración, mediante la adición de bloques `try-except` más granulares en la lógica de recolección de estadísticas y procesamiento de rutas.
 - `2026-12-07T08:36:38` **browser.py** (robustez ante casos límite): Se ha robustecido el manejo de rutas en `_is_target_valid` agregando un control explícito de existencia antes de la resolución de enlaces, y se ha encapsulado el acceso a `path.resolve()` dentro de bloques de manejo de errores más granulares para prevenir que condiciones de carrera (archivos borrados o bloqueados durante el escaneo) aborten la lógica de detección de perfiles.
-- `2026-12-07T08:36:13` **branding.py** (robustez ante casos límite): Se ha mejorado la robustez ante entradas inesperadas en `draw_ring` y `draw_gradient_bar` mediante la validación estricta de sus parámetros geométricos y la adición de salvaguardas contra valores no finitos, asegurando que el renderizado no falle silenciosamente ni produzca errores de tipo en el canvas.
-- `2026-12-07T08:27:47` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del manejo de métricas en `SystemContext` añadiendo una validación explícita para evitar que `nan` (Not a Number) o valores infinitos, que escapan a las comprobaciones de tipo simples, degraden la lógica de decisión y el cálculo de problemas.
-- `2026-12-07T08:27:12` **startup.py** (rendimiento): Optimicé el rendimiento de `_is_file_accessible` y `_is_valid_executable` reduciendo la redundancia de llamadas a `path.exists()` y `is_protected_path()`, aprovechando que los resultados de estas verificaciones ya están siendo cacheados en estructuras globales (`_PATH_VALIDATION_CACHE` y `_EXCLUDED_PATH_CACHE`).
