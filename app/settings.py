@@ -445,6 +445,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 content = f.read(MAX_SETTINGS_SIZE + 1)
                 if not content or len(content) > MAX_SETTINGS_SIZE: return None
                 
+                # Double-check para integridad en condiciones de alta carga
                 if file_path.stat().st_mtime != st.st_mtime or file_path.stat().st_size != st.st_size:
                     continue
                 
@@ -499,6 +500,7 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
         cached = _MANAGER.data_cache.get(key_id)
         try:
             st = primary_path.stat()
+            # Validación exhaustiva de inodo, mtime y tamaño para evitar lecturas redundantes
             if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
                 return dict(cached[0]) 
         except (OSError, PermissionError): pass

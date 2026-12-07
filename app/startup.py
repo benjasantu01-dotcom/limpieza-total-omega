@@ -562,11 +562,15 @@ def _is_registry_entry_safe(name: str, command: str, seen: Set[str]) -> bool:
     if cmd_key not in _NORM_PATH_CACHE:
         _NORM_PATH_CACHE[cmd_key] = os.path.normcase(os.path.normpath(cmd_key))
         
-    if not clean_name or not clean_cmd or _NORM_PATH_CACHE[cmd_key] in seen: return False
+    norm_key = _NORM_PATH_CACHE[cmd_key]
+    if not clean_name or not clean_cmd or norm_key in seen: return False
     if any(c in clean_cmd for c in SUSPICIOUS_CHARS + "&|><^!{}[]"): return False
     if len(clean_cmd) > MAX_PATH_LIMIT or any(ord(c) < MIN_PRINTABLE_ASCII for c in clean_cmd) or "\0" in clean_cmd: return False
     
-    return _is_valid_registry_path(clean_cmd)
+    if not _is_valid_registry_path(clean_cmd): return False
+    
+    seen.add(norm_key)
+    return True
 
 
 def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: Optional[Set[str]] = None) -> StartupEntries:
@@ -596,9 +600,7 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
 
             if _is_registry_entry_safe(clean_name, clean_cmd, seen):
                 try:
-                    entry = StartupEntry(name=clean_name, command=clean_cmd, source=source)
-                    seen.add(entry._norm_key)
-                    parsed_entries.append(entry)
+                    parsed_entries.append(StartupEntry(name=clean_name, command=clean_cmd, source=source))
                 except (ValueError, TypeError, AttributeError):
                     continue
                 

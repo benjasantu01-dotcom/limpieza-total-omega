@@ -424,7 +424,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
         if not all(math.isfinite(v) for v in (s_val, x_off, y_off)): return
         scale = max(MIN_SCALE_FACTOR, min(MAX_SCALE_FACTOR, s_val / GEOM.width))
         poly = _get_translated_poly(scale, x_off, y_off)
-        if not poly: return
+        if not poly or len(poly) < 6: return
         _draw_shield_glow(canvas, x_off, y_off, scale)
         canvas.create_polygon(*poly, fill=GRADIENT_STOPS[1], outline="")
         _draw_shield_stripes(canvas, x_off, y_off, scale)

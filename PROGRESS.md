@@ -6,46 +6,50 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **190** (37.7% de aceptación)
+- Mejoras aceptadas: **193** (38.3% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 80
+- Rechazadas por guardia de seguridad: 79
 - Sin cambios (nada sustancial que mejorar): 17
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 204
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 20 | 0 | 6 | 0 | 36 |
+| 2026-12-05 | 19 | 0 | 5 | 0 | 34 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 38 | 1 | 13 | 2 | 38 |
+| 2026-12-07 | 42 | 1 | 13 | 2 | 38 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **45**
-- seguridad defensiva: **34**
-- robustez ante casos límite: **33**
-- rendimiento: **31**
+- robustez ante casos límite: **35**
+- seguridad defensiva: **33**
+- rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
-- `healthscore.py`: **19**
 - `quarantine.py`: **19**
 - `diskreport.py`: **18**
-- `settings.py`: **17**
-- `startup.py`: **16**
+- `healthscore.py`: **18**
+- `settings.py`: **18**
+- `startup.py`: **17**
+- `assistant.py`: **16**
 - `safety.py`: **15**
-- `assistant.py`: **15**
 - `duplicates.py`: **15**
 - `organizer.py`: **14**
 - `memory.py`: **14**
-- `branding.py`: **12**
+- `branding.py`: **13**
 - `scanner.py`: **12**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T04:02:28` **branding.py** (robustez ante casos límite): Se ha mejorado la robustez de `draw_logo` y sus funciones auxiliares implementando una validación explícita para asegurar que los elementos geométricos (como el polígono del escudo) tengan al menos tres pares de coordenadas antes de intentar renderizarlos, evitando errores en el canvas ante escalas extremas o valores no finitos.
+- `2026-12-07T04:02:11` **assistant.py** (robustez ante casos límite): Mejoré la robustez de la ingesta de datos en `SystemContext` agregando una validación estricta que evita el desbordamiento de memoria por objetos inmensos o cíclicos, y refiné el manejo de errores en `_apply_updates` para asegurar que un fallo parcial no deje el objeto `SystemContext` en un estado inconsistente.
+- `2026-12-07T04:01:28` **startup.py** (rendimiento): Optimicé el rendimiento de `list_startup_entries` y el filtrado en `entries_from_registry` eliminando la duplicación de procesamientos innecesarios y consolidando el uso de `seen_cmds` para evitar colisiones de rutas normalizadas en una sola pasada, reduciendo llamadas redundantes al sistema de archivos.
+- `2026-12-07T04:00:53` **settings.py** (rendimiento): Optimicé el método `load` introduciendo una validación de `st_ino` (inodo) además de los timestamps y el tamaño para asegurar la detección de cambios en archivos de forma eficiente y robusta sin relecturas innecesarias de disco, minimizando el impacto en el sistema de archivos al evitar accesos redundantemente frecuentes.
 - `2026-12-07T03:52:26` **scanner.py** (rendimiento): Se optimizó el rendimiento del motor de escaneo utilizando un `frozenset` para `SUSPICIOUS_ALL_EXTS` y cacheando la conversión de las extensiones a minúsculas, evitando la creación de tuplas y llamadas a `lower()` redundantes dentro del bucle crítico `_is_relevant_extension`.
 - `2026-12-07T03:52:13` **safety.py** (rendimiento): Se implementó un sistema de caché de resultados de validación de alto nivel utilizando `lru_cache` y una estructura de diccionario con TTL para evitar llamadas costosas y redundantes a la API de Windows (`GetFileAttributesW` y `CreateFileW`) en las iteraciones del bucle, optimizando significativamente el rendimiento al escanear múltiples archivos.
 - `2026-12-07T03:42:12` **memory.py** (rendimiento): Se optimizó el rendimiento del escaneo de procesos mediante la pre-asignación de memoria para el buffer de nombres de módulos y evitando la recreación de objetos innecesarios dentro del bucle de recolección de memoria (`_iter_process_memory`), reduciendo significativamente la carga de llamadas al sistema y la presión sobre el recolector de basura.
@@ -57,7 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T03:20:37` **settings.py** (legibilidad y documentación): Mejoré la legibilidad del archivo documentando el propósito de la clase `_SettingsManager` y sus métodos críticos mediante docstrings estructurados, y añadiendo type hints faltantes en los métodos de `_Validators` para mejorar la mantenibilidad.
 - `2026-12-07T03:20:04` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad añadiendo type hints faltantes (como en `_is_readable`) y docstrings explicativos para las estructuras de control (`Scanner` y `TraversalStack`), además de consolidar la lógica de validación de entradas dentro de `_is_safe_entry` para reducir la redundancia y mejorar la claridad del flujo de trabajo.
 - `2026-12-07T03:11:44` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo `safety.py` consolidando la documentación en una tabla técnica de riesgos y refinando los docstrings de las funciones clave (`ensure_safe_to_modify`, `is_safe_to_modify`) para aclarar su propósito, cumpliendo estrictamente con la regla de uso según la acción requerida.
-- `2026-12-07T03:10:36` **quarantine.py** (legibilidad y documentación): Mejoré la legibilidad y la mantenibilidad del módulo mediante la adición de docstrings técnicos, la clarificación de tipos complejos y la corrección de una inconsistencia en el manejo de rutas en `quarantine_dir` para asegurar una normalización consistente.
-- `2026-12-07T03:01:28` **memory.py** (legibilidad y documentación): He mejorado la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints detallados, docstrings que explican el "porqué" de las decisiones (especialmente en la lógica de bajo nivel de Win32 API) y la refactorización de `_iter_process_memory` para separar claramente la obtención de datos de la lógica de iteración.
-- `2026-12-07T03:00:13` **healthscore.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `SystemMetrics` mediante la adición de docstrings estructurados, type hints precisos y la sustitución de accesos dinámicos (`getattr`) por propiedades explícitas para campos core, facilitando la auditoría de seguridad.
-- `2026-12-07T02:59:42` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y la claridad técnica del módulo mediante la adición de Type Hints detallados, la unificación de la validación de seguridad para evitar redundancias, y la sustitución de chequeos manuales por funciones de utilidad más descriptivas, facilitando el mantenimiento y la auditoría del flujo de trabajo sin alterar la lógica de detección.

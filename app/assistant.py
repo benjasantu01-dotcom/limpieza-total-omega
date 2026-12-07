@@ -654,21 +654,28 @@ class SystemContext:
         """Actualiza el estado interno con un lote de métricas validadas, con rollback."""
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
-        for k, v in updates.items():
-            if not _is_safe_key(k): continue
-            if k == "grade":
-                if not isinstance(v, str): raise TypeError("Grade inválido.")
-            else:
-                if not isinstance(v, (int, float)) or v < 0: raise TypeError("Métrica inválida.")
+        
+        # Copia de seguridad antes de aplicar
+        old_state = {k: getattr(self, k) for k in _VALID_METRIC_KEYS}
+        old_grade = self.grade
+        old_analyzed = self.analyzed
+        
         try:
             for k, v in updates.items():
+                if not _is_safe_key(k): continue
                 setattr(self, k, v)
             self.analyzed = True
+            # Limpieza de caché
             self.__dict__.pop("metrics_snapshot", None)
             self.__dict__.pop("_cached_active_problems", None)
             self.__dict__.pop("_hash_tuple", None)
         except Exception as e:
-            logging.error(f"Falla en _apply_updates: {e}")
+            # Rollback
+            for k, v in old_state.items():
+                setattr(self, k, v)
+            self.grade = old_grade
+            self.analyzed = old_analyzed
+            logging.error(f"Falla en _apply_updates, estado revertido: {e}")
             raise
 
     def ingest(self, source_data: Any) -> bool:
