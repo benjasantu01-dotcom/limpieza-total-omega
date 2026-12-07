@@ -159,8 +159,10 @@ _ENUM_VALS: Final[MappingProxyType[ConfigKey, frozenset[str]]] = MappingProxyTyp
 
 class _SettingsManager:
     """
-    Gestiona el ciclo de vida de la configuración: caché de lectura, 
-    verificación de espacio en disco y escritura atómica en archivo.
+    Gestiona el ciclo de vida de la configuración mediante:
+    - Caché de lectura en memoria (LRU style).
+    - Verificación proactiva de espacio en disco antes de escribir.
+    - Validación de seguridad de rutas antes de cualquier operación de I/O.
     """
     def __init__(self) -> None:
         self.data_cache: OrderedDict[str, CacheEntry] = OrderedDict()
@@ -243,7 +245,6 @@ class _SettingsManager:
                 fd = -1
                 
                 if not temporary_file.is_file(): return False
-                # Verificación final antes de reemplazar
                 if not is_safe_to_modify(config_path_str): return False
                 os.replace(str(temporary_file), str(config_path.resolve()))
                 self.clear(str(config_path.resolve()))
@@ -409,7 +410,6 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
         if os.path.islink(str(file_path)): return False
         if not hasattr(st, 'st_mode'): return False
         if not stat.S_ISREG(st.st_mode) or stat.S_ISBLK(st.st_mode): return False
-        # Verificación estricta de tamaño antes de cargar a memoria
         if st.st_size < MIN_SETTINGS_SIZE or st.st_size > MAX_SETTINGS_SIZE or st.st_nlink != 1: return False
         if hasattr(os, 'getuid') and st.st_uid != os.getuid(): return False
         
@@ -427,7 +427,6 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 def _validate_structure(data: Any) -> bool:
     """Verifica que el JSON contenga todas las claves requeridas y tipos esperados."""
     if not isinstance(data, dict): return False
-    # Evitar diccionarios absurdamente grandes que ataquen la memoria
     if len(data) > 100: return False 
     for k, v in data.items():
         if k not in _DEFAULT_KEYS: return False
@@ -446,7 +445,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 content = f.read(MAX_SETTINGS_SIZE + 1)
                 if not content or len(content) > MAX_SETTINGS_SIZE: return None
                 
-                # Integridad post-lectura: Re-verificar metadatos para asegurar consistencia
                 if file_path.stat().st_mtime != st.st_mtime or file_path.stat().st_size != st.st_size:
                     continue
                 
@@ -471,7 +469,6 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     
     for key_enum in ConfigKey:
         val = settings.get(key_enum.value)
-        # Validar solo si la clave existe y tiene un valor (None no altera defaults)
         if val is not None:
             entry = _VALIDATOR_MAP.get(key_enum)
             if entry:
@@ -500,7 +497,6 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
     
     try:
         cached = _MANAGER.data_cache.get(key_id)
-        # Comprobación de metadatos antes de decidir si releer el disco
         try:
             st = primary_path.stat()
             if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
@@ -510,7 +506,6 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
         result = _read_and_parse_json(primary_path, key_id)
         if result is not None:
             data, st_meta, content_hash = result
-            # Si el contenido hash coincide con el cacheado (o es la primera carga), retornamos el cacheado
             if cached and cached[4] == content_hash:
                 return dict(cached[0])
             

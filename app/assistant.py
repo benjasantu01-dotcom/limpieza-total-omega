@@ -177,7 +177,7 @@ def _is_valid_numeric_update(val: Any, spec: MetricSpec) -> Optional[float]:
 
 def _get_safe_field(obj: Any, name: str) -> Any:
     """
-    Extrae un campo de un objeto/mapping de forma segura.
+    Extracte un campo de un objeto/mapping de forma segura.
     Verifica seguridad de la clave, existencia y que no sea una ruta disfrazada.
     """
     if not _is_safe_key(name):

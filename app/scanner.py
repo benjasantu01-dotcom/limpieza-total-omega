@@ -43,7 +43,9 @@ IO_REPARSE_TAG_SYMLINK: Final = 0xA000000C
 
 # Alias de tipos para mejorar la legibilidad y el análisis estático
 ScanResult: TypeAlias = List["Suspicion"]
+# Una pila de tuplas que contiene (path_absoluto, profundidad_actual) para el recorrido iterativo
 TraversalStack: TypeAlias = List[Tuple[str, int]]
+# Conjunto de tuplas (device_id, inode) para prevenir bucles en el sistema de archivos
 VisitedNodes: TypeAlias = set[Tuple[int, int]]
 
 @dataclass(frozen=True)
@@ -250,7 +252,8 @@ ALL_CHECKS: Final[Sequence[SuspicionCheck]] = (
 
 class Scanner:
     """
-    Motor coordinador encargado de recorrer el árbol de directorios y aplicar heurísticas de seguridad.
+    Motor coordinador central encargado de recorrer el árbol de directorios 
+    y aplicar la suite de heurísticas de seguridad sobre cada entrada válida.
     """
     def __init__(self, base_root: Path) -> None:
         self.results: ScanResult = []
@@ -273,7 +276,10 @@ class Scanner:
         return bool(_get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask)
 
     def _is_safe_entry(self, entry: os.DirEntry, norm_path: str) -> bool:
-        """Valida si una entrada es segura para su procesamiento basándose en restricciones de seguridad."""
+        """
+        Valida consolidada: verifica límites de longitud, protección contra rutas críticas 
+        del sistema, restricciones de alcance y detección de puntos de reanálisis.
+        """
         if not norm_path or len(norm_path) > SCAN_LIMITS.path_length_limit: return False
         if _cached_is_protected(norm_path) or not self._is_inside_base_root(norm_path): return False
         if self._is_reparse_point(entry): return False
