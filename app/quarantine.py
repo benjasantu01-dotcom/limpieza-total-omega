@@ -689,7 +689,7 @@ def load_manifest(base: PathLike = DEFAULT_QUARANTINE_DIR, force_reload: bool = 
 
 @retry_io
 def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
-    """Guarda el manifiesto de forma atómica."""
+    """Guarda el manifiesto de forma atómica con validación de estado pre-commit."""
     base_path: Path = quarantine_dir(base)
     if not is_safe_to_modify(base_path): raise UnsafePathError("Directorio inseguro.")
     target_path: Path = _manifest_path(base_path)
@@ -712,6 +712,11 @@ def save_manifest(items: List[QuarantineItem], base: PathLike = DEFAULT_QUARANTI
             st = os.fstat(f.fileno())
             if st.st_dev != base_path.lstat().st_dev or st.st_nlink != 1:
                  raise RuntimeError("Integridad de persistencia comprometida.")
+        
+        # Validar estado del sistema antes de reemplazar
+        if not base_path.exists() or not base_path.is_dir():
+            raise RuntimeError("Directorio destino inexistente o corrompido.")
+            
         os.replace(temp_name, target_path)
     except (OSError, IOError, PermissionError) as e:
         if os.path.exists(temp_name): os.remove(temp_name)

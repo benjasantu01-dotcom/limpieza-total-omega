@@ -899,3 +899,13 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T11:22:37` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `stage_for_review` capturando errores de `None` y tipos inesperados en el bucle principal, y reforcé `scan_for_junk` para asegurar que los elementos del iterable `directories` no solo sean validados como paths, sino convertidos explícitamente a tipos seguros antes de procesarlos.
 - `2026-12-07T11:22:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T11:22:37` Corrida terminada. Total usado hoy: 268.
+- `2026-12-07T11:28:57` Arrancando corrida. Quedan hoy ~32 peticiones objetivo.
+- `2026-12-07T11:29:01` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T11:29:06` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-07T11:29:58` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `save_manifest` mediante la validación explícita del estado del sistema de archivos antes de la operación crítica de renombrado atómico (`os.replace`), asegurando que no se pierda información en caso de que ocurran condiciones de carrera o fallas de I/O no recuperables.
+- `2026-12-07T11:30:50` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T11:31:11` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 110): unterminated string literal (detected at line 110)
+- `2026-12-07T11:32:16` ✅ Mejora aceptada en safety.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_get_path_stat_robust` y `_execute_safety_pipeline` capturando excepciones específicas de `OSError` (`PermissionError` y `FileNotFoundError`) para distinguir entre errores de acceso y de existencia, evitando que operaciones fallidas por causas externas rompan el flujo de la aplicación con excepciones genéricas.
+- `2026-12-07T11:32:29` ✅ Mejora aceptada en scanner.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de las heurísticas agregando validaciones preventivas contra valores `None` o estados inconsistentes en las propiedades de los archivos, evitando posibles excepciones durante la ejecución en tiempo real.
+- `2026-12-07T11:32:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T11:32:29` Corrida terminada. Total usado hoy: 272.

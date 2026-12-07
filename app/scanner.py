@@ -217,14 +217,14 @@ def check_empty_file(path: Path, entry: Optional[os.DirEntry] = None, now_ts: fl
 
 def check_double_extension(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
     """Detecta archivos con doble extensión, técnica usada para disfrazar ejecutables como documentos."""
-    if not path or not path.name: return None
+    if path is None or path.name is None: return None
     if DOUBLE_EXTENSION_RE.search(path.name):
         return Suspicion(path, "Doble extensión detectada", "warning")
     return None
 
 def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
     """Detecta ejecutables con nombres de servicios críticos fuera de carpetas del sistema."""
-    if not path or not path.name: return None
+    if path is None or path.name is None: return None
     if path.name.lower() in SYSTEM_LOOKALIKES:
         if SYSTEM32_LOWER not in str(path).lower():
             return Suspicion(path, "Nombre de proceso del sistema fuera de ubicación legítima", "warning")
@@ -232,10 +232,10 @@ def check_system_lookalike(path: Path, entry: Optional[os.DirEntry] = None, now_
 
 def check_recent_executable_in_downloads(path: Path, entry: Optional[os.DirEntry] = None, now_ts: float = 0.0, stats: Optional[os.stat_result] = None) -> Optional[Suspicion]:
     """Detecta ejecutables nuevos en carpetas volátiles (Downloads/Temp), punto común de entrada de malware."""
-    if not _is_valid_stat(stats): return None
+    if not _is_valid_stat(stats) or path is None: return None
     try:
         parent = path.parent
-        if parent is not None and parent.name and parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
+        if parent is not None and parent.name is not None and parent.name.lower() in TARGETED_DOWNLOAD_FOLDERS:
             age_seconds = now_ts - float(stats.st_mtime)
             if age_seconds < (SCAN_LIMITS.recent_file_window_hours * 3600):
                 return Suspicion(path, "Ejecutable reciente en carpeta volátil", "info")
