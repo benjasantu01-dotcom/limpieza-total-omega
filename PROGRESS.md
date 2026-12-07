@@ -16,35 +16,37 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 82 | 6 | 35 | 8 | 89 |
-| 2026-12-07 | 117 | 5 | 38 | 8 | 116 |
+| 2026-12-06 | 80 | 6 | 34 | 8 | 88 |
+| 2026-12-07 | 119 | 5 | 39 | 8 | 117 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **49**
-- robustez ante casos límite: **45**
-- legibilidad y documentación: **41**
+- robustez ante casos límite: **43**
+- legibilidad y documentación: **43**
 - seguridad defensiva: **37**
 - rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **20**
+- `diskreport.py`: **19**
 - `quarantine.py`: **18**
 - `startup.py`: **18**
 - `duplicates.py`: **18**
 - `healthscore.py`: **17**
 - `organizer.py`: **16**
+- `settings.py`: **16**
 - `assistant.py`: **16**
-- `settings.py`: **15**
-- `branding.py`: **14**
+- `scanner.py`: **14**
 - `memory.py`: **14**
 - `safety.py`: **13**
-- `scanner.py`: **13**
+- `branding.py`: **13**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T12:12:31` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo `_SettingsManager` y sus métodos de E/S mediante docstrings detallados que explican la lógica de seguridad y resiliencia implementada, facilitando el mantenimiento y la comprensión de las protecciones de disco.
+- `2026-12-07T12:12:04` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo `scanner.py` mediante la normalización de docstrings (siguiendo el enfoque de legibilidad), clarificando los estados de error de la API Win32 y consolidando la lógica de validación de rutas para reducir la redundancia en los métodos de escaneo.
 - `2026-12-07T12:03:26` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos detallados en las funciones de manipulación de archivos y la unificación de los criterios de validación de seguridad, asegurando que el "porqué" de cada restricción esté explícitamente documentado.
 - `2026-12-07T11:51:27` **healthscore.py** (legibilidad y documentación): Mejora la legibilidad y mantenimiento del código mediante la refactorización de `compute_score` para extraer la lógica de procesamiento de cada entrada del pipeline a una función privada dedicada, facilitando la comprensión del flujo y permitiendo tests unitarios aislados.
 - `2026-12-07T11:51:08` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones privadas y la clarificación de tipos, facilitando el mantenimiento y la comprensión de la lógica de cascada de hashing.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T11:19:28` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `summarize` y `compute_score` mediante la validación explícita de tipos y la protección contra estados inválidos en `HealthResult`, asegurando que cualquier entrada parcial o corrupta sea tratada como un error controlado en lugar de dejar la interfaz en blanco.
 - `2026-12-07T11:10:37` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez del manejo de archivos mediante la validación explícita de `st_mtime` y la captura de errores en `suggest_keeper`, evitando que una lectura fallida en el sistema de archivos pueda devolver un valor inválido o causar una excepción inesperada durante la comparación de fechas.
 - `2026-12-07T11:10:27` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `drive_usage` capturando excepciones específicas durante la instanciación de `Path` y el acceso a `os.scandir`, evitando fallos silenciosos o cuelgues ante rutas malformadas o restricciones de permisos inesperadas.
-- `2026-12-07T11:09:13` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `draw_logo` y `draw_gradient_bar` mediante validaciones de parámetros más estrictas, eliminando el riesgo de errores inesperados en el motor de renderizado al recibir tipos o valores no numéricos.
-- `2026-12-07T11:02:13` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez de la ingesta de datos en `assistant.py` mediante una validación más estricta en `_apply_field`, asegurando que cualquier valor numérico se valide contra el `type_hint` antes de intentar una asignación, y protegiendo el estado de `SystemContext` ante posibles valores `NaN/Inf` o tipos de datos inesperados que pudieran evadir las comprobaciones previas.

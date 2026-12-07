@@ -159,17 +159,24 @@ _ENUM_VALS: Final[MappingProxyType[ConfigKey, frozenset[str]]] = MappingProxyTyp
 
 class _SettingsManager:
     """
-    Gestiona el ciclo de vida de la configuración mediante:
-    - Caché de lectura en memoria (LRU style).
-    - Verificación proactiva de espacio en disco antes de escribir.
-    - Validación de seguridad de rutas antes de cualquier operación de I/O.
+    Gestiona el ciclo de vida persistente de la configuración.
+
+    Esta clase centraliza la lógica de I/O, aplicando medidas de seguridad
+    proactivas para prevenir corrupción de archivos y acceso no autorizado a
+    rutas restringidas del sistema. Utiliza una estrategia de escritura atómica
+    (write-replace) y caché en memoria para maximizar el rendimiento.
     """
     def __init__(self) -> None:
         self.data_cache: OrderedDict[str, CacheEntry] = OrderedDict()
         self.max_cache_size: int = 8
 
     def _has_free_space(self, path: Path) -> bool:
-        """Verifica capacidad de disco del volumen destino (mínimo MAX_SETTINGS_SIZE)."""
+        """
+        Determina si el volumen de almacenamiento tiene espacio suficiente.
+
+        Consulta el sistema de archivos para asegurar que la escritura no
+        resulte en un desbordamiento o error de disco lleno.
+        """
         try:
             target = path if path.is_dir() else path.parent
             if not target.exists(): return True
@@ -191,8 +198,11 @@ class _SettingsManager:
 
     def _is_write_operation_allowed(self, target: Path) -> bool:
         """
-        Valida integridad de seguridad: verifica que la ruta no sea punto de reparse, 
-        que sea grabable por el usuario actual y no colisione con protecciones del sistema.
+        Valida rigurosamente si una ruta es segura para realizar una escritura.
+
+        Verifica recursivamente la integridad, permisos de escritura, ausencia
+        de puntos de reparse (junctions/symlinks) y protección contra colisiones
+        con archivos críticos del sistema.
         """
         target_str = str(target)
         resolved_target_str = str(target.resolve())
@@ -215,8 +225,11 @@ class _SettingsManager:
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
         """
-        Escribe datos al disco mediante un archivo temporal y os.replace() 
-        para garantizar que el JSON nunca quede parcialmente escrito en caso de fallo.
+        Persiste los datos de configuración al disco mediante una operación atómica.
+
+        Escribe el contenido en un archivo temporal único y utiliza `os.replace`
+        para garantizar que, ante una caída del sistema o error de E/S, el
+        archivo de configuración nunca quede parcialmente escrito o corrompido.
         """
         config_path_str = str(config_path)
         if any(c in config_path_str for c in ("\0", "\r", "\n", "\033")): return False
