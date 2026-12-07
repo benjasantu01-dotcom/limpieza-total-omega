@@ -467,6 +467,7 @@ def _safe_unlink(path: Path, expected_hash: Optional[str] = None, expected_inode
     """Borrado físico validado mediante auditoría de integridad previa."""
     if not path or not path.exists(): return True
     if not path.is_file(): return False
+    if os.path.islink(path): return False
     
     _validate_file_for_unlink(path, expected_hash, expected_inode, expected_device)
     

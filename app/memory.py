@@ -456,6 +456,10 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
             if not _is_path_safe(path_val) or any(ord(c) < 32 for c in path_val):
                 return False, "Operación denegada por política de seguridad de rutas."
             
+            # Verificación adicional de seguridad usando is_protected_path
+            if is_protected_path(Path(path_val)):
+                return False, "Ruta protegida por sistema. Operación rechazada."
+            
             # Verificación de puntos de reparse (Junctions/Symlinks)
             attrs = WindowsAPI.kernel32.GetFileAttributesW(path_val)
             if attrs != -1 and (attrs & FILE_ATTRIBUTE_REPARSE_POINT):

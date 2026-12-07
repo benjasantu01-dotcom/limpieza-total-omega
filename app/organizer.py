@@ -365,16 +365,21 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
         if not dest_base.exists():
             dest_base.mkdir(parents=True, exist_ok=True)
         
+        # Validar destino antes de empezar
         if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base):
             return None
             
         for junk_file in files:
             if not isinstance(junk_file, JunkFile) or not junk_file.path: continue
             try:
-                if not junk_file.path.exists() or junk_file.path.parent.resolve(strict=False) == dest_base: continue
+                if not junk_file.path.exists(): continue
+                # Evitar mover si ya está en el destino
+                if junk_file.path.resolve(strict=False).parent == dest_base: continue
+                
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
                 
                 target = _can_move_file(junk_file, dest_base)
+                # Re-validar encapsulamiento tras generar nombre
                 if target and str(target.resolve(strict=False)).startswith(str(dest_base)): 
                     ensure_safe_to_modify(junk_file.path)
                     if _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
@@ -417,6 +422,7 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
             try:
                 if not item.is_file() or _is_junction(item): continue
                 resolved_item = item.resolve(strict=False)
+                # Seguridad: asegurar que el item resida estrictamente en la cuarentena
                 if not str(resolved_item).startswith(str(dest)): continue
                 if not is_valid_junk_extension(item.name) or is_protected_path(resolved_item) or not is_safe_to_modify(resolved_item): 
                     continue

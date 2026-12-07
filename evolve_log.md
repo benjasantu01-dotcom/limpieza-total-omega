@@ -656,3 +656,11 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T09:17:47` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: SystemMetrics.__delattr__, SystemMetrics.__getattr__, SystemMetrics.get_clamped_metric, SystemMetrics.safe_get
 - `2026-12-07T09:17:47` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T09:17:47` Corrida terminada. Total usado hoy: 220.
+- `2026-12-07T09:26:29` Arrancando corrida. Quedan hoy ~80 peticiones objetivo.
+- `2026-12-07T09:27:32` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-07T09:28:44` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-07T09:29:18` ✅ Mejora aceptada en memory.py (enfoque: seguridad defensiva). Se ha mejorado la robustez defensiva de `trim_working_set` implementando una validación explícita mediante `is_protected_path` (que verifica bloqueos de sistema) y consolidando la validación del punto de reparse, además de asegurar que el buffer de nombres de archivo no se desborde al validar rutas del ejecutable.
+- `2026-12-07T09:29:48` ✅ Mejora aceptada en organizer.py (enfoque: seguridad defensiva). Mejoré la seguridad en `stage_for_review` y `delete_reviewed` implementando una validación estricta de "encapsulamiento" mediante `Path.resolve()` antes de realizar cualquier operación de disco, garantizando que el destino final resida efectivamente dentro del directorio de cuarentena definido y evitando posibles ataques de recorrido de directorio (Path Traversal) mediante manipulaciones de enlaces simbólicos o rutas relativas.
+- `2026-12-07T09:30:24` ✅ Mejora aceptada en quarantine.py (enfoque: seguridad defensiva). Se ha añadido un chequeo de seguridad preventivo en `_safe_unlink` para verificar explícitamente que la ruta a eliminar no sea un punto de unión (junction) o enlace simbólico antes de invocar la eliminación, fortaleciendo la defensa contra la manipulación del sistema de archivos.
+- `2026-12-07T09:30:24` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T09:30:24` Corrida terminada. Total usado hoy: 224.

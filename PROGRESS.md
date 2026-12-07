@@ -6,45 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **201** (39.9% de aceptación)
+- Mejoras aceptadas: **204** (40.5% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 77
+- Rechazadas por guardia de seguridad: 78
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 195
+- Sin respuesta de la IA (error o límite): 191
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 104 | 7 | 47 | 12 | 114 |
-| 2026-12-07 | 97 | 5 | 30 | 7 | 81 |
+| 2026-12-06 | 104 | 7 | 47 | 12 | 110 |
+| 2026-12-07 | 100 | 5 | 31 | 7 | 81 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **45**
 - robustez ante casos límite: **45**
+- seguridad defensiva: **35**
 - rendimiento: **33**
-- seguridad defensiva: **32**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **21**
+- `quarantine.py`: **19**
 - `healthscore.py`: **18**
-- `quarantine.py`: **18**
 - `duplicates.py`: **18**
 - `assistant.py`: **17**
+- `memory.py`: **16**
 - `startup.py`: **16**
-- `memory.py`: **15**
+- `organizer.py`: **15**
 - `settings.py`: **15**
 - `safety.py`: **14**
 - `branding.py`: **14**
-- `organizer.py`: **14**
 - `scanner.py`: **13**
 - `browser.py`: **8**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T09:30:24` **quarantine.py** (seguridad defensiva): Se ha añadido un chequeo de seguridad preventivo en `_safe_unlink` para verificar explícitamente que la ruta a eliminar no sea un punto de unión (junction) o enlace simbólico antes de invocar la eliminación, fortaleciendo la defensa contra la manipulación del sistema de archivos.
+- `2026-12-07T09:29:48` **organizer.py** (seguridad defensiva): Mejoré la seguridad en `stage_for_review` y `delete_reviewed` implementando una validación estricta de "encapsulamiento" mediante `Path.resolve()` antes de realizar cualquier operación de disco, garantizando que el destino final resida efectivamente dentro del directorio de cuarentena definido y evitando posibles ataques de recorrido de directorio (Path Traversal) mediante manipulaciones de enlaces simbólicos o rutas relativas.
+- `2026-12-07T09:29:18` **memory.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `trim_working_set` implementando una validación explícita mediante `is_protected_path` (que verifica bloqueos de sistema) y consolidando la validación del punto de reparse, además de asegurar que el buffer de nombres de archivo no se desborde al validar rutas del ejecutable.
 - `2026-12-07T09:17:35` **duplicates.py** (seguridad defensiva): Se ha robustecido el filtrado de seguridad en `_collect_candidates` para asegurar que las rutas obtenidas de `os.scandir` sean validadas explícitamente a través de `_safe_path_check` antes de realizar cualquier operación sobre ellas, eliminando el riesgo de procesar rutas inválidas o fuera de los límites permitidos tras la resolución de enlaces.
 - `2026-12-07T09:17:11` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez del escaneo en `walk_files` mediante la validación explícita de `is_safe_to_modify` antes de procesar cualquier entrada, garantizando que el analizador no acceda a rutas restringidas incluso si el sistema operativo permitiera el acceso temporal.
 - `2026-12-07T09:16:45` **browser.py** (seguridad defensiva): Mejoré la seguridad defensiva al integrar `is_safe_to_modify` dentro de `DirectoryScanner._is_entry_valid` para garantizar que cada subdirectorio y archivo visitado cumpla con los filtros de seguridad, previniendo el acceso a rutas protegidas no detectadas previamente por la validación inicial.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T08:48:24` **organizer.py** (robustez ante casos límite): Mejoré la robustez ante casos límite en `_can_move_file` y `stage_for_review` asegurando que el nombre de archivo generado sea sanitizado para evitar caracteres de control o nombres de dispositivo reservados en Windows, y añadiendo una validación explícita de longitud de nombre después de la generación del destino.
 - `2026-12-07T08:48:12` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` añadiendo una comprobación explícita de `PROCESS_MEMORY_COUNTERS` para verificar que el PID seleccionado sea un proceso válido y no una zona de memoria protegida, evitando intentos de manipulación sobre procesos con privilegios restringidos que podrían causar inestabilidad.
 - `2026-12-07T08:46:34` **healthscore.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `compute_score` para prevenir el uso de una configuración de pesos vacía o mal formada, protegiendo contra posibles divisiones por cero en el cálculo del puntaje final y garantizando que el pipeline siempre opere sobre datos consistentes.
-- `2026-12-07T08:37:10` **duplicates.py** (robustez ante casos límite): Se mejora la robustez frente a casos límite en `is_file_locked` y `_is_valid_candidate` al agregar una verificación explícita de `path.exists()` antes de invocar métodos que podrían fallar catastróficamente con rutas inexistentes, cumpliendo con el enfoque de robustez ante condiciones de carrera en el sistema de archivos.
-- `2026-12-07T08:37:03` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `_collect_summary_data` frente a fallos de acceso a disco y archivos inexistentes o bloqueados durante la iteración, mediante la adición de bloques `try-except` más granulares en la lógica de recolección de estadísticas y procesamiento de rutas.
-- `2026-12-07T08:36:38` **browser.py** (robustez ante casos límite): Se ha robustecido el manejo de rutas en `_is_target_valid` agregando un control explícito de existencia antes de la resolución de enlaces, y se ha encapsulado el acceso a `path.resolve()` dentro de bloques de manejo de errores más granulares para prevenir que condiciones de carrera (archivos borrados o bloqueados durante el escaneo) aborten la lógica de detección de perfiles.
