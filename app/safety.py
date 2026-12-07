@@ -54,11 +54,12 @@ FSCTL_GET_REPARSE_POINT: Final[int] = 0x000900A8
 PathLike: TypeAlias = Union[str, os.PathLike]
 ViolationPredicate: TypeAlias = Callable[[Path, os.stat_result, "SecurityDescriptor"], bool]
 ValidatorMap: TypeAlias = Dict["ProtectionReason", ViolationPredicate]
+IdentityTuple: TypeAlias = tuple[int, int, int, int]
 
 # Caché con política LRU para prevenir fugas de memoria
 _CACHE_SIZE_LIMIT: Final[int] = 2048
 _CACHE: Dict[str, tuple[Any, float]] = {}
-_FILE_ID_CACHE: Dict[str, tuple[int, int, int, int]] = {}
+_FILE_ID_CACHE: Dict[str, IdentityTuple] = {}
 
 def _get_from_cache(key: str) -> Any:
     """Recupera un valor del caché interno si el TTL es válido (10s)."""
@@ -353,7 +354,7 @@ class SafetyState(NamedTuple):
     path: Path
     descriptor: SecurityDescriptor
     stat_result: os.stat_result
-    file_id: tuple[int, int, int, int]
+    file_id: IdentityTuple
 
 @lru_cache(maxsize=128)
 def _get_volume_serial(root_path: str) -> int:
@@ -372,7 +373,7 @@ def _get_volume_serial(root_path: str) -> int:
         kernel32.SetErrorMode(old_error_mode)
     return 0
 
-def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
+def _get_file_id(path_str: str) -> IdentityTuple:
     """Obtiene identificador único inmutable de archivo."""
     if not isinstance(path_str, str) or not path_str:
         return (0, 0, 0, 0)
@@ -380,7 +381,7 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
     cached = _get_from_cache(f"fid_{path_str}")
     if cached: return cached
     
-    res = (0, 0, 0, 0)
+    res: IdentityTuple = (0, 0, 0, 0)
     if os.name == 'nt':
         kernel32 = ctypes.windll.kernel32
         handle = kernel32.CreateFileW(_to_long_path(path_str), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None)
@@ -401,7 +402,7 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
     _set_cache(f"fid_{path_str}", res)
     return res
 
-def _validate_consistent_file_identity(path: Path, expected_id: tuple[int, int, int, int]) -> None:
+def _validate_consistent_file_identity(path: Path, expected_id: IdentityTuple) -> None:
     """Previene ataques TOCTOU verificando la inmutabilidad de la identidad del archivo."""
     if os.name != 'nt' or expected_id == (0, 0, 0, 0) or _has_invalid_chars(str(path)): return
     try:
@@ -980,7 +981,10 @@ def _validate_drive_restrictions(target_path: Path) -> None:
         raise UnsafePathError(msg, code, SafetyValidationCategory.ENVIRONMENT)
 
 def _evaluate_security_rules(state: SafetyState) -> None:
-    """Pipeline de reglas de integridad."""
+    """
+    Pipeline de reglas de integridad: Ejecuta predicados inmutables sobre el estado
+    del sistema para determinar si la ruta es segura de manipular.
+    """
     fid = str(state.file_id)
     cache_key = f"sec_{fid}"
     if _get_from_cache(cache_key) == "fail":
@@ -988,6 +992,7 @@ def _evaluate_security_rules(state: SafetyState) -> None:
     if _get_from_cache(cache_key) == "pass":
         return
 
+    # Iteración sobre el mapa de validadores contra los metadatos de seguridad actuales
     for reason, predicate in _VALIDATOR_MAP.items():
         try:
             if predicate(state.path, state.stat_result, state.descriptor):
@@ -1392,7 +1397,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
         else:
             raise UnsafePathError("Protección: Descriptor de seguridad no disponible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
         
-        _validate_volume_integrity(ctx.path)
+        _validate_volume_integrity(ctx)
     except UnsafePathError:
         raise
     except (OSError, AttributeError, TypeError, ValueError):
