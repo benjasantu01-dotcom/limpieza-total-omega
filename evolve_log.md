@@ -1166,3 +1166,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-07T02:30:30` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 111): unterminated string literal (detected at line 111)
 - `2026-12-07T02:30:30` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T02:30:30` Corrida terminada. Total usado hoy: 60.
+- `2026-12-07T02:38:49` Arrancando corrida. Quedan hoy ~240 peticiones objetivo.
+- `2026-12-07T02:39:54` Gemini no devolvió un bloque de archivo válido para safety.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-07T02:40:20` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: Scanner._has_invalid_name, Scanner._is_relevant_extension, Scanner._is_reparse_point, Scanner._should_process_file
+- `2026-12-07T02:40:54` ✅ Mejora aceptada en settings.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` agregando validaciones preventivas contra entradas maliciosas o corruptas (como objetos JSON de tamaño extremo o estructuras no dict) para evitar excepciones no capturadas durante la carga del archivo.
+- `2026-12-07T02:41:12` ✅ Mejora aceptada en startup.py (enfoque: manejo de errores y validación de entradas). Reforcé la robustez de `StartupEntry._extract_quoted_path` mediante una validación más estricta de las comillas de cierre y la sanitización de rutas, asegurando que la función no retorne valores mal formados si el índice de búsqueda falla o si el contenido es inválido.
+- `2026-12-07T02:41:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T02:41:12` Corrida terminada. Total usado hoy: 64.

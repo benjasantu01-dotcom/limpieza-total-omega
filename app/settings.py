@@ -427,6 +427,8 @@ def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_resu
 def _validate_structure(data: Any) -> bool:
     """Verifica que el JSON contenga todas las claves requeridas y tipos esperados."""
     if not isinstance(data, dict): return False
+    # Evitar diccionarios absurdamente grandes que ataquen la memoria
+    if len(data) > 100: return False 
     for k, v in data.items():
         if k not in _DEFAULT_KEYS: return False
         if v is not None and not isinstance(v, _DEFAULT_TYPES[k]): return False
@@ -442,7 +444,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
             
             with open(file_path, "rb") as f:
                 content = f.read(MAX_SETTINGS_SIZE + 1)
-                if not content or len(content) != st.st_size: return None
+                if not content or len(content) > MAX_SETTINGS_SIZE: return None
                 
                 # Integridad post-lectura: Re-verificar metadatos para asegurar consistencia
                 if file_path.stat().st_mtime != st.st_mtime or file_path.stat().st_size != st.st_size:
@@ -468,17 +470,17 @@ def _coerce_and_verify(settings: ConfigMapping) -> AppSettings:
     if not isinstance(settings, dict): return coerced
     
     for key_enum in ConfigKey:
-        try:
-            val = settings.get(key_enum.value)
-            # Validar solo si la clave existe y tiene un valor (None no altera defaults)
-            if val is not None:
-                entry = _VALIDATOR_MAP.get(key_enum)
-                if entry:
+        val = settings.get(key_enum.value)
+        # Validar solo si la clave existe y tiene un valor (None no altera defaults)
+        if val is not None:
+            entry = _VALIDATOR_MAP.get(key_enum)
+            if entry:
+                try:
                     validated = entry.func(key_enum, val)
                     if validated is not None: 
                         coerced[key_enum.value] = validated
-        except (AttributeError, TypeError, ValueError):
-            continue
+                except (AttributeError, TypeError, ValueError):
+                    continue
     
     if coerced["asistente_activado"] and not (coerced.get("asistente_clave_api") or os.environ.get(API_KEY_ENV_VAR)):
         coerced["asistente_activado"] = False

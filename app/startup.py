@@ -248,11 +248,13 @@ class StartupEntry:
             return ""
         
         try:
+            # Buscar el cierre de la primera comilla
             end_quote: int = raw_cmd.find('"', 1)
             if end_quote == -1:
                 return ""
                 
             path_str: str = raw_cmd[1:end_quote].strip()
+            # Validación robusta de la ruta extraída
             if not path_str or len(path_str) > MAX_PATH_LIMIT or any(c in path_str for c in "\0\r\n"):
                 return ""
             if self._is_path_suspicious(path_str) or self._is_reserved_device_name(path_str):

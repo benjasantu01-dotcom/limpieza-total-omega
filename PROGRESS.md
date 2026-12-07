@@ -16,36 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 38 | 1 | 14 | 2 | 39 |
+| 2026-12-05 | 36 | 1 | 13 | 2 | 38 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 18 | 0 | 6 | 1 | 35 |
+| 2026-12-07 | 20 | 0 | 7 | 1 | 36 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **45**
+- manejo de errores y validación de entradas: **47**
 - robustez ante casos límite: **42**
 - seguridad defensiva: **36**
 - legibilidad y documentación: **34**
-- rendimiento: **31**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
-- `healthscore.py`: **20**
 - `quarantine.py`: **20**
+- `healthscore.py`: **19**
+- `settings.py`: **18**
 - `diskreport.py`: **18**
-- `settings.py`: **17**
 - `organizer.py`: **16**
-- `startup.py`: **15**
-- `duplicates.py`: **14**
+- `startup.py`: **16**
 - `memory.py`: **14**
 - `safety.py`: **14**
 - `assistant.py`: **14**
+- `duplicates.py`: **13**
 - `branding.py`: **11**
 - `scanner.py`: **11**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T02:41:12` **startup.py** (manejo de errores y validación de entradas): Reforcé la robustez de `StartupEntry._extract_quoted_path` mediante una validación más estricta de las comillas de cierre y la sanitización de rutas, asegurando que la función no retorne valores mal formados si el índice de búsqueda falla o si el contenido es inválido.
+- `2026-12-07T02:40:54` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` agregando validaciones preventivas contra entradas maliciosas o corruptas (como objetos JSON de tamaño extremo o estructuras no dict) para evitar excepciones no capturadas durante la carga del archivo.
 - `2026-12-07T02:30:26` **quarantine.py** (manejo de errores y validación de entradas): Se introdujo una captura selectiva de excepciones (`FileNotFoundError`, `OSError`) en `_atomic_isolate_file` para evitar que fallos durante la sincronización o el commit atómico escalen como `RuntimeError` genéricos, permitiendo una limpieza de estado más precisa y un diagnóstico de error más claro en los logs.
 - `2026-12-07T02:29:39` **organizer.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de las validaciones en `stage_for_review` y `delete_reviewed` implementando comprobaciones de tipo y presencia más estrictas (`isinstance`, `None`, `hasattr`), reemplazando validaciones implícitas por guardas explícitas para evitar excepciones en tiempo de ejecución al manipular objetos `JunkFile`.
 - `2026-12-07T02:29:10` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `trim_working_set` al centralizar la validación del PID antes de abrir el `handle` y añadí una verificación de éxito para `EmptyWorkingSet` basada en el código de retorno de la API, evitando mensajes de error genéricos.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T00:37:56` **quarantine.py** (seguridad defensiva): Se introdujo una validación estricta de permisos de inodo y dispositivo durante la persistencia atómica del manifiesto y se añadió una verificación de seguridad al cerrar el descriptor de archivo para asegurar que la integridad del manifiesto no se vea comprometida por bloqueos incompletos o errores de I/O silenciosos.
 - `2026-12-07T00:37:07` **organizer.py** (seguridad defensiva): Se añadió una validación explícita para asegurar que el directorio de destino (`review_dir`) esté físicamente bajo una unidad de almacenamiento local, evitando manipulaciones accidentales sobre recursos de red (UNC) o rutas volátiles que podrían comprometer la integridad del sistema o la seguridad.
 - `2026-12-07T00:28:45` **memory.py** (seguridad defensiva): Se ha endurecido `trim_working_set` añadiendo una validación de longitud máxima y caracteres inválidos sobre el path del ejecutable extraído, mitigando riesgos ante procesos que pudieran inyectar rutas malformadas o excesivamente largas en los buffers de la API de Windows.
-- `2026-12-07T00:26:51` **duplicates.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `_collect_candidates` y `group_by_size` asegurando que las rutas se resuelvan e inspeccionen mediante `is_safe_to_modify` antes de cualquier acceso, previniendo riesgos de manipulación de enlaces simbólicos o rutas externas al contexto de trabajo.
-- `2026-12-07T00:17:06` **assistant.py** (seguridad defensiva): Reforcé la seguridad en `_extract_text_from_gemini_json` para asegurar que el texto recibido desde la API externa sea tratado como contenido de usuario no confiable, añadiendo una validación adicional antes de su procesamiento y confirmando explícitamente que no contenga patrones de inyección tras la limpieza.
