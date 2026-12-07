@@ -467,7 +467,9 @@ def summarize(result: Union[HealthResult, None]) -> List[str]:
     
     lines = [f"Salud del sistema: {result.score}/100  (nota {result.grade})", "", "Desglose por área:"]
     for entry in PIPELINE_DEFINITIONS:
-        val = result.breakdown.get(entry.area, 0)
+        # Validación robusta de valor de desglose para evitar errores de tipo o KeyError
+        val = result.breakdown.get(entry.area)
+        if not isinstance(val, int): val = 0
         lines.append(f"  {entry.formatted_label} {val:>2}/{entry.weight:<2} [{_render_bar(val, entry.weight)}]")
     
     lines.extend(("", "Recomendaciones:"))

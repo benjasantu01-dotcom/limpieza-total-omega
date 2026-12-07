@@ -252,7 +252,8 @@ def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> Li
 
 def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
     """Calcula el total de bytes que podrían liberarse."""
-    return sum(g.wasted_bytes for g in groups) if groups else 0
+    if groups is None: return 0
+    return sum(g.wasted_bytes for g in groups)
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     """Selecciona el archivo más antiguo del grupo para sugerir su conservación."""

@@ -1152,3 +1152,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-07T02:10:58` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: manejo de errores y validación de entradas).
 - `2026-12-07T02:10:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T02:10:58` Corrida terminada. Total usado hoy: 52.
+- `2026-12-07T02:18:30` Arrancando corrida. Quedan hoy ~248 peticiones objetivo.
+- `2026-12-07T02:18:56` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-07T02:19:19` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez y seguridad del módulo mediante la validación explícita de `None` y tipos en las funciones críticas de comparación y procesamiento, asegurando que las operaciones de archivo no fallen ante entradas inesperadas o corrupción de datos.
+- `2026-12-07T02:19:47` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `summarize` al incluir una validación estricta contra entradas `None` y valores de desglose corruptos, asegurando que el renderizado de la interfaz nunca falle por datos inesperados en el diccionario de resultados.
+- `2026-12-07T02:20:37` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-07T02:20:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T02:20:37` Corrida terminada. Total usado hoy: 56.
