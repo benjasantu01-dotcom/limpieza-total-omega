@@ -203,7 +203,7 @@ class StartupEntry:
             return False
 
     def _is_valid_executable(self, path: Path) -> bool:
-        """Valida que la ruta apunte a un ejecutable permitido."""
+        """Valida que la ruta apunte a un ejecutable permitido sin seguir enlaces maliciosos."""
         p_str: str = str(path)
         if p_str in _EXECUTABLE_VALIDATION_CACHE:
             return _EXECUTABLE_VALIDATION_CACHE[p_str]
@@ -220,16 +220,16 @@ class StartupEntry:
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
                 
-            resolved: Path = path.resolve(strict=False)
-            if ".." in str(resolved) or not resolved.is_file() or resolved.suffix.lower() not in EXECUTABLE_EXTS:
+            # Validar estructura sin resolver para evitar escapes de directorio o junctions
+            if not _is_safe_path_structure(path):
+                _EXECUTABLE_VALIDATION_CACHE[p_str] = False
+                return False
+
+            if path.suffix.lower() not in EXECUTABLE_EXTS:
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False
             
-            if resolved.parts and resolved.parts[0].startswith(r"\\"):
-                _EXECUTABLE_VALIDATION_CACHE[p_str] = False
-                return False
-                
-            _RESOLVED_PATH_CACHE[p_str] = str(resolved)
+            _RESOLVED_PATH_CACHE[p_str] = p_str
             _EXECUTABLE_VALIDATION_CACHE[p_str] = True
             return True
         except (OSError, PermissionError, ValueError, RuntimeError, TypeError):
@@ -316,17 +316,13 @@ class StartupEntry:
                 _FILE_EXISTS_CACHE[path_raw] = False
                 return ""
             
-            resolved: Path = p.resolve(strict=False)
-            if not resolved or not _is_safe_path_structure(resolved):
-                return ""
-
-            if not self._validate_file_access(resolved):
+            if not self._validate_file_access(p):
                 _FILE_EXISTS_CACHE[path_raw] = False
                 return path_raw
             
-            _RESOLVED_PATH_CACHE[path_raw] = str(resolved)
-            _FILE_EXISTS_CACHE[str(resolved)] = True
-            return str(resolved)
+            _RESOLVED_PATH_CACHE[path_raw] = str(p)
+            _FILE_EXISTS_CACHE[str(p)] = True
+            return str(p)
         except (OSError, PermissionError, FileNotFoundError, RuntimeError, ValueError, TypeError, AttributeError):
             _FILE_EXISTS_CACHE[path_raw] = False
             return ""

@@ -243,6 +243,8 @@ class _SettingsManager:
                 fd = -1
                 
                 if not temporary_file.is_file(): return False
+                # Verificación final antes de reemplazar
+                if not is_safe_to_modify(config_path_str): return False
                 os.replace(str(temporary_file), str(config_path.resolve()))
                 self.clear(str(config_path.resolve()))
                 return True
