@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **199** (39.5% de aceptación)
+- Mejoras aceptadas: **198** (39.3% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 73
 - Sin cambios (nada sustancial que mejorar): 16
-- Sin respuesta de la IA (error o límite): 205
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 80 | 6 | 34 | 8 | 88 |
-| 2026-12-07 | 119 | 5 | 39 | 8 | 117 |
+| 2026-12-06 | 78 | 6 | 33 | 8 | 87 |
+| 2026-12-07 | 120 | 5 | 40 | 8 | 119 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **49**
-- robustez ante casos límite: **43**
 - legibilidad y documentación: **43**
+- robustez ante casos límite: **41**
 - seguridad defensiva: **37**
-- rendimiento: **27**
+- rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
 
@@ -33,10 +33,10 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **18**
 - `startup.py`: **18**
 - `duplicates.py`: **18**
-- `healthscore.py`: **17**
-- `organizer.py`: **16**
+- `assistant.py`: **17**
 - `settings.py`: **16**
-- `assistant.py`: **16**
+- `healthscore.py`: **16**
+- `organizer.py`: **15**
 - `scanner.py`: **14**
 - `memory.py`: **14**
 - `safety.py`: **13**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T12:22:11` **assistant.py** (rendimiento): Optimicé el rendimiento de `SystemContext` reemplazando la lógica de filtrado de métricas basada en `getattr` por una propiedad cacheada `_get_valid_metrics` que pre-procesa el diccionario, reduciendo drásticamente las llamadas redundantes a `getattr` y los ciclos de validación repetitivos en `metrics_snapshot` y `_compute_active_problems`.
 - `2026-12-07T12:12:31` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo `_SettingsManager` y sus métodos de E/S mediante docstrings detallados que explican la lógica de seguridad y resiliencia implementada, facilitando el mantenimiento y la comprensión de las protecciones de disco.
 - `2026-12-07T12:12:04` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo `scanner.py` mediante la normalización de docstrings (siguiendo el enfoque de legibilidad), clarificando los estados de error de la API Win32 y consolidando la lógica de validación de rutas para reducir la redundancia en los métodos de escaneo.
 - `2026-12-07T12:03:26` **organizer.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del módulo mediante la adición de docstrings técnicos detallados en las funciones de manipulación de archivos y la unificación de los criterios de validación de seguridad, asegurando que el "porqué" de cada restricción esté explícitamente documentado.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T11:22:37` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando errores de `None` y tipos inesperados en el bucle principal, y reforcé `scan_for_junk` para asegurar que los elementos del iterable `directories` no solo sean validados como paths, sino convertidos explícitamente a tipos seguros antes de procesarlos.
 - `2026-12-07T11:19:28` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `summarize` y `compute_score` mediante la validación explícita de tipos y la protección contra estados inválidos en `HealthResult`, asegurando que cualquier entrada parcial o corrupta sea tratada como un error controlado en lugar de dejar la interfaz en blanco.
 - `2026-12-07T11:10:37` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez del manejo de archivos mediante la validación explícita de `st_mtime` y la captura de errores en `suggest_keeper`, evitando que una lectura fallida en el sistema de archivos pueda devolver un valor inválido o causar una excepción inesperada durante la comparación de fechas.
-- `2026-12-07T11:10:27` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `drive_usage` capturando excepciones específicas durante la instanciación de `Path` y el acceso a `os.scandir`, evitando fallos silenciosos o cuelgues ante rutas malformadas o restricciones de permisos inesperadas.

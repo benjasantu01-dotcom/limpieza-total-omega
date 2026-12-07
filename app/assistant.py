@@ -491,9 +491,14 @@ class SystemContext:
     analyzed: bool = False
 
     @cached_property
+    def _get_valid_metrics(self) -> Dict[str, float]:
+        """Extrae y valida métricas existentes con valores válidos una sola vez."""
+        return {k: float(v) for k in _VALID_METRIC_KEYS if _check_metric_integrity(v := getattr(self, k, -1.0)) and v >= 0.0}
+
+    @property
     def metrics_snapshot(self) -> MetricsDict:
         """Genera un diccionario inmutable con las métricas actuales válidas."""
-        return {k: float(getattr(self, k)) for k in _VALID_METRIC_KEYS if _check_metric_integrity(getattr(self, k, -1.0))}
+        return self._get_valid_metrics
 
     @cached_property
     def _cached_active_problems(self) -> ProblemList:
@@ -505,7 +510,7 @@ class SystemContext:
         """
         Calcula qué criterios de salud están activados basándose en el estado actual.
         """
-        snap = self.metrics_snapshot
+        snap = self._get_valid_metrics
         # Filtrado previo para asegurar que solo iteramos sobre métricas que tienen criterios
         items = tuple((k, snap[k]) for k in snap if k in _KEYS_WITH_CRITERIA)
         return _evaluate_active_problems(items)
@@ -523,7 +528,7 @@ class SystemContext:
     def get_metric(self, key: str, default: float) -> float:
         """Recupera una métrica individual con valor por defecto."""
         if not isinstance(key, str) or key not in _VALIDATORS: return default
-        return self.metrics_snapshot.get(key, default)
+        return self._get_valid_metrics.get(key, default)
 
     @property
     def is_empty(self) -> bool:
@@ -678,7 +683,7 @@ class SystemContext:
                 setattr(self, k, v)
             self.analyzed = True
             # Limpieza de caché forzada
-            self.__dict__.pop("metrics_snapshot", None)
+            self.__dict__.pop("_get_valid_metrics", None)
             self.__dict__.pop("_cached_active_problems", None)
             self.__dict__.pop("_hash_tuple", None)
         except Exception as e:
@@ -762,7 +767,7 @@ def build_context(metrics: Any = None, health: Any = None, **extra: Any) -> Syst
 def context_as_text(context: SystemContext) -> str:
     """Serializa el estado del sistema en un formato de texto seguro para el motor remoto."""
     if context.is_empty: return ""
-    snap = context.metrics_snapshot
+    snap = context._get_valid_metrics
     lines = []
     for m in _CONTEXT_SCHEMA:
         val = snap.get(m.key, -1.0)
@@ -792,7 +797,7 @@ def _format_problem_message(problems: ProblemList, score: Any) -> str:
 @_guard_safe_query
 @_guard_valid_context
 def handle_ram(ctx: SystemContext, user_query: str) -> Answer:
-    snap = ctx.metrics_snapshot
+    snap = ctx._get_valid_metrics
     mem_pct = snap.get("memory_available_percent", DEFAULT_RAM_PCT)
     total_gb = snap.get("memory_total_gb", 0.0)
     
@@ -813,7 +818,7 @@ def handle_ram(ctx: SystemContext, user_query: str) -> Answer:
 @_guard_safe_query
 @_guard_valid_context
 def handle_disk(ctx: SystemContext, user_query: str) -> Answer:
-    snap = ctx.metrics_snapshot
+    snap = ctx._get_valid_metrics
     junk = snap.get("junk_mb", 0.0)
     dup = snap.get("duplicate_mb", 0.0)
     cache = snap.get("browser_cache_mb", 0.0)
@@ -829,7 +834,7 @@ def handle_disk(ctx: SystemContext, user_query: str) -> Answer:
 @_guard_safe_query
 @_guard_valid_context
 def handle_security(ctx: SystemContext, user_query: str) -> Answer:
-    snap = ctx.metrics_snapshot
+    snap = ctx._get_valid_metrics
     count = int(snap.get("suspicious_count", 0.0))
     warn = int(snap.get("suspicious_warnings", 0.0))
     if count == 0:
@@ -850,7 +855,7 @@ def handle_score(ctx: SystemContext, user_query: str) -> Answer:
 @_guard_safe_query
 @_guard_valid_context
 def handle_startup(ctx: SystemContext, user_query: str) -> Answer:
-    count = int(ctx.metrics_snapshot.get("startup_count", 0.0))
+    count = int(ctx._get_valid_metrics.get("startup_count", 0.0))
     estado = f"Tenés {count} programas que arrancan con Windows."
     valoracion = "Son bastantes, y cada uno suma tiempo de encendido." if count > 15 else ("Es normal." if count > 8 else "Está bien.")
     cierre = " La app los lista, pero desactivalos desde el Administrador de tareas de Windows."
