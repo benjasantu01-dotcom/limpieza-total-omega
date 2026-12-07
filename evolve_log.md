@@ -1159,3 +1159,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-07T02:20:37` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-07T02:20:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T02:20:37` Corrida terminada. Total usado hoy: 56.
+- `2026-12-07T02:28:38` Arrancando corrida. Quedan hoy ~244 peticiones objetivo.
+- `2026-12-07T02:29:10` ✅ Mejora aceptada en memory.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `trim_working_set` al centralizar la validación del PID antes de abrir el `handle` y añadí una verificación de éxito para `EmptyWorkingSet` basada en el código de retorno de la API, evitando mensajes de error genéricos.
+- `2026-12-07T02:29:39` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Se ha mejorado la robustez de las validaciones en `stage_for_review` y `delete_reviewed` implementando comprobaciones de tipo y presencia más estrictas (`isinstance`, `None`, `hasattr`), reemplazando validaciones implícitas por guardas explícitas para evitar excepciones en tiempo de ejecución al manipular objetos `JunkFile`.
+- `2026-12-07T02:30:26` ✅ Mejora aceptada en quarantine.py (enfoque: manejo de errores y validación de entradas). Se introdujo una captura selectiva de excepciones (`FileNotFoundError`, `OSError`) en `_atomic_isolate_file` para evitar que fallos durante la sincronización o el commit atómico escalen como `RuntimeError` genéricos, permitiendo una limpieza de estado más precisa y un diagnóstico de error más claro en los logs.
+- `2026-12-07T02:30:30` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: manejo de errores y validación de entradas): error de sintaxis en la propuesta (línea 111): unterminated string literal (detected at line 111)
+- `2026-12-07T02:30:30` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T02:30:30` Corrida terminada. Total usado hoy: 60.

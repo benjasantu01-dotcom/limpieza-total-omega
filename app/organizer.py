@@ -391,7 +391,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     """Calcula la ruta de destino validando que permanezca dentro de los límites del sandbox."""
-    if not junk_file or not hasattr(junk_file, 'path') or not junk_file.path.exists() or not junk_file.path.is_file(): return None
+    if not isinstance(junk_file, JunkFile) or not hasattr(junk_file, 'path') or not junk_file.path.exists() or not junk_file.path.is_file(): return None
     try:
         timestamp = int(junk_file.modified.timestamp())
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"

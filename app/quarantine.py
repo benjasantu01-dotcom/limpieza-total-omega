@@ -941,7 +941,9 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
         _verify_post_isolation_integrity(destination, h, i, d)
         _sync_directory(destination.parent)
         return h, i, d, mtime
-    except (OSError, UnsafePathError, RuntimeError) as e:
+    except (FileNotFoundError, OSError) as e:
+        raise RuntimeError(f"Falla de acceso durante aislamiento: {e}")
+    except (UnsafePathError, RuntimeError) as e:
         raise RuntimeError(f"Falla atómica: {e}")
 
 def _register_quarantine_item(destination: Path, source_path: Path, file_hash: str, file_inode: Inode, device_id: DeviceId, mtime: float, reason: str, original_size: int, base: PathLike) -> QuarantineItem:

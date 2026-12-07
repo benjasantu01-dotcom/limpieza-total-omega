@@ -415,33 +415,32 @@ TRIM_WARNING: Final[str] = (
 def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     """
     Intenta solicitar al SO que reduzca el Working Set de un proceso.
-    
-    Esta operación utiliza la API 'EmptyWorkingSet'. Se valida la integridad 
-    del ejecutable mediante la ruta completa (evitando Reparse Points y 
-    rutas protegidas) antes de proceder, garantizando que solo se toque el
-    proceso solicitado y no enlaces simbólicos malintencionados.
     """
     if not _is_windows or WindowsAPI.kernel32 is None or WindowsAPI.psapi is None:
         return False, "Operación no soportada."
+    
     try:
         target_pid = int(pid)
     except (ValueError, TypeError): return False, "El PID debe ser numérico."
+    
     if target_pid <= 0 or _is_system_process(target_pid):
         return False, "Proceso inválido o protegido por el sistema."
+
     handle = _get_process_handle(target_pid, WinAccessMasks.TRIM_REQUIRED)
     if not handle:
         return False, "Acceso denegado, proceso no encontrado o no autorizado."
+    
     try:
         exit_code = wintypes.DWORD(0)
         if WindowsAPI.kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)) == 0:
             return False, "No se pudo consultar el estado del proceso."
         if exit_code.value != STILL_ACTIVE_EXIT_CODE:
             return False, "El proceso no está ejecutándose o está terminando."
-        if not hasattr(WindowsAPI.psapi, "GetModuleFileNameExW"):
-            return False, "Función de integridad no disponible."
+            
         buffer_size: Final[int] = 1024
         path_buf = ctypes.create_unicode_buffer(buffer_size)
         res = WindowsAPI.psapi.GetModuleFileNameExW(handle, None, path_buf, buffer_size)
+        
         if 0 < res < buffer_size:
             path_val = str(path_buf.value)
             if not _is_path_safe(path_val) or any(ord(c) < 32 for c in path_val):
@@ -449,15 +448,13 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
             attrs = WindowsAPI.kernel32.GetFileAttributesW(path_val)
             if attrs != -1 and (attrs & FILE_ATTRIBUTE_REPARSE_POINT):
                 return False, "La operación no es segura para esta ubicación (Reparse Point)."
-            if _is_invalid_process_name(path_val.split(os.sep)[-1]):
-                return False, "Proceso con nombre sospechoso."
         else: return False, "No se pudo verificar la integridad del ejecutable."
-        if not hasattr(WindowsAPI.psapi, "EmptyWorkingSet"):
-            return False, "Operación no soportada por el sistema operativo."
+        
         if WindowsAPI.psapi.EmptyWorkingSet(handle) != 0:
             return True, f"Working set liberado. {TRIM_WARNING}"
         return False, "El sistema operativo rechazó la solicitud (error de permisos)."
-    except (ctypes.WinError, OSError, ValueError, AttributeError) as e:
+        
+    except (ctypes.WinError, OSError, ValueError, AttributeError):
         return False, "Error de sistema al intentar limpiar el proceso."
     finally:
         if handle and isinstance(handle, wintypes.HANDLE): 
