@@ -655,7 +655,7 @@ class SystemContext:
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
         
-        # Copia de seguridad antes de aplicar
+        # Copia completa de respaldo antes de aplicar
         old_state = {k: getattr(self, k) for k in _VALID_METRIC_KEYS}
         old_grade = self.grade
         old_analyzed = self.analyzed
@@ -665,17 +665,17 @@ class SystemContext:
                 if not _is_safe_key(k): continue
                 setattr(self, k, v)
             self.analyzed = True
-            # Limpieza de caché
+            # Limpieza de caché forzada
             self.__dict__.pop("metrics_snapshot", None)
             self.__dict__.pop("_cached_active_problems", None)
             self.__dict__.pop("_hash_tuple", None)
         except Exception as e:
-            # Rollback
+            # Rollback restaurando estado original
             for k, v in old_state.items():
                 setattr(self, k, v)
             self.grade = old_grade
             self.analyzed = old_analyzed
-            logging.error(f"Falla en _apply_updates, estado revertido: {e}")
+            logging.error(f"Falla crítica en _apply_updates, estado revertido: {e}")
             raise
 
     def ingest(self, source_data: Any) -> bool:
