@@ -56,25 +56,22 @@ ViolationPredicate: TypeAlias = Callable[[Path, os.stat_result, "SecurityDescrip
 ValidatorMap: TypeAlias = Dict["ProtectionReason", ViolationPredicate]
 
 # Caché con política LRU para prevenir fugas de memoria
-_CACHE_SIZE_LIMIT: Final[int] = 1024
+_CACHE_SIZE_LIMIT: Final[int] = 2048
 _CACHE: Dict[str, tuple[Any, float]] = {}
 _FILE_ID_CACHE: Dict[str, tuple[int, int, int, int]] = {}
 
 def _get_from_cache(key: str) -> Any:
-    """Recupera un valor del caché interno si el TTL es válido (2s)."""
+    """Recupera un valor del caché interno si el TTL es válido (10s)."""
     val = _CACHE.get(key)
-    if val and (time.monotonic() - val[1] < 2.0):
+    if val and (time.monotonic() - val[1] < 10.0):
         return val[0]
     return None
 
 def _set_cache(key: str, value: Any) -> None:
     """Almacena un valor aplicando una política de expiración y limpieza LRU."""
     if len(_CACHE) >= _CACHE_SIZE_LIMIT:
-        try:
-            oldest = min(_CACHE, key=lambda k: _CACHE[k][1])
-            del _CACHE[oldest]
-        except (ValueError, KeyError):
-            pass
+        oldest = min(_CACHE, key=lambda k: _CACHE[k][1])
+        _CACHE.pop(oldest, None)
     _CACHE[key] = (value, time.monotonic())
 
 _KERNEL_PROTECTED_FILES: Final[frozenset[str]] = frozenset((
@@ -196,8 +193,12 @@ class SafetyGuard:
         """Verifica si el sistema tiene bloqueada la ruta."""
         if not self.is_nt or not self.path_str: 
             return False
+        cached = _get_from_cache(f"lock_{self.path_str}")
+        if cached is not None: return cached
         try:
-            return not _is_file_accessible(self.path_str, require_write=True) or _is_file_in_use_by_system(self.path_str)
+            res = not _is_file_accessible(self.path_str, require_write=True) or _is_file_in_use_by_system(self.path_str)
+            _set_cache(f"lock_{self.path_str}", res)
+            return res
         except (OSError, AttributeError, TypeError):
             return True
 
@@ -216,20 +217,29 @@ class REPARSE_DATA_BUFFER(ctypes.Structure):
 def _is_reparse_point(path_str: str) -> bool:
     """Detecta si la ruta es un punto de reparseo NTFS (junction/symlink)."""
     if os.name != 'nt' or not path_str: return False
+    cached = _get_from_cache(f"rep_{path_str}")
+    if cached is not None: return cached
+    
     attrs = ctypes.windll.kernel32.GetFileAttributesW(_to_long_path(path_str))
-    if attrs == INVALID_FILE_ATTRIBUTES or not (attrs & 0x400): return False
+    if attrs == INVALID_FILE_ATTRIBUTES or not (attrs & 0x400):
+        _set_cache(f"rep_{path_str}", False)
+        return False
     
     handle = ctypes.windll.kernel32.CreateFileW(
         _to_long_path(path_str), 0, FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
         None, 3, FILE_FLAG_BACKUP_SEMANTICS, None
     )
-    if handle == INVALID_HANDLE_VALUE: return False
+    if handle == INVALID_HANDLE_VALUE:
+        _set_cache(f"rep_{path_str}", False)
+        return False
     try:
         rdb = REPARSE_DATA_BUFFER()
         returned = ctypes.c_ulong()
-        return bool(ctypes.windll.kernel32.DeviceIoControl(
+        is_rep = bool(ctypes.windll.kernel32.DeviceIoControl(
             handle, FSCTL_GET_REPARSE_POINT, None, 0, ctypes.byref(rdb), 8, ctypes.byref(returned), None
         ))
+        _set_cache(f"rep_{path_str}", is_rep)
+        return is_rep
     finally:
         _validate_kernel_handles(handle)
 
@@ -367,8 +377,8 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
     if not isinstance(path_str, str) or not path_str:
         return (0, 0, 0, 0)
     
-    if path_str in _FILE_ID_CACHE:
-        return _FILE_ID_CACHE[path_str]
+    cached = _get_from_cache(f"fid_{path_str}")
+    if cached: return cached
     
     res = (0, 0, 0, 0)
     if os.name == 'nt':
@@ -388,7 +398,7 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
         except (OSError, AttributeError, ValueError):
             pass
                 
-    _FILE_ID_CACHE[path_str] = res
+    _set_cache(f"fid_{path_str}", res)
     return res
 
 def _validate_consistent_file_identity(path: Path, expected_id: tuple[int, int, int, int]) -> None:

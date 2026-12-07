@@ -90,7 +90,6 @@ UNC_PATH_RE: Final[re.Pattern] = re.compile(r"^\\\\[^\\\\]+\\")
 
 # Conjuntos inmutables para filtrado rápido de heurísticas
 SUSPICIOUS_ALL_EXTS: Final[frozenset[str]] = frozenset((".exe", ".scr", ".bat", ".cmd", ".js", ".vbs", ".ps1", ".pdf"))
-SUSPICIOUS_EXTS_TUPLE: Final[Tuple[str, ...]] = tuple(SUSPICIOUS_ALL_EXTS)
 SYSTEM_LOOKALIKES: Final[frozenset[str]] = frozenset({"svchost.exe", "explorer.exe", "csrss.exe", "winlogon.exe", "lsass.exe"})
 TARGETED_DOWNLOAD_FOLDERS: Final[frozenset[str]] = frozenset({"downloads", "temp", "desktop"})
 SYSTEM32_LOWER: Final[str] = "system32"
@@ -261,7 +260,6 @@ class Scanner:
         self.attr_cache: dict[str, os.stat_result] = {}
         self.root_canonical: str = _get_canonical_path(str(base_root))
         self.now_ts: float = datetime.now().timestamp()
-        self._relevant_exts_tuple: Final[Tuple[str, ...]] = SUSPICIOUS_EXTS_TUPLE
 
     def _is_inside_base_root(self, norm_entry: str) -> bool:
         """Determina si la ruta normalizada proporcionada se encuentra dentro del alcance del directorio raíz."""
@@ -308,9 +306,10 @@ class Scanner:
         except (OSError, PermissionError):
             return
 
+    @lru_cache(maxsize=128)
     def _is_relevant_extension(self, name: str) -> bool:
         """Verifica si el nombre de archivo posee una extensión bajo monitoreo heurístico."""
-        return name.lower().endswith(self._relevant_exts_tuple)
+        return name.lower().endswith(tuple(SUSPICIOUS_ALL_EXTS))
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
         """Coordina la inspección de entradas del sistema, delegando el tratamiento según el tipo de archivo."""
