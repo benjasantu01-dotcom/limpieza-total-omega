@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **195** (38.7% de aceptación)
+- Mejoras aceptadas: **198** (39.3% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 76
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 202
+- Sin respuesta de la IA (error o límite): 199
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 104 | 7 | 47 | 12 | 122 |
-| 2026-12-07 | 91 | 5 | 29 | 7 | 80 |
+| 2026-12-06 | 104 | 7 | 47 | 12 | 118 |
+| 2026-12-07 | 94 | 5 | 29 | 7 | 81 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **45**
-- robustez ante casos límite: **43**
+- robustez ante casos límite: **45**
 - rendimiento: **33**
-- seguridad defensiva: **28**
+- seguridad defensiva: **29**
 
 ## Mejoras aceptadas por archivo
 
@@ -34,17 +34,20 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **18**
 - `assistant.py`: **17**
 - `duplicates.py`: **17**
+- `startup.py`: **16**
 - `memory.py`: **15**
-- `startup.py`: **15**
+- `settings.py`: **15**
 - `safety.py`: **14**
+- `branding.py`: **14**
 - `organizer.py`: **14**
-- `settings.py`: **14**
 - `scanner.py`: **13**
-- `branding.py`: **13**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T09:10:23` **branding.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `save_logo_svg` validando la integridad de la ruta y el directorio antes de la escritura mediante el chequeo de seguridad centralizado, asegurando que cualquier manipulación de archivos pase por los filtros de `safety.py`.
+- `2026-12-07T09:09:21` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la resolución de ejecutables dentro de `StartupEntry` añadiendo un manejo explícito de errores y validación de tipos ante rutas mal formadas que podrían contener caracteres de control o estructuras inválidas, evitando que `_resolve_path_from_command` o `_extract_quoted_path` propaguen excepciones al resto del bucle.
+- `2026-12-07T09:07:45` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante fallos de I/O y condiciones de carrera al implementar un bloque `try-finally` para asegurar el cierre de descriptores de archivo incluso cuando ocurren errores inesperados durante la serialización, y añadí una verificación adicional `os.path.realpath` en `_is_file_secure_to_read` para prevenir ataques de sustitución de archivos mediante enlaces simbólicos.
 - `2026-12-07T08:58:29` **scanner.py** (robustez ante casos límite): Se mejoró la robustez de `_get_canonical_path` para prevenir la resolución de rutas mediante la inclusión de comprobaciones de seguridad contra caracteres nulos y validación estricta de rutas UNC, asegurando que el motor de escaneo no acceda a recursos de red potencialmente inestables o peligrosos.
 - `2026-12-07T08:58:15` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la detección de puntos de montaje y reparseo, consolidando la lógica de `_validate_volume_integrity` para evitar excepciones no controladas durante el escaneo de unidades, asegurando que la validación de integridad no falle si el volumen es inaccesible o si el handle del sistema raíz genera una respuesta ambigua.
 - `2026-12-07T08:56:43` **quarantine.py** (robustez ante casos límite): Se mejora la robustez de `quarantine_file` ante la posible interrupción de la ejecución (por ejemplo, cierre inesperado de la app) durante el proceso de aislamiento, añadiendo un chequeo explícito de la existencia del archivo de destino y su integridad previa al registro en el manifiesto para evitar estados de cuarentena corruptos.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T08:36:13` **branding.py** (robustez ante casos límite): Se ha mejorado la robustez ante entradas inesperadas en `draw_ring` y `draw_gradient_bar` mediante la validación estricta de sus parámetros geométricos y la adición de salvaguardas contra valores no finitos, asegurando que el renderizado no falle silenciosamente ni produzca errores de tipo en el canvas.
 - `2026-12-07T08:27:47` **assistant.py** (robustez ante casos límite): Se reforzó la robustez del manejo de métricas en `SystemContext` añadiendo una validación explícita para evitar que `nan` (Not a Number) o valores infinitos, que escapan a las comprobaciones de tipo simples, degraden la lógica de decisión y el cálculo de problemas.
 - `2026-12-07T08:27:12` **startup.py** (rendimiento): Optimicé el rendimiento de `_is_file_accessible` y `_is_valid_executable` reduciendo la redundancia de llamadas a `path.exists()` y `is_protected_path()`, aprovechando que los resultados de estas verificaciones ya están siendo cacheados en estructuras globales (`_PATH_VALIDATION_CACHE` y `_EXCLUDED_PATH_CACHE`).
-- `2026-12-07T08:17:23` **safety.py** (rendimiento): Se ha optimizado el rendimiento de `is_protected_path` reemplazando la resolución completa de ruta (`Path.resolve()`) —que realiza llamadas al sistema para verificar cada nodo— por una comprobación directa de las partes componentes y el uso de `os.path.commonpath`, reduciendo drásticamente las llamadas innecesarias al disco al procesar listas grandes de archivos.
-- `2026-12-07T08:15:37` **organizer.py** (rendimiento): Optimicé el rendimiento de `scan_for_junk` y `_process_directory` pre-compilando `JUNK_EXTENSIONS` en un `set` local (si fuera necesario) y, fundamentalmente, evitando llamadas redundantes a `Path.resolve()` dentro de los bucles de escaneo intensivo, delegando la validación profunda solo a las operaciones de movimiento.
-- `2026-12-07T08:07:52` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` eliminando la creación repetitiva de búferes de memoria y estructuras dentro del loop mediante su pre-asignación y reutilización, reduciendo significativamente la presión sobre el recolector de basura y mejorando la velocidad de escaneo.

@@ -119,7 +119,10 @@ class StartupEntry:
         self._initialized: bool = False
         cmd_clean = self.command.strip(' "')
         if cmd_clean not in _NORM_PATH_CACHE:
-            _NORM_PATH_CACHE[cmd_clean] = os.path.normcase(os.path.normpath(cmd_clean))
+            try:
+                _NORM_PATH_CACHE[cmd_clean] = os.path.normcase(os.path.normpath(cmd_clean))
+            except (ValueError, TypeError):
+                _NORM_PATH_CACHE[cmd_clean] = cmd_clean
         self._norm_key: str = _NORM_PATH_CACHE[cmd_clean]
 
     def _is_path_well_formed(self, path_str: str) -> bool:
@@ -518,7 +521,10 @@ def _is_registry_entry_safe(name: str, command: str, seen: Set[str]) -> bool:
     clean_name, clean_cmd = name.strip(), command.strip()
     cmd_key = clean_cmd.strip(' "')
     if cmd_key not in _NORM_PATH_CACHE:
-        _NORM_PATH_CACHE[cmd_key] = os.path.normcase(os.path.normpath(cmd_key))
+        try:
+            _NORM_PATH_CACHE[cmd_key] = os.path.normcase(os.path.normpath(cmd_key))
+        except (ValueError, TypeError):
+            _NORM_PATH_CACHE[cmd_key] = cmd_key
         
     norm_key = _NORM_PATH_CACHE[cmd_key]
     if not clean_name or not clean_cmd or norm_key in seen: return False

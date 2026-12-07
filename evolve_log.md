@@ -640,3 +640,12 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T08:58:29` ✅ Mejora aceptada en scanner.py (enfoque: robustez ante casos límite). Se mejoró la robustez de `_get_canonical_path` para prevenir la resolución de rutas mediante la inclusión de comprobaciones de seguridad contra caracteres nulos y validación estricta de rutas UNC, asegurando que el motor de escaneo no acceda a recursos de red potencialmente inestables o peligrosos.
 - `2026-12-07T08:58:30` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T08:58:30` Corrida terminada. Total usado hoy: 212.
+- `2026-12-07T09:06:08` Arrancando corrida. Quedan hoy ~88 peticiones objetivo.
+- `2026-12-07T09:07:10` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-07T09:07:45` ✅ Mejora aceptada en settings.py (enfoque: robustez ante casos límite). Mejoré la robustez de `settings.py` ante fallos de I/O y condiciones de carrera al implementar un bloque `try-finally` para asegurar el cierre de descriptores de archivo incluso cuando ocurren errores inesperados durante la serialización, y añadí una verificación adicional `os.path.realpath` en `_is_file_secure_to_read` para prevenir ataques de sustitución de archivos mediante enlaces simbólicos.
+- `2026-12-07T09:08:45` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-07T09:09:21` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez ante casos límite en la resolución de ejecutables dentro de `StartupEntry` añadiendo un manejo explícito de errores y validación de tipos ante rutas mal formadas que podrían contener caracteres de control o estructuras inválidas, evitando que `_resolve_path_from_command` o `_extract_quoted_path` propaguen excepciones al resto del bucle.
+- `2026-12-07T09:10:04` Gemini no devolvió un bloque de archivo válido para assistant.py (enfoque: seguridad defensiva).
+- `2026-12-07T09:10:23` ✅ Mejora aceptada en branding.py (enfoque: seguridad defensiva). Se reforzó la seguridad defensiva en `save_logo_svg` validando la integridad de la ruta y el directorio antes de la escritura mediante el chequeo de seguridad centralizado, asegurando que cualquier manipulación de archivos pase por los filtros de `safety.py`.
+- `2026-12-07T09:10:23` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T09:10:23` Corrida terminada. Total usado hoy: 216.

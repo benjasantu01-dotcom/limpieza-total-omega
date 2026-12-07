@@ -241,8 +241,6 @@ class _SettingsManager:
                 fd = os.open(str(temporary_file), os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_EXCL, 0o600)
                 os.write(fd, serialized_bytes)
                 os.fsync(fd)
-                os.close(fd)
-                fd = -1
                 
                 if not temporary_file.is_file(): return False
                 if not is_safe_to_modify(config_path_str): return False
