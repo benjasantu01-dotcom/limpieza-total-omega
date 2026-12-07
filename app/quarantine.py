@@ -941,12 +941,16 @@ def _register_quarantine_item(destination: Path, source_path: Path, file_hash: s
     """Persiste los detalles del aislamiento en el manifiesto JSON."""
     if destination is None or not destination.exists(): raise RuntimeError("Archivo inexistente.")
     
+    # Verificación de integridad post-commit antes de registrar en el manifiesto
     try:
-        items_list: List[QuarantineItem] = load_manifest(base)
         dest_stat = destination.lstat()
         if dest_stat.st_ino != file_inode or dest_stat.st_dev != device_id or dest_stat.st_nlink > 1: 
             raise RuntimeError("Inconsistencia en metadatos durante registro.")
-            
+    except OSError:
+        raise RuntimeError("Archivo de cuarentena inaccesible durante registro.")
+    
+    try:
+        items_list: List[QuarantineItem] = load_manifest(base)
         validated_reason = reason if (isinstance(reason, str) and reason.strip()) else "Sin motivo especificado"
             
         quarantine_item: QuarantineItem = QuarantineItem(

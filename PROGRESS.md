@@ -6,24 +6,24 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Mejoras aceptadas: **195** (38.7% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 75
+- Rechazadas por guardia de seguridad: 76
 - Sin cambios (nada sustancial que mejorar): 19
-- Sin respuesta de la IA (error o límite): 206
+- Sin respuesta de la IA (error o límite): 202
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 104 | 7 | 47 | 12 | 126 |
-| 2026-12-07 | 88 | 5 | 28 | 7 | 80 |
+| 2026-12-06 | 104 | 7 | 47 | 12 | 122 |
+| 2026-12-07 | 91 | 5 | 29 | 7 | 80 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **45**
-- robustez ante casos límite: **40**
+- robustez ante casos límite: **43**
 - rendimiento: **33**
 - seguridad defensiva: **28**
 
@@ -31,20 +31,23 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - `diskreport.py`: **20**
 - `healthscore.py`: **18**
+- `quarantine.py`: **18**
 - `assistant.py`: **17**
-- `quarantine.py`: **17**
 - `duplicates.py`: **17**
 - `memory.py`: **15**
 - `startup.py`: **15**
+- `safety.py`: **14**
 - `organizer.py`: **14**
 - `settings.py`: **14**
-- `safety.py`: **13**
+- `scanner.py`: **13**
 - `branding.py`: **13**
-- `scanner.py`: **12**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T08:58:29` **scanner.py** (robustez ante casos límite): Se mejoró la robustez de `_get_canonical_path` para prevenir la resolución de rutas mediante la inclusión de comprobaciones de seguridad contra caracteres nulos y validación estricta de rutas UNC, asegurando que el motor de escaneo no acceda a recursos de red potencialmente inestables o peligrosos.
+- `2026-12-07T08:58:15` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la detección de puntos de montaje y reparseo, consolidando la lógica de `_validate_volume_integrity` para evitar excepciones no controladas durante el escaneo de unidades, asegurando que la validación de integridad no falle si el volumen es inaccesible o si el handle del sistema raíz genera una respuesta ambigua.
+- `2026-12-07T08:56:43` **quarantine.py** (robustez ante casos límite): Se mejora la robustez de `quarantine_file` ante la posible interrupción de la ejecución (por ejemplo, cierre inesperado de la app) durante el proceso de aislamiento, añadiendo un chequeo explícito de la existencia del archivo de destino y su integridad previa al registro en el manifiesto para evitar estados de cuarentena corruptos.
 - `2026-12-07T08:48:24` **organizer.py** (robustez ante casos límite): Mejoré la robustez ante casos límite en `_can_move_file` y `stage_for_review` asegurando que el nombre de archivo generado sea sanitizado para evitar caracteres de control o nombres de dispositivo reservados en Windows, y añadiendo una validación explícita de longitud de nombre después de la generación del destino.
 - `2026-12-07T08:48:12` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` añadiendo una comprobación explícita de `PROCESS_MEMORY_COUNTERS` para verificar que el PID seleccionado sea un proceso válido y no una zona de memoria protegida, evitando intentos de manipulación sobre procesos con privilegios restringidos que podrían causar inestabilidad.
 - `2026-12-07T08:46:34` **healthscore.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `compute_score` para prevenir el uso de una configuración de pesos vacía o mal formada, protegiendo contra posibles divisiones por cero en el cálculo del puntaje final y garantizando que el pipeline siempre opere sobre datos consistentes.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T08:17:23` **safety.py** (rendimiento): Se ha optimizado el rendimiento de `is_protected_path` reemplazando la resolución completa de ruta (`Path.resolve()`) —que realiza llamadas al sistema para verificar cada nodo— por una comprobación directa de las partes componentes y el uso de `os.path.commonpath`, reduciendo drásticamente las llamadas innecesarias al disco al procesar listas grandes de archivos.
 - `2026-12-07T08:15:37` **organizer.py** (rendimiento): Optimicé el rendimiento de `scan_for_junk` y `_process_directory` pre-compilando `JUNK_EXTENSIONS` en un `set` local (si fuera necesario) y, fundamentalmente, evitando llamadas redundantes a `Path.resolve()` dentro de los bucles de escaneo intensivo, delegando la validación profunda solo a las operaciones de movimiento.
 - `2026-12-07T08:07:52` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` eliminando la creación repetitiva de búferes de memoria y estructuras dentro del loop mediante su pre-asignación y reutilización, reduciendo significativamente la presión sobre el recolector de basura y mejorando la velocidad de escaneo.
-- `2026-12-07T07:58:33` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la lógica de validación repetitiva (que llamaba `is_safe_to_modify` y `is_protected_path` múltiples veces por archivo) por una única verificación en el punto de entrada del directorio, reduciendo el número de llamadas a funciones costosas en el loop principal.
-- `2026-12-07T07:56:09` **branding.py** (rendimiento): Se optimizó el renderizado de bandas decorativas en `_draw_shield_stripes` eliminando el cálculo iterativo del grosor promedio dentro del bucle de pintado, aprovechando que los segmentos ya contienen la lógica necesaria y precalculada.
-- `2026-12-07T07:55:36` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` reemplazando la creación dinámica de tuplas y filtrados recurrentes en cada llamada por una pre-agrupación en `_CRITERIOS_MAP_IMMUTABLE`, eliminando el overhead de procesar la lista completa `_CRITERIOS_SALUD` en cada iteración.

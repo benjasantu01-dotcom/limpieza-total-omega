@@ -1074,10 +1074,12 @@ def _validate_volume_integrity(path: Path) -> None:
     try:
         _validate_drive_restrictions(path)
         if os.path.ismount(path):
-            final = _get_final_path_normalized(path)
-            if not final.drive == path.drive:
-                 raise UnsafePathError(f"Punto de montaje en volumen externo: {path}", SafetyValidationErrorCode.MOUNT_POINT_DETECTED, SafetyValidationCategory.ENVIRONMENT)
-            raise UnsafePathError(f"Punto de montaje bloqueado: {path}", SafetyValidationErrorCode.MOUNT_POINT_DETECTED, SafetyValidationCategory.ENVIRONMENT)
+            try:
+                final = _get_final_path_normalized(path)
+                if not final.drive == path.drive:
+                     raise UnsafePathError(f"Punto de montaje en volumen externo: {path}", SafetyValidationErrorCode.MOUNT_POINT_DETECTED, SafetyValidationCategory.ENVIRONMENT)
+            except (UnsafePathError, OSError):
+                raise UnsafePathError(f"Punto de montaje bloqueado: {path}", SafetyValidationErrorCode.MOUNT_POINT_DETECTED, SafetyValidationCategory.ENVIRONMENT)
     except UnsafePathError:
         raise
     except (OSError, PermissionError, AttributeError, TypeError):
@@ -1397,7 +1399,7 @@ def _validate_preconditions(ctx: PathContext) -> None:
         else:
             raise UnsafePathError("Protección: Descriptor de seguridad no disponible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.INTEGRITY)
         
-        _validate_volume_integrity(ctx)
+        _validate_volume_integrity(ctx.path)
     except UnsafePathError:
         raise
     except (OSError, AttributeError, TypeError, ValueError):

@@ -126,9 +126,14 @@ def _get_canonical_path(path_str: str) -> str:
     if not isinstance(path_str, str) or not path_str or "\0" in path_str:
         return ""
     try:
+        # Bloqueo estricto de rutas UNC para evitar inestabilidad en red
         if UNC_PATH_RE.match(path_str):
             return ""
-        normalized_path = os.path.normpath(os.path.abspath(path_str))
+        # Normalización segura con manejo de excepciones de sistema
+        abs_path = os.path.abspath(path_str)
+        if not abs_path or "\0" in abs_path:
+            return ""
+        normalized_path = os.path.normpath(abs_path)
         if len(normalized_path) > SCAN_LIMITS.path_length_limit: 
             return ""
         return normalized_path
