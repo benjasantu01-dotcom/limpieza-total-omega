@@ -123,26 +123,29 @@ def _safe_path_check(path: Path) -> bool:
     """
     if not isinstance(path, Path): return False
     try:
+        # Validación de longitud y caracteres especiales de sistema
+        path_str = str(path)
+        if len(path_str) >= MAX_PATH_LENGTH or "\0" in path_str:
+            return False
+        
+        # Evitar caracteres no representables o de control que causen colisiones de resolución
         if not path.is_absolute() or path.is_symlink():
             return False
         
-        if len(str(path)) >= MAX_PATH_LENGTH or "\0" in str(path):
-            return False
-
         # is_safe_to_modify confirma que la ruta no está en la blocklist del sistema
         return (
             is_safe_to_modify(path) and 
             not is_protected_path(path) and 
             not is_junction(path)
         )
-    except (OSError, PermissionError):
+    except (OSError, PermissionError, ValueError):
         return False
 
 def _is_valid_candidate(path: Path) -> bool:
     """Verifica si el archivo es un candidato apto para ser procesado por las funciones hash."""
-    if not isinstance(path, Path) or not path.exists(): return False
+    if not isinstance(path, Path): return False
     try:
-        if path.stat().st_size <= 0: return False
+        if not path.exists() or path.stat().st_size <= 0: return False
     except (OSError, PermissionError): return False
     return not is_system_or_hidden(path) and _safe_path_check(path)
 
@@ -186,10 +189,10 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     for raw_path in paths:
         if raw_path is None: continue
         try:
-            path_obj = Path(raw_path).resolve()
+            path_obj = Path(raw_path).resolve(strict=True)
             if _is_valid_candidate(path_obj):
                 groups_by_size[path_obj.stat().st_size].append(path_obj)
-        except (OSError, PermissionError, TypeError, ValueError):
+        except (OSError, PermissionError, TypeError, ValueError, RuntimeError):
             continue
     return dict(groups_by_size)
 
@@ -204,7 +207,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
-                        path_obj = Path(entry.path).resolve()
+                        path_obj = Path(entry.path).resolve(strict=True)
                         if entry.is_dir(follow_symlinks=False):
                             _scan(path_obj, depth + 1)
                         elif entry.is_file(follow_symlinks=False):
@@ -214,15 +217,17 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                                 if inode not in visited_files:
                                     visited_files.add(inode)
                                     size_map[stat.st_size].append(path_obj)
-                    except (OSError, PermissionError): continue
-        except (OSError, PermissionError): return
+                    except (OSError, PermissionError, RuntimeError): continue
+        except (OSError, PermissionError, RuntimeError): return
 
     if directories:
         for d in directories:
             if d: 
-                start_path = Path(d).resolve()
-                if is_safe_to_modify(start_path):
-                    _scan(start_path, 0)
+                try:
+                    start_path = Path(d).resolve(strict=True)
+                    if is_safe_to_modify(start_path):
+                        _scan(start_path, 0)
+                except (OSError, RuntimeError): continue
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:

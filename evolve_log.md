@@ -1248,3 +1248,10 @@ ERROR evolve/tests/test_modules.py - AttributeError: Cannot overwrite NamedTuple
 - `2026-12-07T04:02:28` ✅ Mejora aceptada en branding.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `draw_logo` y sus funciones auxiliares implementando una validación explícita para asegurar que los elementos geométricos (como el polígono del escudo) tengan al menos tres pares de coordenadas antes de intentar renderizarlos, evitando errores en el canvas ante escalas extremas o valores no finitos.
 - `2026-12-07T04:02:28` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T04:02:28` Corrida terminada. Total usado hoy: 96.
+- `2026-12-07T04:10:32` Arrancando corrida. Quedan hoy ~204 peticiones objetivo.
+- `2026-12-07T04:11:00` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: robustez ante casos límite).
+- `2026-12-07T04:11:33` ✅ Mejora aceptada en diskreport.py (enfoque: robustez ante casos límite). Se introdujo un mecanismo de recuperación ante fallos en `_collect_summary_data` y se mejoró la resiliencia del bucle de `walk_files` ante errores de acceso a disco, asegurando que un fallo en un archivo individual no detenga la recolección de estadísticas globales.
+- `2026-12-07T04:11:59` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se introdujo una validación robusta contra rutas que contienen caracteres no ASCII o con problemas de codificación de caracteres al resolver `Path` en Windows, previniendo excepciones en el escáner que podrían detener el proceso.
+- `2026-12-07T04:12:12` ➖ Sin cambios en healthscore.py (enfoque: robustez ante casos límite). Motivo: Se reforzó la robustez de `SystemMetrics` ante valores `NaN` o `inf` durante la inicialización, asegurando que `_is_valid` se comporte correctamente incluso ante entradas maliciosas o corruptas al instanciarse la clase.
+- `2026-12-07T04:12:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T04:12:12` Corrida terminada. Total usado hoy: 100.
