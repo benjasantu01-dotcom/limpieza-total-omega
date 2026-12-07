@@ -888,3 +888,14 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T11:10:37` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez del manejo de archivos mediante la validación explícita de `st_mtime` y la captura de errores en `suggest_keeper`, evitando que una lectura fallida en el sistema de archivos pueda devolver un valor inválido o causar una excepción inesperada durante la comparación de fechas.
 - `2026-12-07T11:10:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T11:10:37` Corrida terminada. Total usado hoy: 264.
+- `2026-12-07T11:18:49` Arrancando corrida. Quedan hoy ~36 peticiones objetivo.
+- `2026-12-07T11:19:28` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `summarize` y `compute_score` mediante la validación explícita de tipos y la protección contra estados inválidos en `HealthResult`, asegurando que cualquier entrada parcial o corrupta sea tratada como un error controlado en lugar de dejar la interfaz en blanco.
+- `2026-12-07T11:20:28` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-07T11:21:37` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-07T11:21:38` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T11:21:41` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-07T11:21:50` Gemini devolvió 503 (falla temporal del servidor, intento 3/3). Esperando 12s...
+- `2026-12-07T11:22:09` Gemini sigue devolviendo 503 tras 3 reintentos. Se salta esta iteración.
+- `2026-12-07T11:22:37` ✅ Mejora aceptada en organizer.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `stage_for_review` capturando errores de `None` y tipos inesperados en el bucle principal, y reforcé `scan_for_junk` para asegurar que los elementos del iterable `directories` no solo sean validados como paths, sino convertidos explícitamente a tipos seguros antes de procesarlos.
+- `2026-12-07T11:22:37` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T11:22:37` Corrida terminada. Total usado hoy: 268.

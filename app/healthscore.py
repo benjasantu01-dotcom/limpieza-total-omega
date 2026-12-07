@@ -502,5 +502,6 @@ def summarize(result: Union[HealthResult, None]) -> List[str]:
     if not result.recommendations: 
         lines.append("  - El sistema está en buen estado.")
     else: 
-        lines.extend([f"  - {s}" for s in result.recommendations if s])
+        valid_recs = [s for s in result.recommendations if isinstance(s, str) and s.strip()]
+        lines.extend([f"  - {s}" for s in valid_recs])
     return lines

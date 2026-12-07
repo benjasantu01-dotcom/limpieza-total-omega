@@ -16,15 +16,15 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 90 | 7 | 40 | 10 | 93 |
-| 2026-12-07 | 106 | 5 | 33 | 8 | 112 |
+| 2026-12-06 | 88 | 7 | 39 | 10 | 92 |
+| 2026-12-07 | 108 | 5 | 34 | 8 | 113 |
 
 ## Mejoras aceptadas por enfoque
 
 - robustez ante casos límite: **45**
-- manejo de errores y validación de entradas: **42**
-- legibilidad y documentación: **39**
+- manejo de errores y validación de entradas: **44**
 - seguridad defensiva: **37**
+- legibilidad y documentación: **37**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
@@ -33,18 +33,20 @@ Este archivo se regenera solo en cada corrida a partir de
 - `duplicates.py`: **18**
 - `quarantine.py`: **18**
 - `assistant.py`: **17**
+- `healthscore.py`: **17**
 - `startup.py`: **17**
-- `healthscore.py`: **16**
 - `settings.py`: **15**
+- `organizer.py`: **15**
 - `branding.py`: **14**
-- `organizer.py`: **14**
 - `memory.py`: **14**
-- `safety.py`: **13**
-- `scanner.py`: **13**
+- `safety.py`: **12**
+- `scanner.py`: **12**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T11:22:37` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando errores de `None` y tipos inesperados en el bucle principal, y reforcé `scan_for_junk` para asegurar que los elementos del iterable `directories` no solo sean validados como paths, sino convertidos explícitamente a tipos seguros antes de procesarlos.
+- `2026-12-07T11:19:28` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la robustez de `summarize` y `compute_score` mediante la validación explícita de tipos y la protección contra estados inválidos en `HealthResult`, asegurando que cualquier entrada parcial o corrupta sea tratada como un error controlado en lugar de dejar la interfaz en blanco.
 - `2026-12-07T11:10:37` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez del manejo de archivos mediante la validación explícita de `st_mtime` y la captura de errores en `suggest_keeper`, evitando que una lectura fallida en el sistema de archivos pueda devolver un valor inválido o causar una excepción inesperada durante la comparación de fechas.
 - `2026-12-07T11:10:27` **diskreport.py** (manejo de errores y validación de entradas): Mejoré la robustez de `walk_files` y `drive_usage` capturando excepciones específicas durante la instanciación de `Path` y el acceso a `os.scandir`, evitando fallos silenciosos o cuelgues ante rutas malformadas o restricciones de permisos inesperadas.
 - `2026-12-07T11:09:13` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `draw_logo` y `draw_gradient_bar` mediante validaciones de parámetros más estrictas, eliminando el riesgo de errores inesperados en el motor de renderizado al recibir tipos o valores no numéricos.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T09:17:11` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez del escaneo en `walk_files` mediante la validación explícita de `is_safe_to_modify` antes de procesar cualquier entrada, garantizando que el analizador no acceda a rutas restringidas incluso si el sistema operativo permitiera el acceso temporal.
 - `2026-12-07T09:16:45` **browser.py** (seguridad defensiva): Mejoré la seguridad defensiva al integrar `is_safe_to_modify` dentro de `DirectoryScanner._is_entry_valid` para garantizar que cada subdirectorio y archivo visitado cumpla con los filtros de seguridad, previniendo el acceso a rutas protegidas no detectadas previamente por la validación inicial.
 - `2026-12-07T09:10:23` **branding.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `save_logo_svg` validando la integridad de la ruta y el directorio antes de la escritura mediante el chequeo de seguridad centralizado, asegurando que cualquier manipulación de archivos pase por los filtros de `safety.py`.
-- `2026-12-07T09:09:21` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la resolución de ejecutables dentro de `StartupEntry` añadiendo un manejo explícito de errores y validación de tipos ante rutas mal formadas que podrían contener caracteres de control o estructuras inválidas, evitando que `_resolve_path_from_command` o `_extract_quoted_path` propaguen excepciones al resto del bucle.
-- `2026-12-07T09:07:45` **settings.py** (robustez ante casos límite): Mejoré la robustez de `settings.py` ante fallos de I/O y condiciones de carrera al implementar un bloque `try-finally` para asegurar el cierre de descriptores de archivo incluso cuando ocurren errores inesperados durante la serialización, y añadí una verificación adicional `os.path.realpath` en `_is_file_secure_to_read` para prevenir ataques de sustitución de archivos mediante enlaces simbólicos.
