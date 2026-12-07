@@ -94,6 +94,10 @@ SYSTEM_LOOKALIKES: Final[frozenset[str]] = frozenset({"svchost.exe", "explorer.e
 TARGETED_DOWNLOAD_FOLDERS: Final[frozenset[str]] = frozenset({"downloads", "temp", "desktop"})
 SYSTEM32_LOWER: Final[str] = "system32"
 
+def _is_valid_entry(entry: Optional[os.DirEntry]) -> TypeGuard[os.DirEntry]:
+    """Valida que la entrada del directorio sea un objeto existente y accesible."""
+    return entry is not None and hasattr(entry, 'path') and entry.path is not None
+
 def _is_valid_stat(stats: Optional[os.stat_result]) -> TypeGuard[os.stat_result]:
     """Valida la integridad del objeto stat. Es crítico para evitar falsos positivos por errores de lectura en disco."""
     if stats is None: return False
@@ -179,7 +183,7 @@ def _get_file_attributes(entry: os.DirEntry) -> int:
 
 def _safe_stat(entry: os.DirEntry) -> Optional[os.stat_result]:
     """Wraps os.stat para filtrar de forma silenciosa errores de sistema y puntos de reanálisis."""
-    if entry is None: return None
+    if not _is_valid_entry(entry): return None
     try:
         if _get_file_attributes(entry) & SCAN_LIMITS.reparse_point_mask:
             return None
@@ -292,7 +296,7 @@ class Scanner:
 
     def _handle_directory(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes, norm_path: str) -> None:
         """Gestiona el descenso en directorios, asegurando el cumplimiento de límites de recursión y prevención de ciclos."""
-        if not entry.path: return
+        if not _is_valid_entry(entry): return
         if not self._is_safe_entry(entry, norm_path):
             return
         try:
@@ -313,7 +317,7 @@ class Scanner:
 
     def process_entry(self, entry: os.DirEntry, stack: TraversalStack, depth: int, visited: VisitedNodes) -> None:
         """Coordina la inspección de entradas del sistema, delegando el tratamiento según el tipo de archivo."""
-        if not entry or not hasattr(entry, 'path') or entry.path is None: return
+        if not _is_valid_entry(entry): return
         try:
             if self._has_invalid_name(entry.name): return
             normalized_entry_path = _get_canonical_path(entry.path)
@@ -352,7 +356,7 @@ def scan_file(path: Path, now_ts: float, entry: Optional[os.DirEntry] = None) ->
     
     try:
         if not path.is_file(): return []
-        stats = entry.stat(follow_symlinks=False) if entry else path.stat()
+        stats = entry.stat(follow_symlinks=False) if _is_valid_entry(entry) else path.stat()
     except (OSError, PermissionError, FileNotFoundError, TypeError, ValueError): 
         return []
     
@@ -386,7 +390,7 @@ def scan_directory(directory: Union[str, Path, None]) -> ScanResult:
                 with os.scandir(current_dir) as it:
                     for entry in it:
                         # Validación de seguridad defensiva antes de procesar
-                        if not entry or _cached_is_protected(str(entry.path)): continue
+                        if not _is_valid_entry(entry) or _cached_is_protected(entry.path): continue
                         scanner.process_entry(entry, stack, depth, visited)
             except (PermissionError, FileNotFoundError, OSError, ValueError, TypeError):
                 # Permite que el escaneo continúe aunque una carpeta sea bloqueada o eliminada concurrentemente

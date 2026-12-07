@@ -404,17 +404,20 @@ def _get_file_id(path_str: str) -> tuple[int, int, int, int]:
 def _validate_consistent_file_identity(path: Path, expected_id: tuple[int, int, int, int]) -> None:
     """Previene ataques TOCTOU verificando la inmutabilidad de la identidad del archivo."""
     if os.name != 'nt' or expected_id == (0, 0, 0, 0) or _has_invalid_chars(str(path)): return
-    kernel32 = ctypes.windll.kernel32
-    handle = kernel32.CreateFileW(_to_long_path(str(path)), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None)
-    if handle == INVALID_HANDLE_VALUE: return
     try:
-        info = BY_HANDLE_FILE_INFORMATION()
-        if kernel32.GetFileInformationByHandle(handle, ctypes.byref(info)):
-            current_id = (info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow, 0)
-            if (expected_id[0], expected_id[1], expected_id[2], 0) != current_id:
-                raise UnsafePathError("Identidad de archivo cambiada (TOCTOU).", SafetyValidationErrorCode.TOCTOU_VIOLATION, SafetyValidationCategory.INTEGRITY)
-    finally:
-        _validate_kernel_handles(handle)
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.CreateFileW(_to_long_path(str(path)), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, None, 3, FILE_FLAG_BACKUP_SEMANTICS, None)
+        if handle == INVALID_HANDLE_VALUE: return
+        try:
+            info = BY_HANDLE_FILE_INFORMATION()
+            if kernel32.GetFileInformationByHandle(handle, ctypes.byref(info)):
+                current_id = (info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow, 0)
+                if (expected_id[0], expected_id[1], expected_id[2], 0) != current_id:
+                    raise UnsafePathError("Identidad de archivo cambiada (TOCTOU).", SafetyValidationErrorCode.TOCTOU_VIOLATION, SafetyValidationCategory.INTEGRITY)
+        finally:
+            _validate_kernel_handles(handle)
+    except (AttributeError, TypeError):
+        pass
 
 class SafetyAction(Enum):
     READ = auto()
