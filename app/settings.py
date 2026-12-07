@@ -160,23 +160,13 @@ _ENUM_VALS: Final[MappingProxyType[ConfigKey, frozenset[str]]] = MappingProxyTyp
 class _SettingsManager:
     """
     Gestiona el ciclo de vida persistente de la configuración.
-
-    Esta clase centraliza la lógica de I/O, aplicando medidas de seguridad
-    proactivas para prevenir corrupción de archivos y acceso no autorizado a
-    rutas restringidas del sistema. Utiliza una estrategia de escritura atómica
-    (write-replace) y caché en memoria para maximizar el rendimiento.
     """
     def __init__(self) -> None:
         self.data_cache: OrderedDict[str, CacheEntry] = OrderedDict()
         self.max_cache_size: int = 8
 
     def _has_free_space(self, path: Path) -> bool:
-        """
-        Determina si el volumen de almacenamiento tiene espacio suficiente.
-
-        Consulta el sistema de archivos para asegurar que la escritura no
-        resulte en un desbordamiento o error de disco lleno.
-        """
+        """Determina si el volumen de almacenamiento tiene espacio suficiente."""
         try:
             target = path if path.is_dir() else path.parent
             if not target.exists(): return True
@@ -197,13 +187,7 @@ class _SettingsManager:
         self.data_cache.pop(resolved_path_str, None)
 
     def _is_write_operation_allowed(self, target: Path) -> bool:
-        """
-        Valida rigurosamente si una ruta es segura para realizar una escritura.
-
-        Verifica recursivamente la integridad, permisos de escritura, ausencia
-        de puntos de reparse (junctions/symlinks) y protección contra colisiones
-        con archivos críticos del sistema.
-        """
+        """Valida rigurosamente si una ruta es segura para realizar una escritura."""
         target_str = str(target)
         resolved_target_str = str(target.resolve())
         if not is_safe_to_modify(target_str): return False
@@ -224,13 +208,7 @@ class _SettingsManager:
         return True
 
     def perform_atomic_write(self, config_path: Path, serialized: str) -> bool:
-        """
-        Persiste los datos de configuración al disco mediante una operación atómica.
-
-        Escribe el contenido en un archivo temporal único y utiliza `os.replace`
-        para garantizar que, ante una caída del sistema o error de E/S, el
-        archivo de configuración nunca quede parcialmente escrito o corrompido.
-        """
+        """Persiste los datos de configuración al disco mediante una operación atómica."""
         config_path_str = str(config_path)
         if any(c in config_path_str for c in ("\0", "\r", "\n", "\033")): return False
         try:
@@ -418,7 +396,6 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos, propiedad y metadatos de seguridad del archivo antes de la lectura."""
     try:
-        # Validación de ruta real para evitar trampas de enlaces simbólicos
         if os.path.realpath(str(file_path)) != resolved_str: return False
         if os.path.islink(str(file_path)): return False
         if not hasattr(st, 'st_mode'): return False
@@ -458,7 +435,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 content = f.read(MAX_SETTINGS_SIZE + 1)
                 if not content or len(content) > MAX_SETTINGS_SIZE: return None
                 
-                # Double-check para integridad en condiciones de alta carga
                 if file_path.stat().st_mtime != st.st_mtime or file_path.stat().st_size != st.st_size:
                     continue
                 
@@ -467,7 +443,6 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 except (json.JSONDecodeError, UnicodeDecodeError):
                     return None
                 
-                # Validación estricta del esquema antes de devolver los datos
                 if not _validate_structure(data): return None
                 return data, st, hashlib.sha256(content).hexdigest()
         except (MemoryError, IOError, OSError, PermissionError):
@@ -514,7 +489,6 @@ def load(custom_base: PathLike | None = None) -> AppSettings:
         cached = _MANAGER.data_cache.get(key_id)
         try:
             st = primary_path.stat()
-            # Validación exhaustiva de inodo, mtime y tamaño para evitar lecturas redundantes
             if cached and cached[3] == st.st_ino and cached[1] == st.st_mtime and cached[2] == st.st_size:
                 return dict(cached[0]) 
         except (OSError, PermissionError): pass
@@ -544,6 +518,7 @@ def settings_path(custom_base: PathLike | None = None) -> Path:
         
         if not target.exists():
             try: 
+                ensure_safe_to_modify(target_str)
                 target.mkdir(parents=True, exist_ok=True)
             except (OSError, PermissionError): 
                 return SETTINGS_DIR / SETTINGS_FILE

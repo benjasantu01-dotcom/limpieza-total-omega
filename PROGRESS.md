@@ -6,18 +6,18 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **186** (36.9% de aceptación)
+- Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 11
 - Rechazadas por guardia de seguridad: 69
 - Sin cambios (nada sustancial que mejorar): 15
-- Sin respuesta de la IA (error o límite): 223
+- Sin respuesta de la IA (error o límite): 222
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 64 | 6 | 29 | 7 | 66 |
-| 2026-12-07 | 122 | 5 | 40 | 8 | 157 |
+| 2026-12-06 | 64 | 6 | 29 | 7 | 62 |
+| 2026-12-07 | 123 | 5 | 40 | 8 | 160 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -25,7 +25,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - legibilidad y documentación: **43**
 - robustez ante casos límite: **36**
 - rendimiento: **30**
-- seguridad defensiva: **28**
+- seguridad defensiva: **29**
 
 ## Mejoras aceptadas por archivo
 
@@ -35,7 +35,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **16**
 - `quarantine.py`: **16**
 - `startup.py`: **16**
-- `settings.py`: **14**
+- `settings.py`: **15**
 - `organizer.py`: **14**
 - `memory.py`: **14**
 - `scanner.py`: **13**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T15:55:24` **settings.py** (seguridad defensiva): Se ha mejorado la robustez de `settings_path` al incluir una verificación explícita de `ensure_safe_to_modify` antes de intentar crear directorios o retornar la ruta, evitando así posibles manipulaciones de rutas sospechosas en la inicialización de la configuración.
 - `2026-12-07T12:33:03` **healthscore.py** (rendimiento): Optimicé el cálculo del `total_score` y la generación del resumen evitando redundancias, reemplazando el uso de `PIPELINE_DEFINITIONS` por la versión ya validada `_VALIDATED_PIPELINE`, y eliminando la necesidad de buscar manualmente en el diccionario de desglose durante la generación del informe.
 - `2026-12-07T12:31:25` **diskreport.py** (rendimiento): Optimizamos el proceso de recolección de datos reemplazando múltiples pasadas sobre el sistema de archivos (que llamaban a `walk_files` repetidamente) por una sola pasada centralizada, reduciendo drásticamente las llamadas al sistema y el uso de CPU.
 - `2026-12-07T12:22:11` **assistant.py** (rendimiento): Optimicé el rendimiento de `SystemContext` reemplazando la lógica de filtrado de métricas basada en `getattr` por una propiedad cacheada `_get_valid_metrics` que pre-procesa el diccionario, reduciendo drásticamente las llamadas redundantes a `getattr` y los ciclos de validación repetitivos en `metrics_snapshot` y `_compute_active_problems`.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T11:32:29` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas agregando validaciones preventivas contra valores `None` o estados inconsistentes en las propiedades de los archivos, evitando posibles excepciones durante la ejecución en tiempo real.
 - `2026-12-07T11:32:16` **safety.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_get_path_stat_robust` y `_execute_safety_pipeline` capturando excepciones específicas de `OSError` (`PermissionError` y `FileNotFoundError`) para distinguir entre errores de acceso y de existencia, evitando que operaciones fallidas por causas externas rompan el flujo de la aplicación con excepciones genéricas.
 - `2026-12-07T11:29:58` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_manifest` mediante la validación explícita del estado del sistema de archivos antes de la operación crítica de renombrado atómico (`os.replace`), asegurando que no se pierda información en caso de que ocurran condiciones de carrera o fallas de I/O no recuperables.
-- `2026-12-07T11:22:37` **organizer.py** (manejo de errores y validación de entradas): Mejoré la robustez de `stage_for_review` capturando errores de `None` y tipos inesperados en el bucle principal, y reforcé `scan_for_junk` para asegurar que los elementos del iterable `directories` no solo sean validados como paths, sino convertidos explícitamente a tipos seguros antes de procesarlos.
