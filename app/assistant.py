@@ -177,7 +177,7 @@ def _is_valid_numeric_update(val: Any, spec: MetricSpec) -> Optional[float]:
 
 def _get_safe_field(obj: Any, name: str) -> Any:
     """
-    Extrae un campo de forma segura, verificando que la clave esté permitida y el atributo exista.
+    Extracte un campo de forma segura, verificando que la clave esté permitida y el atributo exista.
     """
     if not isinstance(name, str) or not _is_safe_key(name):
         return None
@@ -928,12 +928,14 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
         if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH:
             return None
         
-        # Validación estricta de seguridad: verifica caracteres peligrosos, inyecciones y longitud
-        if not _ensure_safe_text(text) or _contains_forbidden_patterns(text) or _has_invalid_meta_characters(text):
+        # Sanitización y verificación post-recepción para tratar la respuesta como origen no confiable
+        clean_text = _REGEX_CONTROL_CHARS.sub(" ", text).strip()
+        
+        # Validación estricta: verifica que el resultado limpiado no contenga patrones prohibidos o caracteres maliciosos
+        if not _ensure_safe_text(clean_text) or _contains_forbidden_patterns(clean_text) or _has_invalid_meta_characters(clean_text):
             return None
         
-        clean_text = _REGEX_CONTROL_CHARS.sub(" ", text).strip()
-        # Verificar que tras limpieza no queden caracteres prohibidos
+        # Verificar que tras limpieza no queden caracteres prohibidos o inyecciones ocultas
         if any(c in _FORBIDDEN_CHARS for c in clean_text):
             return None
             

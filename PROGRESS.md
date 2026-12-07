@@ -6,19 +6,19 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **186** (36.9% de aceptación)
+- Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 12
-- Rechazadas por guardia de seguridad: 87
-- Sin cambios (nada sustancial que mejorar): 21
-- Sin respuesta de la IA (error o límite): 198
+- Rechazadas por guardia de seguridad: 88
+- Sin cambios (nada sustancial que mejorar): 22
+- Sin respuesta de la IA (error o límite): 195
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 51 | 2 | 25 | 6 | 66 |
+| 2026-12-05 | 51 | 2 | 25 | 6 | 62 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 3 | 0 | 1 | 0 | 0 |
+| 2026-12-07 | 4 | 0 | 2 | 1 | 1 |
 
 ## Mejoras aceptadas por enfoque
 
@@ -26,7 +26,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - robustez ante casos límite: **42**
 - legibilidad y documentación: **39**
 - rendimiento: **32**
-- seguridad defensiva: **28**
+- seguridad defensiva: **29**
 
 ## Mejoras aceptadas por archivo
 
@@ -35,7 +35,7 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **18**
 - `settings.py`: **17**
 - `organizer.py`: **16**
-- `assistant.py`: **14**
+- `assistant.py`: **15**
 - `duplicates.py`: **14**
 - `safety.py`: **14**
 - `startup.py`: **14**
@@ -46,6 +46,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T00:17:06` **assistant.py** (seguridad defensiva): Reforcé la seguridad en `_extract_text_from_gemini_json` para asegurar que el texto recibido desde la API externa sea tratado como contenido de usuario no confiable, añadiendo una validación adicional antes de su procesamiento y confirmando explícitamente que no contenga patrones de inyección tras la limpieza.
 - `2026-12-07T00:07:40` **startup.py** (robustez ante casos límite): Se ha mejorado la robustez de `startup.py` ante errores de entrada en `entries_from_folders` añadiendo un bloque `try-except` específico para manejar archivos inaccesibles o bloqueados (como `OSError` o `PermissionError`) durante la iteración del `scandir`, evitando que el escáner completo falle por un solo elemento problemático.
 - `2026-12-07T00:07:25` **settings.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `_read_and_parse_json` para asegurar que el archivo de configuración, al ser leído, no esté siendo truncado o modificado externamente durante la lectura, mejorando la robustez ante condiciones de carrera (Race Conditions) y archivos corruptos parciales.
 - `2026-12-07T00:06:52` **scanner.py** (robustez ante casos límite): Se mejoró la robustez de `_get_canonical_path` para prevenir la resolución de rutas mediante enlaces simbólicos o puntos de reanálisis durante la normalización inicial, evitando que el escáner se escape fuera del directorio base antes de que las validaciones posteriores actúen.
@@ -60,4 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-06T13:55:35` **duplicates.py** (rendimiento): Optimicé el rendimiento de `_collect_candidates` utilizando `os.scandir` de forma más eficiente y evitando la creación redundante de objetos `Path` mediante el uso de los atributos ya obtenidos en el `DirEntry`, reduciendo significativamente la carga de I/O y el uso de memoria durante el escaneo recursivo.
 - `2026-12-06T13:46:55` **diskreport.py** (rendimiento): Se optimizó el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la creación innecesaria de objetos `Path` y múltiples llamadas a `resolve()` por el uso directo de strings en el `os.scandir` y la ruta base, reduciendo drásticamente la carga sobre el recolector de basura durante escaneos profundos.
 - `2026-12-06T13:37:14` **startup.py** (legibilidad y documentación): He añadido type hints, mejorado la claridad de los docstrings en métodos críticos de validación y refactorizado ligeramente el bucle de procesamiento en `entries_from_folders` para mejorar la legibilidad y mantenimiento sin alterar la lógica de filtrado existente.
-- `2026-12-06T13:35:57` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `safety.py` mediante la documentación técnica en los docstrings de funciones clave, la estandarización de tipos de datos en la firma de las funciones (type hints) y la extracción de lógica compleja a funciones con nombres descriptivos para clarificar el flujo de validación.

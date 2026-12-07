@@ -918,3 +918,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-07T00:07:40` ✅ Mejora aceptada en startup.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `startup.py` ante errores de entrada en `entries_from_folders` añadiendo un bloque `try-except` específico para manejar archivos inaccesibles o bloqueados (como `OSError` o `PermissionError`) durante la iteración del `scandir`, evitando que el escáner completo falle por un solo elemento problemático.
 - `2026-12-07T00:07:40` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T00:07:40` Corrida terminada. Total usado hoy: 4.
+- `2026-12-07T00:16:19` Arrancando corrida. Quedan hoy ~296 peticiones objetivo.
+- `2026-12-07T00:17:06` ✅ Mejora aceptada en assistant.py (enfoque: seguridad defensiva). Reforcé la seguridad en `_extract_text_from_gemini_json` para asegurar que el texto recibido desde la API externa sea tratado como contenido de usuario no confiable, añadiendo una validación adicional antes de su procesamiento y confirmando explícitamente que no contenga patrones de inyección tras la limpieza.
+- `2026-12-07T00:17:37` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: seguridad defensiva).
+- `2026-12-07T00:18:01` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-07T00:18:10` ➖ Sin cambios en diskreport.py (enfoque: seguridad defensiva). Motivo: Mejoré la seguridad en `walk_files` implementando una validación estricta del path antes de procesar su contenido mediante `is_safe_to_modify`, asegurando que no solo el archivo final, sino también el directorio que se está iterando, cumpla con los estándares de seguridad antes de intentar cualquier acceso.
+- `2026-12-07T00:18:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T00:18:10` Corrida terminada. Total usado hoy: 8.
