@@ -162,6 +162,7 @@ class SummaryData(NamedTuple):
     total_files: int
     ext_stats: Dict[str, ExtStats]
     top_files: List[FileRecord]
+    folder_stats: Optional[Dict[str, FolderMetrics]] = None
 
 
 def _validate_limit(limit: Any) -> int:
@@ -387,18 +388,10 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     root = _validate_root(directory)
     if root is None: return []
     
-    root_str = str(root)
-    if not root_str.endswith(os.sep): root_str += os.sep
+    data = _collect_summary_data(root, skip_protected, limit=0, track_folders=True)
+    if not data.folder_stats: return []
     
-    stats: Dict[str, FolderMetrics] = defaultdict(FolderMetrics)
-    for path, size in walk_files(root, skip_protected):
-        path_str = str(path)
-        if path_str.startswith(root_str):
-            rel = path_str[len(root_str):].split(os.sep)[0]
-            if rel:
-                stats[root_str + rel].add(size)
-            
-    results = [FolderUsage(Path(p), m.size, m.file_count) for p, m in stats.items() if m.size > 0]
+    results = [FolderUsage(Path(p), m.size, m.file_count) for p, m in data.folder_stats.items()]
     return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
 
 
@@ -410,24 +403,30 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
     return (data.total_bytes, data.total_files)
 
 
-def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
-    """Motor de recolección que recorre el disco y mantiene estadísticas y un heap para top N."""
+def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0, track_folders: bool = False) -> SummaryData:
+    """Motor centralizado de recolección: una sola pasada para múltiples métricas."""
     stats: GlobalStats = GlobalStats()
     top_heap: List[FileRecord] = []
+    folder_stats: Optional[Dict[str, FolderMetrics]] = defaultdict(FolderMetrics) if track_folders else None
+    
+    root_str = str(directory)
+    if not root_str.endswith(os.sep): root_str += os.sep
     
     for path, size in walk_files(directory, skip_protected):
-        try:
-            stats.register_file(size, _get_extension(path.name))
-            
-            if limit > 0:
-                if len(top_heap) < limit:
-                    heapq.heappush(top_heap, (size, path))
-                elif top_heap and size > top_heap[0][0]:
-                    heapq.heapreplace(top_heap, (size, path))
-        except Exception:
-            continue
+        stats.register_file(size, _get_extension(path.name))
+        
+        if limit > 0:
+            if len(top_heap) < limit:
+                heapq.heappush(top_heap, (size, path))
+            elif top_heap and size > top_heap[0][0]:
+                heapq.heapreplace(top_heap, (size, path))
+        
+        if track_folders and folder_stats is not None:
+            rel = str(path)[len(root_str):].split(os.sep)[0]
+            if rel:
+                folder_stats[root_str + rel].add(size)
                 
-    return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap)
+    return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap, folder_stats)
 
 
 def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = True) -> List[str]:

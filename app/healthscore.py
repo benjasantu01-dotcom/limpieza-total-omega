@@ -469,13 +469,10 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     recommendations: List[str] = []
     
     for entry in _VALIDATED_PIPELINE:
-        try:
-            contrib, msgs = _process_pipeline_entry(metrics, entry)
-            metric_breakdown[entry.area] = contrib
-            total_points += contrib
-            recommendations.extend(msgs)
-        except (ValueError, TypeError, AttributeError, ZeroDivisionError, RuntimeError):
-            continue
+        contrib, msgs = _process_pipeline_entry(metrics, entry)
+        metric_breakdown[entry.area] = contrib
+        total_points += contrib
+        recommendations.extend(msgs)
     
     if metrics.quarantined_count > 0:
         recommendations.append("Existen elementos en cuarentena.")
@@ -500,9 +497,8 @@ def summarize(result: Union[HealthResult, None]) -> List[str]:
         return ["Error: Informe de salud no disponible (datos inválidos)."]
     
     lines = [f"Salud del sistema: {result.score}/100  (nota {result.grade})", "", "Desglose por área:"]
-    for entry in PIPELINE_DEFINITIONS:
-        val = result.breakdown.get(entry.area)
-        if not isinstance(val, int): val = 0
+    for entry in _VALIDATED_PIPELINE:
+        val = result.breakdown.get(entry.area, 0)
         lines.append(f"  {entry.formatted_label} {val:>2}/{entry.weight:<2} [{_render_bar(val, entry.weight)}]")
     
     lines.extend(("", "Recomendaciones:"))
