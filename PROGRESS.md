@@ -6,22 +6,22 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **206** (40.9% de aceptación)
+- Mejoras aceptadas: **205** (40.7% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 79
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 187
+- Sin respuesta de la IA (error o límite): 188
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 104 | 7 | 47 | 12 | 98 |
-| 2026-12-07 | 102 | 5 | 32 | 8 | 89 |
+| 2026-12-06 | 103 | 7 | 47 | 12 | 95 |
+| 2026-12-07 | 102 | 5 | 32 | 8 | 93 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **46**
+- manejo de errores y validación de entradas: **45**
 - legibilidad y documentación: **45**
 - robustez ante casos límite: **45**
 - seguridad defensiva: **37**
@@ -33,9 +33,9 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **19**
 - `healthscore.py`: **18**
 - `duplicates.py`: **18**
-- `assistant.py`: **17**
 - `startup.py`: **17**
 - `memory.py`: **16**
+- `assistant.py`: **16**
 - `organizer.py`: **15**
 - `settings.py`: **15**
 - `safety.py`: **14**
