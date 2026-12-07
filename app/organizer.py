@@ -243,8 +243,13 @@ def _can_write_to_destination(dest_real: Path, size: int) -> bool:
 
 def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     """
-    Validación de seguridad integral pre-operación de movimiento.
-    Verifica: integridad de inodos, estado de bloqueo, rutas protegidas y sandbox.
+    Validación de seguridad integral antes de una operación de movimiento.
+    Realiza chequeos de:
+    1. Existencia y tipo de archivo (evitar symlinks).
+    2. Identidad persistente mediante inodos (protección TOCTOU).
+    3. Validación de rutas protegidas o bloqueadas por sistema.
+    4. Verificación de sandbox (asegura que no se escape del destino).
+    5. Disponibilidad de espacio y estado de bloqueo del archivo origen.
     """
     if not junk_file.path or not junk_file.path.exists() or junk_file.path.is_symlink(): return False
     try:

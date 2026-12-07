@@ -6,45 +6,47 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **189** (37.5% de aceptación)
-- Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 74
-- Sin cambios (nada sustancial que mejorar): 19
+- Mejoras aceptadas: **188** (37.3% de aceptación)
+- Rechazadas por tests: 15
+- Rechazadas por guardia de seguridad: 75
+- Sin cambios (nada sustancial que mejorar): 18
 - Sin respuesta de la IA (error o límite): 208
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 121 | 10 | 53 | 13 | 131 |
-| 2026-12-07 | 68 | 4 | 21 | 6 | 77 |
+| 2026-12-06 | 118 | 10 | 53 | 12 | 131 |
+| 2026-12-07 | 70 | 5 | 22 | 6 | 77 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
-- robustez ante casos límite: **40**
-- legibilidad y documentación: **40**
+- legibilidad y documentación: **42**
+- robustez ante casos límite: **39**
 - seguridad defensiva: **35**
-- rendimiento: **28**
+- rendimiento: **26**
 
 ## Mejoras aceptadas por archivo
 
 - `healthscore.py`: **19**
+- `quarantine.py`: **19**
 - `diskreport.py`: **19**
-- `quarantine.py`: **18**
-- `settings.py`: **17**
 - `duplicates.py`: **17**
+- `settings.py`: **16**
 - `assistant.py`: **16**
-- `startup.py`: **15**
+- `startup.py`: **14**
+- `organizer.py`: **13**
 - `scanner.py`: **13**
 - `memory.py`: **13**
-- `branding.py`: **12**
-- `organizer.py`: **12**
 - `safety.py`: **12**
+- `branding.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T07:36:08` **quarantine.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de la lógica de aislamiento al extraer la validación de condiciones de carrera (TOCTOU) y metadatos a métodos dedicados dentro de `IsolationManager`, reduciendo la carga cognitiva en el orquestador principal.
+- `2026-12-07T07:35:20` **organizer.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo mediante la inclusión de docstrings detallados en las funciones de validación de seguridad (`_is_safe_for_disk_op`, `_is_file_locked`, `_is_recursive_violation`), clarificando el propósito de cada chequeo defensivo y mejorando la legibilidad para auditorías de código.
 - `2026-12-07T07:25:30` **healthscore.py** (legibilidad y documentación): Se ha mejorado la documentación de los métodos de la clase `SystemMetrics` mediante la adición de docstrings estructurados, detallando sus contratos, restricciones de inmutabilidad y comportamiento ante errores para facilitar el mantenimiento futuro.
 - `2026-12-07T07:24:35` **diskreport.py** (legibilidad y documentación): Mejoré la legibilidad y mantenimiento del código mediante la adición de Type Hints en la lógica de agregación y la centralización de los cálculos de metadatos en `FolderMetrics` para evitar la redundancia en el manejo de bytes a megabytes.
 - `2026-12-07T07:16:00` **browser.py** (legibilidad y documentación): Se introdujeron docstrings detallados en el `DirectoryScanner` y `ScanContext` para explicar las decisiones de diseño sobre el sandbox virtual y el manejo de enlaces, cumpliendo con el enfoque de legibilidad y documentación sin alterar la lógica de escaneo.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T06:45:03` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la resiliencia del sistema de puntuación capturando excepciones específicas en la serialización y lectura de métricas dentro de `SystemMetrics` y `compute_score`, evitando que valores no numéricos inesperados propaguen errores al pipeline.
 - `2026-12-07T06:44:49` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del módulo `duplicates.py` mediante la validación explícita de `None` y tipos en parámetros críticos (`directories`, `paths`) y la centralización del manejo de excepciones en `_collect_candidates`, asegurando que errores inesperados en el sistema de archivos no interrumpan el escaneo recursivo.
 - `2026-12-07T06:44:26` **diskreport.py** (manejo de errores y validación de entradas): Reforcé la robustez de `walk_files` y `_collect_summary_data` manejando explícitamente posibles errores durante la iteración (como cambios inesperados en el sistema de archivos) y centralizando la validación de estados para evitar excepciones no capturadas que detendrían el análisis.
-- `2026-12-07T06:43:53` **browser.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_is_target_valid` y `_is_valid_rel_path` para prevenir errores de tipo y excepciones durante la validación de rutas, asegurando que el motor de escaneo no falle ante entradas inesperadas o malformadas.
-- `2026-12-07T06:36:10` **assistant.py** (manejo de errores y validación de entradas): Mejoré la robustez en la gestión de errores y validación de tipos en `SystemContext.ingest` y `_apply_updates`, asegurando que el estado del sistema no quede en un estado intermedio inconsistente si falla la validación de algún campo individual, implementando una lógica de rollback más estricta mediante una copia completa del estado.

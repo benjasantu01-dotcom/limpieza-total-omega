@@ -535,3 +535,45 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-07T07:26:25` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: wrapper
 - `2026-12-07T07:26:25` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T07:26:25` Corrida terminada. Total usado hoy: 176.
+- `2026-12-07T07:34:19` Arrancando corrida. Quedan hoy ~124 peticiones objetivo.
+- `2026-12-07T07:34:51` Tests FALLARON:
+```
+        csv = '"Name","Id","WorkingSet"\n"ok","1","1024"\nlinea basura\n"malo","x","y"\n'
+        procesos = memory.parse_windows_process_csv(csv)
+>       assert len(procesos) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+evolve/tests/test_modules.py:353: AssertionError
+=============================== warnings summary ===============================
+evolve/tests/test_integrity.py::test_no_module_uses_package_style_imports
+evolve/tests/test_integrity.py::test_no_new_third_party_dependencies
+evolve/tests/test_integrity.py::test_boolean_misuse_of_ensure_is_not_present
+evolve/tests/test_integrity.py::test_every_module_compiles
+  /home/runner/work/limpieza-total-omega/limpieza-total-omega/app/safety.py:506: SyntaxWarning: invalid escape sequence '\`'
+    """Convierte rutas a formato UNC (`\\?\`) para evadir el límite MAX_PATH."""
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_sorts_by_consumption - AssertionError: assert [] == ['grande', 'medio', 'chico']
+  
+  Right contains 3 more items, first extra item: 'grande'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+  + []
+  - [
+  -     'grande',
+  -     'medio',
+  -     'chico',
+  - ]
+FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines - assert 0 == 1
+ +  where 0 = len([])
+2 failed, 297 passed, 4 warnings in 1.66s
+
+```
+- `2026-12-07T07:34:51` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Se ha mejorado la documentación interna y legibilidad mediante la adición de Type Hints detallados, estandarización de las firmas de funciones y clarificación de los docstrings en los métodos de la API de Windows, facilitando la comprensión del flujo de datos.
+- `2026-12-07T07:35:20` ✅ Mejora aceptada en organizer.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación técnica del módulo mediante la inclusión de docstrings detallados en las funciones de validación de seguridad (`_is_safe_for_disk_op`, `_is_file_locked`, `_is_recursive_violation`), clarificando el propósito de cada chequeo defensivo y mejorando la legibilidad para auditorías de código.
+- `2026-12-07T07:36:08` ✅ Mejora aceptada en quarantine.py (enfoque: legibilidad y documentación). Mejora la legibilidad y mantenibilidad de la lógica de aislamiento al extraer la validación de condiciones de carrera (TOCTOU) y metadatos a métodos dedicados dentro de `IsolationManager`, reduciendo la carga cognitiva en el orquestador principal.
+- `2026-12-07T07:36:16` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 105): unterminated string literal (detected at line 105)
+- `2026-12-07T07:36:16` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T07:36:16` Corrida terminada. Total usado hoy: 180.

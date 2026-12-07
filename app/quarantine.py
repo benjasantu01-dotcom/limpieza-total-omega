@@ -871,6 +871,20 @@ class IsolationManager:
             raise UnsafePathError("Intento de escape.")
         ensure_safe_to_modify(dest.parent)
 
+    @staticmethod
+    def check_metadata_consistency(source: Path, original_size: int, base: Path) -> os.stat_result:
+        """Valida que los metadatos de origen sean consistentes antes de aislar."""
+        try:
+            stat_orig = source.lstat()
+        except OSError as e:
+            raise RuntimeError(f"Fallo metadatos: {e}")
+        if stat_orig.st_size != original_size or stat_orig.st_nlink > 1: 
+            raise RuntimeError("Integridad comprometida (TOCTOU).")
+        existing_items = load_manifest(base)
+        if any(i.file_inode == stat_orig.st_ino and i.device_id == stat_orig.st_dev for i in existing_items): 
+            raise RuntimeError("Colisión de inodo: el archivo ya está en cuarentena.")
+        return stat_orig
+
 def _verify_post_isolation_integrity(dest_path: Path, expected_hash: str, expected_inode: Inode, expected_device: DeviceId) -> None:
     """Confirmación post-transferencia en el sandbox."""
     dest_stat = dest_path.lstat()
@@ -882,20 +896,6 @@ def _verify_post_isolation_integrity(dest_path: Path, expected_hash: str, expect
         raise RuntimeError("Integridad: hash mismatch.")
     if _win_has_system_attributes(dest_path):
         raise UnsafePathError("Integridad: atributos de sistema no permitidos.")
-
-@retry_io
-def _check_file_metadata_consistency(source: Path, original_size: int, base: Path) -> os.stat_result:
-    """Pre-validación de metadatos origen antes de aislar."""
-    try:
-        stat_orig = source.lstat()
-    except OSError as e:
-        raise RuntimeError(f"Fallo metadatos: {e}")
-    if stat_orig.st_size != original_size or stat_orig.st_nlink > 1: 
-        raise RuntimeError("Integridad comprometida (TOCTOU).")
-    existing_items = load_manifest(base)
-    if any(i.file_inode == stat_orig.st_ino and i.device_id == stat_orig.st_dev for i in existing_items): 
-        raise RuntimeError("Colisión de inodo: el archivo ya está en cuarentena.")
-    return stat_orig
 
 def _validate_isolation_inputs(source: Path, destination: Path, original_size: int) -> None:
     """Validación preliminar de parámetros de entrada."""
@@ -923,7 +923,7 @@ def _atomic_isolate_file(source: Path, destination: Path, original_size: int) ->
         
     ensure_safe_to_modify(destination.parent)
     try:
-        stat_orig = _check_file_metadata_consistency(source, original_size, destination.parent.parent)
+        stat_orig = IsolationManager.check_metadata_consistency(source, original_size, destination.parent.parent)
         IsolationManager.validate_atomicity(source, stat_orig, destination)
         if destination.exists(): raise FileExistsError("Destino presente.")
         destination.parent.mkdir(parents=True, exist_ok=True)
