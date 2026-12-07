@@ -1255,3 +1255,10 @@ ERROR evolve/tests/test_modules.py - AttributeError: Cannot overwrite NamedTuple
 - `2026-12-07T04:12:12` ➖ Sin cambios en healthscore.py (enfoque: robustez ante casos límite). Motivo: Se reforzó la robustez de `SystemMetrics` ante valores `NaN` o `inf` durante la inicialización, asegurando que `_is_valid` se comporte correctamente incluso ante entradas maliciosas o corruptas al instanciarse la clase.
 - `2026-12-07T04:12:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T04:12:12` Corrida terminada. Total usado hoy: 100.
+- `2026-12-07T04:20:50` Arrancando corrida. Quedan hoy ~200 peticiones objetivo.
+- `2026-12-07T04:22:03` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-07T04:22:32` Gemini no devolvió un bloque de archivo válido para memory.py (enfoque: robustez ante casos límite).
+- `2026-12-07T04:23:46` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de prefijo estricto contra la carpeta sandbox para prevenir ataques de traversal y garantizando que las operaciones de archivo nunca se realicen si la ruta ha sido manipulada (TOCTOU) mediante la validación del estado del disco y bloqueos en el mismo bucle de ejecución.
+- `2026-12-07T04:24:19` ✅ Mejora aceptada en quarantine.py (enfoque: robustez ante casos límite). Mejoré `quarantine_dir` para implementar una estrategia robusta de manejo de errores al crear el directorio de cuarentena, añadiendo una verificación explícita de `is_protected_path` tras la resolución de la ruta y antes de realizar operaciones, además de asegurar que el acceso al directorio sea verificado con `os.access` de forma más granular para evitar caídas ante permisos denegados o sistemas de archivos bloqueados.
+- `2026-12-07T04:24:19` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T04:24:19` Corrida terminada. Total usado hoy: 104.

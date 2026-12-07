@@ -527,7 +527,6 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
     if not isinstance(base, (str, Path)) or not str(base).strip():
         raise ValueError("Directorio base vacío o tipo inválido.")
     
-    # Se normaliza la ruta antes de proceder
     raw_path = Path(str(base)).expanduser()
     path: Path = _get_canonical_path(raw_path)
     
@@ -546,10 +545,11 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
         if not path.is_dir():
             raise UnsafePathError("Bloqueado por archivo existente.")
         if not is_safe_to_modify(path): raise UnsafePathError("Inseguro.")
-        if not os.access(path, os.W_OK | os.R_OK): raise PermissionError("Inaccesible.")
+        if not (os.access(path, os.W_OK) and os.access(path, os.R_OK)): 
+            raise PermissionError("Inaccesible.")
         if _is_filesystem_read_only(path): raise PermissionError("Read-only.")
         
-        if os.name != 'nt' and path.exists():
+        if os.name != 'nt':
             if path.stat().st_dev != path.parent.stat().st_dev:
                 raise UnsafePathError("No se permiten directorios en diferentes volúmenes.")
     else:
@@ -558,6 +558,10 @@ def quarantine_dir(base: PathLike = DEFAULT_QUARANTINE_DIR) -> Path:
             _check_for_reparse_points(path)
         except OSError as e:
             if not path.exists(): raise RuntimeError(f"Falla de acceso al crear sandbox: {e}")
+            
+    # Post-creación: verificar nuevamente si la ruta resultó ser protegida tras resolución
+    if is_protected_path(path):
+        raise UnsafePathError("Ruta resuelta a zona protegida tras creación.")
             
     try:
         now = time.time()

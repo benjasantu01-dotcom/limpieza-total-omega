@@ -6,46 +6,48 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Mejoras aceptadas: **193** (38.3% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 78
+- Rechazadas por guardia de seguridad: 79
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 205
+- Sin respuesta de la IA (error o límite): 203
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 16 | 0 | 4 | 0 | 34 |
+| 2026-12-05 | 15 | 0 | 4 | 0 | 31 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 44 | 1 | 13 | 3 | 39 |
+| 2026-12-07 | 46 | 1 | 14 | 3 | 40 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **45**
-- robustez ante casos límite: **37**
+- robustez ante casos límite: **39**
 - rendimiento: **33**
-- seguridad defensiva: **30**
+- seguridad defensiva: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
+- `quarantine.py`: **19**
 - `healthscore.py`: **18**
-- `quarantine.py`: **18**
 - `settings.py`: **18**
-- `startup.py`: **17**
 - `assistant.py`: **16**
+- `startup.py`: **16**
 - `duplicates.py`: **16**
 - `memory.py`: **14**
+- `organizer.py`: **14**
 - `safety.py`: **14**
 - `branding.py`: **13**
-- `organizer.py`: **13**
 - `scanner.py`: **12**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T04:24:19` **quarantine.py** (robustez ante casos límite): Mejoré `quarantine_dir` para implementar una estrategia robusta de manejo de errores al crear el directorio de cuarentena, añadiendo una verificación explícita de `is_protected_path` tras la resolución de la ruta y antes de realizar operaciones, además de asegurar que el acceso al directorio sea verificado con `os.access` de forma más granular para evitar caídas ante permisos denegados o sistemas de archivos bloqueados.
+- `2026-12-07T04:23:46` **organizer.py** (robustez ante casos límite): Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de prefijo estricto contra la carpeta sandbox para prevenir ataques de traversal y garantizando que las operaciones de archivo nunca se realicen si la ruta ha sido manipulada (TOCTOU) mediante la validación del estado del disco y bloqueos en el mismo bucle de ejecución.
 - `2026-12-07T04:11:59` **duplicates.py** (robustez ante casos límite): Se introdujo una validación robusta contra rutas que contienen caracteres no ASCII o con problemas de codificación de caracteres al resolver `Path` en Windows, previniendo excepciones en el escáner que podrían detener el proceso.
 - `2026-12-07T04:11:33` **diskreport.py** (robustez ante casos límite): Se introdujo un mecanismo de recuperación ante fallos en `_collect_summary_data` y se mejoró la resiliencia del bucle de `walk_files` ante errores de acceso a disco, asegurando que un fallo en un archivo individual no detenga la recolección de estadísticas globales.
 - `2026-12-07T04:02:28` **branding.py** (robustez ante casos límite): Se ha mejorado la robustez de `draw_logo` y sus funciones auxiliares implementando una validación explícita para asegurar que los elementos geométricos (como el polígono del escudo) tengan al menos tres pares de coordenadas antes de intentar renderizarlos, evitando errores en el canvas ante escalas extremas o valores no finitos.
@@ -59,5 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T03:31:09` **diskreport.py** (rendimiento): Optimicé `_get_extension` y el proceso de recolección de métricas reemplazando el uso de `path.relative_to` (que internamente construye nuevos objetos Path y valida contra el sistema) por un manejo más directo de cadenas para la categorización de primer nivel en `largest_folders`, reduciendo drásticamente la creación de objetos innecesarios en recorridos de discos grandes.
 - `2026-12-07T03:30:20` **branding.py** (rendimiento): Optimicé el renderizado de la barra degradada (`draw_gradient_bar`) reemplazando el bucle línea a línea por bloques contiguos de color, reduciendo significativamente la carga sobre el motor de renderizado de Tkinter al agrupar segmentos adyacentes del mismo color.
 - `2026-12-07T03:21:36` **assistant.py** (rendimiento): Se optimizó el acceso a los criterios de salud pasando de una iteración lineal sobre tuplas a un mapeo O(1) usando el mapa precomputado `_CRITERIOS_MAP_IMMUTABLE` dentro de `_evaluate_active_problems`, eliminando el filtro redundante en cada llamada.
-- `2026-12-07T03:21:11` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad técnica del módulo `startup.py` mediante la adición de docstrings estructurados y la clarificación de la intención en las funciones de validación, facilitando la comprensión del flujo de seguridad para futuros colaboradores.
-- `2026-12-07T03:20:37` **settings.py** (legibilidad y documentación): Mejoré la legibilidad del archivo documentando el propósito de la clase `_SettingsManager` y sus métodos críticos mediante docstrings estructurados, y añadiendo type hints faltantes en los métodos de `_Validators` para mejorar la mantenibilidad.

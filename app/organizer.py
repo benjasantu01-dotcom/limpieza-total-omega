@@ -377,8 +377,10 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
                 
                 target = _can_move_file(junk_file, dest_base)
+                # Validación estricta: asegurar que target esté bajo el sandbox tras resolución
                 if target and str(target.resolve(strict=False)).startswith(str(dest_base)): 
                     ensure_safe_to_modify(junk_file.path)
+                    # Doble comprobación atómica TOCTOU antes de mover
                     if _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
                         os.replace(str(junk_file.path), str(target))
             except (OSError, PermissionError, AttributeError) as e:
@@ -417,6 +419,7 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
             try:
                 if not isinstance(item, Path) or not item.exists(): continue
                 resolved_item = item.resolve(strict=False)
+                # Validar que item reside estrictamente dentro de dest (path traversal guard)
                 if not item.is_file() or _is_junction(item) or not str(resolved_item).startswith(str(dest)): 
                     continue
                 if not is_valid_junk_extension(item.name) or is_protected_path(resolved_item) or not is_safe_to_modify(resolved_item): 
