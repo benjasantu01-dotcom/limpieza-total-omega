@@ -221,7 +221,7 @@ class StartupEntry:
     def _is_valid_executable(self, path: Path) -> bool:
         """
         Valida que el destino sea un ejecutable permitido, realizando chequeos 
-        de seguridad adicionales contra rutas protegidas y estructuras maliciosas.
+        de seguridad adicionales contra rutas protegidas, UNC y unidades no fijas.
         """
         p_str: str = str(path)
         if p_str in _EXECUTABLE_VALIDATION_CACHE:
@@ -230,6 +230,11 @@ class StartupEntry:
             return False
 
         try:
+            # Bloqueo estricto de UNC path o rutas no locales (inicia con \\ o carece de unidad lógica)
+            if p_str.startswith(r"\\") or not (path.drive and path.drive.endswith(':')):
+                _EXECUTABLE_VALIDATION_CACHE[p_str] = False
+                return False
+
             if not path.exists() or not self._is_file_accessible(path):
                 _EXECUTABLE_VALIDATION_CACHE[p_str] = False
                 return False

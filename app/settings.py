@@ -407,6 +407,8 @@ def validate(raw_values: Any) -> AppSettings:
 def _is_file_secure_to_read(file_path: Path, resolved_str: str, st: os.stat_result) -> bool:
     """Verifica permisos, propiedad y metadatos de seguridad del archivo antes de la lectura."""
     try:
+        # Validación de ruta real para evitar trampas de enlaces simbólicos
+        if os.path.realpath(str(file_path)) != resolved_str: return False
         if os.path.islink(str(file_path)): return False
         if not hasattr(st, 'st_mode'): return False
         if not stat.S_ISREG(st.st_mode) or stat.S_ISBLK(st.st_mode): return False

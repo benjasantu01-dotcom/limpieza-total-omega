@@ -1348,3 +1348,10 @@ FAILED evolve/tests/test_safety.py::test_quarantine_summary_reports_size_and_ori
 - `2026-12-07T05:03:51` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: seguridad defensiva): error de sintaxis en la propuesta (línea 106): unterminated string literal (detected at line 106)
 - `2026-12-07T05:03:51` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T05:03:51` Corrida terminada. Total usado hoy: 120.
+- `2026-12-07T05:11:44` Arrancando corrida. Quedan hoy ~180 peticiones objetivo.
+- `2026-12-07T05:13:00` Gemini no devolvió un bloque de archivo válido para safety.py (enfoque: seguridad defensiva).
+- `2026-12-07T05:13:29` 🛑 Propuesta bloqueada por la guardia en scanner.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: Scanner._handle_directory, Scanner._has_invalid_name, Scanner._is_reparse_point, Scanner._should_process_file, scan_file
+- `2026-12-07T05:14:02` ✅ Mejora aceptada en settings.py (enfoque: seguridad defensiva). Se ha mejorado la robustez de `_is_file_secure_to_read` añadiendo una comprobación explícita mediante `os.path.realpath` para detectar intentos de acceso a archivos mediante symlinks encadenados o rutas no normalizadas, reforzando la seguridad frente a posibles ataques de manipulación de archivos (`TOCTOU` o enlaces simbólicos maliciosos).
+- `2026-12-07T05:14:20` ✅ Mejora aceptada en startup.py (enfoque: seguridad defensiva). Se reforzó `_is_valid_executable` para impedir que el escáner intente acceder a rutas de red UNC (que suelen colgar procesos en Windows por timeout) o unidades que no sean locales fijas, mejorando la robustez ante entornos corporativos.
+- `2026-12-07T05:14:20` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T05:14:20` Corrida terminada. Total usado hoy: 124.
