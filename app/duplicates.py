@@ -127,7 +127,6 @@ def _safe_path_check(path: Path) -> bool:
         if len(path_str) >= MAX_PATH_LENGTH or "\0" in path_str:
             return False
         
-        # Validar absolución absoluta y normalizada antes de chequear seguridad
         if not path.is_absolute():
             return False
         
@@ -196,6 +195,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """Escanea directorios recursivamente respetando las restricciones de seguridad."""
+    if directories is None: return {}
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     
@@ -218,14 +218,13 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
                     except (OSError, PermissionError, RuntimeError): continue
         except (OSError, PermissionError, RuntimeError): return
 
-    if directories:
-        for d in directories:
-            if d: 
-                try:
-                    start_path = Path(d).resolve(strict=True)
-                    if is_safe_to_modify(start_path):
-                        _scan(start_path, 0)
-                except (OSError, RuntimeError): continue
+    for d in (directories or []):
+        if not d: continue
+        try:
+            start_path = Path(d).resolve(strict=True)
+            if is_safe_to_modify(start_path):
+                _scan(start_path, 0)
+        except (OSError, RuntimeError, TypeError): continue
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:

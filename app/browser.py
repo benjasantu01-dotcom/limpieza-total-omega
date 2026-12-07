@@ -247,7 +247,9 @@ BROWSER_CACHE_PATHS: BrowserMap = {
 def _is_valid_rel_path(path_candidate: Any) -> TypeGuard[str]:
     """Valida que una ruta relativa sea segura (sin traversal ni caracteres prohibidos)."""
     if not isinstance(path_candidate, str) or not path_candidate.strip(): return False
-    if os.path.isabs(path_candidate) or path_candidate.startswith(('\\', '/')): return False
+    # Evitar rutas absolutas incluso si contienen letras de unidad
+    if os.path.isabs(path_candidate) or (len(path_candidate) > 1 and path_candidate[1:3] == ':\\'): return False
+    if path_candidate.startswith(('\\', '/')): return False
     if ".." in os.path.normpath(path_candidate): return False
     if any(c in path_candidate for c in PATH_FORBIDDEN_CHARS): return False
     return True
@@ -331,17 +333,15 @@ def directory_size(path: Optional[OSPath]) -> int:
     except (OSError, ValueError, TypeError):
         return 0
 
-def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
+def _is_target_valid(target: Any, sandbox_root: str, kernel: Optional[ctypes.WinDLL]) -> bool:
     """Validación de integridad de la ruta destino."""
     if not isinstance(target, Path): return False
     try:
-        # Normalización estricta mediante resolve() para evitar desvíos fuera del sandbox
         resolved = target.resolve(strict=False)
         target_abs = str(resolved)
         
         if not target_abs.startswith(sandbox_root): return False
         
-        # Validar cada componente del path para asegurar cumplimiento de reglas de seguridad
         curr = resolved
         while str(curr).startswith(sandbox_root):
             if is_protected_path(curr) or not is_safe_to_modify(curr): return False
@@ -350,6 +350,7 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
             if curr == Path(sandbox_root): break
             curr = curr.parent
         
+        if not target.exists(): return False
         st = os.lstat(target)
         attrs = getattr(st, 'st_file_attributes', 0)
         if (attrs & FileAttributes.REPARSE_POINT) or os.path.islink(target):
@@ -357,7 +358,7 @@ def _is_target_valid(target: Path, sandbox_root: str, kernel: Optional[ctypes.Wi
         if _is_system_hidden(target_abs, kernel): return False
             
         return True
-    except (OSError, PermissionError, RuntimeError, ValueError):
+    except (OSError, PermissionError, RuntimeError, ValueError, TypeError):
         return False
 
 def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optional[BrowserMap] = None) -> List[BrowserCache]:
@@ -371,7 +372,6 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
     found: List[BrowserCache] = []
     kernel = _get_kernel32()
     
-    # Reutilizamos contextos y scanner para optimizar asignación de memoria
     ctx = ScanContext("", kernel, _IS_JUNCTION_FN, set(), set(), NEVER_TOUCH, MAX_SCAN_DEPTH)
     scanner = DirectoryScanner(ctx)
     

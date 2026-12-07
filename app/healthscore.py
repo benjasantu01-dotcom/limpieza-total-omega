@@ -357,8 +357,11 @@ class SystemMetrics:
 
     def __post_init__(self) -> None: 
         for f in _ALL_METRICS:
-            val = getattr(self, f, 0.0)
-            self._set_validated_field(f, val)
+            try:
+                val = getattr(self, f, 0.0)
+                self._set_validated_field(f, val)
+            except (ValueError, TypeError, AttributeError):
+                self._set_validated_field(f, 0.0)
         self.validate()
         object.__setattr__(self, "_frozen", True)
 
@@ -443,7 +446,6 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
                     msg = _sanitize_msg(rule.msg_factory(metrics))
                     if msg: recommendations.append(msg)
         except (ValueError, TypeError, AttributeError, ZeroDivisionError, RuntimeError):
-            # Captura específica de errores de pipeline para asegurar resiliencia ante datos malformados
             continue
     
     if metrics.quarantined_count > 0:
@@ -474,7 +476,6 @@ def summarize(result: Union[HealthResult, None]) -> List[str]:
     
     lines = [f"Salud del sistema: {result.score}/100  (nota {result.grade})", "", "Desglose por área:"]
     for entry in PIPELINE_DEFINITIONS:
-        # Validación robusta de valor de desglose para evitar errores de tipo o KeyError
         val = result.breakdown.get(entry.area)
         if not isinstance(val, int): val = 0
         lines.append(f"  {entry.formatted_label} {val:>2}/{entry.weight:<2} [{_render_bar(val, entry.weight)}]")

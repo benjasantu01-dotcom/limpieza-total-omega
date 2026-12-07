@@ -363,21 +363,21 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         continue
                     
                     entry_path = Path(entry.path)
-                    if skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path)):
-                        continue
-                        
+                    
                     try:
                         if entry.is_dir(follow_symlinks=False):
-                            if not _is_reparse_point(entry) and is_safe_to_modify(entry_path):
-                                st = entry.stat(follow_symlinks=False)
-                                inode: Inode = (st.st_dev, st.st_ino)
-                                if inode not in visited_inodes:
-                                    visited_inodes.add(inode)
-                                    stack.append(entry.path)
+                            if not _is_reparse_point(entry):
+                                if not (skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path))):
+                                    st = entry.stat(follow_symlinks=False)
+                                    inode: Inode = (st.st_dev, st.st_ino)
+                                    if inode not in visited_inodes:
+                                        visited_inodes.add(inode)
+                                        stack.append(entry.path)
                         elif entry.is_file(follow_symlinks=False):
-                            st = entry.stat(follow_symlinks=False)
-                            if st.st_size >= 0:
-                                yield entry_path, st.st_size
+                            if not (skip_protected and (not is_safe_to_modify(entry_path) or is_protected_path(entry_path))):
+                                st = entry.stat(follow_symlinks=False)
+                                if st.st_size >= 0:
+                                    yield entry_path, st.st_size
                     except (OSError, PermissionError):
                         continue
         except (PermissionError, OSError):
@@ -451,9 +451,9 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0)
             if limit > 0:
                 if len(top_heap) < limit:
                     heapq.heappush(top_heap, (size, path))
-                elif size > top_heap[0][0]:
+                elif top_heap and size > top_heap[0][0]:
                     heapq.heapreplace(top_heap, (size, path))
-        except (Exception):
+        except (AttributeError, TypeError, ValueError):
             continue
                 
     return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap)
