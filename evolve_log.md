@@ -909,3 +909,12 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T11:32:29` ✅ Mejora aceptada en scanner.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de las heurísticas agregando validaciones preventivas contra valores `None` o estados inconsistentes en las propiedades de los archivos, evitando posibles excepciones durante la ejecución en tiempo real.
 - `2026-12-07T11:32:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T11:32:29` Corrida terminada. Total usado hoy: 272.
+- `2026-12-07T11:39:14` Arrancando corrida. Quedan hoy ~28 peticiones objetivo.
+- `2026-12-07T11:39:49` ✅ Mejora aceptada en settings.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_read_and_parse_json` al implementar una validación estricta del esquema antes de procesar el JSON, garantizando que si el archivo contiene tipos inesperados o una estructura malformada, la app caiga de forma segura hacia los valores por defecto en lugar de intentar operar con datos corruptos.
+- `2026-12-07T11:40:21` ✅ Mejora aceptada en startup.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez de `entries_from_folders` y `parse_registry_csv` mediante la validación explícita de `None` y tipos antes de realizar operaciones de acceso o procesamiento, evitando errores en tiempo de ejecución ante datos malformados.
+- `2026-12-07T11:41:21` Problema de red hablando con Gemini (intento 1/3). Esperando 3s...
+- `2026-12-07T11:42:07` 🛑 Propuesta bloqueada por la guardia en assistant.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: SystemContext._validate_collection_item
+- `2026-12-07T11:42:11` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T11:42:29` Gemini no devolvió un bloque de archivo válido para branding.py (enfoque: legibilidad y documentación).
+- `2026-12-07T11:42:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T11:42:29` Corrida terminada. Total usado hoy: 276.

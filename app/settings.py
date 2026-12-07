@@ -454,6 +454,7 @@ def _read_and_parse_json(file_path: Path, resolved_str: str) -> Optional[tuple[S
                 except (json.JSONDecodeError, UnicodeDecodeError):
                     return None
                 
+                # Validación estricta del esquema antes de devolver los datos
                 if not _validate_structure(data): return None
                 return data, st, hashlib.sha256(content).hexdigest()
         except (MemoryError, IOError, OSError, PermissionError):

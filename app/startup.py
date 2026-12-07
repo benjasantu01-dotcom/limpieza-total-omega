@@ -420,7 +420,7 @@ def startup_folders() -> List[Path]:
 
 def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
     """Valida una entrada de archivo de inicio y lo convierte a objeto `StartupEntry`."""
-    if not entry or entry.path in _FOLDER_SCAN_PROCESS_CACHE: 
+    if entry is None or not isinstance(entry, os.DirEntry) or entry.path in _FOLDER_SCAN_PROCESS_CACHE: 
         return None
     
     try:
@@ -451,9 +451,11 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
 def entries_from_folders(folders: Optional[Iterable[Path]] = None) -> StartupEntries:
     """Escanea las carpetas de inicio identificando ejecutables de forma segura."""
     scan_folders = folders if folders is not None else startup_folders()
+    if not isinstance(scan_folders, Iterable): return []
     results: StartupEntries = []
     
     for folder in scan_folders:
+        if not isinstance(folder, Path): continue
         try:
             with os.scandir(folder) as it:
                 while True:
@@ -552,13 +554,14 @@ def parse_registry_csv(csv_text: str, source: str = "registro", seen_commands: O
             return []
         
         for row in reader:
-            if not isinstance(row, dict) or row.get("Name") is None or row.get("Value") is None:
+            if not isinstance(row, dict): continue
+            raw_name = row.get("Name")
+            raw_cmd = row.get("Value")
+            
+            if raw_name is None or raw_cmd is None:
                 continue
             
-            raw_name = str(row["Name"])
-            raw_cmd = str(row["Value"])
-            
-            clean_name, clean_cmd = raw_name.strip(), raw_cmd.strip()
+            clean_name, clean_cmd = str(raw_name).strip(), str(raw_cmd).strip()
             if not clean_name or not clean_cmd or len(clean_cmd) > MAX_PATH_LIMIT:
                 continue
 

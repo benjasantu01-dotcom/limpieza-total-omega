@@ -9,33 +9,33 @@ Este archivo se regenera solo en cada corrida a partir de
 - Mejoras aceptadas: **197** (39.1% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 74
-- Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 203
+- Sin cambios (nada sustancial que mejorar): 17
+- Sin respuesta de la IA (error o límite): 204
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 86 | 7 | 39 | 10 | 90 |
-| 2026-12-07 | 111 | 5 | 35 | 8 | 113 |
+| 2026-12-06 | 84 | 7 | 38 | 9 | 90 |
+| 2026-12-07 | 113 | 5 | 36 | 8 | 114 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **47**
+- manejo de errores y validación de entradas: **49**
 - robustez ante casos límite: **45**
 - seguridad defensiva: **37**
 - legibilidad y documentación: **37**
-- rendimiento: **31**
+- rendimiento: **29**
 
 ## Mejoras aceptadas por archivo
 
 - `quarantine.py`: **19**
 - `diskreport.py`: **19**
-- `duplicates.py`: **18**
-- `healthscore.py`: **17**
-- `startup.py`: **17**
+- `startup.py`: **18**
+- `duplicates.py`: **17**
+- `settings.py`: **16**
+- `healthscore.py`: **16**
 - `assistant.py`: **16**
-- `settings.py`: **15**
 - `organizer.py`: **15**
 - `branding.py`: **14**
 - `memory.py`: **14**
@@ -45,6 +45,8 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T11:40:21` **startup.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `entries_from_folders` y `parse_registry_csv` mediante la validación explícita de `None` y tipos antes de realizar operaciones de acceso o procesamiento, evitando errores en tiempo de ejecución ante datos malformados.
+- `2026-12-07T11:39:49` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` al implementar una validación estricta del esquema antes de procesar el JSON, garantizando que si el archivo contiene tipos inesperados o una estructura malformada, la app caiga de forma segura hacia los valores por defecto en lugar de intentar operar con datos corruptos.
 - `2026-12-07T11:32:29` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de las heurísticas agregando validaciones preventivas contra valores `None` o estados inconsistentes en las propiedades de los archivos, evitando posibles excepciones durante la ejecución en tiempo real.
 - `2026-12-07T11:32:16` **safety.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_get_path_stat_robust` y `_execute_safety_pipeline` capturando excepciones específicas de `OSError` (`PermissionError` y `FileNotFoundError`) para distinguir entre errores de acceso y de existencia, evitando que operaciones fallidas por causas externas rompan el flujo de la aplicación con excepciones genéricas.
 - `2026-12-07T11:29:58` **quarantine.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_manifest` mediante la validación explícita del estado del sistema de archivos antes de la operación crítica de renombrado atómico (`os.replace`), asegurando que no se pierda información en caso de que ocurran condiciones de carrera o fallas de I/O no recuperables.
@@ -58,5 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T09:38:42` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `scanner.py` implementando validaciones explícitas contra caracteres nulos (null bytes) y rutas excesivamente largas en todas las entradas del bucle `os.scandir`, asegurando que `_is_safe_entry` se evalúe de forma preventiva para mitigar ataques de inyección de rutas antes de cualquier operación de I/O.
 - `2026-12-07T09:30:24` **quarantine.py** (seguridad defensiva): Se ha añadido un chequeo de seguridad preventivo en `_safe_unlink` para verificar explícitamente que la ruta a eliminar no sea un punto de unión (junction) o enlace simbólico antes de invocar la eliminación, fortaleciendo la defensa contra la manipulación del sistema de archivos.
 - `2026-12-07T09:29:48` **organizer.py** (seguridad defensiva): Mejoré la seguridad en `stage_for_review` y `delete_reviewed` implementando una validación estricta de "encapsulamiento" mediante `Path.resolve()` antes de realizar cualquier operación de disco, garantizando que el destino final resida efectivamente dentro del directorio de cuarentena definido y evitando posibles ataques de recorrido de directorio (Path Traversal) mediante manipulaciones de enlaces simbólicos o rutas relativas.
-- `2026-12-07T09:29:18` **memory.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `trim_working_set` implementando una validación explícita mediante `is_protected_path` (que verifica bloqueos de sistema) y consolidando la validación del punto de reparse, además de asegurar que el buffer de nombres de archivo no se desborde al validar rutas del ejecutable.
-- `2026-12-07T09:17:35` **duplicates.py** (seguridad defensiva): Se ha robustecido el filtrado de seguridad en `_collect_candidates` para asegurar que las rutas obtenidas de `os.scandir` sean validadas explícitamente a través de `_safe_path_check` antes de realizar cualquier operación sobre ellas, eliminando el riesgo de procesar rutas inválidas o fuera de los límites permitidos tras la resolución de enlaces.
