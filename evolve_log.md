@@ -1173,3 +1173,10 @@ FAILED evolve/tests/test_modules.py::test_detect_profiles_finds_injected_cache_f
 - `2026-12-07T02:41:12` ✅ Mejora aceptada en startup.py (enfoque: manejo de errores y validación de entradas). Reforcé la robustez de `StartupEntry._extract_quoted_path` mediante una validación más estricta de las comillas de cierre y la sanitización de rutas, asegurando que la función no retorne valores mal formados si el índice de búsqueda falla o si el contenido es inválido.
 - `2026-12-07T02:41:12` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T02:41:12` Corrida terminada. Total usado hoy: 64.
+- `2026-12-07T02:49:03` Arrancando corrida. Quedan hoy ~236 peticiones objetivo.
+- `2026-12-07T02:49:47` ✅ Mejora aceptada en assistant.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_get_safe_field`, separando la lógica de validación de claves de la lógica de extracción de valores y añadiendo type hints más precisos.
+- `2026-12-07T02:50:20` ✅ Mejora aceptada en branding.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones de renderizado clave, detallando el propósito geométrico de las transformaciones y clarificando las expectativas de los parámetros de entrada.
+- `2026-12-07T02:50:57` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-07T02:51:07` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación interna agregando docstrings descriptivos con secciones "Args" y "Returns" en las funciones clave y se ha clarificado el propósito de los tipos complejos para mejorar la mantenibilidad y legibilidad del código.
+- `2026-12-07T02:51:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T02:51:07` Corrida terminada. Total usado hoy: 68.

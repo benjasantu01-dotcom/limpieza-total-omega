@@ -177,19 +177,25 @@ def _is_valid_numeric_update(val: Any, spec: MetricSpec) -> Optional[float]:
 
 def _get_safe_field(obj: Any, name: str) -> Any:
     """
-    Extracte un campo de forma segura, verificando que la clave esté permitida y el atributo exista.
+    Extrae un campo de un objeto/mapping de forma segura.
+    Verifica seguridad de la clave, existencia y que no sea una ruta disfrazada.
     """
-    if not isinstance(name, str) or not _is_safe_key(name):
+    if not _is_safe_key(name):
         return None
+        
+    val = None
     try:
-        if hasattr(obj, name):
+        if isinstance(obj, Mapping):
+            val = obj.get(name)
+        elif hasattr(obj, name):
             val = getattr(obj, name)
-            # Asegurar que el valor no sea una ruta disfrazada de string
-            if isinstance(val, str) and is_protected_path(val): return None
-            if isinstance(val, (int, float, str)):
-                return val
+            
+        if val is not None and isinstance(val, (int, float, str)):
+            if isinstance(val, str) and is_protected_path(val):
+                return None
+            return val
     except Exception:
-        return None
+        pass
     return None
 
 def _guard_safe_query(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
@@ -546,7 +552,7 @@ class SystemContext:
     def _apply_field(self, source: Any, key: str, spec: MetricSpec) -> Optional[Union[int, float]]:
         """Extrae y normaliza un campo específico usando la especificación definida."""
         try:
-            val = source.get(key) if isinstance(source, Mapping) else _get_safe_field(source, key)
+            val = _get_safe_field(source, key)
             if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
             # Verificar integridad de float antes de procesar
             if _is_nan_or_inf(val): return None
@@ -607,7 +613,7 @@ class SystemContext:
 
     def _extract_grade(self, source: Any) -> str:
         """Extracte la nota del sistema de forma segura desde la fuente de datos."""
-        val = source.get("grade") if isinstance(source, Mapping) else _get_safe_field(source, "grade")
+        val = _get_safe_field(source, "grade")
         if isinstance(val, bool): return ""
         return self._clean_grade(val)
 

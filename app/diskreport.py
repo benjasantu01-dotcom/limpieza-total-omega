@@ -69,7 +69,12 @@ def _bytes_to_mb(size_bytes: int | float | None) -> float:
 def _safe_stat(path: Union[str, Path]) -> Optional[os.stat_result]:
     """
     Obtiene metadatos (lstat) validando seguridad de acceso mediante los guards de safety.
-    Retorna None si la ruta está protegida o no es accesible.
+    
+    Args:
+        path: La ruta a inspeccionar.
+        
+    Returns:
+        os.stat_result si la ruta es accesible y segura, None en caso contrario.
     """
     if path is None:
         return None
@@ -172,7 +177,15 @@ class FolderMetrics:
 
 
 class SummaryData(NamedTuple):
-    """Estructura inmutable que encapsula los resultados finales de un escaneo."""
+    """
+    Estructura inmutable que encapsula los resultados finales de un escaneo.
+    
+    Attributes:
+        total_bytes: Suma total de bytes.
+        total_files: Cantidad total de archivos.
+        ext_stats: Diccionario mapeando extensión a objeto ExtStats.
+        top_files: Lista de FileRecord con los archivos más pesados.
+    """
     total_bytes: int
     total_files: int
     ext_stats: Dict[str, ExtStats]
@@ -429,6 +442,14 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
     """
     Recorre el árbol de directorios y recolecta métricas globales de tamaño y tipo.
+    
+    Args:
+        directory: Path base a escanear.
+        skip_protected: Si se deben saltar rutas protegidas por safety.
+        limit: Límite para el heap de archivos más grandes.
+        
+    Returns:
+        SummaryData conteniendo el resultado consolidado del escaneo.
     """
     stats = GlobalStats()
     top_heap: List[FileRecord] = []

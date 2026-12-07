@@ -376,7 +376,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
     return tuple(res)
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Dibuja el resplandor radial detrás del escudo."""
+    """Renderiza el efecto visual de resplandor (glow) tras el escudo central."""
     if not all(math.isfinite(v) for v in (x, y, scale)): return
     try:
         radius = GEOM.glow_offset * scale
@@ -388,7 +388,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
     except (AttributeError, TypeError): pass
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Renderiza las bandas decorativas frontales con degradado."""
+    """Renderiza las bandas verticales decorativas sobre la superficie del escudo."""
     if not all(math.isfinite(v) for v in (x, y, scale)): return
     try:
         n = max(6, int(GEOM.stripe_count_factor * scale))
@@ -404,7 +404,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
     except (AttributeError, TypeError, ZeroDivisionError): pass
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
-    """Dibuja detalles iconográficos (línea, triángulo y glifo Omega) sobre el escudo."""
+    """Renderiza detalles iconográficos (línea, triángulo, símbolo Omega) sobre el escudo."""
     if not all(math.isfinite(v) for v in (x, y, scale)): return
     try:
         p_back, ts = PALETTE["background"], max(8, int(UI_CONFIG.header_size * scale))
