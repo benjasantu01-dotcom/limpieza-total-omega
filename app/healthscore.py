@@ -337,7 +337,12 @@ _TOTAL_POSSIBLE_POINTS: Final[float] = float(sum(max(0, p.weight) for p in _VALI
 
 @dataclass(slots=True)
 class SystemMetrics:
-    """Contenedor inmutable para métricas de sistema."""
+    """
+    Contenedor inmutable para métricas de sistema con validación de rango estricta.
+    
+    Proporciona acceso a métricas clave asegurando que los valores siempre residan
+    dentro de los límites físicos definidos en _METRIC_LIMITS.
+    """
     junk_mb: float = 0.0
     suspicious_count: int = 0
     suspicious_warnings: int = 0

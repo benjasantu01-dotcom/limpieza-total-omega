@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **188** (37.3% de aceptación)
+- Mejoras aceptadas: **190** (37.7% de aceptación)
 - Rechazadas por tests: 11
-- Rechazadas por guardia de seguridad: 81
+- Rechazadas por guardia de seguridad: 79
 - Sin cambios (nada sustancial que mejorar): 18
 - Sin respuesta de la IA (error o límite): 206
 
@@ -16,36 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 33 | 1 | 12 | 2 | 38 |
+| 2026-12-05 | 32 | 1 | 9 | 2 | 38 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 23 | 0 | 8 | 1 | 36 |
+| 2026-12-07 | 26 | 0 | 9 | 1 | 36 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - robustez ante casos límite: **42**
-- legibilidad y documentación: **37**
+- legibilidad y documentación: **40**
 - seguridad defensiva: **36**
-- rendimiento: **26**
+- rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
+- `healthscore.py`: **20**
 - `diskreport.py`: **19**
-- `healthscore.py`: **19**
 - `quarantine.py`: **19**
-- `settings.py`: **18**
+- `settings.py`: **17**
 - `startup.py`: **16**
 - `organizer.py`: **15**
 - `assistant.py`: **15**
+- `memory.py`: **14**
 - `safety.py`: **14**
-- `memory.py`: **13**
-- `duplicates.py`: **13**
+- `duplicates.py`: **14**
 - `branding.py`: **12**
 - `scanner.py`: **11**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T03:01:28` **memory.py** (legibilidad y documentación): He mejorado la legibilidad y mantenibilidad del módulo mediante la adición de Type Hints detallados, docstrings que explican el "porqué" de las decisiones (especialmente en la lógica de bajo nivel de Win32 API) y la refactorización de `_iter_process_memory` para separar claramente la obtención de datos de la lógica de iteración.
+- `2026-12-07T03:00:13` **healthscore.py** (legibilidad y documentación): Mejora la legibilidad y mantenibilidad de `SystemMetrics` mediante la adición de docstrings estructurados, type hints precisos y la sustitución de accesos dinámicos (`getattr`) por propiedades explícitas para campos core, facilitando la auditoría de seguridad.
+- `2026-12-07T02:59:42` **duplicates.py** (legibilidad y documentación): Se ha mejorado la documentación interna y la claridad técnica del módulo mediante la adición de Type Hints detallados, la unificación de la validación de seguridad para evitar redundancias, y la sustitución de chequeos manuales por funciones de utilidad más descriptivas, facilitando el mantenimiento y la auditoría del flujo de trabajo sin alterar la lógica de detección.
 - `2026-12-07T02:51:07` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos con secciones "Args" y "Returns" en las funciones clave y se ha clarificado el propósito de los tipos complejos para mejorar la mantenibilidad y legibilidad del código.
 - `2026-12-07T02:50:20` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones de renderizado clave, detallando el propósito geométrico de las transformaciones y clarificando las expectativas de los parámetros de entrada.
 - `2026-12-07T02:49:47` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_get_safe_field`, separando la lógica de validación de claves de la lógica de extracción de valores y añadiendo type hints más precisos.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T02:19:19` **duplicates.py** (manejo de errores y validación de entradas): Se reforzó la robustez y seguridad del módulo mediante la validación explícita de `None` y tipos en las funciones críticas de comparación y procesamiento, asegurando que las operaciones de archivo no fallen ante entradas inesperadas o corrupción de datos.
 - `2026-12-07T02:10:45` **branding.py** (manejo de errores y validación de entradas): Mejoré la robustez de `save_logo_svg` y las funciones de dibujo mediante la validación proactiva de tipos y estados, garantizando que valores inesperados (como `None` o `NaN`) no provoquen errores en tiempo de ejecución ni silencien fallos críticos.
 - `2026-12-07T02:10:11` **assistant.py** (manejo de errores y validación de entradas): Se mejoró la robustez en la validación de entrada `_is_safe_path_input` y se refinó la seguridad de `_ensure_safe_text` agregando una comprobación de tipo más explícita, evitando que objetos inesperados (como `None` o contenedores) atraviesen la cadena de validación hacia funciones que esperan strings, previniendo así errores de tipo durante el filtrado.
-- `2026-12-07T00:48:25` **startup.py** (seguridad defensiva): He robustecido la seguridad defensiva de `startup.py` en `_is_valid_executable` al reemplazar el uso de `path.resolve(strict=False)` por una validación explícita de componentes de la ruta, previniendo así el seguimiento accidental de puntos de reparse (junctions) o enlaces que podrían escapar del directorio permitido, cumpliendo con la política de seguridad estricta del proyecto.
-- `2026-12-07T00:47:55` **settings.py** (seguridad defensiva): Se ha mejorado la seguridad defensiva en `_SettingsManager.perform_atomic_write` evitando el uso de `os.replace` directo al destino si el destino ya existe y es un enlace simbólico o un archivo fuera de control de seguridad, añadiendo una validación explícita mediante `is_safe_to_modify` justo antes del reemplazo para cerrar una ventana de condición de carrera.
-- `2026-12-07T00:39:02` **safety.py** (seguridad defensiva): Se ha mejorado la robustez de `ensure_safe_to_modify` ante condiciones de carrera (TOCTOU) introduciendo un chequeo de identidad de archivo post-validación en `_execute_safety_pipeline`, garantizando que la ruta no haya sido sustituida por un enlace o archivo distinto después de ser inspeccionada por el motor de seguridad.

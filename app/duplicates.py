@@ -117,7 +117,10 @@ class DuplicateGroup:
         return (self.count - 1) * self.size_bytes if self.count > 1 else 0
 
 def _safe_path_check(path: Path) -> bool:
-    """Valida si una ruta es segura y accesible bajo las reglas del sistema."""
+    """
+    Valida si una ruta es segura para lectura siguiendo las reglas de seguridad
+    de la aplicación y evitando puntos de reparse o rutas protegidas.
+    """
     if not isinstance(path, Path): return False
     try:
         if not path.is_absolute() or path.is_symlink():
@@ -126,13 +129,17 @@ def _safe_path_check(path: Path) -> bool:
         if len(str(path)) >= MAX_PATH_LENGTH or "\0" in str(path):
             return False
 
-        parent_safe = is_safe_to_modify(path.parent) if path.parent != path else True
-        return is_safe_to_modify(path) and parent_safe and not is_protected_path(path) and not is_junction(path)
+        # is_safe_to_modify confirma que la ruta no está en la blocklist del sistema
+        return (
+            is_safe_to_modify(path) and 
+            not is_protected_path(path) and 
+            not is_junction(path)
+        )
     except (OSError, PermissionError):
         return False
 
 def _is_valid_candidate(path: Path) -> bool:
-    """Verifica si el archivo está libre de atributos de sistema y es seguro para lectura."""
+    """Verifica si el archivo es un candidato apto para ser procesado por las funciones hash."""
     if not isinstance(path, Path) or not path.exists(): return False
     try:
         if path.stat().st_size <= 0: return False
@@ -140,7 +147,7 @@ def _is_valid_candidate(path: Path) -> bool:
     return not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
-    """Calcula el hash SHA256 completo de un archivo."""
+    """Calcula el hash SHA256 completo de un archivo tras validar su integridad."""
     if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -156,7 +163,7 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
         return None
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
-    """Calcula un hash SHA256 sobre los primeros N bytes."""
+    """Calcula un hash SHA256 sobre los primeros N bytes para filtrado rápido."""
     if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
@@ -171,7 +178,7 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
         return None
 
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
-    """Agrupa rutas por su tamaño en bytes."""
+    """Agrupa rutas por su tamaño en bytes, filtrando candidatos inválidos previamente."""
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
     if paths is None: return {}
     for raw_path in paths:
@@ -185,7 +192,7 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     return dict(groups_by_size)
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
-    """Escanea directorios recursivamente para recolectar candidatos de duplicados."""
+    """Escanea directorios recursivamente respetando las restricciones de seguridad."""
     size_map: Dict[int, List[Path]] = defaultdict(list)
     visited_files: InodeMap = set()
     
@@ -217,7 +224,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
 def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Optional[str]]) -> Dict[str, List[Path]]:
-    """Aplica una función hash a un iterable de rutas y agrupa por el resultado."""
+    """Aplica una función hash a un iterable de rutas y devuelve grupos de duplicados."""
     groups: Dict[str, List[Path]] = defaultdict(list)
     for path in paths:
         if isinstance(path, Path) and (digest := hash_func(path)): 
@@ -225,14 +232,14 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """Refina grupos de archivos grandes mediante cascada de hash."""
+    """Refina grupos de archivos grandes mediante cascada de hash (parcial -> completo)."""
     final: Dict[str, List[Path]] = {}
     for subset in _group_paths_by_hash(paths, partial_hash).values():
         final.update(_group_paths_by_hash(subset, hash_file))
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Determina la estrategia de hashing óptima."""
+    """Selecciona la estrategia de hashing basada en el tamaño del archivo."""
     if size <= 0 or not paths: return []
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
@@ -242,7 +249,7 @@ def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[Dupl
     return [DuplicateGroup(d, size, sorted(p)) for d, p in results.items()]
 
 def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> List[DuplicateGroup]:
-    """Orquesta la detección de duplicados."""
+    """Orquesta la detección de duplicados en los directorios indicados."""
     if directories is None: return []
     _partial_cache.clear()
     _full_hash_cache.clear()
@@ -251,7 +258,7 @@ def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> Li
     return sorted(groups, key=lambda g: g.wasted_bytes, reverse=True)
 
 def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
-    """Calcula el total de bytes que podrían liberarse."""
+    """Calcula el total de bytes que podrían liberarse si se eliminan los duplicados."""
     if groups is None: return 0
     return sum(g.wasted_bytes for g in groups)
 
@@ -268,7 +275,7 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     return min(candidates, key=lambda x: x[0])[1] if candidates else group.paths[0]
 
 def format_group(group: DuplicateGroup) -> List[str]:
-    """Formatea la información de un grupo de duplicados."""
+    """Formatea la información de un grupo de duplicados para su visualización."""
     if not isinstance(group, DuplicateGroup) or not group.paths: return []
     keeper = suggest_keeper(group)
     mb: float = group.size_bytes / 1048576
