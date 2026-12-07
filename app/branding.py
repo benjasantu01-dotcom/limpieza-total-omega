@@ -377,6 +377,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Dibuja el resplandor radial detrás del escudo."""
+    if not all(math.isfinite(v) for v in (x, y, scale)): return
     try:
         radius = GEOM.glow_offset * scale
         canvas.create_oval(
@@ -388,6 +389,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza las bandas decorativas frontales con degradado."""
+    if not all(math.isfinite(v) for v in (x, y, scale)): return
     try:
         n = max(6, int(GEOM.stripe_count_factor * scale))
         params = _get_stripe_params(scale, n)
@@ -403,6 +405,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Dibuja detalles iconográficos (línea, triángulo y glifo Omega) sobre el escudo."""
+    if not all(math.isfinite(v) for v in (x, y, scale)): return
     try:
         p_back, ts = PALETTE["background"], max(8, int(UI_CONFIG.header_size * scale))
         canvas.create_line(x + GEOM.line_x1 * scale, y + GEOM.line_y1 * scale, x + GEOM.line_x2 * scale, y + GEOM.line_y2 * scale, fill=p_back, width=max(2, int(GEOM.stroke_width * scale)), capstyle="round")
@@ -431,8 +434,10 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
 def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas_x: float = 0.0, canvas_y: float = 0.0, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> None:
     if canvas is None or not isinstance(width, int) or width < 1: return
     try:
+        x_start, y_start = float(canvas_x), float(canvas_y)
+        if not math.isfinite(x_start) or not math.isfinite(y_start): return
         for segment in get_gradient_segments(width, stops):
-            canvas.create_line(canvas_x + segment.start_index, canvas_y, canvas_x + segment.end_index, canvas_y, fill=segment.hex_color, width=max(1, int(height)))
+            canvas.create_line(x_start + segment.start_index, y_start, x_start + segment.end_index, y_start, fill=segment.hex_color, width=max(1, int(height)))
     except (AttributeError, TypeError): pass
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:

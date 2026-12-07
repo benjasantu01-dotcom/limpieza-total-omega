@@ -692,8 +692,10 @@ class Answer:
 def _is_safe_path_input(text: str) -> bool:
     """Valida que un texto no represente un intento de acceso a rutas prohibidas."""
     if not isinstance(text, str): return False
+    # Evitar inyección de rutas absolutas o relativas explícitas
     if _REGEX_STRUCTURE_INJECTION.search(text) or _REGEX_PATH_TRAVERSAL.search(text) or _REGEX_SYSTEM_PATHS.search(text):
         return False
+    # Filtro final contra el módulo de seguridad centralizado
     return not is_protected_path(text)
 
 def _contains_forbidden_patterns(text: str) -> bool:
@@ -706,7 +708,7 @@ def _has_invalid_meta_characters(text: str) -> bool:
 
 def _is_safe_text_length(text: Any) -> bool:
     """Verifica longitud y tipo base del texto antes de procesarlo."""
-    if isinstance(text, Path): return False
+    if isinstance(text, (Path, bool, int, float, list, dict)): return False
     return isinstance(text, str) and 0 < len(text) <= _MAX_TEXT_LENGTH
 
 def _ensure_safe_text(text: Any) -> bool:
