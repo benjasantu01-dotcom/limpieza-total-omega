@@ -1276,3 +1276,4 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T16:37:33` Rotación — metrics: 2 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T16:37:33` Corrida terminada. Total usado hoy: 350.
 - `2026-12-07T16:45:38` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-07T16:55:47` Presupuesto diario agotado (350 usados). Corte hasta mañana.
