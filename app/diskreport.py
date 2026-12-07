@@ -368,7 +368,7 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
                         
                     try:
                         if entry.is_dir(follow_symlinks=False):
-                            if not _is_reparse_point(entry):
+                            if not _is_reparse_point(entry) and is_safe_to_modify(entry_path):
                                 st = entry.stat(follow_symlinks=False)
                                 inode: Inode = (st.st_dev, st.st_ino)
                                 if inode not in visited_inodes:

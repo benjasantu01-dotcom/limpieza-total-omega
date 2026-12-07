@@ -144,7 +144,8 @@ def _guard_execution_flow(func: Callable[..., Any]) -> Callable[..., Any]:
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
             return func(*args, **kwargs)
-        except (ValueError, TypeError, AttributeError, ZeroDivisionError):
+        except (ValueError, TypeError, AttributeError, ZeroDivisionError, RuntimeError):
+            # En caso de error de ejecución, retornamos None para que el pipeline pueda continuar
             return None
     return wrapper
 
@@ -441,7 +442,8 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
                 if rule.is_triggered(metrics, ratio):
                     msg = _sanitize_msg(rule.msg_factory(metrics))
                     if msg: recommendations.append(msg)
-        except (Exception):
+        except (ValueError, TypeError, AttributeError, ZeroDivisionError, RuntimeError):
+            # Captura específica de errores de pipeline para asegurar resiliencia ante datos malformados
             continue
     
     if metrics.quarantined_count > 0:

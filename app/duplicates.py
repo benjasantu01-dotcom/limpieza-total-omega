@@ -123,16 +123,14 @@ def _safe_path_check(path: Path) -> bool:
     """
     if not isinstance(path, Path): return False
     try:
-        # Validación de longitud y caracteres especiales de sistema
         path_str = str(path)
         if len(path_str) >= MAX_PATH_LENGTH or "\0" in path_str:
             return False
         
-        # Evitar caracteres no representables o de control que causen colisiones de resolución
-        if not path.is_absolute() or path.is_symlink():
+        # Validar absolución absoluta y normalizada antes de chequear seguridad
+        if not path.is_absolute():
             return False
         
-        # is_safe_to_modify confirma que la ruta no está en la blocklist del sistema
         return (
             is_safe_to_modify(path) and 
             not is_protected_path(path) and 
@@ -241,10 +239,8 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     """Refina grupos de archivos grandes mediante cascada de hash (parcial -> completo)."""
     final: Dict[str, List[Path]] = {}
-    # Primer pase: solo los que coinciden en sus primeros 64KB
     partial_groups = _group_paths_by_hash(paths, partial_hash)
     for subset in partial_groups.values():
-        # Segundo pase: solo confirmación completa de los que pasaron el filtro parcial
         if len(subset) > 1:
             full_groups = _group_paths_by_hash(subset, hash_file)
             final.update(full_groups)

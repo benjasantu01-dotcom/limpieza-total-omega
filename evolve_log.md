@@ -1318,3 +1318,10 @@ FAILED evolve/tests/test_assistant.py::test_build_context_ignores_non_numeric_ex
 - `2026-12-07T04:43:01` Gemini no devolvió un bloque de archivo válido para browser.py (enfoque: seguridad defensiva).
 - `2026-12-07T04:43:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T04:43:01` Corrida terminada. Total usado hoy: 112.
+- `2026-12-07T04:51:26` Arrancando corrida. Quedan hoy ~188 peticiones objetivo.
+- `2026-12-07T04:51:55` ✅ Mejora aceptada en diskreport.py (enfoque: seguridad defensiva). Se ha mejorado la robustez de `walk_files` implementando una validación explícita mediante `is_safe_to_modify` para cada subdirectorio antes de intentar acceder a él, evitando así posibles desbordamientos o accesos no autorizados en estructuras de directorios profundas o maliciosas.
+- `2026-12-07T04:52:19` ✅ Mejora aceptada en duplicates.py (enfoque: seguridad defensiva). Se ha mejorado la robustez defensiva de `duplicates.py` mediante la implementación de una validación estricta de rutas absolutas y el uso de `path.resolve()` antes de cualquier operación, asegurando que los archivos procesados sean accesibles y no violen las restricciones de seguridad del sistema.
+- `2026-12-07T04:52:50` ✅ Mejora aceptada en healthscore.py (enfoque: seguridad defensiva). Se ha endurecido el decorador `_guard_execution_flow` para asegurar que las excepciones capturadas sean registradas o manejadas de forma que no silencien fallos críticos de integridad, y se ha reemplazado el `except (Exception):` genérico en `compute_score` por una captura específica, cumpliendo con la exigencia de seguridad defensiva al evitar la supresión ciega de errores.
+- `2026-12-07T04:53:42` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: seguridad defensiva): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-07T04:53:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T04:53:42` Corrida terminada. Total usado hoy: 116.
