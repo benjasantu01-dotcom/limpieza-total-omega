@@ -246,7 +246,7 @@ def _is_safe_for_disk_op(junk_file: JunkFile, dest: Path) -> bool:
     Validación de seguridad integral pre-operación de movimiento.
     Verifica: integridad de inodos, estado de bloqueo, rutas protegidas y sandbox.
     """
-    if not junk_file.path.exists() or junk_file.path.is_symlink(): return False
+    if not junk_file.path or not junk_file.path.exists() or junk_file.path.is_symlink(): return False
     try:
         src, dst = junk_file.path.resolve(strict=False), dest.resolve(strict=False)
         if not (src.is_file() and dst.is_dir()): return False
@@ -359,32 +359,22 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
         if not dest_base.exists():
             dest_base.mkdir(parents=True, exist_ok=True)
         
-        # Validaciones de seguridad de destino: evitar UNC, rutas protegidas y reparse points
         if not dest_base.is_dir() or _is_unc_path(dest_base) or not is_safe_to_modify(dest_base) or is_protected_path(dest_base) or _is_junction(dest_base):
             return None
-        
-        # Verificar que el sandbox esté en un disco local fijo (evita unidades de red/extraíbles)
-        if os.name == 'nt' and len(str(dest_base)) > 2 and str(dest_base)[1] == ':':
-            drive = str(dest_base)[:3]
-            try:
-                if ctypes.windll.kernel32.GetDriveTypeW(drive) != 3: return None
-            except: pass
             
         for junk_file in files:
-            if not isinstance(junk_file, JunkFile) or not hasattr(junk_file, 'path') or junk_file.path is None: continue
+            if not isinstance(junk_file, JunkFile) or not junk_file.path: continue
             try:
                 if not junk_file.path.exists() or junk_file.path.parent.resolve(strict=False) == dest_base: continue
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
                 
                 target = _can_move_file(junk_file, dest_base)
-                # Validación estricta: asegurar que target esté bajo el sandbox tras resolución
                 if target and str(target.resolve(strict=False)).startswith(str(dest_base)): 
                     ensure_safe_to_modify(junk_file.path)
-                    # Doble comprobación atómica TOCTOU antes de mover
                     if _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
                         os.replace(str(junk_file.path), str(target))
             except (OSError, PermissionError, AttributeError) as e:
-                logger.error(f"Error procesando {getattr(junk_file, 'path', 'desconocido')}: {e}")
+                logger.error(f"Error procesando {junk_file.path}: {e}")
                 continue
         return dest_base
     except (OSError, RuntimeError, TypeError, ValueError) as e:
@@ -393,7 +383,7 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
     """Calcula la ruta de destino validando que permanezca dentro de los límites del sandbox."""
-    if not isinstance(junk_file, JunkFile) or not hasattr(junk_file, 'path') or not junk_file.path.exists() or not junk_file.path.is_file(): return None
+    if not junk_file.path or not junk_file.path.exists() or not junk_file.path.is_file(): return None
     try:
         timestamp = int(junk_file.modified.timestamp())
         safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"
@@ -417,11 +407,9 @@ def delete_reviewed(review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> i
         count: int = 0
         for item in dest.iterdir():
             try:
-                if not isinstance(item, Path) or not item.exists(): continue
+                if not item.is_file() or _is_junction(item): continue
                 resolved_item = item.resolve(strict=False)
-                # Validar que item reside estrictamente dentro de dest (path traversal guard)
-                if not item.is_file() or _is_junction(item) or not str(resolved_item).startswith(str(dest)): 
-                    continue
+                if not str(resolved_item).startswith(str(dest)): continue
                 if not is_valid_junk_extension(item.name) or is_protected_path(resolved_item) or not is_safe_to_modify(resolved_item): 
                     continue
                 ensure_safe_to_modify(resolved_item)

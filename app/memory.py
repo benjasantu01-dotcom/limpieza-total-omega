@@ -329,13 +329,13 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     api_kernel = WindowsAPI.kernel32
     if api_psapi is None or api_kernel is None: return
     
-    # Preparación de recursos para reutilización en el loop
     max_pids = 1024
     pids_array = (wintypes.DWORD * max_pids)()
     needed = wintypes.DWORD(0)
     counters = PROCESS_MEMORY_COUNTERS()
     counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
-    name_buf = ctypes.create_unicode_buffer(128)
+    buf_size = 128
+    name_buf = ctypes.create_unicode_buffer(buf_size)
     
     if not api_psapi.EnumProcesses(ctypes.byref(pids_array), ctypes.sizeof(pids_array), ctypes.byref(needed)):
         return
@@ -353,13 +353,12 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
             if api_psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
                 ws_size = counters.WorkingSetSize
                 if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
-                    proc_name = "Unknown"
-                    if api_psapi.GetModuleBaseNameW(proc_handle, None, name_buf, 128) > 0:
+                    # Validamos retorno de nombre; GetModuleBaseNameW devuelve 0 en fallo
+                    if api_psapi.GetModuleBaseNameW(proc_handle, None, name_buf, buf_size) > 0:
                         proc_name = str(name_buf.value)
-                    
-                    if not _is_invalid_process_name(proc_name):
-                        yield ProcessMemory(proc_name, pid, BytesValue(ws_size))
-        except (ctypes.WinError, OSError, AttributeError, ValueError):
+                        if not _is_invalid_process_name(proc_name):
+                            yield ProcessMemory(proc_name, pid, BytesValue(ws_size))
+        except (ctypes.WinError, OSError, AttributeError, ValueError, ctypes.ArgumentError):
             pass
         finally:
             api_kernel.CloseHandle(proc_handle)

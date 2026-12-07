@@ -6,9 +6,9 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **186** (36.9% de aceptación)
+- Mejoras aceptadas: **187** (37.1% de aceptación)
 - Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 77
+- Rechazadas por guardia de seguridad: 76
 - Sin cambios (nada sustancial que mejorar): 20
 - Sin respuesta de la IA (error o límite): 207
 
@@ -16,28 +16,28 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 128 | 10 | 59 | 15 | 132 |
-| 2026-12-07 | 58 | 4 | 18 | 5 | 75 |
+| 2026-12-06 | 126 | 10 | 57 | 15 | 132 |
+| 2026-12-07 | 61 | 4 | 19 | 5 | 75 |
 
 ## Mejoras aceptadas por enfoque
 
-- manejo de errores y validación de entradas: **41**
+- manejo de errores y validación de entradas: **44**
 - robustez ante casos límite: **40**
-- legibilidad y documentación: **37**
 - seguridad defensiva: **35**
+- legibilidad y documentación: **35**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
-- `settings.py`: **18**
 - `duplicates.py`: **18**
 - `healthscore.py`: **18**
-- `quarantine.py`: **17**
-- `startup.py`: **16**
+- `quarantine.py`: **18**
+- `settings.py`: **17**
+- `startup.py`: **15**
 - `assistant.py`: **15**
-- `memory.py`: **13**
-- `organizer.py`: **12**
+- `memory.py`: **14**
+- `organizer.py`: **13**
 - `safety.py`: **12**
 - `scanner.py`: **12**
 - `branding.py`: **11**
@@ -45,6 +45,9 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T06:55:36` **quarantine.py** (manejo de errores y validación de entradas): Se introdujo una validación explícita para el parámetro `reason` en `quarantine_file` y `QuarantineItem.from_dict`, asegurando que no se propaguen valores vacíos, nulos o malformados hacia el manifiesto, mejorando la robustez de los datos persistidos.
+- `2026-12-07T06:55:03` **organizer.py** (manejo de errores y validación de entradas): Se ha centralizado la validación de integridad en `stage_for_review` y `delete_reviewed` para evitar el acceso a atributos inexistentes o nulos en objetos `JunkFile`, capturando errores de forma granular en cada paso del proceso de E/S.
+- `2026-12-07T06:54:35` **memory.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `_iter_process_memory` mediante la captura explícita de `ctypes.ArgumentError` y `ValueError` al invocar funciones de la API, y se agregó una validación estricta del buffer de nombre de proceso para evitar lecturas de memoria fuera de rango o corruptas.
 - `2026-12-07T06:45:03` **healthscore.py** (manejo de errores y validación de entradas): Mejoré la resiliencia del sistema de puntuación capturando excepciones específicas en la serialización y lectura de métricas dentro de `SystemMetrics` y `compute_score`, evitando que valores no numéricos inesperados propaguen errores al pipeline.
 - `2026-12-07T06:44:49` **duplicates.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez del módulo `duplicates.py` mediante la validación explícita de `None` y tipos en parámetros críticos (`directories`, `paths`) y la centralización del manejo de excepciones en `_collect_candidates`, asegurando que errores inesperados en el sistema de archivos no interrumpan el escaneo recursivo.
 - `2026-12-07T06:44:26` **diskreport.py** (manejo de errores y validación de entradas): Reforcé la robustez de `walk_files` y `_collect_summary_data` manejando explícitamente posibles errores durante la iteración (como cambios inesperados en el sistema de archivos) y centralizando la validación de estados para evitar excepciones no capturadas que detendrían el análisis.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T04:52:19` **duplicates.py** (seguridad defensiva): Se ha mejorado la robustez defensiva de `duplicates.py` mediante la implementación de una validación estricta de rutas absolutas y el uso de `path.resolve()` antes de cualquier operación, asegurando que los archivos procesados sean accesibles y no violen las restricciones de seguridad del sistema.
 - `2026-12-07T04:51:55` **diskreport.py** (seguridad defensiva): Se ha mejorado la robustez de `walk_files` implementando una validación explícita mediante `is_safe_to_modify` para cada subdirectorio antes de intentar acceder a él, evitando así posibles desbordamientos o accesos no autorizados en estructuras de directorios profundas o maliciosas.
 - `2026-12-07T04:32:43` **scanner.py** (robustez ante casos límite): Se reforzó la robustez del recorrido en `scan_directory` y `process_entry` ante archivos o directorios que desaparecen o se bloquean durante la ejecución (Race Conditions), asegurando que los errores de acceso no detengan el proceso mediante el manejo explícito de `FileNotFoundError` y `PermissionError` en el bloque de iteración.
-- `2026-12-07T04:24:19` **quarantine.py** (robustez ante casos límite): Mejoré `quarantine_dir` para implementar una estrategia robusta de manejo de errores al crear el directorio de cuarentena, añadiendo una verificación explícita de `is_protected_path` tras la resolución de la ruta y antes de realizar operaciones, además de asegurar que el acceso al directorio sea verificado con `os.access` de forma más granular para evitar caídas ante permisos denegados o sistemas de archivos bloqueados.
-- `2026-12-07T04:23:46` **organizer.py** (robustez ante casos límite): Mejoré la robustez de `stage_for_review` y `delete_reviewed` implementando validaciones de prefijo estricto contra la carpeta sandbox para prevenir ataques de traversal y garantizando que las operaciones de archivo nunca se realicen si la ruta ha sido manipulada (TOCTOU) mediante la validación del estado del disco y bloqueos en el mismo bucle de ejecución.
-- `2026-12-07T04:11:59` **duplicates.py** (robustez ante casos límite): Se introdujo una validación robusta contra rutas que contienen caracteres no ASCII o con problemas de codificación de caracteres al resolver `Path` en Windows, previniendo excepciones en el escáner que podrían detener el proceso.

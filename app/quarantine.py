@@ -299,8 +299,11 @@ class QuarantineItem:
     def __post_init__(self) -> None:
         try:
             self.size_bytes = max(0, int(self.size_bytes))
+            if not isinstance(self.reason, str) or not self.reason.strip():
+                self.reason = "Sin motivo especificado"
         except (ValueError, TypeError):
             self.size_bytes = 0
+            self.reason = "Sin motivo especificado"
 
     @property
     def size_mb(self) -> float:
@@ -324,13 +327,16 @@ class QuarantineItem:
             
             size = int(data["size_bytes"])
             if size < 0: return None
+            
+            reason = str(data["reason"])
+            if not reason.strip(): reason = "Sin motivo especificado"
 
             return cls(
                 item_id=str(data["item_id"]), 
                 original_path=str(orig_path), 
                 stored_name=str(data["stored_name"]),
                 size_bytes=size, 
-                reason=str(data["reason"]), 
+                reason=reason, 
                 quarantined_at=str(data["quarantined_at"]),
                 sha256=str(data.get("sha256", "")), 
                 file_inode=int(data.get("file_inode", 0)),
@@ -940,9 +946,12 @@ def _register_quarantine_item(destination: Path, source_path: Path, file_hash: s
         dest_stat = destination.lstat()
         if dest_stat.st_ino != file_inode or dest_stat.st_dev != device_id or dest_stat.st_nlink > 1: 
             raise RuntimeError("Inconsistencia en metadatos durante registro.")
+            
+        validated_reason = reason if (isinstance(reason, str) and reason.strip()) else "Sin motivo especificado"
+            
         quarantine_item: QuarantineItem = QuarantineItem(
             item_id=uuid.uuid4().hex[:12], original_path=str(_is_path_canonical(source_path)), stored_name=destination.name,
-            size_bytes=original_size, reason=reason if reason else "Sin motivo", quarantined_at=datetime.now().isoformat(timespec="seconds"),
+            size_bytes=original_size, reason=validated_reason, quarantined_at=datetime.now().isoformat(timespec="seconds"),
             sha256=file_hash, file_inode=file_inode, device_id=device_id, mtime_snapshot=mtime
         )
         items_list.append(quarantine_item)
@@ -980,8 +989,7 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
     if not isinstance(source, (str, Path)):
         raise TypeError(f"Fuente inválida: {type(source)}")
     
-    if not isinstance(reason, str) or not reason.strip():
-        reason = "Sin motivo especificado"
+    clean_reason = reason if (isinstance(reason, str) and reason.strip()) else "Sin motivo especificado"
     
     p_source: Path = _validate_input_path(source)
     dest_dir: Path = quarantine_dir(base)
@@ -1016,7 +1024,7 @@ def quarantine_file(source: PathLike, reason: str = "Marcado como sospechoso", b
     try:
         file_hash, file_inode, dev_id, mtime = _atomic_isolate_file(p_source, destination, initial_stat.st_size)
         try:
-            item = _register_quarantine_item(destination, p_source, file_hash, file_inode, dev_id, mtime, reason, initial_stat.st_size, base)
+            item = _register_quarantine_item(destination, p_source, file_hash, file_inode, dev_id, mtime, clean_reason, initial_stat.st_size, base)
             if p_source.exists() and not os.path.samefile(p_source, destination):
                 try: p_source.unlink()
                 except (OSError, PermissionError) as e: 
