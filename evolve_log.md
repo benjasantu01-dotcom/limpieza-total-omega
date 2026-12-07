@@ -1280,3 +1280,4 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T17:05:58` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-07T17:16:09` Presupuesto diario agotado (350 usados). Corte hasta mañana.
 - `2026-12-07T17:26:20` Presupuesto diario agotado (350 usados). Corte hasta mañana.
+- `2026-12-07T17:36:32` Presupuesto diario agotado (350 usados). Corte hasta mañana.
