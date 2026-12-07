@@ -592,3 +592,12 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T07:58:33` ✅ Mejora aceptada en diskreport.py (enfoque: rendimiento). Optimicé el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la lógica de validación repetitiva (que llamaba `is_safe_to_modify` y `is_protected_path` múltiples veces por archivo) por una única verificación en el punto de entrada del directorio, reduciendo el número de llamadas a funciones costosas en el loop principal.
 - `2026-12-07T07:58:33` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T07:58:33` Corrida terminada. Total usado hoy: 188.
+- `2026-12-07T08:04:59` Arrancando corrida. Quedan hoy ~112 peticiones objetivo.
+- `2026-12-07T08:05:03` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T08:05:31` Gemini no devolvió un bloque de archivo válido para duplicates.py (enfoque: rendimiento).
+- `2026-12-07T08:05:59` 🛑 Propuesta bloqueada por la guardia en healthscore.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: SystemMetrics.get_clamped_metric, create_linear_scorer, grade_for_score, score_disk, score_duplicates, score_junk, score_memory, score_security, score_startup
+- `2026-12-07T08:07:07` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: rendimiento): desaparecieron símbolos que existían antes: LimpiezaTotalOmegaApp._update_cards, wrapper
+- `2026-12-07T08:07:33` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T08:07:52` ✅ Mejora aceptada en memory.py (enfoque: rendimiento). Optimicé el rendimiento de `_iter_process_memory` eliminando la creación repetitiva de búferes de memoria y estructuras dentro del loop mediante su pre-asignación y reutilización, reduciendo significativamente la presión sobre el recolector de basura y mejorando la velocidad de escaneo.
+- `2026-12-07T08:07:52` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T08:07:52` Corrida terminada. Total usado hoy: 192.

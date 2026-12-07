@@ -332,6 +332,8 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     max_pids = 1024
     pids_array = (wintypes.DWORD * max_pids)()
     needed = wintypes.DWORD(0)
+    
+    # Reutilizamos estructuras para no instanciar dentro del loop
     counters = PROCESS_MEMORY_COUNTERS()
     counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
     buf_size = 128

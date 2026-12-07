@@ -6,26 +6,26 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
+- Mejoras aceptadas: **189** (37.5% de aceptación)
 - Rechazadas por tests: 14
-- Rechazadas por guardia de seguridad: 76
+- Rechazadas por guardia de seguridad: 77
 - Sin cambios (nada sustancial que mejorar): 18
-- Sin respuesta de la IA (error o límite): 205
+- Sin respuesta de la IA (error o límite): 206
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 115 | 9 | 52 | 12 | 128 |
-| 2026-12-07 | 76 | 5 | 24 | 6 | 77 |
+| 2026-12-06 | 112 | 9 | 51 | 12 | 128 |
+| 2026-12-07 | 77 | 5 | 26 | 6 | 78 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **45**
-- robustez ante casos límite: **36**
 - seguridad defensiva: **35**
-- rendimiento: **29**
+- robustez ante casos límite: **33**
+- rendimiento: **30**
 
 ## Mejoras aceptadas por archivo
 
@@ -34,17 +34,18 @@ Este archivo se regenera solo en cada corrida a partir de
 - `quarantine.py`: **18**
 - `assistant.py`: **17**
 - `duplicates.py`: **17**
-- `settings.py`: **16**
 - `startup.py`: **15**
-- `scanner.py`: **14**
-- `safety.py`: **13**
-- `memory.py`: **13**
+- `settings.py`: **15**
+- `memory.py`: **14**
+- `scanner.py`: **13**
+- `safety.py`: **12**
 - `branding.py`: **12**
 - `organizer.py`: **12**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T08:07:52` **memory.py** (rendimiento): Optimicé el rendimiento de `_iter_process_memory` eliminando la creación repetitiva de búferes de memoria y estructuras dentro del loop mediante su pre-asignación y reutilización, reduciendo significativamente la presión sobre el recolector de basura y mejorando la velocidad de escaneo.
 - `2026-12-07T07:58:33` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la lógica de validación repetitiva (que llamaba `is_safe_to_modify` y `is_protected_path` múltiples veces por archivo) por una única verificación en el punto de entrada del directorio, reduciendo el número de llamadas a funciones costosas en el loop principal.
 - `2026-12-07T07:56:09` **branding.py** (rendimiento): Se optimizó el renderizado de bandas decorativas en `_draw_shield_stripes` eliminando el cálculo iterativo del grosor promedio dentro del bucle de pintado, aprovechando que los segmentos ya contienen la lógica necesaria y precalculada.
 - `2026-12-07T07:55:36` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` reemplazando la creación dinámica de tuplas y filtrados recurrentes en cada llamada por una pre-agrupación en `_CRITERIOS_MAP_IMMUTABLE`, eliminando el overhead de procesar la lista completa `_CRITERIOS_SALUD` en cada iteración.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T07:15:47` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación interna y el tipado de los métodos de renderizado geométrico, además de refactorizar la lógica de `_get_stripe_params` para mayor claridad en el cálculo del degradado, asegurando que el código sea más legible y mantenible según los estándares de la misión técnica.
 - `2026-12-07T07:15:11` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones de validación crítica (`_is_safe_numeric_context`, `_validate_ingestion_source`), clarificando las restricciones de seguridad y el flujo de los datos, además de asegurar el cumplimiento estricto con las normas de estilo y seguridad del proyecto.
 - `2026-12-07T07:05:36` **scanner.py** (manejo de errores y validación de entradas): Mejoré la robustez de `scanner.py` centralizando la validación de `os.DirEntry` mediante un guard específico y eliminando el acceso directo a propiedades de archivos potencialmente inexistentes durante iteraciones asíncronas.
-- `2026-12-07T07:05:08` **safety.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `ensure_safe_to_modify` capturando explícitamente excepciones de tipo `TypeError` y `AttributeError` en la validación de integridad de identidad (`_validate_consistent_file_identity`), evitando que errores de tipos inesperados interrumpan el flujo de seguridad sin una notificación clara.
