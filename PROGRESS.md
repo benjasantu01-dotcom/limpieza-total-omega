@@ -16,36 +16,39 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-05 | 28 | 0 | 7 | 2 | 37 |
+| 2026-12-05 | 25 | 0 | 6 | 2 | 37 |
 | 2026-12-06 | 132 | 10 | 61 | 15 | 132 |
-| 2026-12-07 | 32 | 0 | 10 | 1 | 37 |
+| 2026-12-07 | 35 | 0 | 11 | 1 | 37 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **47**
 - legibilidad y documentación: **45**
-- robustez ante casos límite: **39**
+- robustez ante casos límite: **36**
 - seguridad defensiva: **36**
-- rendimiento: **25**
+- rendimiento: **28**
 
 ## Mejoras aceptadas por archivo
 
-- `quarantine.py`: **20**
+- `diskreport.py`: **19**
 - `healthscore.py`: **19**
+- `quarantine.py`: **19**
 - `settings.py`: **18**
-- `diskreport.py`: **18**
 - `assistant.py`: **16**
 - `startup.py`: **16**
-- `organizer.py`: **15**
 - `safety.py`: **15**
-- `memory.py`: **14**
-- `duplicates.py`: **14**
+- `duplicates.py`: **15**
+- `organizer.py`: **14**
+- `memory.py`: **13**
 - `scanner.py`: **12**
-- `branding.py`: **11**
+- `branding.py`: **12**
 - `browser.py`: **4**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T03:31:19` **duplicates.py** (rendimiento): Se implementó un filtrado preventivo mediante la comparación de un `hash` de los primeros 64KB en los grupos de tamaño, evitando llamadas innecesarias a `hash_file` (hash completo) en archivos grandes que ya demostraron ser diferentes en su cabecera.
+- `2026-12-07T03:31:09` **diskreport.py** (rendimiento): Optimicé `_get_extension` y el proceso de recolección de métricas reemplazando el uso de `path.relative_to` (que internamente construye nuevos objetos Path y valida contra el sistema) por un manejo más directo de cadenas para la categorización de primer nivel en `largest_folders`, reduciendo drásticamente la creación de objetos innecesarios en recorridos de discos grandes.
+- `2026-12-07T03:30:20` **branding.py** (rendimiento): Optimicé el renderizado de la barra degradada (`draw_gradient_bar`) reemplazando el bucle línea a línea por bloques contiguos de color, reduciendo significativamente la carga sobre el motor de renderizado de Tkinter al agrupar segmentos adyacentes del mismo color.
 - `2026-12-07T03:21:36` **assistant.py** (rendimiento): Se optimizó el acceso a los criterios de salud pasando de una iteración lineal sobre tuplas a un mapeo O(1) usando el mapa precomputado `_CRITERIOS_MAP_IMMUTABLE` dentro de `_evaluate_active_problems`, eliminando el filtro redundante en cada llamada.
 - `2026-12-07T03:21:11` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación y legibilidad técnica del módulo `startup.py` mediante la adición de docstrings estructurados y la clarificación de la intención en las funciones de validación, facilitando la comprensión del flujo de seguridad para futuros colaboradores.
 - `2026-12-07T03:20:37` **settings.py** (legibilidad y documentación): Mejoré la legibilidad del archivo documentando el propósito de la clase `_SettingsManager` y sus métodos críticos mediante docstrings estructurados, y añadiendo type hints faltantes en los métodos de `_Validators` para mejorar la mantenibilidad.
@@ -58,6 +61,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T02:51:07` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos con secciones "Args" y "Returns" en las funciones clave y se ha clarificado el propósito de los tipos complejos para mejorar la mantenibilidad y legibilidad del código.
 - `2026-12-07T02:50:20` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación interna y legibilidad mediante la adición de docstrings técnicos en funciones de renderizado clave, detallando el propósito geométrico de las transformaciones y clarificando las expectativas de los parámetros de entrada.
 - `2026-12-07T02:49:47` **assistant.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `assistant.py` mediante la refactorización de `_get_safe_field`, separando la lógica de validación de claves de la lógica de extracción de valores y añadiendo type hints más precisos.
-- `2026-12-07T02:41:12` **startup.py** (manejo de errores y validación de entradas): Reforcé la robustez de `StartupEntry._extract_quoted_path` mediante una validación más estricta de las comillas de cierre y la sanitización de rutas, asegurando que la función no retorne valores mal formados si el índice de búsqueda falla o si el contenido es inválido.
-- `2026-12-07T02:40:54` **settings.py** (manejo de errores y validación de entradas): Mejoré la robustez de `_read_and_parse_json` y `_coerce_and_verify` agregando validaciones preventivas contra entradas maliciosas o corruptas (como objetos JSON de tamaño extremo o estructuras no dict) para evitar excepciones no capturadas durante la carga del archivo.
-- `2026-12-07T02:30:26` **quarantine.py** (manejo de errores y validación de entradas): Se introdujo una captura selectiva de excepciones (`FileNotFoundError`, `OSError`) en `_atomic_isolate_file` para evitar que fallos durante la sincronización o el commit atómico escalen como `RuntimeError` genéricos, permitiendo una limpieza de estado más precisa y un diagnóstico de error más claro en los logs.

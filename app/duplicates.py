@@ -148,7 +148,8 @@ def _is_valid_candidate(path: Path) -> bool:
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """Calcula el hash SHA256 completo de un archivo tras validar su integridad."""
-    if not isinstance(path, Path) or path in _full_hash_cache: return _full_hash_cache.get(path)
+    if not isinstance(path, Path): return None
+    if path in _full_hash_cache: return _full_hash_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
@@ -164,7 +165,8 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """Calcula un hash SHA256 sobre los primeros N bytes para filtrado rápido."""
-    if not isinstance(path, Path) or path in _partial_cache: return _partial_cache.get(path)
+    if not isinstance(path, Path): return None
+    if path in _partial_cache: return _partial_cache.get(path)
     if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
     
     try:
@@ -234,8 +236,13 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     """Refina grupos de archivos grandes mediante cascada de hash (parcial -> completo)."""
     final: Dict[str, List[Path]] = {}
-    for subset in _group_paths_by_hash(paths, partial_hash).values():
-        final.update(_group_paths_by_hash(subset, hash_file))
+    # Primer pase: solo los que coinciden en sus primeros 64KB
+    partial_groups = _group_paths_by_hash(paths, partial_hash)
+    for subset in partial_groups.values():
+        # Segundo pase: solo confirmación completa de los que pasaron el filtro parcial
+        if len(subset) > 1:
+            full_groups = _group_paths_by_hash(subset, hash_file)
+            final.update(full_groups)
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:

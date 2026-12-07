@@ -432,6 +432,7 @@ def draw_logo(canvas: CanvasElement, size: float = 56.0, canvas_x: float = 0.0, 
     except (AttributeError, TypeError, ValueError, ZeroDivisionError): pass
 
 def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas_x: float = 0.0, canvas_y: float = 0.0, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> None:
+    """Dibuja una barra degradada en el canvas, optimizada mediante el uso de segmentos contiguos."""
     if canvas is None or not isinstance(width, int) or width < 1: return
     try:
         x_start, y_start = float(canvas_x), float(canvas_y)

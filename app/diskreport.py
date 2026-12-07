@@ -102,12 +102,9 @@ def _is_reparse_point(entry: os.DirEntry) -> bool:
 
 def _get_extension(name: str) -> str:
     """Extrae y normaliza la extensión de un archivo, devolviendo marcador para los que no tienen."""
-    try:
-        idx = name.rfind('.')
-        if idx > 0 and idx < len(name) - 1:
-            return name[idx:].lower()
-    except (ValueError, AttributeError):
-        pass
+    idx = name.rfind('.')
+    if 0 < idx < len(name) - 1:
+        return name[idx:].lower()
     return "(sin extensión)"
 
 
@@ -417,17 +414,18 @@ def largest_folders(directory: Union[str, os.PathLike, None], limit: int = 10, s
     root = _validate_root(directory)
     if root is None: return []
     
-    stats: Dict[Path, FolderMetrics] = defaultdict(FolderMetrics)
+    root_str = str(root)
+    if not root_str.endswith(os.sep): root_str += os.sep
+    
+    stats: Dict[str, FolderMetrics] = defaultdict(FolderMetrics)
     for path, size in walk_files(root, skip_protected):
-        try:
-            relative = path.relative_to(root)
-            if not relative.parts: continue
-            first_level = root / relative.parts[0]
-            stats[first_level].add(size)
-        except (ValueError, IndexError):
-            continue
+        path_str = str(path)
+        if path_str.startswith(root_str):
+            rel = path_str[len(root_str):].split(os.sep)[0]
+            if rel:
+                stats[root_str + rel].add(size)
             
-    results = [FolderUsage(p, m.size, m.file_count) for p, m in stats.items() if m.size > 0]
+    results = [FolderUsage(Path(p), m.size, m.file_count) for p, m in stats.items() if m.size > 0]
     return heapq.nlargest(_validate_limit(limit), results, key=lambda f: f.size_bytes)
 
 
@@ -442,14 +440,6 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0) -> SummaryData:
     """
     Recorre el árbol de directorios y recolecta métricas globales de tamaño y tipo.
-    
-    Args:
-        directory: Path base a escanear.
-        skip_protected: Si se deben saltar rutas protegidas por safety.
-        limit: Límite para el heap de archivos más grandes.
-        
-    Returns:
-        SummaryData conteniendo el resultado consolidado del escaneo.
     """
     stats = GlobalStats()
     top_heap: List[FileRecord] = []
