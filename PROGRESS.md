@@ -6,25 +6,25 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **205** (40.7% de aceptación)
+- Mejoras aceptadas: **206** (40.9% de aceptación)
 - Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 79
 - Sin cambios (nada sustancial que mejorar): 20
-- Sin respuesta de la IA (error o límite): 188
+- Sin respuesta de la IA (error o límite): 187
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 104 | 7 | 47 | 12 | 106 |
-| 2026-12-07 | 101 | 5 | 32 | 8 | 82 |
+| 2026-12-06 | 104 | 7 | 47 | 12 | 102 |
+| 2026-12-07 | 102 | 5 | 32 | 8 | 85 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **45**
 - robustez ante casos límite: **45**
-- seguridad defensiva: **36**
+- seguridad defensiva: **37**
 - rendimiento: **33**
 
 ## Mejoras aceptadas por archivo
@@ -34,8 +34,8 @@ Este archivo se regenera solo en cada corrida a partir de
 - `healthscore.py`: **18**
 - `duplicates.py`: **18**
 - `assistant.py`: **17**
+- `startup.py`: **17**
 - `memory.py`: **16**
-- `startup.py`: **16**
 - `organizer.py`: **15**
 - `settings.py`: **15**
 - `safety.py`: **14**
@@ -45,6 +45,7 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T09:47:47` **startup.py** (seguridad defensiva): Se ha mejorado la robustez defensiva en `_process_folder_entry` y `entries_from_registry` para garantizar que las rutas procesadas pasen por una validación de seguridad estricta antes de ser instanciadas como objetos `StartupEntry`, evitando la propagación de rutas mal formadas o potencialmente peligrosas hacia el resto de la aplicación.
 - `2026-12-07T09:38:42` **scanner.py** (seguridad defensiva): Se reforzó la seguridad defensiva en `scanner.py` implementando validaciones explícitas contra caracteres nulos (null bytes) y rutas excesivamente largas en todas las entradas del bucle `os.scandir`, asegurando que `_is_safe_entry` se evalúe de forma preventiva para mitigar ataques de inyección de rutas antes de cualquier operación de I/O.
 - `2026-12-07T09:30:24` **quarantine.py** (seguridad defensiva): Se ha añadido un chequeo de seguridad preventivo en `_safe_unlink` para verificar explícitamente que la ruta a eliminar no sea un punto de unión (junction) o enlace simbólico antes de invocar la eliminación, fortaleciendo la defensa contra la manipulación del sistema de archivos.
 - `2026-12-07T09:29:48` **organizer.py** (seguridad defensiva): Mejoré la seguridad en `stage_for_review` y `delete_reviewed` implementando una validación estricta de "encapsulamiento" mediante `Path.resolve()` antes de realizar cualquier operación de disco, garantizando que el destino final resida efectivamente dentro del directorio de cuarentena definido y evitando posibles ataques de recorrido de directorio (Path Traversal) mediante manipulaciones de enlaces simbólicos o rutas relativas.
@@ -59,4 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T08:58:15` **safety.py** (robustez ante casos límite): Se ha mejorado la robustez ante casos límite en la detección de puntos de montaje y reparseo, consolidando la lógica de `_validate_volume_integrity` para evitar excepciones no controladas durante el escaneo de unidades, asegurando que la validación de integridad no falle si el volumen es inaccesible o si el handle del sistema raíz genera una respuesta ambigua.
 - `2026-12-07T08:56:43` **quarantine.py** (robustez ante casos límite): Se mejora la robustez de `quarantine_file` ante la posible interrupción de la ejecución (por ejemplo, cierre inesperado de la app) durante el proceso de aislamiento, añadiendo un chequeo explícito de la existencia del archivo de destino y su integridad previa al registro en el manifiesto para evitar estados de cuarentena corruptos.
 - `2026-12-07T08:48:24` **organizer.py** (robustez ante casos límite): Mejoré la robustez ante casos límite en `_can_move_file` y `stage_for_review` asegurando que el nombre de archivo generado sea sanitizado para evitar caracteres de control o nombres de dispositivo reservados en Windows, y añadiendo una validación explícita de longitud de nombre después de la generación del destino.
-- `2026-12-07T08:48:12` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` añadiendo una comprobación explícita de `PROCESS_MEMORY_COUNTERS` para verificar que el PID seleccionado sea un proceso válido y no una zona de memoria protegida, evitando intentos de manipulación sobre procesos con privilegios restringidos que podrían causar inestabilidad.

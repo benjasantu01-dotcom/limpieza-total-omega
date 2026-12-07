@@ -443,7 +443,7 @@ def _process_folder_entry(entry: os.DirEntry) -> Optional[StartupEntry]:
             return None
             
         _FOLDER_SCAN_PROCESS_CACHE[entry.path] = True
-        return StartupEntry(name=path_obj.stem, command=entry.path, source="carpeta")
+        return StartupEntry(name=path_obj.stem, command=str(path_obj), source="carpeta")
     except (OSError, PermissionError, ValueError, TypeError, AttributeError):
         return None
 
