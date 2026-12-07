@@ -624,3 +624,12 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-07T08:37:10` ✅ Mejora aceptada en duplicates.py (enfoque: robustez ante casos límite). Se mejora la robustez frente a casos límite en `is_file_locked` y `_is_valid_candidate` al agregar una verificación explícita de `path.exists()` antes de invocar métodos que podrían fallar catastróficamente con rutas inexistentes, cumpliendo con el enfoque de robustez ante condiciones de carrera en el sistema de archivos.
 - `2026-12-07T08:37:10` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-07T08:37:10` Corrida terminada. Total usado hoy: 204.
+- `2026-12-07T08:45:48` Arrancando corrida. Quedan hoy ~96 peticiones objetivo.
+- `2026-12-07T08:45:52` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-07T08:45:58` Gemini devolvió 503 (falla temporal del servidor, intento 2/3). Esperando 6s...
+- `2026-12-07T08:46:34` ✅ Mejora aceptada en healthscore.py (enfoque: robustez ante casos límite). Se ha añadido un chequeo de integridad en `compute_score` para prevenir el uso de una configuración de pesos vacía o mal formada, protegiendo contra posibles divisiones por cero en el cálculo del puntaje final y garantizando que el pipeline siempre opere sobre datos consistentes.
+- `2026-12-07T08:47:43` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: robustez ante casos límite): desaparecieron símbolos que existían antes: wrapper
+- `2026-12-07T08:48:12` ✅ Mejora aceptada en memory.py (enfoque: robustez ante casos límite). Se ha mejorado la robustez de `trim_working_set` añadiendo una comprobación explícita de `PROCESS_MEMORY_COUNTERS` para verificar que el PID seleccionado sea un proceso válido y no una zona de memoria protegida, evitando intentos de manipulación sobre procesos con privilegios restringidos que podrían causar inestabilidad.
+- `2026-12-07T08:48:24` ✅ Mejora aceptada en organizer.py (enfoque: robustez ante casos límite). Mejoré la robustez ante casos límite en `_can_move_file` y `stage_for_review` asegurando que el nombre de archivo generado sea sanitizado para evitar caracteres de control o nombres de dispositivo reservados en Windows, y añadiendo una validación explícita de longitud de nombre después de la generación del destino.
+- `2026-12-07T08:48:24` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-07T08:48:24` Corrida terminada. Total usado hoy: 208.

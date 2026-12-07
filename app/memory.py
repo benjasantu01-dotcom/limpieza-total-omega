@@ -440,6 +440,12 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
             return False, "No se pudo consultar el estado del proceso."
         if exit_code.value != STILL_ACTIVE_EXIT_CODE:
             return False, "El proceso no está ejecutándose o está terminando."
+        
+        # Validación de integridad de memoria
+        counters = PROCESS_MEMORY_COUNTERS()
+        counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
+        if WindowsAPI.psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb) == 0:
+            return False, "No se pudo verificar la integridad de la memoria del proceso."
             
         buffer_size: Final[int] = 1024
         path_buf = ctypes.create_unicode_buffer(buffer_size)

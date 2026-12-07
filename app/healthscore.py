@@ -446,6 +446,10 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if not isinstance(metrics, SystemMetrics) or not metrics.is_finite:
         return HealthResult(0, "F", {}, ["Error: Métricas inválidas o corruptas."])
     
+    # Validación de integridad de configuración
+    if not _VALIDATED_PIPELINE or _TOTAL_POSSIBLE_POINTS <= 1e-6:
+        return HealthResult(0, "F", {}, ["Error: Configuración de pipeline vacía."])
+    
     metric_breakdown: Dict[str, int] = {}
     total_points = 0.0
     recommendations: List[str] = []
@@ -469,11 +473,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if metrics.quarantined_count > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
-    divisor = float(_TOTAL_POSSIBLE_POINTS)
-    if divisor <= 1e-6:
-        return HealthResult(0, "F", {}, ["Error: Configuración de métricas inválida."])
-        
-    final_score = int(_clamp((total_points * 100.0) / divisor, 0.0, 100.0))
+    final_score = int(_clamp((total_points * 100.0) / _TOTAL_POSSIBLE_POINTS, 0.0, 100.0))
             
     return HealthResult(
         score=final_score, grade=grade_for_score(final_score), 

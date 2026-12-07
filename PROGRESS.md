@@ -6,8 +6,8 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **191** (37.9% de aceptación)
-- Rechazadas por tests: 13
+- Mejoras aceptadas: **192** (38.1% de aceptación)
+- Rechazadas por tests: 12
 - Rechazadas por guardia de seguridad: 75
 - Sin cambios (nada sustancial que mejorar): 19
 - Sin respuesta de la IA (error o límite): 206
@@ -16,35 +16,38 @@ Este archivo se regenera solo en cada corrida a partir de
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 106 | 8 | 48 | 12 | 126 |
-| 2026-12-07 | 85 | 5 | 27 | 7 | 80 |
+| 2026-12-06 | 104 | 7 | 47 | 12 | 126 |
+| 2026-12-07 | 88 | 5 | 28 | 7 | 80 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **46**
 - legibilidad y documentación: **45**
-- robustez ante casos límite: **37**
+- robustez ante casos límite: **40**
 - rendimiento: **33**
-- seguridad defensiva: **30**
+- seguridad defensiva: **28**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **20**
+- `healthscore.py`: **18**
 - `assistant.py`: **17**
-- `healthscore.py`: **17**
 - `quarantine.py`: **17**
 - `duplicates.py`: **17**
-- `settings.py`: **15**
+- `memory.py`: **15**
 - `startup.py`: **15**
-- `memory.py`: **14**
-- `scanner.py`: **13**
+- `organizer.py`: **14**
+- `settings.py`: **14**
 - `safety.py`: **13**
 - `branding.py`: **13**
-- `organizer.py`: **13**
+- `scanner.py`: **12**
 - `browser.py`: **7**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-07T08:48:24` **organizer.py** (robustez ante casos límite): Mejoré la robustez ante casos límite en `_can_move_file` y `stage_for_review` asegurando que el nombre de archivo generado sea sanitizado para evitar caracteres de control o nombres de dispositivo reservados en Windows, y añadiendo una validación explícita de longitud de nombre después de la generación del destino.
+- `2026-12-07T08:48:12` **memory.py** (robustez ante casos límite): Se ha mejorado la robustez de `trim_working_set` añadiendo una comprobación explícita de `PROCESS_MEMORY_COUNTERS` para verificar que el PID seleccionado sea un proceso válido y no una zona de memoria protegida, evitando intentos de manipulación sobre procesos con privilegios restringidos que podrían causar inestabilidad.
+- `2026-12-07T08:46:34` **healthscore.py** (robustez ante casos límite): Se ha añadido un chequeo de integridad en `compute_score` para prevenir el uso de una configuración de pesos vacía o mal formada, protegiendo contra posibles divisiones por cero en el cálculo del puntaje final y garantizando que el pipeline siempre opere sobre datos consistentes.
 - `2026-12-07T08:37:10` **duplicates.py** (robustez ante casos límite): Se mejora la robustez frente a casos límite en `is_file_locked` y `_is_valid_candidate` al agregar una verificación explícita de `path.exists()` antes de invocar métodos que podrían fallar catastróficamente con rutas inexistentes, cumpliendo con el enfoque de robustez ante condiciones de carrera en el sistema de archivos.
 - `2026-12-07T08:37:03` **diskreport.py** (robustez ante casos límite): Mejoré la robustez de `walk_files` y `_collect_summary_data` frente a fallos de acceso a disco y archivos inexistentes o bloqueados durante la iteración, mediante la adición de bloques `try-except` más granulares en la lógica de recolección de estadísticas y procesamiento de rutas.
 - `2026-12-07T08:36:38` **browser.py** (robustez ante casos límite): Se ha robustecido el manejo de rutas en `_is_target_valid` agregando un control explícito de existencia antes de la resolución de enlaces, y se ha encapsulado el acceso a `path.resolve()` dentro de bloques de manejo de errores más granulares para prevenir que condiciones de carrera (archivos borrados o bloqueados durante el escaneo) aborten la lógica de detección de perfiles.
@@ -57,6 +60,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T07:58:33` **diskreport.py** (rendimiento): Optimicé el rendimiento de `walk_files` y `_collect_summary_data` reemplazando la lógica de validación repetitiva (que llamaba `is_safe_to_modify` y `is_protected_path` múltiples veces por archivo) por una única verificación en el punto de entrada del directorio, reduciendo el número de llamadas a funciones costosas en el loop principal.
 - `2026-12-07T07:56:09` **branding.py** (rendimiento): Se optimizó el renderizado de bandas decorativas en `_draw_shield_stripes` eliminando el cálculo iterativo del grosor promedio dentro del bucle de pintado, aprovechando que los segmentos ya contienen la lógica necesaria y precalculada.
 - `2026-12-07T07:55:36` **assistant.py** (rendimiento): Optimicé el rendimiento de `_evaluate_active_problems` reemplazando la creación dinámica de tuplas y filtrados recurrentes en cada llamada por una pre-agrupación en `_CRITERIOS_MAP_IMMUTABLE`, eliminando el overhead de procesar la lista completa `_CRITERIOS_SALUD` en cada iteración.
-- `2026-12-07T07:46:49` **startup.py** (legibilidad y documentación): Se ha mejorado la documentación de la clase `StartupEntry` y sus métodos clave, aclarando la distinción entre validación sintáctica (seguridad de rutas), validación de existencia (acceso a disco) y resolución lógica, mejorando la mantenibilidad para futuras extensiones.
-- `2026-12-07T07:46:01` **scanner.py** (legibilidad y documentación): Mejoré la documentación técnica del módulo mediante docstrings normalizados y precisos, clarifiqué el propósito de las constantes de Win32 API para facilitar el mantenimiento futuro y añadí type hints en funciones críticas para asegurar la consistencia del análisis estático.
-- `2026-12-07T07:45:32` **safety.py** (legibilidad y documentación): Se introdujo un `TypeAlias` explícito y se añadió una cabecera de documentación técnica detallada en el bloque de validación de seguridad (`_evaluate_security_rules`), mejorando la legibilidad sobre cómo el pipeline de integridad consume las reglas definidas en el mapa de validadores.

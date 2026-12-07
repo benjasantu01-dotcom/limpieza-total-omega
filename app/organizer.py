@@ -19,6 +19,7 @@ import os
 import string
 import logging
 import ctypes
+import re
 from ctypes import wintypes
 from dataclasses import dataclass
 from datetime import datetime
@@ -387,17 +388,19 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
         return None
 
 def _can_move_file(junk_file: JunkFile, dest_base: Path) -> Optional[Path]:
-    """Calcula la ruta de destino validando que permanezca dentro de los límites del sandbox."""
+    """Calcula la ruta de destino validando que permanezca dentro de los límites del sandbox y saneando el nombre."""
     if not junk_file.path or not junk_file.path.exists() or not junk_file.path.is_file(): return None
     try:
         timestamp = int(junk_file.modified.timestamp())
-        safe_name = f"{junk_file.path.stem[:128]}_{timestamp}{junk_file.path.suffix}"
+        # Saneamiento básico: eliminar caracteres no deseados y limitar longitud
+        clean_name = re.sub(r'[<>:"|?*]', '_', junk_file.path.stem[:64])
+        safe_name = f"{clean_name}_{timestamp}{junk_file.path.suffix}"
         target = (dest_base / safe_name).resolve(strict=False)
         
         if not str(target).startswith(str(dest_base)) or is_protected_path(target) or not is_safe_to_modify(target):
             return None
         
-        if not target.parent.exists() or len(str(target)) >= LIMITS.MAX_PATH_LENGTH or _has_forbidden_chars(target):
+        if len(str(target)) >= LIMITS.MAX_PATH_LENGTH or _has_forbidden_chars(target):
             return None
         return _generate_unique_target(target)
     except (OSError, AttributeError, ValueError, OverflowError): return None
