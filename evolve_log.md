@@ -1371,3 +1371,21 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-09T01:41:32` Se agotaron los reintentos por rate limit. Se salta esta iteración.
 - `2026-12-09T01:41:32` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-09T01:41:32` Corrida terminada. Total usado hoy: 4.
+- `2026-12-09T13:36:12` Arrancando corrida. Quedan hoy ~296 peticiones objetivo.
+- `2026-12-09T13:36:15` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-09T13:36:15` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-09T13:36:35` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-09T13:36:35` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-09T13:37:05` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-09T13:37:05` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-09T13:37:20` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-09T13:37:20` Rate limit de Gemini (intento 1/2). Esperando 20s...
+- `2026-12-09T13:37:40` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-09T13:37:40` Rate limit de Gemini (intento 2/2). Esperando 30s...
+- `2026-12-09T13:38:10` Detalle del 429 de Gemini: {   "error": {     "code": 429,     "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. ",     "status": 
+- `2026-12-09T13:38:10` Se agotaron los reintentos por rate limit. Se salta esta iteración.
+- `2026-12-09T13:39:12` ✅ Mejora aceptada en assistant.py (enfoque: manejo de errores y validación de entradas). Mejoré la robustez de `_get_safe_field` y `_apply_field` agregando validaciones de tipo explícitas para evitar fallos por atributos inesperados, y refiné la lógica de rollback en `_apply_updates` para asegurar que el estado se restaure correctamente incluso si fallan las operaciones de limpieza de caché.
+- `2026-12-09T13:39:17` Gemini devolvió 503 (falla temporal del servidor, intento 1/3). Esperando 3s...
+- `2026-12-09T13:39:42` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez del módulo `branding.py` mediante la validación proactiva de tipos y valores en las funciones de renderizado y cálculo, asegurando que cualquier entrada inesperada (como valores `None` o no numéricos en los parámetros de canvas) sea manejada grácilmente mediante guardias explícitas antes de cualquier operación.
+- `2026-12-09T13:39:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-09T13:39:42` Corrida terminada. Total usado hoy: 8.

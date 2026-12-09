@@ -185,11 +185,13 @@ def _get_safe_field(obj: Any, name: str) -> Any:
     if not _is_safe_key(name):
         return None
         
-    val = None
     try:
+        val = None
         if isinstance(obj, Mapping):
             val = obj.get(name)
         elif hasattr(obj, name):
+            # Impedir acceso a métodos privados o internos (ej. __dict__)
+            if name.startswith("_"): return None
             val = getattr(obj, name)
             
         if val is not None and isinstance(val, (int, float, str)):
@@ -561,17 +563,9 @@ class SystemContext:
         """Extrae y normaliza un campo específico usando la especificación definida."""
         try:
             val = _get_safe_field(source, key)
-            # Validación base de tipo antes de forzar conversión a float
-            if val is None or isinstance(val, (bool, Path, Callable, list, dict)): return None
-            if not _check_metric_integrity(val): return None
+            if val is None or not _check_metric_integrity(val): return None
             
-            # Conversión controlada
-            try:
-                f_val = float(val)
-            except (ValueError, TypeError):
-                return None
-            
-            # Validación estricta contra spec y seguridad
+            f_val = float(val)
             if not _is_safe_numeric_context(f_val): return None
             if not spec.is_valid_type(f_val): return None
             
@@ -634,9 +628,8 @@ class SystemContext:
     def _validate_and_sanitize_data(self, source: Any) -> Dict[str, Any]:
         """Normaliza y valida datos de entrada hacia un diccionario de métricas."""
         if not isinstance(source, (Mapping, object)): return {}
-        if isinstance(source, SystemContext): return {} # Prohibido ingerirse a sí mismo
+        if isinstance(source, SystemContext): return {}
         
-        # Validación de estructura de mapping antes de iterar
         if isinstance(source, Mapping):
             if not self._validate_keys_safe(source): return {}
         
@@ -672,7 +665,6 @@ class SystemContext:
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
         
-        # Copia completa de respaldo antes de aplicar
         old_state = {k: getattr(self, k) for k in _VALID_METRIC_KEYS}
         old_grade = self.grade
         old_analyzed = self.analyzed
@@ -682,10 +674,11 @@ class SystemContext:
                 if not _is_safe_key(k): continue
                 setattr(self, k, v)
             self.analyzed = True
+            
             # Limpieza de caché forzada
-            self.__dict__.pop("_get_valid_metrics", None)
-            self.__dict__.pop("_cached_active_problems", None)
-            self.__dict__.pop("_hash_tuple", None)
+            attrs_to_pop = ["_get_valid_metrics", "_cached_active_problems", "_hash_tuple"]
+            for attr in attrs_to_pop:
+                self.__dict__.pop(attr, None)
         except Exception as e:
             # Rollback restaurando estado original
             for k, v in old_state.items():

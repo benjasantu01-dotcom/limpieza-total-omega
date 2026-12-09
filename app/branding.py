@@ -384,7 +384,7 @@ def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
 
 def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza el efecto visual de resplandor (glow) tras el escudo central."""
-    if not all(math.isfinite(v) for v in (x, y, scale)): return
+    if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)): return
     try:
         radius = GEOM.glow_offset * scale
         canvas.create_oval(
@@ -396,7 +396,7 @@ def _draw_shield_glow(canvas: CanvasElement, x: float, y: float, scale: float) -
 
 def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza las bandas verticales decorativas sobre la superficie del escudo."""
-    if not all(math.isfinite(v) for v in (x, y, scale)): return
+    if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)): return
     try:
         n = max(6, int(GEOM.stripe_count_factor * scale))
         params = _get_stripe_params(scale, n)
@@ -412,7 +412,7 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
 
 def _draw_shield_icon_decorations(canvas: CanvasElement, x: float, y: float, scale: float) -> None:
     """Renderiza detalles iconográficos (línea, triángulo, símbolo Omega) sobre el escudo."""
-    if not all(math.isfinite(v) for v in (x, y, scale)): return
+    if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x, y, scale)): return
     try:
         p_back, ts = PALETTE["background"], max(8, int(UI_CONFIG.header_size * scale))
         canvas.create_line(x + GEOM.line_x1 * scale, y + GEOM.line_y1 * scale, x + GEOM.line_x2 * scale, y + GEOM.line_y2 * scale, fill=p_back, width=max(2, int(GEOM.stroke_width * scale)), capstyle="round")
@@ -456,7 +456,7 @@ def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int
         val = max(0.0, min(100.0, float(percent)))
         d, t = max(20, min(2048, int(size))), max(1, int(thickness))
         x_val, y_val = float(canvas_x), float(canvas_y)
-        if not all(math.isfinite(v) for v in (x_val, y_val, val)): return
+        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in (x_val, y_val, val)): return
         pad = t / 2.0
         bb = (x_val + pad, y_val + pad, x_val + d - pad, y_val + d - pad)
         canvas.create_arc(*bb, start=0.0, extent=359.9, style="arc", outline=track or PALETTE["surface_alt"], width=t)
