@@ -473,5 +473,5 @@ def trim_working_set(pid: Union[int, str]) -> Tuple[bool, str]:
     except (ctypes.WinError, OSError, ValueError, AttributeError):
         return False, "Error de sistema al intentar limpiar el proceso."
     finally:
-        if handle and isinstance(handle, wintypes.HANDLE): 
+        if handle:
             WindowsAPI.kernel32.CloseHandle(handle)

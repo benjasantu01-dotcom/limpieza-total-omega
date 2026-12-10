@@ -358,7 +358,7 @@ def sort_junk(files: Sequence[JunkFile], by: SortField = "size", ascending: bool
 
 def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTotalOmega/_Para_Revisar") -> Optional[Path]:
     """Gestiona el movimiento de archivos validados al directorio de cuarentena (sandbox)."""
-    if not files: return None
+    if not files or not isinstance(files, (list, tuple)): return None
     try:
         dest_base = Path(review_dir).expanduser().resolve(strict=False)
         if not dest_base.exists():
@@ -368,16 +368,15 @@ def stage_for_review(files: Sequence[JunkFile], review_dir: str = "~/LimpiezaTot
             return None
             
         for junk_file in files:
-            if not isinstance(junk_file, JunkFile) or not getattr(junk_file, 'path', None): continue
+            if not isinstance(junk_file, JunkFile) or not hasattr(junk_file, 'path'): continue
             try:
-                if not junk_file.path.exists(): continue
+                if not junk_file.path or not junk_file.path.exists(): continue
                 if junk_file.path.resolve(strict=False).parent == dest_base: continue
                 if not _is_safe_for_disk_op(junk_file, dest_base): continue
                 
                 target = _can_move_file(junk_file, dest_base)
                 if target and str(target.resolve(strict=False)).startswith(str(dest_base)): 
-                    ensure_safe_to_modify(junk_file.path)
-                    if _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
+                    if is_safe_to_modify(junk_file.path) and _validate_file_identity(junk_file, junk_file.path) and not _is_file_locked(junk_file.path):
                         os.replace(str(junk_file.path), str(target))
             except (OSError, PermissionError, AttributeError) as e:
                 logger.error(f"Error procesando {junk_file.path}: {e}")
