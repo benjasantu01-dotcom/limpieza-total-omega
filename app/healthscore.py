@@ -444,6 +444,7 @@ def _process_pipeline_entry(metrics: SystemMetrics, entry: PipelineEntry) -> Tup
     """Procesa una única entrada del pipeline, devolviendo contribución y mensajes."""
     recommendations = []
     ratio = entry.scorer(metrics)
+    
     if not _is_finite_numeric(ratio):
         return 0, []
     
@@ -477,6 +478,7 @@ def compute_score(metrics: Union[SystemMetrics, None]) -> HealthResult:
     if metrics.quarantined_count > 0:
         recommendations.append("Existen elementos en cuarentena.")
     
+    # Asegurar que el cálculo final de score no exceda límites por errores de punto flotante
     final_score = int(_clamp((total_points * 100.0) / _TOTAL_POSSIBLE_POINTS, 0.0, 100.0))
             
     return HealthResult(

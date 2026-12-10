@@ -1389,3 +1389,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-09T13:39:42` ✅ Mejora aceptada en branding.py (enfoque: manejo de errores y validación de entradas). Se reforzó la robustez del módulo `branding.py` mediante la validación proactiva de tipos y valores en las funciones de renderizado y cálculo, asegurando que cualquier entrada inesperada (como valores `None` o no numéricos en los parámetros de canvas) sea manejada grácilmente mediante guardias explícitas antes de cualquier operación.
 - `2026-12-09T13:39:42` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-09T13:39:42` Corrida terminada. Total usado hoy: 8.
+- `2026-12-10T04:32:28` Arrancando corrida. Quedan hoy ~300 peticiones objetivo.
+- `2026-12-10T04:33:19` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: manejo de errores y validación de entradas): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
+- `2026-12-10T04:33:57` Gemini no devolvió un bloque de archivo válido para diskreport.py (enfoque: manejo de errores y validación de entradas).
+- `2026-12-10T04:34:28` ✅ Mejora aceptada en duplicates.py (enfoque: manejo de errores y validación de entradas). Se reforzó la validación de tipos y la integridad de los parámetros en las funciones públicas `group_by_size` y `reclaimable_bytes`, asegurando que el sistema maneje entradas nulas o tipos inesperados de forma robusta antes de acceder a atributos de objetos.
+- `2026-12-10T04:34:58` ✅ Mejora aceptada en healthscore.py (enfoque: manejo de errores y validación de entradas). Se mejora el manejo de errores en `compute_score` y `_process_pipeline_entry` para garantizar que valores inválidos, nulos o resultados de `scorer` inesperados no propaguen estados corruptos en el desglose de métricas o en el cálculo final.
+- `2026-12-10T04:34:58` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-10T04:34:58` Corrida terminada. Total usado hoy: 4.

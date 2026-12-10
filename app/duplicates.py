@@ -181,8 +181,8 @@ def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[s
 
 def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     """Agrupa rutas por su tamaño en bytes, filtrando candidatos inválidos previamente."""
+    if paths is None or not isinstance(paths, Iterable): return {}
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
-    if paths is None: return {}
     for raw_path in paths:
         if raw_path is None: continue
         try:
@@ -275,8 +275,8 @@ def find_duplicates(directories: Iterable[PathLike], min_size: int = 1024) -> Li
 
 def reclaimable_bytes(groups: Sequence[DuplicateGroup]) -> int:
     """Calcula el total de bytes que podrían liberarse si se eliminan los duplicados."""
-    if groups is None: return 0
-    return sum(g.wasted_bytes for g in groups)
+    if groups is None or not isinstance(groups, Sequence): return 0
+    return sum(g.wasted_bytes for g in groups if isinstance(g, DuplicateGroup))
 
 def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     """Selecciona el archivo más antiguo del grupo para sugerir su conservación."""
