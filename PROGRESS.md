@@ -6,50 +6,53 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **177** (35.1% de aceptación)
-- Rechazadas por tests: 10
+- Mejoras aceptadas: **179** (35.5% de aceptación)
+- Rechazadas por tests: 9
 - Rechazadas por guardia de seguridad: 63
 - Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 240
+- Sin respuesta de la IA (error o límite): 239
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 45 | 5 | 20 | 5 | 47 |
+| 2026-12-06 | 44 | 4 | 19 | 5 | 46 |
 | 2026-12-07 | 123 | 5 | 40 | 8 | 174 |
 | 2026-12-08 | 0 | 0 | 0 | 0 | 8 |
 | 2026-12-09 | 2 | 0 | 0 | 0 | 6 |
 | 2026-12-10 | 4 | 0 | 2 | 1 | 1 |
 | 2026-12-11 | 0 | 0 | 0 | 0 | 4 |
-| 2026-12-12 | 3 | 0 | 1 | 0 | 0 |
+| 2026-12-12 | 6 | 0 | 2 | 0 | 0 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **48**
-- legibilidad y documentación: **38**
+- legibilidad y documentación: **41**
 - robustez ante casos límite: **36**
 - seguridad defensiva: **29**
-- rendimiento: **26**
+- rendimiento: **25**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **18**
+- `diskreport.py`: **19**
 - `assistant.py`: **17**
+- `duplicates.py`: **17**
 - `startup.py`: **16**
-- `duplicates.py`: **16**
-- `healthscore.py`: **15**
+- `healthscore.py`: **16**
 - `memory.py`: **15**
 - `settings.py`: **14**
 - `quarantine.py`: **14**
 - `organizer.py`: **13**
 - `branding.py`: **12**
-- `safety.py`: **11**
 - `scanner.py`: **11**
+- `safety.py`: **10**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-12T18:44:54` **healthscore.py** (legibilidad y documentación): Se introdujo un `TypeAlias` específico `MetricLimits` para mejorar la legibilidad de la estructura de datos que rige los límites físicos y se añadieron docstrings explicativos en las constantes de configuración para clarificar la intención detrás de los valores críticos de salud.
+- `2026-12-12T18:44:25` **duplicates.py** (legibilidad y documentación): Se introdujeron type hints más precisos y se mejoró la documentación técnica (docstrings) para clarificar el flujo de decisión del hashing, facilitando el mantenimiento y la auditoría de seguridad del proceso de escaneo.
+- `2026-12-12T18:43:57` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de docstrings detallados en el motor principal `_collect_summary_data` y se ha reemplazado la lógica manual de comparación de strings para la detección de carpetas de primer nivel por una lógica basada en `pathlib.Path.relative_to`, mejorando la legibilidad y robustez del código.
 - `2026-12-12T03:22:57` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a las constantes críticas y funciones de utilidad, aclarando el propósito y las unidades de medida (sistema base 128x128) para mejorar la mantenibilidad del motor gráfico.
 - `2026-12-12T03:22:17` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de los `docstrings` en las funciones clave para seguir el estilo Google, clarificando el propósito, argumentos y valores de retorno, además de añadir `type hints` explícitos en los decoradores y funciones de validación que carecían de ellos para mejorar la legibilidad y mantenimiento.
 - `2026-12-12T03:21:37` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `estimate_impact` y `summarize` para manejar iterables vacíos o `None` de manera explícita, evitando posibles errores de ejecución y mejorando la consistencia de la respuesta ante estados de datos incompletos.
@@ -62,6 +65,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-07T15:55:24` **settings.py** (seguridad defensiva): Se ha mejorado la robustez de `settings_path` al incluir una verificación explícita de `ensure_safe_to_modify` antes de intentar crear directorios o retornar la ruta, evitando así posibles manipulaciones de rutas sospechosas en la inicialización de la configuración.
 - `2026-12-07T12:33:03` **healthscore.py** (rendimiento): Optimicé el cálculo del `total_score` y la generación del resumen evitando redundancias, reemplazando el uso de `PIPELINE_DEFINITIONS` por la versión ya validada `_VALIDATED_PIPELINE`, y eliminando la necesidad de buscar manualmente en el diccionario de desglose durante la generación del informe.
 - `2026-12-07T12:31:25` **diskreport.py** (rendimiento): Optimizamos el proceso de recolección de datos reemplazando múltiples pasadas sobre el sistema de archivos (que llamaban a `walk_files` repetidamente) por una sola pasada centralizada, reduciendo drásticamente las llamadas al sistema y el uso de CPU.
-- `2026-12-07T12:22:11` **assistant.py** (rendimiento): Optimicé el rendimiento de `SystemContext` reemplazando la lógica de filtrado de métricas basada en `getattr` por una propiedad cacheada `_get_valid_metrics` que pre-procesa el diccionario, reduciendo drásticamente las llamadas redundantes a `getattr` y los ciclos de validación repetitivos en `metrics_snapshot` y `_compute_active_problems`.
-- `2026-12-07T12:12:31` **settings.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo `_SettingsManager` y sus métodos de E/S mediante docstrings detallados que explican la lógica de seguridad y resiliencia implementada, facilitando el mantenimiento y la comprensión de las protecciones de disco.
-- `2026-12-07T12:12:04` **scanner.py** (legibilidad y documentación): Se ha mejorado la documentación técnica del módulo `scanner.py` mediante la normalización de docstrings (siguiendo el enfoque de legibilidad), clarificando los estados de error de la API Win32 y consolidando la lógica de validación de rutas para reducir la redundancia en los métodos de escaneo.

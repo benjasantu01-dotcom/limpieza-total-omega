@@ -34,6 +34,7 @@ NormalizedRatio: TypeAlias = Annotated[float, "Rango [0.0 (crítico), 1.0 (ópti
 MetricKey: TypeAlias = str
 ScoreContribution: TypeAlias = int
 RecommendationList: TypeAlias = List[str]
+MetricLimits: TypeAlias = MappingProxyType[str, Tuple[float, float]]
 
 # --- Protocolos de Evaluación ---
 
@@ -57,7 +58,7 @@ _MAX_MSG_LEN: Final[int] = 128
 
 # Límites físicos para validar la integridad de las métricas recibidas (Inmutables)
 # Se usa MappingProxyType para prevenir modificaciones accidentales en tiempo de ejecución.
-_METRIC_LIMITS: Final[MappingProxyType[str, Tuple[float, float]]] = MappingProxyType({
+_METRIC_LIMITS: MetricLimits = MappingProxyType({
     "junk_mb": (0.0, 1000000.0),
     "duplicate_mb": (0.0, 1000000.0),
     "suspicious_count": (0.0, 1000.0),
@@ -240,12 +241,14 @@ class PipelineEntry(NamedTuple):
 
 # --- Parámetros de Configuración ---
 
+# Umbrales críticos para disparar alertas de usuario según el estado del sistema
 _LIMIT_JUNK_MB: Final[float] = 5000.0        
 _LIMIT_DUPLICATE_MB: Final[float] = 2000.0   
 _LIMIT_STARTUP_COUNT: Final[int] = 20        
 _LIMIT_RAM_PERCENT: Final[float] = 35.0      
 _LIMIT_DISK_PERCENT: Final[float] = 25.0     
 
+# Niveles de sensibilidad para la emisión de sugerencias en la interfaz
 WARN_THRESHOLD_HIGH: Final[float] = 0.9
 WARN_THRESHOLD_MED: Final[float] = 0.8
 WARN_THRESHOLD_LOW: Final[float] = 0.6

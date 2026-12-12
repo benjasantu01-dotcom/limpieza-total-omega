@@ -404,27 +404,38 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0, track_folders: bool = False) -> SummaryData:
-    """Motor centralizado de recolección: una sola pasada para múltiples métricas."""
+    """
+    Motor centralizado de recolección: realiza una única pasada por el árbol de archivos.
+    
+    Coordina tres tareas principales:
+    1. Agregación de estadísticas globales (bytes totales y conteo).
+    2. Clasificación de archivos por extensión para histogramas.
+    3. (Opcional) Registro de peso por carpeta de nivel raíz (primer subdirectorio).
+    
+    Utiliza un heap para mantener de forma eficiente los 'top archivos' más grandes.
+    """
     stats: GlobalStats = GlobalStats()
     top_heap: List[FileRecord] = []
     folder_stats: Optional[Dict[str, FolderMetrics]] = defaultdict(FolderMetrics) if track_folders else None
     
-    root_str = str(directory)
-    if not root_str.endswith(os.sep): root_str += os.sep
-    
     for path, size in walk_files(directory, skip_protected):
         stats.register_file(size, _get_extension(path.name))
         
+        # Mantenimiento del heap de archivos más pesados
         if limit > 0:
             if len(top_heap) < limit:
                 heapq.heappush(top_heap, (size, path))
             elif top_heap and size > top_heap[0][0]:
                 heapq.heapreplace(top_heap, (size, path))
         
+        # Agrupación por subcarpeta principal
         if track_folders and folder_stats is not None:
-            rel = str(path)[len(root_str):].split(os.sep)[0]
-            if rel:
-                folder_stats[root_str + rel].add(size)
+            try:
+                # Determina la carpeta de primer nivel respecto al directorio escaneado
+                rel_path = path.relative_to(directory).parts[0]
+                folder_stats[str(directory / rel_path)].add(size)
+            except (ValueError, IndexError):
+                continue
                 
     return SummaryData(stats.total_bytes, stats.total_files, stats.ext_stats, top_heap, folder_stats)
 

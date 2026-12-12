@@ -1429,3 +1429,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-12T03:23:13` 🛑 Propuesta bloqueada por la guardia en browser.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: DirectoryScanner._is_path_allowed
 - `2026-12-12T03:23:13` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-12T03:23:13` Corrida terminada. Total usado hoy: 4.
+- `2026-12-12T18:43:27` Arrancando corrida. Quedan hoy ~296 peticiones objetivo.
+- `2026-12-12T18:43:57` ✅ Mejora aceptada en diskreport.py (enfoque: legibilidad y documentación). Se ha mejorado la documentación mediante la adición de docstrings detallados en el motor principal `_collect_summary_data` y se ha reemplazado la lógica manual de comparación de strings para la detección de carpetas de primer nivel por una lógica basada en `pathlib.Path.relative_to`, mejorando la legibilidad y robustez del código.
+- `2026-12-12T18:44:25` ✅ Mejora aceptada en duplicates.py (enfoque: legibilidad y documentación). Se introdujeron type hints más precisos y se mejoró la documentación técnica (docstrings) para clarificar el flujo de decisión del hashing, facilitando el mantenimiento y la auditoría de seguridad del proceso de escaneo.
+- `2026-12-12T18:44:54` ✅ Mejora aceptada en healthscore.py (enfoque: legibilidad y documentación). Se introdujo un `TypeAlias` específico `MetricLimits` para mejorar la legibilidad de la estructura de datos que rige los límites físicos y se añadieron docstrings explicativos en las constantes de configuración para clarificar la intención detrás de los valores críticos de salud.
+- `2026-12-12T18:45:01` 🛑 Propuesta bloqueada por la guardia en main.py (enfoque: legibilidad y documentación): el archivo se encogió al 11% del original (posible pérdida de código)
+- `2026-12-12T18:45:01` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-12T18:45:01` Corrida terminada. Total usado hoy: 8.

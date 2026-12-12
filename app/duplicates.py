@@ -195,9 +195,8 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
 
 def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[int, List[Path]]:
     """
-    Escanea directorios recursivamente para hallar candidatos de duplicados.
-    Utiliza una estrategia de Inode tracking para evitar duplicados en el 
-    sistema de archivos por hard links.
+    Escanea directorios recursivamente usando Inode tracking para prevenir la
+    inclusión de hard links como duplicados.
     """
     if directories is None: return {}
     size_map: Dict[int, List[Path]] = defaultdict(list)
@@ -242,9 +241,9 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     """
-    Refina grupos de archivos grandes mediante cascada de hash:
-    primero calcula el hash parcial y, si persisten grupos, realiza
-    el hash SHA256 completo para evitar colisiones.
+    Refina grupos de archivos grandes mediante estrategia de cascada:
+    1. Hash parcial (eficiente).
+    2. Hash completo (confirmación definitiva) solo si persisten colisiones.
     """
     final: Dict[str, List[Path]] = {}
     partial_groups = _group_paths_by_hash(paths, partial_hash)
@@ -255,8 +254,9 @@ def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
     return final
 
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
-    """Selecciona la estrategia de hashing basada en el tamaño del archivo."""
+    """Determina si aplicar hashing directo o cascada basado en la eficiencia del tamaño."""
     if size <= 0 or not paths: return []
+    # Si el archivo es menor o igual al tamaño del buffer parcial, es más rápido el hash completo.
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
         if size <= PARTIAL_READ_BYTES 
