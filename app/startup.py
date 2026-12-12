@@ -660,11 +660,12 @@ def summarize(entries: Optional[Sequence[StartupEntry]] = None) -> List[str]:
         "danger": "Muchos programas al inicio: es probable que el arranque sea lento.",
     }
     lines.append(impact_messages.get(impact_level, ""))
-    lines.append("")
-    for entry in entries_list:
-        lines.append(f"  {entry.name:<28} [{entry.source}]")
-        if entry.executable:
-            lines.append(f"      {entry.executable}")
+    
     if total_count > 0:
+        lines.append("")
+        for entry in entries_list:
+            lines.append(f"  {entry.name:<28} [{entry.source}]")
+            if entry.executable:
+                lines.append(f"      {entry.executable}")
         lines.extend(["", HOW_TO_DISABLE])
     return lines

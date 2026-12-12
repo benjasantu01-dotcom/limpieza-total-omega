@@ -35,9 +35,10 @@ DEFAULT_SVG_SIZE: Final[int] = 128
 
 class ShieldGeometry(NamedTuple):
     """
-    Define los puntos de control y dimensiones base para el escudo (viewBox 128x128).
+    Define los puntos de control y dimensiones base para el escudo institucional.
     
-    El sistema utiliza coordenadas relativas normalizadas donde el centro es (64, 64).
+    El sistema utiliza coordenadas relativas normalizadas sobre una caja de 128x128.
+    Las unidades representan el espacio vectorial base antes de aplicar el escalado.
     """
     width: float = 128.0
     center_x: float = 64.0
@@ -195,19 +196,19 @@ def app_title() -> str: return f"{APP_NAME} v{APP_VERSION}"
 
 @lru_cache(maxsize=64)
 def color(name: Optional[str]) -> ColorHex: 
-    """Recupera un color de la paleta global."""
+    """Recupera un color de la paleta global usando su clave identificadora."""
     if not isinstance(name, str): return "#808080"
     return PALETTE.get(name, "#808080")
 
 @lru_cache(maxsize=32)
 def font_size(name: Optional[str]) -> int: 
-    """Recupera el tamaño de fuente para un nivel semántico."""
+    """Recupera el tamaño de fuente para un nivel semántico dado."""
     if not isinstance(name, str): return UI_CONFIG.body_size
     return FONT_SIZES.get(name, UI_CONFIG.body_size)
 
 @lru_cache(maxsize=64)
 def icon(section: Optional[str]) -> str: 
-    """Recupera el glifo asociado a una sección."""
+    """Recupera el glifo unicode asociado a una sección de la aplicación."""
     if not isinstance(section, str): return "\u2022"
     return ICONS.get(section, "\u2022")
 
@@ -215,7 +216,7 @@ def icon(section: Optional[str]) -> str:
 def tab_label(section: Optional[str]) -> str: return f"{icon(section)}  {section}" if section else "\u2022  Desconocido"
 
 def _parse_severity(severity: Optional[str]) -> Optional[SeverityType]:
-    """Conversión segura de string a SeverityType."""
+    """Conversión segura de string externo a enumeración interna SeverityType."""
     if not isinstance(severity, str) or not severity: return None
     try: return SeverityType(severity.strip().lower())
     except (ValueError, AttributeError): return None
@@ -233,6 +234,7 @@ def grade_color(grade: Optional[str]) -> ColorHex:
 
 @lru_cache(maxsize=128)
 def score_color(score: Union[float, int, None]) -> ColorHex:
+    """Selecciona el color del indicador según el umbral de salud superado."""
     if score is None: return PALETTE["text_muted"]
     try:
         valor = float(score)
@@ -244,6 +246,7 @@ def score_color(score: Union[float, int, None]) -> ColorHex:
 
 @lru_cache(maxsize=128)
 def bar(percent: Union[float, int, None], width: int = 24, filled: str = "\u2588", empty: str = "\u2591") -> str:
+    """Genera un string representativo de una barra de progreso de texto."""
     try:
         ancho = max(1, int(width))
         valor = float(percent) if percent is not None else 0.0
@@ -254,6 +257,7 @@ def bar(percent: Union[float, int, None], width: int = 24, filled: str = "\u2588
 
 @lru_cache(maxsize=512)
 def _hex_to_rgb(value: ColorHex) -> RGBTuple:
+    """Convierte un color hexadecimal a una tupla de componentes RGB."""
     if not isinstance(value, str) or len(value) != 7 or not value.startswith("#"):
         return (0, 0, 0)
     try:
@@ -263,6 +267,7 @@ def _hex_to_rgb(value: ColorHex) -> RGBTuple:
 
 @lru_cache(maxsize=512)
 def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
+    """Convierte una tupla de componentes RGB a su representación hexadecimal."""
     try:
         vals = [max(0, min(255, int(round(float(v))))) for v in rgb]
         return f"#{vals[0]:02x}{vals[1]:02x}{vals[2]:02x}"
@@ -271,7 +276,7 @@ def _rgb_to_hex(rgb: RGBTuple) -> ColorHex:
 
 @lru_cache(maxsize=256)
 def blend(start: ColorHex, end: ColorHex, ratio: float) -> ColorHex:
-    """Interpola linealmente colores usando un ratio entre 0.0 y 1.0."""
+    """Interpola linealmente entre dos colores usando un ratio [0.0, 1.0]."""
     try:
         r1, g1, b1 = _hex_to_rgb(start)
         r2, g2, b2 = _hex_to_rgb(end)
@@ -286,6 +291,7 @@ def blend(start: ColorHex, end: ColorHex, ratio: float) -> ColorHex:
 
 @lru_cache(maxsize=128)
 def gradient_colors(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> Tuple[ColorHex, ...]:
+    """Calcula una secuencia de colores interpolados para formar un gradiente."""
     try:
         n = max(1, int(steps))
         n_stops = len(stops)
@@ -309,6 +315,7 @@ def gradient_colors(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) ->
 
 @lru_cache(maxsize=128)
 def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STOPS) -> Tuple[ColorSegment, ...]:
+    """Segmenta un gradiente para optimizar el dibujo en canvas mediante primitivas contiguas."""
     colors = gradient_colors(steps, stops)
     if not colors: return ()
     segments = []
@@ -323,21 +330,25 @@ def get_gradient_segments(steps: int, stops: Tuple[ColorHex, ...] = GRADIENT_STO
 
 @lru_cache(maxsize=64)
 def _get_scaled_poly(scale: float) -> CoordinateSequence:
+    """Retorna los vértices del escudo escalados según el factor proporcionado."""
     if not (math.isfinite(scale) and scale > 0): return ()
     return tuple(v * scale for v in GEOM.base_outline)
 
 @lru_cache(maxsize=256)
 def _get_translated_poly(scale: float, x: float, y: float) -> CoordinateSequence:
+    """Escala y traslada los vértices del polígono base a una posición absoluta."""
     base = _get_scaled_poly(scale)
     if not base or not math.isfinite(x) or not math.isfinite(y): return ()
     return tuple(v + (x if i % 2 == 0 else y) for i, v in enumerate(base))
 
 @lru_cache(maxsize=16)
 def logo_svg(size: int = DEFAULT_SVG_SIZE) -> str:
+    """Genera un archivo SVG completo representativo del logo."""
     s = max(16, min(1024, int(size)))
     return _SVG_TEMPLATE_BASE.format(s=s, stops=_SVG_GRADIENT_STOPS)
 
 def save_logo_svg(destination: Union[str, Path, None], size: int = DEFAULT_SVG_SIZE) -> Optional[Path]:
+    """Guarda una representación SVG del logo en el sistema de archivos con validación."""
     if destination is None: return None
     try:
         target = Path(destination).resolve()
@@ -365,7 +376,7 @@ def logo_ascii() -> str: return _ASCII_LOGO
 
 @lru_cache(maxsize=16)
 def _get_stripe_params(scale: float, n: int) -> Tuple[StripeParams, ...]:
-    """Calcula el grosor y posición de las bandas decorativas usando decaimiento no lineal."""
+    """Calcula el grosor y posición de las bandas decorativas del escudo con decaimiento no lineal."""
     if not math.isfinite(scale) or scale <= 0 or n < 1: return ()
     total_thick = GEOM.stripe_thickness_scale * scale
     step = total_thick / n

@@ -120,14 +120,13 @@ _CONTEXT_SCHEMA: Final[Tuple[ContextMetric, ...]] = (
 _FORBIDDEN_CHARS: Final[Set[str]] = set("<>|&^$():;\n\r\t\"'\\`")
 
 def _is_nan_or_inf(val: Any) -> bool:
-    """Verifica si el valor es un flotante no válido (NaN o Infinito)."""
+    """Valida si el valor es un flotante no válido (NaN o Infinito)."""
     if not isinstance(val, (int, float)) or isinstance(val, bool): return True
     return math.isnan(val) or math.isinf(val)
 
 def _is_safe_key(key: str) -> bool:
-    """Valida que la clave de métrica no contenga caracteres de inyección y sea permitida."""
+    """Valida que la clave sea segura, no contenga caracteres de inyección y pertenezca al dominio."""
     if not isinstance(key, str) or any(c in _FORBIDDEN_CHARS for c in key): return False
-    # Evitar acceso a claves de sistema mediante reflexión y asegurar pertenencia al dominio
     if is_protected_path(key): return False
     return key in _VALIDATORS or key in ("grade", "analyzed")
 
@@ -136,7 +135,7 @@ def _check_metric_integrity(val: Any) -> bool:
     return isinstance(val, (int, float)) and not isinstance(val, bool) and not _is_nan_or_inf(val)
 
 def _sanitize_config_value(val: Any, min_val: float = 0.0) -> float:
-    """Asegura que un valor sea numérico, finito y al menos igual al mínimo."""
+    """Asegura que el valor sea numérico, finito y al menos igual al mínimo."""
     if not _check_metric_integrity(val): return min_val
     try:
         fval = float(val)
@@ -145,10 +144,7 @@ def _sanitize_config_value(val: Any, min_val: float = 0.0) -> float:
         return min_val
 
 def _is_safe_numeric_context(val: Any) -> bool:
-    """
-    Valida rango de seguridad para prevenir desbordamientos numéricos en métricas.
-    Garantiza que el valor sea un número finito dentro de un rango operativo lógico.
-    """
+    """Valida que el valor numérico esté dentro de rangos operativos lógicos."""
     if not _check_metric_integrity(val): return False
     if isinstance(val, (Path, type, Callable)): return False
     try:
@@ -158,9 +154,7 @@ def _is_safe_numeric_context(val: Any) -> bool:
         return False
 
 def _is_valid_numeric_update(val: Any, spec: MetricSpec) -> Optional[float]:
-    """
-    Intenta validar un valor crudo contra la especificación de tipo y rango.
-    """
+    """Valida un valor numérico contra una especificación de rango y tipo."""
     if val is None or isinstance(val, (bool, Path, Callable, list, dict)):
         return None
     try:
@@ -178,10 +172,7 @@ def _is_valid_numeric_update(val: Any, spec: MetricSpec) -> Optional[float]:
     return None
 
 def _get_safe_field(obj: Any, name: str) -> Any:
-    """
-    Extrae un campo de un objeto/mapping de forma segura.
-    Verifica seguridad de la clave, existencia y que no sea una ruta disfrazada.
-    """
+    """Extrae un atributo de forma segura impidiendo acceso a miembros privados o rutas."""
     if not _is_safe_key(name):
         return None
         
@@ -190,7 +181,6 @@ def _get_safe_field(obj: Any, name: str) -> Any:
         if isinstance(obj, Mapping):
             val = obj.get(name)
         elif hasattr(obj, name):
-            # Impedir acceso a métodos privados o internos (ej. __dict__)
             if name.startswith("_"): return None
             val = getattr(obj, name)
             
@@ -203,9 +193,7 @@ def _get_safe_field(obj: Any, name: str) -> Any:
     return None
 
 def _guard_safe_query(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
-    """
-    Decorador: bloquea consultas si contienen inyecciones de texto antes de procesarlas.
-    """
+    """Decorador: rechaza consultas que contienen patrones de inyección."""
     @wraps(func)
     def wrapper(ctx: SystemContext, q: str) -> Answer:
         if not _ensure_safe_text(q) or is_protected_path(q):
@@ -214,9 +202,7 @@ def _guard_safe_query(func: Callable[[SystemContext, str], Answer]) -> Callable[
     return wrapper
 
 def _guard_valid_context(func: Callable[[SystemContext, str], Answer]) -> Callable[[SystemContext, str], Answer]:
-    """
-    Decorador: asegura que el handler reciba un contexto inicializado y maneje errores de ejecución.
-    """
+    """Decorador: garantiza que el contexto sea válido antes de invocar handlers."""
     @wraps(func)
     def wrapper(ctx: SystemContext, q: str) -> Answer:
         if not isinstance(ctx, SystemContext): 
@@ -235,16 +221,14 @@ def _guard_valid_context(func: Callable[[SystemContext, str], Answer]) -> Callab
 
 @dataclass(frozen=True)
 class AssistantConfig:
-    """Configuración inmutable para la conexión con el motor de IA."""
+    """Configuración inmutable para la comunicación con el motor de IA."""
     api_key: str
     model: str
     allow_metrics: bool
 
 @dataclass(frozen=True)
 class MetricSpec:
-    """
-    Define los límites, tipo esperado y validez para una métrica del sistema.
-    """
+    """Define los límites, tipo esperado y validación para una métrica."""
     type_hint: type
     min_val: float
     max_val: float
@@ -254,9 +238,7 @@ class MetricSpec:
         return _check_metric_integrity(val)
 
 class ProblemCriterion(NamedTuple):
-    """
-    Regla de negocio para evaluar la salud de una métrica específica según umbrales.
-    """
+    """Regla para evaluar la salud de una métrica basándose en un umbral."""
     metric_key: str
     threshold: float
     op_type: str 
@@ -264,19 +246,19 @@ class ProblemCriterion(NamedTuple):
 
     @property
     def _op_func(self) -> Callable[[float, float], bool]:
-        """Selecciona el operador lógico de comparación basado en el tipo definido."""
+        """Selecciona la operación de comparación lógica."""
         return operator.lt if self.op_type == "<" else operator.gt
 
     def _evaluate_metric(self, val: float) -> bool:
-        """Compara la métrica contra el umbral mediante la función operativa."""
+        """Aplica la comparación lógica definida en el criterio."""
         return _check_metric_integrity(val) and self._op_func(val, self.threshold)
 
     def is_triggered_by(self, val: float) -> bool:
-        """Determina si el valor actual viola el umbral de seguridad definido."""
+        """Determina si una métrica viola los límites de salud."""
         return val >= 0 and self._evaluate_metric(val)
 
     def format_if_triggered(self, val: float) -> Optional[str]:
-        """Retorna el mensaje de error formateado si la condición se cumple."""
+        """Formatea el mensaje de alerta si el criterio es superado."""
         if not self.is_triggered_by(val):
             return None
         try:
@@ -305,7 +287,7 @@ _CRITERIOS_MAP_IMMUTABLE: Final[Dict[str, Tuple[ProblemCriterion, ...]]] = {
 _KEYS_WITH_CRITERIA: Final[frozenset[str]] = frozenset(_CRITERIOS_MAP_IMMUTABLE.keys())
 
 class AreaExplanation(NamedTuple):
-    """Mapeo de áreas funcionales a explicaciones amigables para el usuario final."""
+    """Mapeo de áreas funcionales a explicaciones de usuario."""
     key: str
     description: str
 
@@ -398,7 +380,7 @@ _VALIDATORS: Final[ValidationSpec] = {
 _VALID_METRIC_KEYS: Final[set[str]] = set(_VALIDATORS.keys())
 
 def _safe_float(val: Any, default: float = 0.0) -> float:
-    """Convierte a float asegurando que el resultado sea finito, real y no negativo."""
+    """Convierte a float asegurando que el valor sea finito, real y no negativo."""
     try:
         if not _is_safe_numeric_context(val):
             return default
@@ -408,16 +390,15 @@ def _safe_float(val: Any, default: float = 0.0) -> float:
         return default
 
 def _validate_response_length(text: Any) -> str:
-    """Verifica la longitud del texto de respuesta y lo trunca si es necesario."""
+    """Verifica la longitud del texto de respuesta y lo trunca de ser necesario."""
     if not isinstance(text, str) or not text: return "Respuesta no disponible."
     return text[:_MAX_TEXT_LENGTH]
 
 def _is_safe_payload_structure(val: Any, depth: int = 0, memo: Optional[Set[int]] = None) -> bool:
-    """Valida recursivamente una estructura de datos para evitar ataques DoS y ciclos."""
+    """Valida recursivamente una estructura de datos para evitar ataques DoS."""
     if depth > _MAX_NESTING_DEPTH: return False
     if memo is None: memo = set()
     
-    # Solo permitir tipos primitivos y estructuras seguras
     if val is None or isinstance(val, (int, float, bool)): return True
     if isinstance(val, str): return _ensure_safe_text(val)
     
@@ -437,7 +418,7 @@ def _is_safe_payload_structure(val: Any, depth: int = 0, memo: Optional[Set[int]
     return False
 
 def _is_input_too_deep_or_complex(val: Any, depth: int = 0, memo: Optional[Set[int]] = None) -> bool:
-    """Determina si una estructura de datos excede los límites de complejidad permitidos."""
+    """Determina si una estructura de datos excede los límites de complejidad."""
     if depth > _MAX_NESTING_DEPTH: return True
     if memo is None: memo = set()
     
@@ -457,14 +438,12 @@ def _is_input_too_deep_or_complex(val: Any, depth: int = 0, memo: Optional[Set[i
     return True
 
 def _is_metric_within_bounds(val: float, spec: MetricSpec) -> bool:
-    """Valida si un valor numérico está dentro de los límites definidos."""
+    """Valida si un valor numérico está dentro de los límites predefinidos."""
     return spec.min_val <= val <= spec.max_val
 
 @lru_cache(maxsize=128)
 def _evaluate_active_problems(metrics_items: Tuple[Tuple[str, float], ...]) -> ProblemList:
-    """
-    Evalúa el estado de salud basado en métricas utilizando el mapa de criterios precomputado.
-    """
+    """Evalúa el estado de salud basándose en el mapa de criterios precomputado."""
     results = []
     for key, val in metrics_items:
         for criterion in _CRITERIOS_MAP_IMMUTABLE.get(key, ()):
@@ -474,10 +453,7 @@ def _evaluate_active_problems(metrics_items: Tuple[Tuple[str, float], ...]) -> P
 
 @dataclass
 class SystemContext:
-    """
-    Representa el estado consolidado de salud del sistema, gestionando la 
-    ingestión de métricas, su validación y la detección de problemas.
-    """
+    """Representa el estado de salud del sistema, gestionando métricas y problemas."""
     score: Optional[int] = None
     grade: str = ""
     junk_mb: float = 0.0
@@ -494,26 +470,23 @@ class SystemContext:
 
     @cached_property
     def _get_valid_metrics(self) -> Dict[str, float]:
-        """Extrae y valida métricas existentes con valores válidos una sola vez."""
+        """Extrae y valida métricas existentes una sola vez."""
         return {k: float(v) for k in _VALID_METRIC_KEYS if _check_metric_integrity(v := getattr(self, k, -1.0)) and v >= 0.0}
 
     @property
     def metrics_snapshot(self) -> MetricsDict:
-        """Genera un diccionario inmutable con las métricas actuales válidas."""
+        """Genera un diccionario inmutable con las métricas válidas actuales."""
         return self._get_valid_metrics
 
     @cached_property
     def _cached_active_problems(self) -> ProblemList:
-        """Calcula una vez los problemas activos basados en el estado actual."""
+        """Calcula una vez los problemas activos según el estado actual."""
         if not self.analyzed: return ()
         return self._compute_active_problems()
 
     def _compute_active_problems(self) -> ProblemList:
-        """
-        Calcula qué criterios de salud están activados basándose en el estado actual.
-        """
+        """Calcula criterios de salud activados basándose en métricas actuales."""
         snap = self._get_valid_metrics
-        # Filtrado previo para asegurar que solo iteramos sobre métricas que tienen criterios
         items = tuple((k, snap[k]) for k in snap if k in _KEYS_WITH_CRITERIA)
         return _evaluate_active_problems(items)
 
@@ -534,7 +507,7 @@ class SystemContext:
 
     @property
     def is_empty(self) -> bool:
-        """Determina si el contexto carece de análisis válido."""
+        """Verifica si el contexto carece de análisis válido."""
         return not self.analyzed or not isinstance(self.score, int) or self.score < 0
 
     def __hash__(self) -> int:
@@ -546,11 +519,11 @@ class SystemContext:
         return _ensure_safe_text(self.grade) if (self.grade and len(self.grade) > 0) else True
 
     def _is_valid_metric_key(self, key: str) -> bool:
-        """Verifica si la clave es una métrica permitida."""
+        """Verifica si la clave corresponde a una métrica permitida."""
         return key in _VALID_METRIC_KEYS
 
     def _has_circular_refs(self, source: Any, memo: Optional[Set[int]] = None) -> bool:
-        """Detecta ciclos en estructuras para proteger la recursión."""
+        """Detecta ciclos en estructuras para proteger contra recursiones infinitas."""
         if memo is None: memo = set()
         if id(source) in memo: return True
         if isinstance(source, (dict, list, tuple)):
@@ -560,7 +533,7 @@ class SystemContext:
         return False
 
     def _apply_field(self, source: Any, key: str, spec: MetricSpec) -> Optional[Union[int, float]]:
-        """Extrae y normaliza un campo específico usando la especificación definida."""
+        """Extrae y normaliza un campo usando la especificación definida."""
         try:
             val = _get_safe_field(source, key)
             if val is None or not _check_metric_integrity(val): return None
@@ -577,7 +550,7 @@ class SystemContext:
             return None
 
     def _clean_grade(self, val: Any) -> str:
-        """Sanitiza el formato de la nota (grade) del sistema."""
+        """Sanitiza el formato de la nota del sistema."""
         if val is None or not isinstance(val, (str, int, float)) or isinstance(val, bool): return ""
         try:
             clean: str = str(val).strip()
@@ -588,9 +561,8 @@ class SystemContext:
             return ""
 
     def _validate_collection_item(self, item: Any, depth: int) -> bool:
-        """Valida recursivamente elementos individuales dentro de una colección."""
+        """Valida recursivamente elementos de colecciones."""
         if item is None: return False
-        # Bloquear tipos complejos inyectados
         if not isinstance(item, (str, int, float, bool, Mapping)): return False
         if isinstance(item, Mapping):
             return self._validate_keys_safe(item, depth + 1)
@@ -612,7 +584,7 @@ class SystemContext:
         return True
 
     def _validate_keys_safe(self, source: Mapping[str, Any], depth: int = 0) -> bool:
-        """Verifica que las llaves y valores no sean rutas restringidas ni estructuras profundas."""
+        """Verifica que las claves no sean restringidas y estructuras no profundas."""
         if depth > _MAX_NESTING_DEPTH: return False
         try:
             return self._check_mapping_safe(source, depth)
@@ -620,13 +592,13 @@ class SystemContext:
             return False
 
     def _extract_grade(self, source: Any) -> str:
-        """Extrae la nota del sistema de forma segura desde la fuente de datos."""
+        """Extrae la nota del sistema de la fuente de datos."""
         val = _get_safe_field(source, "grade")
         if isinstance(val, bool): return ""
         return self._clean_grade(val)
 
     def _validate_and_sanitize_data(self, source: Any) -> Dict[str, Any]:
-        """Normaliza y valida datos de entrada hacia un diccionario de métricas."""
+        """Normaliza datos de entrada hacia un diccionario de métricas."""
         if not isinstance(source, (Mapping, object)): return {}
         if isinstance(source, SystemContext): return {}
         
@@ -644,10 +616,7 @@ class SystemContext:
         return updates
 
     def _validate_ingestion_source(self, source: Any) -> bool:
-        """
-        Valida si el origen de la ingesta es seguro.
-        Verifica tipos permitidos, profundidad máxima y ausencia de ciclos o rutas.
-        """
+        """Valida que la fuente de datos sea segura y no cíclica."""
         if source is None or not isinstance(source, (Mapping, dict, object)): return False
         if isinstance(source, (set, bytearray, bytes, type, Callable, Path, SystemContext)): return False
         try:
@@ -661,7 +630,7 @@ class SystemContext:
             return False
 
     def _apply_updates(self, updates: Mapping[str, Any]) -> None:
-        """Actualiza el estado interno con un lote de métricas validadas, con rollback."""
+        """Actualiza el estado interno con un lote de métricas, aplicando rollback en caso de error."""
         if not updates:
             raise ValueError("Contexto: actualización vacía.")
         
@@ -675,12 +644,10 @@ class SystemContext:
                 setattr(self, k, v)
             self.analyzed = True
             
-            # Limpieza de caché forzada
             attrs_to_pop = ["_get_valid_metrics", "_cached_active_problems", "_hash_tuple"]
             for attr in attrs_to_pop:
                 self.__dict__.pop(attr, None)
         except Exception as e:
-            # Rollback restaurando estado original
             for k, v in old_state.items():
                 setattr(self, k, v)
             self.grade = old_grade
@@ -689,7 +656,7 @@ class SystemContext:
             raise
 
     def ingest(self, source_data: Any) -> bool:
-        """Ingesta pública: orquesta validación, sanitización y actualización de estado."""
+        """Orquesta la validación, sanitización y actualización del estado del sistema."""
         if not self._validate_ingestion_source(source_data): 
             return False
         try:
@@ -703,6 +670,7 @@ class SystemContext:
 
 @dataclass
 class Answer:
+    """Objeto que encapsula la respuesta del asistente."""
     text: str
     source: str = "local"
     notice: str = ""
@@ -713,43 +681,37 @@ class Answer:
         return self.source == "gemini"
 
 def _is_safe_path_input(text: str) -> bool:
-    """Valida que un texto no represente un intento de acceso a rutas prohibidas."""
+    """Valida que un texto no sea un intento de acceso a rutas prohibidas."""
     if not isinstance(text, str): return False
-    # Evitar inyección de rutas absolutas o relativas explícitas
     if _REGEX_STRUCTURE_INJECTION.search(text) or _REGEX_PATH_TRAVERSAL.search(text) or _REGEX_SYSTEM_PATHS.search(text):
         return False
-    # Filtro final contra el módulo de seguridad centralizado
     return not is_protected_path(text)
 
 def _contains_forbidden_patterns(text: str) -> bool:
-    """Verifica si el texto contiene patrones de comandos shell, inyecciones o caracteres de control."""
+    """Verifica si el texto contiene patrones de comandos Shell o inyecciones."""
     return any(pattern.search(text) for pattern in SECURITY_PATTERNS)
 
 def _has_invalid_meta_characters(text: str) -> bool:
-    """Verifica presencia de caracteres Unicode, ANSI o caracteres peligrosos de shell."""
+    """Verifica presencia de caracteres Unicode, ANSI o peligrosos de Shell."""
     return bool(_REGEX_ANSI_ESCAPE.search(text) or _REGEX_UNICODE_FORMAT.search(text) or any(c in _FORBIDDEN_CHARS for c in text))
 
 def _is_safe_text_length(text: Any) -> bool:
-    """Verifica longitud y tipo base del texto antes de procesarlo."""
+    """Valida longitud y tipo base del texto antes de su procesamiento."""
     if isinstance(text, (Path, bool, int, float, list, dict)): return False
     return isinstance(text, str) and 0 < len(text) <= _MAX_TEXT_LENGTH
 
 def _ensure_safe_text(text: Any) -> bool:
-    """
-    Pipeline principal de validación de seguridad.
-    Verifica longitud, caracteres de control, patrones de inyección y rutas restringidas.
-    """
+    """Pipeline principal de seguridad: verifica longitud, inyecciones y caracteres prohibidos."""
     if not _is_safe_text_length(text): return False
     if _has_invalid_meta_characters(text) or _contains_forbidden_patterns(text): return False
     if not _is_safe_path_input(text): return False
-    # Evitar caracteres de control de bajo nivel (ASCII < 32) excepto retornos de línea
     for char in text:
         if ord(char) < 32 and char not in ('\n', '\r', '\t'):
             return False
     return True
 
 def build_context(metrics: Any = None, health: Any = None, **extra: Any) -> SystemContext:
-    """Constructor del contexto de sistema. Valida e ingesta fuentes de datos heterogéneas."""
+    """Construye un contexto de sistema validando e ingestado fuentes diversas."""
     ctx: SystemContext = SystemContext()
     for source in (metrics, health, extra):
         if source is not None: 
@@ -758,7 +720,7 @@ def build_context(metrics: Any = None, health: Any = None, **extra: Any) -> Syst
 
 @lru_cache(maxsize=1)
 def context_as_text(context: SystemContext) -> str:
-    """Serializa el estado del sistema en un formato de texto seguro para el motor remoto."""
+    """Serializa el estado del sistema en texto seguro para el motor remoto."""
     if context.is_empty: return ""
     snap = context._get_valid_metrics
     lines = []
@@ -771,7 +733,7 @@ def context_as_text(context: SystemContext) -> str:
     return "\n".join(lines)
 
 def explain_area(area: Any) -> str:
-    """Devuelve una explicación amigable para el usuario sobre una categoría de análisis."""
+    """Retorna una explicación amigable sobre una categoría de análisis."""
     if not isinstance(area, str): return "No tengo una explicación para esa área."
     return _validate_response_length(_EXPLANATION_MAP.get(area.strip().lower(), "No tengo una explicación para esa área."))
 
@@ -779,8 +741,6 @@ def explain_area(area: Any) -> str:
 def _format_problem_message(problems: ProblemList, score: Any) -> str:
     """Formatea la lista de problemas detectados en un resumen legible."""
     clean_score: str = str(score) if (isinstance(score, (int, float)) and not isinstance(score, bool)) else "N/A"
-    
-    # Filtrar problemas que hayan fallado la validación de seguridad
     safe_problems = [p for p in problems if _ensure_safe_text(p)]
     
     if not safe_problems:
@@ -863,14 +823,14 @@ _TOKENS_MAP: Final[Dict[str, Callable[[SystemContext, str], Answer]]] = {
 }
 
 def _sanitize_query(question: str) -> str:
-    """Limpia la entrada del usuario eliminando caracteres de control y validando la longitud."""
+    """Limpia la entrada del usuario eliminando caracteres de control y validando longitud."""
     if not isinstance(question, str): return ""
     clean: str = " ".join(_REGEX_CONTROL_CHARS.sub(' ', question).split())[:100]
     if not _ensure_safe_text(clean): return ""
     return clean
 
 def local_answer(question: str, context: SystemContext) -> Answer:
-    """Motor principal: intenta resolver consultas mediante lógica heurística local."""
+    """Resuelve consultas mediante lógica heurística local."""
     if not isinstance(context, SystemContext):
         return Answer("Error: Contexto inválido.")
     if context.is_empty:
@@ -890,14 +850,13 @@ def available(base: Optional[Union[str, Path]] = None) -> bool:
     except Exception: return False
 
 def _parse_config(raw_cfg: Any) -> AssistantConfig:
-    """Parsea la configuración externa y aplica validaciones estrictas sobre los campos."""
+    """Parsea la configuración externa y aplica validaciones estrictas."""
     default = AssistantConfig(api_key="", model="gemini-3.1-flash-lite", allow_metrics=True)
     if not isinstance(raw_cfg, Mapping): return default
     try:
         api_key = os.environ.get("LTO_API_KEY", raw_cfg.get("asistente_api_key", ""))
         model_raw = raw_cfg.get("asistente_modelo", "gemini-3.1-flash-lite")
         allow_raw = raw_cfg.get("asistente_enviar_metricas", True)
-        # Validación estricta: si los valores son sospechosos (rutas o caracteres prohibidos), revertir al default
         if not isinstance(api_key, str) or is_protected_path(api_key) or not _API_KEY_REGEX.match(str(api_key)):
             api_key = ""
         if not isinstance(model_raw, str) or is_protected_path(model_raw) or not _MODEL_NAME_REGEX.match(str(model_raw)):
@@ -919,7 +878,7 @@ def _construct_payload_dict(question: str, context_text: str) -> dict[str, Any]:
     }
 
 def _build_payload(question: str, context_text: str) -> Optional[bytes]:
-    """Construye el cuerpo JSON del request para el motor remoto validando su integridad."""
+    """Construye el JSON del request para el motor remoto validando integridad."""
     if not context_text or not _ensure_safe_text(context_text): return None
     q = _sanitize_query(question)
     if not q or not _ensure_safe_text(q): return None
@@ -935,7 +894,7 @@ def _build_payload(question: str, context_text: str) -> Optional[bytes]:
         return None
 
 def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
-    """Valida la estructura del JSON de respuesta de Gemini evitando inyecciones o errores."""
+    """Valida la estructura del JSON de respuesta evitando inyecciones."""
     if not isinstance(data, dict): return None
     try:
         if "candidates" not in data or not isinstance(data["candidates"], list) or not data["candidates"]:
@@ -953,14 +912,11 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
         if not isinstance(text, str) or len(text) > _MAX_TEXT_LENGTH:
             return None
         
-        # Sanitización y verificación post-recepción para tratar la respuesta como origen no confiable
         clean_text = _REGEX_CONTROL_CHARS.sub(" ", text).strip()
         
-        # Validación estricta: verifica que el resultado limpiado no contenga patrones prohibidos o caracteres maliciosos
         if not _ensure_safe_text(clean_text) or _contains_forbidden_patterns(clean_text) or _has_invalid_meta_characters(clean_text):
             return None
         
-        # Verificar que tras limpieza no queden caracteres prohibidos o inyecciones ocultas
         if any(c in _FORBIDDEN_CHARS for c in clean_text):
             return None
             
@@ -969,7 +925,7 @@ def _extract_text_from_gemini_json(data: Any) -> Optional[str]:
         return None
 
 def _call_gemini(question: str, context_text: str, api_key: str, model: str) -> Optional[str]:
-    """Realiza la solicitud HTTP POST al endpoint de Gemini con las métricas sanitizadas."""
+    """Realiza la solicitud HTTP POST al endpoint de Gemini."""
     if not api_key or not (_API_KEY_REGEX.match(api_key) and _MODEL_NAME_REGEX.match(model) and context_text and _ensure_safe_text(context_text)):
         return None
     payload = _build_payload(question, context_text)
@@ -992,7 +948,7 @@ def _call_gemini(question: str, context_text: str, api_key: str, model: str) -> 
         return None
 
 def ask(question: str, context: Optional[SystemContext] = None, base: Optional[Union[str, Path]] = None) -> Answer:
-    """Punto de entrada único para las consultas del asistente: orquestador de motores."""
+    """Punto de entrada único para las consultas del asistente."""
     q_sanitized: str = _sanitize_query(question)
     if not q_sanitized: return Answer("Entrada no válida.")
     if base and (not isinstance(base, (str, Path)) or is_protected_path(base)): 
