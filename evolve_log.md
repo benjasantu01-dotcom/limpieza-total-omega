@@ -1443,3 +1443,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-13T07:47:25` 🛑 Propuesta bloqueada por la guardia en reporting.py (enfoque: legibilidad y documentación): error de sintaxis en la propuesta (línea 110): unterminated string literal (detected at line 110)
 - `2026-12-13T07:47:25` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-13T07:47:25` Corrida terminada. Total usado hoy: 4.
+- `2026-12-13T23:11:59` Arrancando corrida. Quedan hoy ~296 peticiones objetivo.
+- `2026-12-13T23:12:59` ✅ Mejora aceptada en safety.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad del archivo `safety.py` mediante la refactorización de `_validate_high_level_constraints` para separar las comprobaciones de entorno de las comprobaciones de estado de archivo, reduciendo la complejidad ciclomática y facilitando la depuración.
+- `2026-12-13T23:13:27` ✅ Mejora aceptada en scanner.py (enfoque: legibilidad y documentación). Mejoré la legibilidad y mantenibilidad de `scanner.py` mediante la refactorización de `_get_canonical_path` para evitar anidamientos profundos y el uso de un bloque `try-except` más limpio, cumpliendo con el enfoque de legibilidad sin alterar la lógica de normalización de rutas.
+- `2026-12-13T23:13:56` 🛑 Propuesta bloqueada por la guardia en settings.py (enfoque: legibilidad y documentación): desaparecieron símbolos que existían antes: _Validators.bool, _Validators.int, _Validators.str
+- `2026-12-13T23:14:11` ✅ Mejora aceptada en startup.py (enfoque: legibilidad y documentación). Mejoré significativamente la documentación del archivo mediante el uso de docstrings estructurados (estilo Google) y type hints más precisos, lo que facilita la comprensión de la lógica de validación de rutas y los métodos de filtrado de seguridad sin alterar el comportamiento.
+- `2026-12-13T23:14:11` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-13T23:14:11` Corrida terminada. Total usado hoy: 8.

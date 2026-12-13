@@ -121,18 +121,16 @@ def _cached_is_protected(path_str: str) -> bool:
 
 def _get_canonical_path(path_str: str) -> str:
     """Normaliza rutas a formato absoluto y verifica límites de longitud."""
-    if not isinstance(path_str, str) or not path_str or "\0" in path_str:
+    if not isinstance(path_str, str) or not path_str or "\0" in path_str or UNC_PATH_RE.match(path_str):
         return ""
+    
     try:
-        if UNC_PATH_RE.match(path_str):
-            return ""
         abs_path = os.path.abspath(path_str)
         if not abs_path or "\0" in abs_path:
             return ""
-        normalized_path = os.path.normpath(abs_path)
-        if len(normalized_path) > SCAN_LIMITS.path_length_limit: 
-            return ""
-        return normalized_path
+        
+        norm = os.path.normpath(abs_path)
+        return norm if len(norm) <= SCAN_LIMITS.path_length_limit else ""
     except (OSError, ValueError, TypeError, AttributeError, RuntimeError):
         return ""
 

@@ -1535,27 +1535,41 @@ def ensure_safe_to_modify(path: PathLike, *, allow_sensitive: bool = False, base
     _validate_consistent_file_identity(Path(path), fid)
     return Path(path)
 
-def _get_high_level_validation_error(p: Path, allow_sensitive: bool) -> Optional[UnsafePathError]:
-    """Evalúa reglas de alto nivel para abortado temprano."""
-    if is_protected_path(str(p)):
-        return UnsafePathError("Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT)
+def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
+    """Evalúa reglas de alto nivel divididas por contexto."""
     
+    # Comprobaciones de entorno y sistema estricto
+    if is_protected_path(str(p)):
+        return PathValidationResult(False, UnsafePathError("Ruta de sistema bloqueada.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
     if len(p.parts) <= 1:
-        return UnsafePathError("Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.ENVIRONMENT)
+        return PathValidationResult(False, UnsafePathError("Operación raíz no permitida.", SafetyValidationErrorCode.ROOT_ACCESS, SafetyValidationCategory.ENVIRONMENT))
+    if _is_volume_busy_or_invalid(str(p)):
+        return PathValidationResult(False, UnsafePathError("Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT))
+    if _is_restricted_drive_type(p):
+        return PathValidationResult(False, UnsafePathError("Unidad extraíble o remota denegada.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT))
 
+    # Comprobaciones de estado de archivo
     attrs = _get_file_attrs(str(p))
     if attrs != INVALID_FILE_ATTRIBUTES:
         if attrs & Win32Attr.SYSTEM:
-            return UnsafePathError("Archivo protegido por sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT)
+            return PathValidationResult(False, UnsafePathError("Archivo protegido por sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
         if attrs & Win32Attr.READONLY:
-            return UnsafePathError("Archivo de solo lectura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.ENVIRONMENT)
-
-    if p.name.lower() in _KERNEL_PROTECTED_FILES:
-        return UnsafePathError("Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT)
-
-    if not allow_sensitive and is_sensitive_file(p):
-        return UnsafePathError("Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS, SafetyValidationCategory.ENVIRONMENT)
+            return PathValidationResult(False, UnsafePathError("Archivo de solo lectura.", SafetyValidationErrorCode.WRITE_ACCESS_DENIED, SafetyValidationCategory.ENVIRONMENT))
     
+    if p.name.lower() in _KERNEL_PROTECTED_FILES:
+        return PathValidationResult(False, UnsafePathError("Archivo crítico del sistema.", SafetyValidationErrorCode.PROTECTED_SYSTEM_PATH, SafetyValidationCategory.ENVIRONMENT))
+    if not allow_sensitive and is_sensitive_file(p):
+        return PathValidationResult(False, UnsafePathError("Extensión de archivo bloqueada.", SafetyValidationErrorCode.SENSITIVE_EXTENSIONS, SafetyValidationCategory.ENVIRONMENT))
+
+    # Comprobaciones de integridad de sintaxis y seguridad
+    if any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts):
+        return PathValidationResult(False, UnsafePathError("Ofuscación detectada en directorio.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.ENVIRONMENT))
+    if os.name == 'nt':
+        if p.name.lower() in _KERNEL_BLOCKED_FILES:
+             return PathValidationResult(False, UnsafePathError("Modificación de archivos de sistema crítico denegada.", SafetyValidationErrorCode.KERNEL_LOCKED_FILE, SafetyValidationCategory.ENVIRONMENT))
+        if _is_volume_shadow_copy(str(p)):
+            return PathValidationResult(False, UnsafePathError("Modificación en VSS denegada.", SafetyValidationErrorCode.VOLUME_SHADOW_COPY, SafetyValidationCategory.ENVIRONMENT))
+            
     return None
 
 def _is_restricted_drive_type(p: Path) -> bool:
@@ -1563,28 +1577,6 @@ def _is_restricted_drive_type(p: Path) -> bool:
     if os.name != 'nt': return False
     drive_type = _get_drive_type(str(p.anchor))
     return drive_type in (DRIVE_REMOVABLE, DRIVE_REMOTE)
-
-def _validate_high_level_constraints(p: Path, allow_sensitive: bool) -> Optional[PathValidationResult]:
-    """Evalúa reglas de alto nivel."""
-    err = _get_high_level_validation_error(p, allow_sensitive)
-    if err: return PathValidationResult(False, err)
-
-    if _is_volume_busy_or_invalid(str(p)):
-        return PathValidationResult(False, UnsafePathError("Volumen inaccesible.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT))
-
-    if any(_BIDI_CONTROL_PATTERN.search(part) for part in p.parts):
-        return PathValidationResult(False, UnsafePathError("Ofuscación detectada en directorio.", SafetyValidationErrorCode.INVALID_CHARS, SafetyValidationCategory.ENVIRONMENT))
-
-    if os.name == 'nt':
-        if p.name.lower() in _KERNEL_BLOCKED_FILES:
-             return PathValidationResult(False, UnsafePathError("Modificación de archivos de sistema crítico denegada.", SafetyValidationErrorCode.KERNEL_LOCKED_FILE, SafetyValidationCategory.ENVIRONMENT))
-
-        if _is_restricted_drive_type(p):
-            return PathValidationResult(False, UnsafePathError("Unidad extraíble o remota denegada.", SafetyValidationErrorCode.IO_ERROR, SafetyValidationCategory.ENVIRONMENT) )
-        if _is_volume_shadow_copy(str(p)):
-            return PathValidationResult(False, UnsafePathError("Modificación en VSS denegada.", SafetyValidationErrorCode.VOLUME_SHADOW_COPY, SafetyValidationCategory.ENVIRONMENT))
-            
-    return None
 
 def _check_initial_syntax(path_str: str) -> Optional[PathValidationResult]:
     """Sintaxis elemental antes de I/O."""
