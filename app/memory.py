@@ -284,7 +284,7 @@ def parse_windows_process_csv(raw_csv_text: str, limit: int = 10) -> List[Proces
     return heapq.nlargest(limit, results)
 
 def _read_windows_snapshot() -> MemorySnapshot:
-    """Consulta GlobalMemoryStatusEx de Windows mediante la Win32 API."""
+    """Consulta global del sistema mediante API GlobalMemoryStatusEx de Windows."""
     if WindowsAPI.kernel32 is None or not hasattr(WindowsAPI.kernel32, "GlobalMemoryStatusEx"): 
         return _EMPTY_SNAPSHOT
     mem_status = MEMORYSTATUSEX()
@@ -316,7 +316,7 @@ def read_snapshot() -> MemorySnapshot:
 
 @_handle_api_errors(default=None)
 def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]:
-    """Abre un identificador de proceso (Windows) con los privilegios mínimos necesarios."""
+    """Abre un identificador de proceso (Windows) con la máscara de privilegios especificada."""
     if WindowsAPI.kernel32 is None or not isinstance(pid, int) or pid <= 0 or _is_system_process(pid): 
         return None
     handle_ptr = WindowsAPI.kernel32.OpenProcess(access_mask, False, pid)
@@ -324,7 +324,7 @@ def _get_process_handle(pid: int, access_mask: int) -> Optional[wintypes.HANDLE]
     return wintypes.HANDLE(handle_ptr)
 
 def _iter_process_memory() -> Iterator[ProcessMemory]:
-    """Enumera procesos activos del sistema, filtrando los críticos y recolectando estadísticas."""
+    """Enumera procesos activos y extrae su consumo de memoria usando la Win32 API PSAPI."""
     api_psapi = WindowsAPI.psapi
     api_kernel = WindowsAPI.kernel32
     if api_psapi is None or api_kernel is None: return
@@ -333,7 +333,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
     pids_array = (wintypes.DWORD * max_pids)()
     needed = wintypes.DWORD(0)
     
-    # Reutilizamos estructuras para no instanciar dentro del loop
     counters = PROCESS_MEMORY_COUNTERS()
     counters.cb = ctypes.sizeof(PROCESS_MEMORY_COUNTERS)
     buf_size = 128
@@ -355,7 +354,6 @@ def _iter_process_memory() -> Iterator[ProcessMemory]:
             if api_psapi.GetProcessMemoryInfo(proc_handle, ctypes.byref(counters), counters.cb):
                 ws_size = counters.WorkingSetSize
                 if 0 < ws_size < MAX_VALID_PROCESS_MEM_BYTES:
-                    # Validamos retorno de nombre; GetModuleBaseNameW devuelve 0 en fallo
                     if api_psapi.GetModuleBaseNameW(proc_handle, None, name_buf, buf_size) > 0:
                         proc_name = str(name_buf.value)
                         if not _is_invalid_process_name(proc_name):
