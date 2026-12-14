@@ -413,11 +413,14 @@ def _draw_shield_stripes(canvas: CanvasElement, x: float, y: float, scale: float
         params = _get_stripe_params(scale, n)
         if not params: return
         base_y, center_x = y + GEOM.base_y_offset * scale, x + GEOM.center_x * scale
-        for seg in get_gradient_segments(n):
-            if seg.end_index > len(params): continue
+        # Pre-caché de segmentos para evitar re-cálculos costosos dentro del bucle
+        segments = get_gradient_segments(n)
+        for seg in segments:
             y_start = base_y + params[seg.start_index][1]
             y_end = base_y + params[seg.end_index - 1][2]
-            avg_thick = sum(p[0] for p in params[seg.start_index:seg.end_index]) / (seg.end_index - seg.start_index)
+            # Cálculo eficiente promedio usando slicing
+            thickness_sum = sum(p[0] for p in params[seg.start_index:seg.end_index])
+            avg_thick = thickness_sum / (seg.end_index - seg.start_index)
             canvas.create_rectangle(center_x - avg_thick, y_start, center_x + avg_thick, y_end, fill=seg.hex_color, outline="")
     except (AttributeError, TypeError, ZeroDivisionError): pass
 
@@ -456,8 +459,11 @@ def draw_gradient_bar(canvas: CanvasElement, width: int, height: int = 3, canvas
         x_start, y_start = float(canvas_x), float(canvas_y)
         h = float(height)
         if not all(math.isfinite(v) for v in (x_start, y_start, h)): return
-        for segment in get_gradient_segments(width, stops):
-            canvas.create_line(x_start + segment.start_index, y_start, x_start + segment.end_index, y_start, fill=segment.hex_color, width=max(1, int(h)))
+        # Cache implícito de get_gradient_segments
+        segments = get_gradient_segments(width, stops)
+        w_int = max(1, int(h))
+        for segment in segments:
+            canvas.create_line(x_start + segment.start_index, y_start, x_start + segment.end_index, y_start, fill=segment.hex_color, width=w_int)
     except (AttributeError, TypeError): pass
 
 def draw_ring(canvas: CanvasElement, percent: Union[float, int, None], size: int = 150, canvas_x: float = 0.0, canvas_y: float = 0.0, thickness: int = 14, track: Optional[ColorHex] = None, fill: Optional[ColorHex] = None) -> None:

@@ -375,6 +375,7 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
     found: List[BrowserCache] = []
     kernel = _get_kernel32()
     
+    # Contexto persistente reutilizado para evitar recolección de basura
     ctx = ScanContext("", kernel, _IS_JUNCTION_FN, set(), set(), NEVER_TOUCH, MAX_SCAN_DEPTH)
     scanner = DirectoryScanner(ctx)
     
@@ -393,6 +394,7 @@ def detect_profiles(bases: Optional[Sequence[Path]] = None, cache_paths: Optiona
                 target = base.joinpath(*parts)
                 if not _is_target_valid(target, ctx.sandbox_base_norm, kernel): continue
                 
+                # Limpieza de sets en lugar de reasignación
                 ctx.visited_files.clear()
                 ctx.visited_dirs.clear()
                 

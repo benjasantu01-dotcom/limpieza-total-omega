@@ -100,9 +100,9 @@ def _is_reparse_point(entry: os.DirEntry) -> bool:
 
 def _get_extension(name: str) -> str:
     """Extrae y normaliza la extensión de un archivo, devolviendo marcador por defecto."""
-    idx = name.rfind('.')
-    if 0 < idx < len(name) - 1:
-        return name[idx:].lower()
+    dot_idx = name.rfind('.')
+    if 0 < dot_idx < len(name) - 1:
+        return name[dot_idx:].lower()
     return "(sin extensión)"
 
 
@@ -359,11 +359,8 @@ def walk_files(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 
 
 def _to_file_entry_list(records: Iterable[FileRecord]) -> List[FileEntry]:
-    """Convierte tuplas de registro de archivos a objetos FileEntry ordenados."""
-    try:
-        return [FileEntry(p, s) for s, p in sorted(records, key=lambda x: x[0], reverse=True)]
-    except (TypeError, ValueError):
-        return []
+    """Extrae elementos de un iterable de registros, devolviendo una lista de FileEntry."""
+    return [FileEntry(p, s) for s, p in records]
 
 
 def largest_files(directory: Union[str, os.PathLike, None], limit: int = 20, skip_protected: bool = True) -> List[FileEntry]:
@@ -371,7 +368,7 @@ def largest_files(directory: Union[str, os.PathLike, None], limit: int = 20, ski
     root = _validate_root(directory)
     if root is None: return []
     data = _collect_summary_data(root, skip_protected, limit=_validate_limit(limit))
-    return _to_file_entry_list(data.top_files)
+    return _to_file_entry_list(sorted(data.top_files, key=lambda x: x[0], reverse=True))
 
 
 def usage_by_extension(directory: Union[str, os.PathLike, None], limit: int = 15, skip_protected: bool = True) -> List[ExtensionUsage]:
@@ -406,13 +403,6 @@ def total_size(directory: Union[str, os.PathLike, None], skip_protected: bool = 
 def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0, track_folders: bool = False) -> SummaryData:
     """
     Motor centralizado de recolección: realiza una única pasada por el árbol de archivos.
-    
-    Coordina tres tareas principales:
-    1. Agregación de estadísticas globales (bytes totales y conteo).
-    2. Clasificación de archivos por extensión para histogramas.
-    3. (Opcional) Registro de peso por carpeta de nivel raíz (primer subdirectorio).
-    
-    Utiliza un heap para mantener de forma eficiente los 'top archivos' más grandes.
     """
     stats: GlobalStats = GlobalStats()
     top_heap: List[FileRecord] = []
@@ -421,17 +411,14 @@ def _collect_summary_data(directory: Path, skip_protected: bool, limit: int = 0,
     for path, size in walk_files(directory, skip_protected):
         stats.register_file(size, _get_extension(path.name))
         
-        # Mantenimiento del heap de archivos más pesados
         if limit > 0:
             if len(top_heap) < limit:
                 heapq.heappush(top_heap, (size, path))
-            elif top_heap and size > top_heap[0][0]:
+            elif size > top_heap[0][0]:
                 heapq.heapreplace(top_heap, (size, path))
         
-        # Agrupación por subcarpeta principal
         if track_folders and folder_stats is not None:
             try:
-                # Determina la carpeta de primer nivel respecto al directorio escaneado
                 rel_path = path.relative_to(directory).parts[0]
                 folder_stats[str(directory / rel_path)].add(size)
             except (ValueError, IndexError):
@@ -454,6 +441,6 @@ def summarize(directory: Union[str, os.PathLike, None], skip_protected: bool = T
     
     if data.top_files:
         lines.extend(["", "Mayores archivos:"])
-        for entry in _to_file_entry_list(data.top_files):
+        for entry in _to_file_entry_list(sorted(data.top_files, key=lambda x: x[0], reverse=True)):
             lines.append(f"  {format_size(entry.size_bytes):>10}  {str(entry.path)}")
     return lines

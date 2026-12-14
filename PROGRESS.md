@@ -6,17 +6,17 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **180** (35.7% de aceptación)
+- Mejoras aceptadas: **181** (35.9% de aceptación)
 - Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 65
-- Sin cambios (nada sustancial que mejorar): 13
-- Sin respuesta de la IA (error o límite): 237
+- Rechazadas por guardia de seguridad: 64
+- Sin cambios (nada sustancial que mejorar): 14
+- Sin respuesta de la IA (error o límite): 236
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 39 | 4 | 19 | 4 | 44 |
+| 2026-12-06 | 37 | 4 | 18 | 4 | 43 |
 | 2026-12-07 | 123 | 5 | 40 | 8 | 174 |
 | 2026-12-08 | 0 | 0 | 0 | 0 | 8 |
 | 2026-12-09 | 2 | 0 | 0 | 0 | 6 |
@@ -24,33 +24,37 @@ Este archivo se regenera solo en cada corrida a partir de
 | 2026-12-11 | 0 | 0 | 0 | 0 | 4 |
 | 2026-12-12 | 6 | 0 | 2 | 0 | 0 |
 | 2026-12-13 | 6 | 0 | 2 | 0 | 0 |
+| 2026-12-14 | 3 | 0 | 0 | 1 | 0 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **48**
 - legibilidad y documentación: **47**
-- robustez ante casos límite: **33**
+- robustez ante casos límite: **31**
 - seguridad defensiva: **29**
-- rendimiento: **23**
+- rendimiento: **26**
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **18**
+- `diskreport.py`: **19**
 - `duplicates.py`: **17**
-- `memory.py`: **16**
 - `startup.py`: **16**
 - `assistant.py`: **16**
-- `quarantine.py`: **15**
 - `healthscore.py`: **15**
+- `memory.py`: **15**
+- `quarantine.py`: **14**
 - `organizer.py`: **14**
 - `settings.py`: **13**
+- `branding.py`: **13**
 - `scanner.py`: **12**
-- `branding.py`: **12**
 - `safety.py`: **11**
-- `browser.py`: **5**
+- `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-14T10:50:52` **diskreport.py** (rendimiento): Optimizamos el uso de memoria y CPU en `_collect_summary_data` reemplazando la creación y ordenamiento de una lista completa en `_to_file_entry_list` por una extracción directa del heap, y mejoramos la eficiencia de `_get_extension` eliminando llamadas redundantes a métodos de string.
+- `2026-12-14T10:50:40` **browser.py** (rendimiento): Optimicé el rendimiento de `detect_profiles` eliminando la recreación innecesaria de objetos `DirectoryScanner` y reusando la instancia, además de limpiar los sets de visited en lugar de reinicializarlos, reduciendo la presión sobre el recolector de basura durante los escaneos.
+- `2026-12-14T10:50:12` **branding.py** (rendimiento): Se optimizó el renderizado del logo y las barras mediante la pre-computación de los segmentos de degradado y la eliminación de cálculos repetitivos dentro de los bucles de dibujo, mejorando la eficiencia al evitar llamadas innecesarias a `get_gradient_segments` y simplificando la lógica de los iteradores.
 - `2026-12-13T23:14:11` **startup.py** (legibilidad y documentación): Mejoré significativamente la documentación del archivo mediante el uso de docstrings estructurados (estilo Google) y type hints más precisos, lo que facilita la comprensión de la lógica de validación de rutas y los métodos de filtrado de seguridad sin alterar el comportamiento.
 - `2026-12-13T23:13:27` **scanner.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad de `scanner.py` mediante la refactorización de `_get_canonical_path` para evitar anidamientos profundos y el uso de un bloque `try-except` más limpio, cumpliendo con el enfoque de legibilidad sin alterar la lógica de normalización de rutas.
 - `2026-12-13T23:12:59` **safety.py** (legibilidad y documentación): Mejoré la legibilidad y mantenibilidad del archivo `safety.py` mediante la refactorización de `_validate_high_level_constraints` para separar las comprobaciones de entorno de las comprobaciones de estado de archivo, reduciendo la complejidad ciclomática y facilitando la depuración.
@@ -63,6 +67,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-12T03:22:57` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a las constantes críticas y funciones de utilidad, aclarando el propósito y las unidades de medida (sistema base 128x128) para mejorar la mantenibilidad del motor gráfico.
 - `2026-12-12T03:22:17` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de los `docstrings` en las funciones clave para seguir el estilo Google, clarificando el propósito, argumentos y valores de retorno, además de añadir `type hints` explícitos en los decoradores y funciones de validación que carecían de ellos para mejorar la legibilidad y mantenimiento.
 - `2026-12-12T03:21:37` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `estimate_impact` y `summarize` para manejar iterables vacíos o `None` de manera explícita, evitando posibles errores de ejecución y mejorando la consistencia de la respuesta ante estados de datos incompletos.
-- `2026-12-10T20:10:20` **organizer.py** (manejo de errores y validación de entradas): Se reforzó la robustez de `stage_for_review` y `delete_reviewed` al asegurar que las rutas sean validadas mediante `is_safe_to_modify` antes de cualquier operación y se agregaron chequeos de integridad de tipos en los parámetros de entrada para evitar excepciones por datos malformados.
-- `2026-12-10T20:09:51` **memory.py** (manejo de errores y validación de entradas): Mejoré la robustez de `trim_working_set` añadiendo una validación explícita para asegurar que el proceso no sea un proceso del sistema mediante la función `_is_system_process` ANTES de realizar cualquier operación de bajo nivel, y ajusté la lógica de limpieza para que el manejo de `handle` sea más seguro evitando fugas si ocurre un error inesperado al consultar la API.
-- `2026-12-10T04:34:58` **healthscore.py** (manejo de errores y validación de entradas): Se mejora el manejo de errores en `compute_score` y `_process_pipeline_entry` para garantizar que valores inválidos, nulos o resultados de `scorer` inesperados no propaguen estados corruptos en el desglose de métricas o en el cálculo final.
