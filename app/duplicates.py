@@ -65,7 +65,7 @@ _full_hash_cache: Dict[Path, str] = {}
 
 def is_junction(path: Path) -> bool:
     """Verifica si la ruta es un punto de unión de NTFS usando GetFileAttributesW."""
-    if not isinstance(path, Path) or not path.exists(): return False
+    if not isinstance(path, Path): return False
     with suppress(AttributeError, OSError, RuntimeError):
         attrs: int = ctypes.windll.kernel32.GetFileAttributesW(str(path))
         return bool(attrs != -1 and (attrs & Win32Attributes.REPARSE_POINT))
@@ -73,7 +73,7 @@ def is_junction(path: Path) -> bool:
 
 def is_system_or_hidden(path: Path) -> bool:
     """Verifica si el archivo tiene atributos de sistema o está oculto en Windows."""
-    if not isinstance(path, Path) or not path.exists(): return False
+    if not isinstance(path, Path): return False
     try:
         attrs: int = ctypes.windll.kernel32.GetFileAttributesW(str(path))
         return bool(attrs != -1 and (attrs & (Win32Attributes.HIDDEN | Win32Attributes.SYSTEM)))
@@ -84,9 +84,8 @@ def is_file_locked(path: Path) -> bool:
     """
     Intenta abrir un archivo en modo lectura exclusiva para verificar si está bloqueado.
     """
-    if not isinstance(path, Path) or not path.exists(): return True
+    if not isinstance(path, Path): return True
     try:
-        if path.stat().st_size == 0: return False
         with open(path, 'rb'):
             return False
     except (PermissionError, OSError, IOError):
@@ -95,9 +94,7 @@ def is_file_locked(path: Path) -> bool:
 def _get_file_inode(stat_result: os.stat_result, path: Path) -> Tuple[int, int]:
     """Genera un identificador único (dev, ino) basado en los metadatos del archivo."""
     try:
-        dev: int = getattr(stat_result, 'st_dev', 0)
-        ino: int = getattr(stat_result, 'st_ino', hash(str(path)))
-        return (int(dev), int(ino))
+        return (int(stat_result.st_dev), int(stat_result.st_ino))
     except (AttributeError, TypeError, ValueError):
         return (0, hash(str(path)))
 
@@ -121,13 +118,10 @@ def _safe_path_check(path: Path) -> bool:
     Valida si una ruta es segura para lectura siguiendo las reglas de seguridad
     de la aplicación y evitando puntos de reparse o rutas protegidas.
     """
-    if not isinstance(path, Path) or not path.exists(): return False
+    if not isinstance(path, Path): return False
     try:
         path_str = str(path)
-        if len(path_str) >= MAX_PATH_LENGTH or "\0" in path_str:
-            return False
-        
-        if not path.is_absolute():
+        if len(path_str) >= MAX_PATH_LENGTH or "\0" in path_str or not path.is_absolute():
             return False
         
         return (
@@ -138,19 +132,15 @@ def _safe_path_check(path: Path) -> bool:
     except (OSError, PermissionError, ValueError):
         return False
 
-def _is_valid_candidate(path: Path) -> bool:
+def _is_valid_candidate(path: Path, stat: os.stat_result) -> bool:
     """Verifica si el archivo es un candidato apto para ser procesado por las funciones hash."""
-    if not isinstance(path, Path) or not path.exists(): return False
-    try:
-        if path.stat().st_size <= 0: return False
-    except (OSError, PermissionError): return False
+    if stat.st_size <= 0: return False
     return not is_system_or_hidden(path) and _safe_path_check(path)
 
 def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
     """Calcula el hash SHA256 completo de un archivo tras validar su integridad."""
-    if not isinstance(path, Path) or not path.exists(): return None
     if path in _full_hash_cache: return _full_hash_cache.get(path)
-    if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
+    if not path.is_file() or not _safe_path_check(path) or is_file_locked(path): return None
     
     try:
         hasher = hashlib.sha256()
@@ -165,9 +155,8 @@ def hash_file(path: Path, chunk_size: int = 1024 * 1024) -> Optional[str]:
 
 def partial_hash(path: Path, read_bytes: int = PARTIAL_READ_BYTES) -> Optional[str]:
     """Calcula un hash SHA256 sobre los primeros N bytes para filtrado rápido."""
-    if not isinstance(path, Path) or not path.exists(): return None
     if path in _partial_cache: return _partial_cache.get(path)
-    if not path.is_file() or not _is_valid_candidate(path) or is_file_locked(path): return None
+    if not path.is_file() or not _safe_path_check(path) or is_file_locked(path): return None
     
     try:
         with open(path, "rb") as f:
@@ -184,11 +173,11 @@ def group_by_size(paths: Iterable[PathLike]) -> Dict[int, List[Path]]:
     if paths is None or not isinstance(paths, Iterable): return {}
     groups_by_size: Dict[int, List[Path]] = defaultdict(list)
     for raw_path in paths:
-        if raw_path is None: continue
         try:
             path_obj = Path(raw_path).resolve(strict=True)
-            if _is_valid_candidate(path_obj):
-                groups_by_size[path_obj.stat().st_size].append(path_obj)
+            st = path_obj.stat()
+            if _is_valid_candidate(path_obj, st):
+                groups_by_size[st.st_size].append(path_obj)
         except (OSError, PermissionError, TypeError, ValueError, RuntimeError):
             continue
     return dict(groups_by_size)
@@ -208,13 +197,12 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
             with os.scandir(current_path) as it:
                 for entry in it:
                     try:
-                        path_obj = Path(entry.path).resolve(strict=True)
-                        if not _safe_path_check(path_obj): continue
                         if entry.is_dir(follow_symlinks=False):
-                            _scan(path_obj, depth + 1)
+                            _scan(Path(entry.path), depth + 1)
                         elif entry.is_file(follow_symlinks=False):
                             stat = entry.stat()
-                            if stat.st_size >= min_size and _is_valid_candidate(path_obj):
+                            path_obj = Path(entry.path)
+                            if stat.st_size >= min_size and _is_valid_candidate(path_obj, stat):
                                 inode = _get_file_inode(stat, path_obj)
                                 if inode not in visited_files:
                                     visited_files.add(inode)
@@ -226,8 +214,7 @@ def _collect_candidates(directories: Iterable[PathLike], min_size: int) -> Dict[
         if not d: continue
         try:
             start_path = Path(d).resolve(strict=True)
-            if _safe_path_check(start_path):
-                _scan(start_path, 0)
+            if _safe_path_check(start_path): _scan(start_path, 0)
         except (OSError, RuntimeError, TypeError): continue
     return {sz: ps for sz, ps in size_map.items() if len(ps) > 1}
 
@@ -235,16 +222,12 @@ def _group_paths_by_hash(paths: Iterable[Path], hash_func: Callable[[Path], Opti
     """Aplica una función hash a un iterable de rutas y devuelve grupos de duplicados."""
     groups: Dict[str, List[Path]] = defaultdict(list)
     for path in paths:
-        if isinstance(path, Path) and (digest := hash_func(path)): 
+        if (digest := hash_func(path)): 
             groups[digest].append(path)
     return {d: p for d, p in groups.items() if len(p) > 1}
 
 def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
-    """
-    Refina grupos de archivos grandes mediante estrategia de cascada:
-    1. Hash parcial (eficiente).
-    2. Hash completo (confirmación definitiva) solo si persisten colisiones.
-    """
+    """Refina grupos de archivos grandes mediante estrategia de cascada."""
     final: Dict[str, List[Path]] = {}
     partial_groups = _group_paths_by_hash(paths, partial_hash)
     for subset in partial_groups.values():
@@ -256,7 +239,6 @@ def _process_large_file_subset(paths: List[Path]) -> Dict[str, List[Path]]:
 def _decide_hash_strategy_and_process(size: int, paths: List[Path]) -> List[DuplicateGroup]:
     """Determina si aplicar hashing directo o cascada basado en la eficiencia del tamaño."""
     if size <= 0 or not paths: return []
-    # Si el archivo es menor o igual al tamaño del buffer parcial, es más rápido el hash completo.
     results: Dict[str, List[Path]] = (
         _group_paths_by_hash(paths, hash_file) 
         if size <= PARTIAL_READ_BYTES 
@@ -283,10 +265,8 @@ def suggest_keeper(group: DuplicateGroup) -> Optional[Path]:
     if not isinstance(group, DuplicateGroup) or not group.paths: return None
     candidates: List[Tuple[float, Path]] = []
     for p in group.paths:
-        if not isinstance(p, Path) or not p.exists(): continue
         try:
             st = p.stat()
-            # Validar que st_mtime sea numérico y la ruta sea segura antes de considerar
             mtime = getattr(st, 'st_mtime', None)
             if mtime is not None and _safe_path_check(p):
                 candidates.append((float(mtime), p))

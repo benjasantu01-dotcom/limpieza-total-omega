@@ -7,16 +7,16 @@ Este archivo se regenera solo en cada corrida a partir de
 
 - Iteraciones totales: **504**
 - Mejoras aceptadas: **181** (35.9% de aceptación)
-- Rechazadas por tests: 9
-- Rechazadas por guardia de seguridad: 64
-- Sin cambios (nada sustancial que mejorar): 14
-- Sin respuesta de la IA (error o límite): 236
+- Rechazadas por tests: 10
+- Rechazadas por guardia de seguridad: 65
+- Sin cambios (nada sustancial que mejorar): 13
+- Sin respuesta de la IA (error o límite): 235
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 37 | 4 | 18 | 4 | 43 |
+| 2026-12-06 | 36 | 4 | 17 | 3 | 42 |
 | 2026-12-07 | 123 | 5 | 40 | 8 | 174 |
 | 2026-12-08 | 0 | 0 | 0 | 0 | 8 |
 | 2026-12-09 | 2 | 0 | 0 | 0 | 6 |
@@ -25,33 +25,35 @@ Este archivo se regenera solo en cada corrida a partir de
 | 2026-12-12 | 6 | 0 | 2 | 0 | 0 |
 | 2026-12-13 | 6 | 0 | 2 | 0 | 0 |
 | 2026-12-14 | 3 | 0 | 0 | 1 | 0 |
+| 2026-12-15 | 1 | 1 | 2 | 0 | 0 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **48**
 - legibilidad y documentación: **47**
-- robustez ante casos límite: **31**
+- robustez ante casos límite: **30**
 - seguridad defensiva: **29**
-- rendimiento: **26**
+- rendimiento: **27**
 
 ## Mejoras aceptadas por archivo
 
 - `diskreport.py`: **19**
-- `duplicates.py`: **17**
+- `duplicates.py`: **18**
 - `startup.py`: **16**
 - `assistant.py`: **16**
 - `healthscore.py`: **15**
 - `memory.py`: **15**
 - `quarantine.py`: **14**
 - `organizer.py`: **14**
-- `settings.py`: **13**
 - `branding.py`: **13**
 - `scanner.py`: **12**
+- `settings.py`: **12**
 - `safety.py`: **11**
 - `browser.py`: **6**
 
 ## Últimas 15 mejoras aceptadas
 
+- `2026-12-15T08:01:57` **duplicates.py** (rendimiento): Se optimizó el rendimiento del escaneo reemplazando las múltiples llamadas a `path.exists()` y `path.stat()` dentro de los bucles por un manejo centralizado de `os.scandir`, evitando accesos redundantes al sistema de archivos y reduciendo la latencia de I/O en directorios extensos.
 - `2026-12-14T10:50:52` **diskreport.py** (rendimiento): Optimizamos el uso de memoria y CPU en `_collect_summary_data` reemplazando la creación y ordenamiento de una lista completa en `_to_file_entry_list` por una extracción directa del heap, y mejoramos la eficiencia de `_get_extension` eliminando llamadas redundantes a métodos de string.
 - `2026-12-14T10:50:40` **browser.py** (rendimiento): Optimicé el rendimiento de `detect_profiles` eliminando la recreación innecesaria de objetos `DirectoryScanner` y reusando la instancia, además de limpiar los sets de visited en lugar de reinicializarlos, reduciendo la presión sobre el recolector de basura durante los escaneos.
 - `2026-12-14T10:50:12` **branding.py** (rendimiento): Se optimizó el renderizado del logo y las barras mediante la pre-computación de los segmentos de degradado y la eliminación de cálculos repetitivos dentro de los bucles de dibujo, mejorando la eficiencia al evitar llamadas innecesarias a `get_gradient_segments` y simplificando la lógica de los iteradores.
@@ -66,4 +68,3 @@ Este archivo se regenera solo en cada corrida a partir de
 - `2026-12-12T18:43:57` **diskreport.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la adición de docstrings detallados en el motor principal `_collect_summary_data` y se ha reemplazado la lógica manual de comparación de strings para la detección de carpetas de primer nivel por una lógica basada en `pathlib.Path.relative_to`, mejorando la legibilidad y robustez del código.
 - `2026-12-12T03:22:57` **branding.py** (legibilidad y documentación): Se ha mejorado la documentación interna agregando docstrings descriptivos a las constantes críticas y funciones de utilidad, aclarando el propósito y las unidades de medida (sistema base 128x128) para mejorar la mantenibilidad del motor gráfico.
 - `2026-12-12T03:22:17` **assistant.py** (legibilidad y documentación): Se ha mejorado la documentación mediante la estandarización de los `docstrings` en las funciones clave para seguir el estilo Google, clarificando el propósito, argumentos y valores de retorno, además de añadir `type hints` explícitos en los decoradores y funciones de validación que carecían de ellos para mejorar la legibilidad y mantenimiento.
-- `2026-12-12T03:21:37` **startup.py** (manejo de errores y validación de entradas): Se ha mejorado la robustez de `estimate_impact` y `summarize` para manejar iterables vacíos o `None` de manera explícita, evitando posibles errores de ejecución y mejorando la consistencia de la respuesta ante estados de datos incompletos.
