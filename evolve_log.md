@@ -402,3 +402,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-15T08:03:40` ❌ Mejora descartada en memory.py (no pasó los tests), se revirtió. Intento: Se optimizó el rendimiento del escaneo de procesos sustituyendo el uso de `EnumProcesses` con una estructura de tamaño fijo y un bucle de apertura de handles en cada iteración por un uso más eficiente de los recursos y la eliminación de llamadas innecesarias al sistema de archivos, manteniendo el filtrado seguro.
 - `2026-12-15T08:03:40` Rotación — log: 1099 líneas archivadas; metrics: 4 registros archivados; 2 archivo(s) histórico(s) descartado(s)
 - `2026-12-15T08:03:40` Corrida terminada. Total usado hoy: 4.
+- `2026-12-16T03:40:19` Arrancando corrida. Quedan hoy ~300 peticiones objetivo.
+- `2026-12-16T03:40:21` ERROR llamando a Gemini: 401 Client Error: Unauthorized for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=AQ.Ab8RN6LPuEsogsQBCXLadE4HRmufGPj0yP-0iUrwywshL5_T8Q
+- `2026-12-16T03:40:37` ERROR llamando a Gemini: 401 Client Error: Unauthorized for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=AQ.Ab8RN6LPuEsogsQBCXLadE4HRmufGPj0yP-0iUrwywshL5_T8Q
+- `2026-12-16T03:40:52` ERROR llamando a Gemini: 401 Client Error: Unauthorized for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=AQ.Ab8RN6LPuEsogsQBCXLadE4HRmufGPj0yP-0iUrwywshL5_T8Q
+- `2026-12-16T03:41:07` ERROR llamando a Gemini: 401 Client Error: Unauthorized for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=AQ.Ab8RN6LPuEsogsQBCXLadE4HRmufGPj0yP-0iUrwywshL5_T8Q
+- `2026-12-16T03:41:07` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-16T03:41:07` Corrida terminada. Total usado hoy: 4.
