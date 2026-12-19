@@ -6,17 +6,17 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **163** (32.3% de aceptación)
+- Mejoras aceptadas: **160** (31.7% de aceptación)
 - Rechazadas por tests: 6
-- Rechazadas por guardia de seguridad: 60
+- Rechazadas por guardia de seguridad: 59
 - Sin cambios (nada sustancial que mejorar): 12
-- Sin respuesta de la IA (error o límite): 263
+- Sin respuesta de la IA (error o límite): 267
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-06 | 18 | 0 | 12 | 2 | 6 |
+| 2026-12-06 | 15 | 0 | 11 | 2 | 6 |
 | 2026-12-07 | 123 | 5 | 40 | 8 | 174 |
 | 2026-12-08 | 0 | 0 | 0 | 0 | 8 |
 | 2026-12-09 | 2 | 0 | 0 | 0 | 6 |
@@ -29,11 +29,11 @@ Este archivo se regenera solo en cada corrida a partir de
 | 2026-12-16 | 0 | 0 | 0 | 0 | 12 |
 | 2026-12-17 | 0 | 0 | 0 | 0 | 20 |
 | 2026-12-18 | 0 | 0 | 0 | 0 | 20 |
-| 2026-12-19 | 0 | 0 | 0 | 0 | 12 |
+| 2026-12-19 | 0 | 0 | 0 | 0 | 16 |
 
 ## Mejoras aceptadas por enfoque
 
-- legibilidad y documentación: **46**
+- legibilidad y documentación: **43**
 - manejo de errores y validación de entradas: **37**
 - robustez ante casos límite: **29**
 - rendimiento: **27**
@@ -41,14 +41,14 @@ Este archivo se regenera solo en cada corrida a partir de
 
 ## Mejoras aceptadas por archivo
 
-- `diskreport.py`: **17**
-- `duplicates.py`: **17**
+- `diskreport.py`: **16**
+- `duplicates.py`: **16**
 - `memory.py`: **14**
 - `startup.py`: **14**
 - `assistant.py`: **14**
-- `healthscore.py`: **13**
 - `organizer.py`: **13**
 - `quarantine.py`: **12**
+- `healthscore.py`: **12**
 - `branding.py`: **12**
 - `settings.py`: **11**
 - `scanner.py`: **11**
