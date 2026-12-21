@@ -6,17 +6,17 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **144** (28.6% de aceptación)
+- Mejoras aceptadas: **141** (28.0% de aceptación)
 - Rechazadas por tests: 6
 - Rechazadas por guardia de seguridad: 47
 - Sin cambios (nada sustancial que mejorar): 10
-- Sin respuesta de la IA (error o límite): 297
+- Sin respuesta de la IA (error o límite): 300
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-07 | 122 | 5 | 39 | 8 | 174 |
+| 2026-12-07 | 119 | 5 | 39 | 8 | 173 |
 | 2026-12-08 | 0 | 0 | 0 | 0 | 8 |
 | 2026-12-09 | 2 | 0 | 0 | 0 | 6 |
 | 2026-12-10 | 4 | 0 | 2 | 1 | 1 |
@@ -30,30 +30,30 @@ Este archivo se regenera solo en cada corrida a partir de
 | 2026-12-18 | 0 | 0 | 0 | 0 | 20 |
 | 2026-12-19 | 0 | 0 | 0 | 0 | 20 |
 | 2026-12-20 | 0 | 0 | 0 | 0 | 24 |
-| 2026-12-21 | 0 | 0 | 0 | 0 | 8 |
+| 2026-12-21 | 0 | 0 | 0 | 0 | 12 |
 
 ## Mejoras aceptadas por enfoque
 
 - legibilidad y documentación: **38**
 - manejo de errores y validación de entradas: **37**
-- seguridad defensiva: **24**
+- seguridad defensiva: **23**
 - rendimiento: **23**
-- robustez ante casos límite: **22**
+- robustez ante casos límite: **20**
 
 ## Mejoras aceptadas por archivo
 
 - `duplicates.py`: **14**
 - `diskreport.py`: **14**
-- `startup.py`: **13**
-- `assistant.py`: **13**
 - `organizer.py`: **12**
+- `startup.py`: **12**
+- `assistant.py`: **12**
 - `branding.py`: **12**
 - `memory.py`: **11**
 - `healthscore.py`: **11**
-- `settings.py`: **10**
 - `quarantine.py`: **10**
 - `scanner.py`: **10**
 - `safety.py`: **9**
+- `settings.py`: **9**
 - `browser.py`: **5**
 
 ## Últimas 15 mejoras aceptadas
