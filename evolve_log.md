@@ -675,3 +675,10 @@ FAILED evolve/tests/test_modules.py::test_parse_process_csv_skips_broken_lines -
 - `2026-12-24T16:45:47` ERROR llamando a Gemini: 401 Client Error: Unauthorized for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=AQ.Ab8RN6LPuEsogsQBCXLadE4HRmufGPj0yP-0iUrwywshL5_T8Q
 - `2026-12-24T16:45:47` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
 - `2026-12-24T16:45:47` Corrida terminada. Total usado hoy: 12.
+- `2026-12-24T21:37:42` Arrancando corrida. Quedan hoy ~288 peticiones objetivo.
+- `2026-12-24T21:37:44` ERROR llamando a Gemini: 401 Client Error: Unauthorized for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=AQ.Ab8RN6LPuEsogsQBCXLadE4HRmufGPj0yP-0iUrwywshL5_T8Q
+- `2026-12-24T21:37:59` ERROR llamando a Gemini: 401 Client Error: Unauthorized for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=AQ.Ab8RN6LPuEsogsQBCXLadE4HRmufGPj0yP-0iUrwywshL5_T8Q
+- `2026-12-24T21:38:14` ERROR llamando a Gemini: 401 Client Error: Unauthorized for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=AQ.Ab8RN6LPuEsogsQBCXLadE4HRmufGPj0yP-0iUrwywshL5_T8Q
+- `2026-12-24T21:38:29` ERROR llamando a Gemini: 401 Client Error: Unauthorized for url: https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=AQ.Ab8RN6LPuEsogsQBCXLadE4HRmufGPj0yP-0iUrwywshL5_T8Q
+- `2026-12-24T21:38:29` Rotación — metrics: 4 registros archivados; 1 archivo(s) histórico(s) descartado(s)
+- `2026-12-24T21:38:29` Corrida terminada. Total usado hoy: 16.
