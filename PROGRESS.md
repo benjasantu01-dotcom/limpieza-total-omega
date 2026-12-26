@@ -6,17 +6,17 @@ Este archivo se regenera solo en cada corrida a partir de
 ## Resumen general
 
 - Iteraciones totales: **504**
-- Mejoras aceptadas: **110** (21.8% de aceptación)
+- Mejoras aceptadas: **109** (21.6% de aceptación)
 - Rechazadas por tests: 5
-- Rechazadas por guardia de seguridad: 36
-- Sin cambios (nada sustancial que mejorar): 9
-- Sin respuesta de la IA (error o límite): 344
+- Rechazadas por guardia de seguridad: 35
+- Sin cambios (nada sustancial que mejorar): 8
+- Sin respuesta de la IA (error o límite): 347
 
 ## Por día
 
 | Día | Aceptadas | Rechazadas (tests) | Rechazadas (guardia) | Sin cambios | Sin respuesta |
 |---|---|---|---|---|---|
-| 2026-12-07 | 88 | 4 | 28 | 7 | 137 |
+| 2026-12-07 | 87 | 4 | 27 | 6 | 136 |
 | 2026-12-08 | 0 | 0 | 0 | 0 | 8 |
 | 2026-12-09 | 2 | 0 | 0 | 0 | 6 |
 | 2026-12-10 | 4 | 0 | 2 | 1 | 1 |
@@ -35,14 +35,14 @@ Este archivo se regenera solo en cada corrida a partir de
 | 2026-12-23 | 0 | 0 | 0 | 0 | 16 |
 | 2026-12-24 | 0 | 0 | 0 | 0 | 16 |
 | 2026-12-25 | 0 | 0 | 0 | 0 | 16 |
-| 2026-12-26 | 0 | 0 | 0 | 0 | 12 |
+| 2026-12-26 | 0 | 0 | 0 | 0 | 16 |
 
 ## Mejoras aceptadas por enfoque
 
 - manejo de errores y validación de entradas: **28**
 - legibilidad y documentación: **27**
 - robustez ante casos límite: **20**
-- rendimiento: **19**
+- rendimiento: **18**
 - seguridad defensiva: **16**
 
 ## Mejoras aceptadas por archivo
@@ -55,9 +55,9 @@ Este archivo se regenera solo en cada corrida a partir de
 - `assistant.py`: **9**
 - `branding.py`: **9**
 - `healthscore.py`: **9**
-- `memory.py`: **8**
 - `safety.py`: **7**
 - `quarantine.py`: **7**
+- `memory.py`: **7**
 - `settings.py`: **6**
 - `browser.py`: **5**
 
